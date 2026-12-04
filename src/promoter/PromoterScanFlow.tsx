@@ -453,21 +453,21 @@ export function PromoterScanFlow({
   if (successInfo) {
     return (
       <div className="p-6 sm:p-8 rounded-3xl ringo-card text-center space-y-5 max-w-lg mx-auto">
-        <div className="w-16 h-16 rounded-2xl bg-[#0F7A52]/15 text-[#0F7A52] dark:text-[#34D399] flex items-center justify-center mx-auto border border-[#0F7A52]/25">
+        <div className="w-16 h-16 rounded-2xl bg-[#15803D]/15 text-[#15803D] dark:text-[#22C55E] flex items-center justify-center mx-auto border border-[#15803D]/25">
           <CheckCircle2 className="w-9 h-9" />
         </div>
         <div className="space-y-1.5">
-          <h3 className="text-lg font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+          <h3 className="text-lg font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
             {successInfo.offline
               ? 'تم حفظ العملية محلياً وتنتظر المزامنة'
               : successInfo.wasRescan
                 ? 'تم حفظ إعادة المسح بنجاح'
                 : 'تم حفظ المسح الأولي بنجاح'}
           </h3>
-          <p className="text-xs text-stone-600 dark:text-stone-300">
+          <p className="text-xs text-[#525866] dark:text-[#D1D5DB]">
             المنفذ: <strong>{successInfo.outletName}</strong>
           </p>
-          <p className="text-xs text-[#C69214] dark:text-[#E5B84B] font-mono-nums font-semibold">
+          <p className="text-xs text-[#D97706] dark:text-[#F59E0B] font-mono-nums font-semibold">
             رقم العملية: {successInfo.code}
           </p>
         </div>
@@ -494,7 +494,7 @@ export function PromoterScanFlow({
               resetForm();
               setMode('MENU');
             }}
-            className="px-5 py-3 min-h-[46px] rounded-xl border border-stone-200 dark:border-white/10 text-xs font-semibold text-stone-700 dark:text-stone-200 cursor-pointer"
+            className="px-5 py-3 min-h-[46px] rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-xs font-semibold text-[#374151] dark:text-[#E5E7EB] cursor-pointer"
           >
             العودة لقائمة المسح
           </button>
@@ -517,11 +517,11 @@ export function PromoterScanFlow({
             }}
             className="p-6 rounded-3xl ringo-hero-sovereign text-white text-right transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer space-y-3"
           >
-            <div className="w-12 h-12 rounded-2xl bg-[#B91C2E] text-[#F4D37A] flex items-center justify-center border border-[#E5B84B]/40 shadow-md">
+            <div className="w-12 h-12 rounded-2xl bg-[#C81E1E] text-[#F59E0B] flex items-center justify-center border border-[#F59E0B]/40 shadow-md">
               <ClipboardPlus className="w-6 h-6" />
             </div>
             <h3 className="text-lg font-display font-bold text-white">المسح الأولي السريع</h3>
-            <p className="text-xs text-stone-300 leading-6">
+            <p className="text-xs text-[#D1D5DB] leading-6">
               تسجيل منفذ جديد في شاشة واحدة مرتبة وسريعة مع تصوير مباشر وربط الملكية الدائمة بحسابك.
             </p>
           </button>
@@ -529,15 +529,15 @@ export function PromoterScanFlow({
           <button
             type="button"
             onClick={() => setMode('RESCAN_LIST')}
-            className="p-6 rounded-3xl ringo-card hover:border-[#C69214]/60 text-right transition-all duration-150 hover:-translate-y-0.5 cursor-pointer space-y-3"
+            className="p-6 rounded-3xl ringo-card hover:border-[#D97706]/60 text-right transition-all duration-150 hover:-translate-y-0.5 cursor-pointer space-y-3"
           >
-            <div className="w-12 h-12 rounded-2xl bg-[#0F7A52]/15 text-[#0F7A52] dark:text-[#34D399] flex items-center justify-center border border-[#0F7A52]/25">
+            <div className="w-12 h-12 rounded-2xl bg-[#15803D]/15 text-[#15803D] dark:text-[#22C55E] flex items-center justify-center border border-[#15803D]/25">
               <RefreshCcw className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+            <h3 className="text-lg font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
               إعادة المسح
             </h3>
-            <p className="text-xs text-stone-500 dark:text-stone-400 leading-6">
+            <p className="text-xs text-[#525866] dark:text-[#9CA3AF] leading-6">
               تسجيل زيارة جديدة مستقلة لمنفذ تملكه أو منفذ كلفتك الإدارة بإعادة مسحه دون مسح التاريخ السابق.
             </p>
           </button>
@@ -546,26 +546,26 @@ export function PromoterScanFlow({
         {evaluation && (
           <div className="p-5 rounded-2xl ringo-card grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
             <div>
-              <div className="text-[11px] text-stone-500">المسح الأولي اليوم</div>
-              <div className="text-xl font-display font-bold text-[#B91C2E] dark:text-[#FB7185] font-mono-nums mt-0.5">
+              <div className="text-[11px] text-[#525866]">المسح الأولي اليوم</div>
+              <div className="text-xl font-display font-bold text-[#C81E1E] dark:text-[#F87171] font-mono-nums mt-0.5">
                 {evaluation.initialCount}
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-stone-500">إعادة المسح اليوم</div>
-              <div className="text-xl font-display font-bold text-[#C69214] dark:text-[#E5B84B] font-mono-nums mt-0.5">
+              <div className="text-[11px] text-[#525866]">إعادة المسح اليوم</div>
+              <div className="text-xl font-display font-bold text-[#D97706] dark:text-[#F59E0B] font-mono-nums mt-0.5">
                 {evaluation.rescanCount}
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-stone-500">إجمالي الإنجاز</div>
-              <div className="text-xl font-display font-bold text-[#171214] dark:text-[#F6F3EE] font-mono-nums mt-0.5">
+              <div className="text-[11px] text-[#525866]">إجمالي الإنجاز</div>
+              <div className="text-xl font-display font-bold text-[#111318] dark:text-[#F3F4F6] font-mono-nums mt-0.5">
                 {evaluation.totalAchievement} / {evaluation.target}
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-stone-500">المتبقي للهدف</div>
-              <div className="text-xl font-display font-bold text-[#0F7A52] dark:text-[#34D399] font-mono-nums mt-0.5">
+              <div className="text-[11px] text-[#525866]">المتبقي للهدف</div>
+              <div className="text-xl font-display font-bold text-[#15803D] dark:text-[#22C55E] font-mono-nums mt-0.5">
                 {evaluation.remainingToTarget}
               </div>
             </div>
@@ -583,15 +583,15 @@ export function PromoterScanFlow({
           <button
             type="button"
             onClick={() => setMode('MENU')}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B91C2E] dark:text-[#E5B84B] cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C81E1E] dark:text-[#F59E0B] cursor-pointer"
           >
             <ArrowRight className="w-4 h-4" /> رجوع لمسح المنافذ
           </button>
-          <span className="text-xs text-stone-500">منافذك المملوكة والمكلف بها فقط</span>
+          <span className="text-xs text-[#525866]">منافذك المملوكة والمكلف بها فقط</span>
         </div>
 
         <div className="relative">
-          <Search className="w-4 h-4 text-stone-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
@@ -603,15 +603,15 @@ export function PromoterScanFlow({
 
         {loadingOutlets ? (
           <div className="py-12 flex justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
           </div>
         ) : allowedOutlets.length === 0 ? (
           <div className="p-8 rounded-2xl ringo-card text-center space-y-2">
-            <Store className="w-8 h-8 text-stone-400 mx-auto" />
-            <p className="text-sm font-semibold text-stone-700 dark:text-stone-200">
+            <Store className="w-8 h-8 text-[#9CA3AF] mx-auto" />
+            <p className="text-sm font-semibold text-[#374151] dark:text-[#E5E7EB]">
               لا توجد منافذ متاحة لإعادة المسح
             </p>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-[#525866]">
               ابدأ بتسجيل منفذ جديد عبر «المسح الأولي» ليظهر هنا لاحقاً.
             </p>
           </div>
@@ -621,10 +621,10 @@ export function PromoterScanFlow({
               <div key={o.id} className="p-4 rounded-2xl ringo-card space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h4 className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+                    <h4 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
                       {o.currentName}
                     </h4>
-                    <p className="text-xs text-stone-500 mt-0.5">
+                    <p className="text-xs text-[#525866] mt-0.5">
                       {o.currentOwnerName} ·{' '}
                       <span dir="ltr" className="font-mono-nums">
                         {o.currentOwnerPhone}
@@ -636,7 +636,7 @@ export function PromoterScanFlow({
                     label={o.isDelegatedToMe ? 'تكليف إداري' : 'منفذ مملوك لك'}
                   />
                 </div>
-                <div className="text-[11px] text-stone-500 dark:text-stone-400 flex flex-wrap gap-x-3 gap-y-1">
+                <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] flex flex-wrap gap-x-3 gap-y-1">
                   <span>المنطقة: {o.currentAreaText}</span>
                   <span>المالك الأصلي: {o.ownerPromoterName}</span>
                   {o.lastScannedAt && (
@@ -649,7 +649,7 @@ export function PromoterScanFlow({
                   <button
                     type="button"
                     onClick={() => openRescanDetail(o)}
-                    className="flex-1 py-2.5 min-h-[44px] rounded-xl border border-stone-200 dark:border-white/10 text-xs font-semibold cursor-pointer"
+                    className="flex-1 py-2.5 min-h-[44px] rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-xs font-semibold cursor-pointer"
                   >
                     عرض التفاصيل
                   </button>
@@ -678,7 +678,7 @@ export function PromoterScanFlow({
         <button
           type="button"
           onClick={() => setMode('RESCAN_LIST')}
-          className="inline-flex items-center gap-1.5 font-semibold text-[#B91C2E] dark:text-[#E5B84B] cursor-pointer"
+          className="inline-flex items-center gap-1.5 font-semibold text-[#C81E1E] dark:text-[#F59E0B] cursor-pointer"
         >
           <ArrowRight className="w-4 h-4" /> رجوع لقائمة المنافذ
         </button>
@@ -686,15 +686,15 @@ export function PromoterScanFlow({
         <div className="p-5 rounded-2xl ringo-card space-y-4">
           <div className="flex items-start justify-between">
             <div>
-              <h3 className="text-base font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+              <h3 className="text-base font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
                 {selectedOutlet.currentName}
               </h3>
-              <p className="text-stone-500 mt-0.5">
+              <p className="text-[#525866] mt-0.5">
                 المالك الأصلي: <strong>{selectedOutlet.ownerPromoterName}</strong>
                 {selectedOutlet.isDelegatedToMe ? ' · بتكليف إداري نشط' : ''}
               </p>
             </div>
-            <span className="font-mono-nums text-[#C69214] dark:text-[#E5B84B] font-semibold">
+            <span className="font-mono-nums text-[#D97706] dark:text-[#F59E0B] font-semibold">
               {selectedOutlet.outletCode}
             </span>
           </div>
@@ -707,7 +707,7 @@ export function PromoterScanFlow({
             />
           ) : null}
 
-          <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#FAF8F4] dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08]">
+          <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
             <div>المالك: <strong>{selectedOutlet.currentOwnerName}</strong></div>
             <div>الهاتف: <strong dir="ltr">{selectedOutlet.currentOwnerPhone}</strong></div>
             <div>الموزع: <strong>{selectedOutlet.distributorName}</strong></div>
@@ -746,32 +746,32 @@ export function PromoterScanFlow({
           <button
             type="button"
             onClick={() => setMode(isRescan ? 'RESCAN_LIST' : 'MENU')}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B91C2E] dark:text-[#E5B84B] cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C81E1E] dark:text-[#F59E0B] cursor-pointer"
           >
             <ArrowRight className="w-4 h-4" /> رجوع
           </button>
-          <div className="text-xs font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+          <div className="text-xs font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
             {isRescan ? 'إعادة مسح المنفذ' : 'المسح الأولي لمنفذ جديد'}
           </div>
           <span
             className={`text-[11px] font-bold font-mono-nums ${
               sectionCompletion.allDone
-                ? 'text-[#0F7A52] dark:text-[#34D399]'
-                : 'text-[#C69214] dark:text-[#E5B84B]'
+                ? 'text-[#15803D] dark:text-[#22C55E]'
+                : 'text-[#D97706] dark:text-[#F59E0B]'
             }`}
           >
             {sectionCompletion.doneCount}/{sectionCompletion.total}
           </span>
         </div>
 
-        <div className="h-1.5 rounded-full bg-stone-200/80 dark:bg-white/[0.08] overflow-hidden">
+        <div className="h-1.5 rounded-full bg-[#E5E7EB] dark:bg-white/[0.08] overflow-hidden">
           <div
             className="h-full transition-all duration-300"
             style={{
               width: `${progressPct}%`,
               background: sectionCompletion.allDone
-                ? 'linear-gradient(90deg, #0F7A52 0%, #10B981 100%)'
-                : 'linear-gradient(90deg, #B91C2E 0%, #D4A024 100%)',
+                ? 'linear-gradient(90deg, #15803D 0%, #10B981 100%)'
+                : 'linear-gradient(90deg, #C81E1E 0%, #D97706 100%)',
             }}
           />
         </div>
@@ -779,16 +779,16 @@ export function PromoterScanFlow({
 
       {/* Rescan Context Banner */}
       {isRescan && selectedOutlet && (
-        <div className="px-4 py-3 rounded-2xl bg-[#C69214]/10 dark:bg-[#E5B84B]/12 border border-[#C69214]/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="px-4 py-3 rounded-2xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div>
-            <span className="font-bold text-[#171214] dark:text-[#F6F3EE]">
+            <span className="font-bold text-[#111318] dark:text-[#F3F4F6]">
               {selectedOutlet.currentName}
             </span>
-            <span className="text-stone-600 dark:text-stone-300 mr-2">
+            <span className="text-[#525866] dark:text-[#D1D5DB] mr-2">
               · المالك الأصلي: {selectedOutlet.ownerPromoterName}
             </span>
           </div>
-          <span className="font-mono-nums text-[11px] font-semibold text-[#8A6108] dark:text-[#F4D37A]">
+          <span className="font-mono-nums text-[11px] font-semibold text-[#B45309] dark:text-[#F59E0B]">
             {selectedOutlet.outletCode}
             {selectedOutlet.isDelegatedToMe ? ' · تكليف إداري' : ''}
           </span>
@@ -796,7 +796,7 @@ export function PromoterScanFlow({
       )}
 
       {error && (
-        <div className="p-3.5 rounded-2xl bg-[#B91C2E]/10 dark:bg-[#B91C2E]/25 border border-[#B91C2E]/35 flex items-center gap-2 text-xs text-[#8E1222] dark:text-[#FDA4AF] font-medium">
+        <div className="p-3.5 rounded-2xl bg-[#C81E1E]/10 dark:bg-[#C81E1E]/25 border border-[#C81E1E]/35 flex items-center gap-2 text-xs text-[#A51717] dark:text-[#FCA5A5] font-medium">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -806,15 +806,15 @@ export function PromoterScanFlow({
       <div ref={secOutletRef} className="p-4 sm:p-5 rounded-2xl ringo-card space-y-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#B91C2E]/12 text-[#B91C2E] dark:text-[#FB7185] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#C81E1E]/12 text-[#C81E1E] dark:text-[#F87171] flex items-center justify-center">
               <Store className="w-4 h-4" />
             </div>
-            <h3 className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+            <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
               بيانات المنفذ
             </h3>
           </div>
           {sectionCompletion.s1 && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F7A52] dark:text-[#34D399]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803D] dark:text-[#22C55E]">
               <Check className="w-3.5 h-3.5" /> مكتمل
             </span>
           )}
@@ -822,7 +822,7 @@ export function PromoterScanFlow({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="sm:col-span-2">
-            <label className="block font-semibold text-stone-700 dark:text-stone-300 mb-1">
+            <label className="block font-semibold text-[#374151] dark:text-[#D1D5DB] mb-1">
               اسم المنفذ التجاري *
             </label>
             <input
@@ -834,16 +834,16 @@ export function PromoterScanFlow({
               }}
               placeholder="مثال: تموينات الأفق الحديثة"
               className={`ringo-input w-full px-3.5 py-2.5 rounded-xl text-sm ${
-                fieldErrors.outletName ? '!border-[#B91C2E]' : ''
+                fieldErrors.outletName ? '!border-[#C81E1E]' : ''
               }`}
             />
             {fieldErrors.outletName && (
-              <p className="text-[11px] text-[#B91C2E] dark:text-[#FB7185] mt-1">{fieldErrors.outletName}</p>
+              <p className="text-[11px] text-[#C81E1E] dark:text-[#F87171] mt-1">{fieldErrors.outletName}</p>
             )}
           </div>
 
           <div>
-            <label className="block font-semibold text-stone-700 dark:text-stone-300 mb-1">
+            <label className="block font-semibold text-[#374151] dark:text-[#D1D5DB] mb-1">
               اسم المالك *
             </label>
             <input
@@ -855,16 +855,16 @@ export function PromoterScanFlow({
               }}
               placeholder="اسم صاحب المنفذ"
               className={`ringo-input w-full px-3.5 py-2.5 rounded-xl text-sm ${
-                fieldErrors.ownerName ? '!border-[#B91C2E]' : ''
+                fieldErrors.ownerName ? '!border-[#C81E1E]' : ''
               }`}
             />
             {fieldErrors.ownerName && (
-              <p className="text-[11px] text-[#B91C2E] dark:text-[#FB7185] mt-1">{fieldErrors.ownerName}</p>
+              <p className="text-[11px] text-[#C81E1E] dark:text-[#F87171] mt-1">{fieldErrors.ownerName}</p>
             )}
           </div>
 
           <div>
-            <label className="block font-semibold text-stone-700 dark:text-stone-300 mb-1">
+            <label className="block font-semibold text-[#374151] dark:text-[#D1D5DB] mb-1">
               رقم هاتف المالك *
             </label>
             <input
@@ -878,11 +878,11 @@ export function PromoterScanFlow({
               }}
               placeholder="777123456"
               className={`ringo-input w-full px-3.5 py-2.5 rounded-xl text-sm text-left font-mono-nums ${
-                fieldErrors.ownerPhone ? '!border-[#B91C2E]' : ''
+                fieldErrors.ownerPhone ? '!border-[#C81E1E]' : ''
               }`}
             />
             {fieldErrors.ownerPhone && (
-              <p className="text-[11px] text-[#B91C2E] dark:text-[#FB7185] mt-1">{fieldErrors.ownerPhone}</p>
+              <p className="text-[11px] text-[#C81E1E] dark:text-[#F87171] mt-1">{fieldErrors.ownerPhone}</p>
             )}
           </div>
         </div>
@@ -892,15 +892,15 @@ export function PromoterScanFlow({
       <div ref={secAvailRef} className="p-4 sm:p-5 rounded-2xl ringo-card space-y-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#0F7A52]/12 text-[#0F7A52] dark:text-[#34D399] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#15803D]/12 text-[#15803D] dark:text-[#22C55E] flex items-center justify-center">
               <PackageCheck className="w-4 h-4" />
             </div>
-            <h3 className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+            <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
               التوفر والأصناف ومصدر التوريد
             </h3>
           </div>
           {sectionCompletion.s2 && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F7A52] dark:text-[#34D399]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803D] dark:text-[#22C55E]">
               <Check className="w-3.5 h-3.5" /> مكتمل
             </span>
           )}
@@ -919,8 +919,8 @@ export function PromoterScanFlow({
                     selected
                       ? 'ringo-btn-emerald border-transparent'
                       : availabilityStatus === 'UNAVAILABLE'
-                        ? 'bg-[#FAF8F4] dark:bg-white/[0.02] border-stone-200/70 dark:border-white/[0.06] text-stone-400 opacity-55'
-                        : 'bg-[#FAF8F4] dark:bg-white/[0.03] border-stone-200 dark:border-white/10 text-stone-800 dark:text-stone-200 hover:border-[#0F7A52]'
+                        ? 'bg-[#F9FAFB] dark:bg-[#14171F] border-[#E5E7EB] dark:border-[#2A2F3A] text-[#9CA3AF] opacity-55'
+                        : 'bg-[#F9FAFB] dark:bg-[#14171F] border-[#E5E7EB] dark:border-[#2A2F3A] text-[#111318] dark:text-[#E5E7EB] hover:border-[#15803D]'
                   }`}
                 >
                   {ARABIC_LABELS.sizes[sz]}
@@ -934,19 +934,19 @@ export function PromoterScanFlow({
               className={`py-3 min-h-[48px] rounded-xl border text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                 availabilityStatus === 'UNAVAILABLE'
                   ? 'ringo-btn-crimson border-transparent'
-                  : 'bg-[#B91C2E]/6 dark:bg-[#B91C2E]/15 border-[#B91C2E]/25 text-[#B91C2E] dark:text-[#FB7185] hover:bg-[#B91C2E]/12'
+                  : 'bg-[#C81E1E]/6 dark:bg-[#C81E1E]/15 border-[#C81E1E]/25 text-[#C81E1E] dark:text-[#F87171] hover:bg-[#C81E1E]/12'
               }`}
             >
               غير متوفر
             </button>
           </div>
           {fieldErrors.availability && (
-            <p className="text-[11px] text-[#B91C2E] dark:text-[#FB7185]">{fieldErrors.availability}</p>
+            <p className="text-[11px] text-[#C81E1E] dark:text-[#F87171]">{fieldErrors.availability}</p>
           )}
 
           {availabilityStatus === 'AVAILABLE' ? (
-            <div className="pt-2.5 border-t border-stone-100 dark:border-white/[0.06] space-y-2">
-              <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300">
+            <div className="pt-2.5 border-t border-[#F3F4F6] dark:border-[#2A2F3A] space-y-2">
+              <label className="block text-xs font-semibold text-[#374151] dark:text-[#D1D5DB]">
                 مصدر التوفر *
               </label>
               <div className="grid grid-cols-2 gap-2.5">
@@ -966,7 +966,7 @@ export function PromoterScanFlow({
                     className={`py-2.5 px-3 min-h-[44px] rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                       availabilitySource === val
                         ? 'ringo-btn-gold border-transparent'
-                        : 'bg-[#FAF8F4] dark:bg-white/[0.03] border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-200 hover:border-[#C69214]'
+                        : 'bg-[#F9FAFB] dark:bg-[#14171F] border-[#E5E7EB] dark:border-[#2A2F3A] text-[#374151] dark:text-[#E5E7EB] hover:border-[#D97706]'
                     }`}
                   >
                     {label}
@@ -974,13 +974,13 @@ export function PromoterScanFlow({
                 ))}
               </div>
               {fieldErrors.availabilitySource && (
-                <p className="text-[11px] text-[#B91C2E] dark:text-[#FB7185]">
+                <p className="text-[11px] text-[#C81E1E] dark:text-[#F87171]">
                   {fieldErrors.availabilitySource}
                 </p>
               )}
             </div>
           ) : (
-            <p className="text-[11px] text-[#B91C2E] dark:text-[#FB7185] font-medium">
+            <p className="text-[11px] text-[#C81E1E] dark:text-[#F87171] font-medium">
               تم تحديد «غير متوفر» — تم إلغاء الأصناف ومصدر التوفر تلقائياً.
             </p>
           )}
@@ -991,22 +991,22 @@ export function PromoterScanFlow({
       <div ref={secCompRef} className="p-4 sm:p-5 rounded-2xl ringo-card space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#C69214]/15 text-[#9A6F0A] dark:text-[#E5B84B] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#D97706]/15 text-[#B45309] dark:text-[#F59E0B] flex items-center justify-center">
               <Trophy className="w-4 h-4" />
             </div>
-            <h3 className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+            <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
               المنافس والتوزيع والمنطقة
             </h3>
           </div>
           {sectionCompletion.s3 && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F7A52] dark:text-[#34D399]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803D] dark:text-[#22C55E]">
               <Check className="w-3.5 h-3.5" /> مكتمل
             </span>
           )}
         </div>
 
         <div className="space-y-2 text-xs">
-          <label className="block font-semibold text-stone-700 dark:text-stone-300">
+          <label className="block font-semibold text-[#374151] dark:text-[#D1D5DB]">
             المنافس الأكثر كمية في المنفذ *
           </label>
           <input
@@ -1018,20 +1018,20 @@ export function PromoterScanFlow({
             }}
             placeholder="اكتب اسم المنافس الأكثر كمية في المنفذ..."
             className={`ringo-input w-full px-3.5 py-2.5 rounded-xl text-sm ${
-              fieldErrors.competitorName ? '!border-[#B91C2E]' : ''
+              fieldErrors.competitorName ? '!border-[#C81E1E]' : ''
             }`}
           />
           {fieldErrors.competitorName && (
-            <p className="text-[11px] text-[#B91C2E] dark:text-[#FB7185]">{fieldErrors.competitorName}</p>
+            <p className="text-[11px] text-[#C81E1E] dark:text-[#F87171]">{fieldErrors.competitorName}</p>
           )}
         </div>
 
         <div
           ref={secDistRef}
-          className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2.5 border-t border-stone-100 dark:border-white/[0.06] text-xs"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2.5 border-t border-[#F3F4F6] dark:border-[#2A2F3A] text-xs"
         >
           <div>
-            <label className="block font-semibold text-stone-700 dark:text-stone-300 mb-1">
+            <label className="block font-semibold text-[#374151] dark:text-[#D1D5DB] mb-1">
               الموزع *
             </label>
             <select
@@ -1050,12 +1050,12 @@ export function PromoterScanFlow({
               ))}
             </select>
             {fieldErrors.distributorId && (
-              <p className="text-[11px] text-[#B91C2E] dark:text-[#FB7185] mt-1">{fieldErrors.distributorId}</p>
+              <p className="text-[11px] text-[#C81E1E] dark:text-[#F87171] mt-1">{fieldErrors.distributorId}</p>
             )}
           </div>
 
           <div>
-            <label className="block font-semibold text-stone-700 dark:text-stone-300 mb-1">
+            <label className="block font-semibold text-[#374151] dark:text-[#D1D5DB] mb-1">
               المشرف *
             </label>
             <select
@@ -1074,19 +1074,19 @@ export function PromoterScanFlow({
               ))}
             </select>
             {fieldErrors.supervisorId && (
-              <p className="text-[11px] text-[#B91C2E] dark:text-[#FB7185] mt-1">{fieldErrors.supervisorId}</p>
+              <p className="text-[11px] text-[#C81E1E] dark:text-[#F87171] mt-1">{fieldErrors.supervisorId}</p>
             )}
           </div>
 
           <div className="sm:col-span-2 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="inline-flex items-center gap-1 font-semibold text-stone-700 dark:text-stone-300">
-                <MapPin className="w-3.5 h-3.5 text-[#C69214]" />
+              <label className="inline-flex items-center gap-1 font-semibold text-[#374151] dark:text-[#D1D5DB]">
+                <MapPin className="w-3.5 h-3.5 text-[#D97706]" />
                 <span>المنطقة (كتابة يدوية أو تحديد عبر خرائط جوجل) *</span>
               </label>
               {coords && (
                 <span
-                  className="inline-flex items-center gap-1 text-[11px] font-mono-nums text-[#0F7A52] dark:text-[#34D399]"
+                  className="inline-flex items-center gap-1 text-[11px] font-mono-nums text-[#15803D] dark:text-[#22C55E]"
                   dir="ltr"
                 >
                   GPS: {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
@@ -1103,7 +1103,7 @@ export function PromoterScanFlow({
                 }}
                 placeholder="مثال: صنعاء — حدة — شارع الستين"
                 className={`ringo-input flex-1 px-3.5 py-2.5 rounded-xl text-sm ${
-                  fieldErrors.areaText ? '!border-[#B91C2E]' : ''
+                  fieldErrors.areaText ? '!border-[#C81E1E]' : ''
                 }`}
               />
               <button
@@ -1116,7 +1116,7 @@ export function PromoterScanFlow({
               </button>
             </div>
             {fieldErrors.areaText && (
-              <p className="text-[11px] text-[#B91C2E] dark:text-[#FB7185] mt-1">{fieldErrors.areaText}</p>
+              <p className="text-[11px] text-[#C81E1E] dark:text-[#F87171] mt-1">{fieldErrors.areaText}</p>
             )}
           </div>
         </div>
@@ -1126,22 +1126,22 @@ export function PromoterScanFlow({
       <div ref={secPhotoRef} className="p-4 sm:p-5 rounded-2xl ringo-card space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#B91C2E]/12 text-[#B91C2E] dark:text-[#FB7185] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#C81E1E]/12 text-[#C81E1E] dark:text-[#F87171] flex items-center justify-center">
               <Camera className="w-4 h-4" />
             </div>
-            <h3 className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+            <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
               الملاحظات وصورة إثبات الزيارة (الصورة اختيارية)
             </h3>
           </div>
           {sectionCompletion.s4 && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F7A52] dark:text-[#34D399]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803D] dark:text-[#22C55E]">
               <Check className="w-3.5 h-3.5" /> مكتمل
             </span>
           )}
         </div>
 
         <div className="space-y-2 text-xs">
-          <label className="block font-semibold text-stone-700 dark:text-stone-300">
+          <label className="block font-semibold text-[#374151] dark:text-[#D1D5DB]">
             الملاحظات الميدانية *
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -1157,8 +1157,8 @@ export function PromoterScanFlow({
                 }}
                 className={`px-3 py-1.5 rounded-xl border text-[11px] font-semibold transition-colors cursor-pointer ${
                   note === preset
-                    ? 'bg-[#C69214] text-[#140E05] border-[#C69214]'
-                    : 'bg-[#FAF8F4] dark:bg-white/[0.03] border-stone-200 dark:border-white/10 text-stone-600 dark:text-stone-300 hover:border-[#C69214]'
+                    ? 'bg-[#D97706] text-white border-[#D97706]'
+                    : 'bg-[#F9FAFB] dark:bg-[#14171F] border-[#E5E7EB] dark:border-[#2A2F3A] text-[#525866] dark:text-[#D1D5DB] hover:border-[#D97706]'
                 }`}
               >
                 {preset}
@@ -1174,11 +1174,11 @@ export function PromoterScanFlow({
             }}
             placeholder="أضف أي ملاحظة ميدانية حول المنفذ أو التوفر..."
             className={`ringo-input w-full px-3.5 py-2.5 rounded-xl text-sm ${
-              fieldErrors.note ? '!border-[#B91C2E]' : ''
+              fieldErrors.note ? '!border-[#C81E1E]' : ''
             }`}
           />
           {fieldErrors.note && (
-            <p className="text-[11px] text-[#B91C2E] dark:text-[#FB7185]">{fieldErrors.note}</p>
+            <p className="text-[11px] text-[#C81E1E] dark:text-[#F87171]">{fieldErrors.note}</p>
           )}
         </div>
 
@@ -1192,21 +1192,21 @@ export function PromoterScanFlow({
             allowGalleryUpload={Boolean(refData.settings?.allowGalleryUpload)}
           />
           {fieldErrors.photo && (
-            <p className="text-[11px] text-[#B91C2E] dark:text-[#FB7185] mt-1.5">{fieldErrors.photo}</p>
+            <p className="text-[11px] text-[#C81E1E] dark:text-[#F87171] mt-1.5">{fieldErrors.photo}</p>
           )}
         </div>
       </div>
 
       {/* Submit Action Card */}
       <div className="p-4 sm:p-5 rounded-2xl ringo-card flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="text-xs text-stone-600 dark:text-stone-300 text-center sm:text-right">
+        <div className="text-xs text-[#525866] dark:text-[#D1D5DB] text-center sm:text-right">
           {sectionCompletion.allDone ? (
-            <span className="inline-flex items-center gap-1.5 font-bold text-[#0F7A52] dark:text-[#34D399]">
+            <span className="inline-flex items-center gap-1.5 font-bold text-[#15803D] dark:text-[#22C55E]">
               <CheckCircle2 className="w-4 h-4" /> جميع الحقول مكتملة وجاهزة للإرسال
             </span>
           ) : (
             <span>
-              أكملت <strong className="font-mono-nums text-[#C69214] dark:text-[#E5B84B]">{sectionCompletion.doneCount}</strong> من{' '}
+              أكملت <strong className="font-mono-nums text-[#D97706] dark:text-[#F59E0B]">{sectionCompletion.doneCount}</strong> من{' '}
               <strong className="font-mono-nums">{sectionCompletion.total}</strong> أقسام — أتمم الحقول
               المتبقية ثم اضغط حفظ
             </span>

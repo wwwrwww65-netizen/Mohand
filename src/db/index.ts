@@ -6,14 +6,36 @@ declare global {
   var _postgresPool: Pool | undefined;
 }
 
+function getConnectionString(): string | undefined {
+  const url =
+    process.env.DATABASE_URL?.trim() ||
+    process.env.NETLIFY_DATABASE_URL?.trim() ||
+    process.env.POSTGRES_URL?.trim();
+  return url || undefined;
+}
+
+export function isDatabaseConfigured(): boolean {
+  return Boolean(getConnectionString() || process.env.SQL_HOST?.trim());
+}
+
 export const createPool = () => {
   if (!global._postgresPool) {
-    const useSsl = process.env.SQL_SSL === 'true' || process.env.PGSSLMODE === 'require';
-    global._postgresPool = process.env.DATABASE_URL
+    const connectionString = getConnectionString();
+    const explicitNoSsl = process.env.SQL_SSL === 'false';
+    const useSsl =
+      !explicitNoSsl &&
+      (process.env.SQL_SSL === 'true' ||
+        process.env.PGSSLMODE === 'require' ||
+        Boolean(
+          connectionString &&
+            /sslmode=require|neon\.tech|supabase\.co|pooler\.supabase\.com/i.test(connectionString),
+        ));
+
+    global._postgresPool = connectionString
       ? new Pool({
-          connectionString: process.env.DATABASE_URL,
+          connectionString,
           ssl: useSsl ? { rejectUnauthorized: false } : undefined,
-          max: 10,
+          max: process.env.NETLIFY ? 5 : 10,
           connectionTimeoutMillis: 15000,
         })
       : new Pool({
@@ -34,5 +56,5 @@ export const createPool = () => {
   return global._postgresPool;
 };
 
-const pool = createPool();
+export const pool = createPool();
 export const db = drizzle(pool, { schema });

@@ -101,19 +101,19 @@ export function AdminDistributorsPage({
           <div key={d.id} className="p-4 rounded-2xl ringo-card space-y-2.5">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="font-bold text-sm text-[#171214] dark:text-[#F6F3EE]">{d.name}</div>
-                <div className="text-[11px] text-stone-500 mt-0.5">{d.areaName}</div>
+                <div className="font-bold text-sm text-[#111318] dark:text-[#F3F4F6]">{d.name}</div>
+                <div className="text-[11px] text-[#525866] mt-0.5">{d.areaName}</div>
               </div>
               <StatusText tone={d.status === 'ACTIVE' ? 'success' : 'neutral'} label={d.status === 'ACTIVE' ? 'نشط' : 'موقوف'} />
             </div>
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-stone-200/70 dark:border-white/[0.06] text-[11px]">
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px]">
               <div>
-                <span className="text-stone-400 block">الهاتف</span>
-                <span className="font-mono-nums text-stone-600 dark:text-stone-300" dir="ltr">{d.phone || '—'}</span>
+                <span className="text-[#9CA3AF] block">الهاتف</span>
+                <span className="font-mono-nums text-[#525866] dark:text-[#D1D5DB]" dir="ltr">{d.phone || '—'}</span>
               </div>
               <div>
-                <span className="text-stone-400 block">المشرف</span>
-                <span className="font-semibold text-stone-700 dark:text-stone-200">
+                <span className="text-[#9CA3AF] block">المشرف</span>
+                <span className="font-semibold text-[#374151] dark:text-[#E5E7EB]">
                   {refData.supervisors.find((s) => s.id === d.supervisorId)?.name || '—'}
                 </span>
               </div>
@@ -125,7 +125,7 @@ export function AdminDistributorsPage({
       {/* Desktop Table */}
       <div className="hidden md:block overflow-x-auto rounded-2xl ringo-card">
         <table className="w-full text-right">
-          <thead className="bg-[#F5F2EC] dark:bg-white/[0.04] text-stone-600 dark:text-stone-300 border-b border-stone-200/80 dark:border-white/[0.08]">
+          <thead className="bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
             <tr>
               <th className="py-3.5 px-4 font-bold">اسم الموزع</th>
               <th className="py-3.5 px-4 font-bold">الهاتف</th>
@@ -134,10 +134,10 @@ export function AdminDistributorsPage({
               <th className="py-3.5 px-4 font-bold">الحالة</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+          <tbody className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
             {refData.distributors.map((d) => (
-              <tr key={d.id} className="hover:bg-[#C69214]/[0.04] dark:hover:bg-white/[0.025] transition-colors">
-                <td className="py-3 px-4 font-bold text-[#171214] dark:text-[#F6F3EE]">{d.name}</td>
+              <tr key={d.id} className="hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors">
+                <td className="py-3 px-4 font-bold text-[#111318] dark:text-[#F3F4F6]">{d.name}</td>
                 <td className="py-3 px-4 font-mono-nums" dir="ltr">{d.phone || '—'}</td>
                 <td className="py-3 px-4">{d.areaName}</td>
                 <td className="py-3 px-4">
@@ -192,7 +192,7 @@ export function AdminTeamsSupervisorsPage({
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
       {/* Teams */}
       <div className="space-y-3">
-        <h3 className="text-sm font-extrabold text-[#171214] dark:text-[#F6F3EE]">الفرق والمناطق التشغيلية</h3>
+        <h3 className="text-sm font-extrabold text-[#111318] dark:text-[#F3F4F6]">الفرق والمناطق التشغيلية</h3>
         <div className="p-4 rounded-2xl ringo-card grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <input
             type="text"
@@ -216,12 +216,12 @@ export function AdminTeamsSupervisorsPage({
             إضافة فريق
           </button>
         </div>
-        <div className="rounded-2xl ringo-card divide-y divide-stone-100 dark:divide-white/[0.06]">
+        <div className="rounded-2xl ringo-card divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
           {refData.teams.map((t) => (
             <div key={t.id} className="p-4 flex items-center justify-between gap-3">
               <div>
-                <div className="font-bold text-sm text-[#171214] dark:text-[#F6F3EE]">{t.name}</div>
-                <div className="text-stone-500 mt-0.5">{t.areaName}</div>
+                <div className="font-bold text-sm text-[#111318] dark:text-[#F3F4F6]">{t.name}</div>
+                <div className="text-[#525866] mt-0.5">{t.areaName}</div>
               </div>
               <StatusText tone="success" label="نشط" />
             </div>
@@ -231,7 +231,7 @@ export function AdminTeamsSupervisorsPage({
 
       {/* Supervisors */}
       <div className="space-y-3">
-        <h3 className="text-sm font-extrabold text-[#171214] dark:text-[#F6F3EE]">المشرفون الميدانيون</h3>
+        <h3 className="text-sm font-extrabold text-[#111318] dark:text-[#F3F4F6]">المشرفون الميدانيون</h3>
         <div className="p-4 rounded-2xl ringo-card grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <input
             type="text"
@@ -268,16 +268,16 @@ export function AdminTeamsSupervisorsPage({
             إضافة مشرف
           </button>
         </div>
-        <div className="rounded-2xl ringo-card divide-y divide-stone-100 dark:divide-white/[0.06]">
+        <div className="rounded-2xl ringo-card divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
           {refData.supervisors.map((s) => (
             <div key={s.id} className="p-4 flex items-center justify-between gap-3">
               <div>
-                <div className="font-bold text-sm text-[#171214] dark:text-[#F6F3EE]">{s.name}</div>
-                <div className="text-stone-500 font-mono-nums mt-0.5" dir="ltr">
+                <div className="font-bold text-sm text-[#111318] dark:text-[#F3F4F6]">{s.name}</div>
+                <div className="text-[#525866] font-mono-nums mt-0.5" dir="ltr">
                   {s.phone}
                 </div>
               </div>
-              <span className="text-stone-500 font-semibold">
+              <span className="text-[#525866] font-semibold">
                 {refData.teams.find((t) => t.id === s.teamId)?.name || '—'}
               </span>
             </div>
@@ -358,8 +358,8 @@ export function AdminReportsPage({ refData }: { refData: RefData }) {
                 onClick={() => setReportType(id)}
                 className={`flex-1 sm:flex-none px-3.5 py-2 min-h-[38px] rounded-lg font-bold whitespace-nowrap cursor-pointer transition-all ${
                   reportType === id
-                    ? 'bg-white dark:bg-[#22181B] text-[#B91C2E] dark:text-[#E5B84B] shadow-xs'
-                    : 'text-stone-600 dark:text-stone-400'
+                    ? 'bg-white dark:bg-[#1E222B] text-[#C81E1E] dark:text-[#F59E0B] shadow-xs'
+                    : 'text-[#525866] dark:text-[#9CA3AF]'
                 }`}
               >
                 {label}
@@ -382,7 +382,7 @@ export function AdminReportsPage({ refData }: { refData: RefData }) {
                 className={`px-3.5 py-2 min-h-[38px] rounded-xl font-bold cursor-pointer transition-all ${
                   activePreset === key
                     ? 'ringo-btn-gold'
-                    : 'border border-stone-200/90 dark:border-white/[0.11] text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-white/[0.04]'
+                    : 'border border-[#E5E7EB] dark:border-white/[0.11] text-[#525866] dark:text-[#D1D5DB] hover:bg-[#F9FAFB] dark:hover:bg-white/[0.04]'
                 }`}
               >
                 {label}
@@ -393,7 +393,7 @@ export function AdminReportsPage({ refData }: { refData: RefData }) {
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           <div>
-            <label className="block text-[10px] font-bold text-stone-400 mb-1">من تاريخ</label>
+            <label className="block text-[10px] font-bold text-[#9CA3AF] mb-1">من تاريخ</label>
             <input
               type="date"
               value={dateFrom}
@@ -405,7 +405,7 @@ export function AdminReportsPage({ refData }: { refData: RefData }) {
             />
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-stone-400 mb-1">إلى تاريخ</label>
+            <label className="block text-[10px] font-bold text-[#9CA3AF] mb-1">إلى تاريخ</label>
             <input
               type="date"
               value={dateTo}
@@ -417,7 +417,7 @@ export function AdminReportsPage({ refData }: { refData: RefData }) {
             />
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-stone-400 mb-1">المروج</label>
+            <label className="block text-[10px] font-bold text-[#9CA3AF] mb-1">المروج</label>
             <select
               value={promoterId}
               onChange={(e) => setPromoterId(e.target.value)}
@@ -432,7 +432,7 @@ export function AdminReportsPage({ refData }: { refData: RefData }) {
             </select>
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-stone-400 mb-1">الموزع</label>
+            <label className="block text-[10px] font-bold text-[#9CA3AF] mb-1">الموزع</label>
             <select
               value={distributorId}
               onChange={(e) => setDistributorId(e.target.value)}
@@ -447,7 +447,7 @@ export function AdminReportsPage({ refData }: { refData: RefData }) {
             </select>
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-stone-400 mb-1">مصدر التوفر</label>
+            <label className="block text-[10px] font-bold text-[#9CA3AF] mb-1">مصدر التوفر</label>
             <select
               value={availabilitySource}
               onChange={(e) => setAvailabilitySource(e.target.value)}
@@ -459,7 +459,7 @@ export function AdminReportsPage({ refData }: { refData: RefData }) {
             </select>
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-stone-400 mb-1">المنطقة</label>
+            <label className="block text-[10px] font-bold text-[#9CA3AF] mb-1">المنطقة</label>
             <input
               type="text"
               value={areaText}
@@ -473,7 +473,7 @@ export function AdminReportsPage({ refData }: { refData: RefData }) {
 
       {loading ? (
         <div className="py-16 flex justify-center rounded-2xl ringo-card">
-          <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+          <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
         </div>
       ) : report ? (
         <ReportResultView report={report} />
@@ -512,7 +512,7 @@ export function AdminUsersRolesPage() {
   return (
     <div className="space-y-4 text-xs">
       {msg && (
-        <div className="p-3 rounded-xl bg-[#C69214]/10 dark:bg-[#E5B84B]/12 border border-[#C69214]/30 dark:border-[#E5B84B]/30 text-[#8A6106] dark:text-[#F4D37A] flex justify-between">
+        <div className="p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 dark:border-[#F59E0B]/30 text-[#B45309] dark:text-[#F59E0B] flex justify-between">
           <span>{msg}</span>
           <button type="button" onClick={() => setMsg(null)} className="underline cursor-pointer">
             إغلاق
@@ -521,7 +521,7 @@ export function AdminUsersRolesPage() {
       )}
 
       <div className="p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p className="text-stone-500 dark:text-stone-400">
+        <p className="text-[#525866] dark:text-[#9CA3AF]">
           تُطبق جميع صلاحيات الأدوار (RBAC) على خادم API وقاعدة البيانات وليس في الواجهة فقط.
         </p>
         <button
@@ -539,8 +539,8 @@ export function AdminUsersRolesPage() {
           <div key={String(u.id)} className="p-4 rounded-2xl ringo-card space-y-2">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="font-bold text-sm text-[#171214] dark:text-[#F6F3EE]">{String(u.fullName)}</div>
-                <div className="text-[11px] font-mono-nums text-stone-500 mt-0.5" dir="ltr">
+                <div className="font-bold text-sm text-[#111318] dark:text-[#F3F4F6]">{String(u.fullName)}</div>
+                <div className="text-[11px] font-mono-nums text-[#525866] mt-0.5" dir="ltr">
                   {String(u.email || u.phone || '—')}
                 </div>
               </div>
@@ -549,7 +549,7 @@ export function AdminUsersRolesPage() {
                 label={u.accountStatus === 'ACTIVE' ? 'نشط' : 'معطل'}
               />
             </div>
-            <div className="pt-2 border-t border-stone-200/70 dark:border-white/[0.06] text-[11px] font-semibold text-[#9E1224] dark:text-[#F4D37A]">
+            <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px] font-semibold text-[#A51717] dark:text-[#F59E0B]">
               {ARABIC_LABELS.roles[u.role as UserRole] || String(u.role)}
             </div>
           </div>
@@ -559,7 +559,7 @@ export function AdminUsersRolesPage() {
       {/* Desktop Table */}
       <div className="hidden md:block overflow-x-auto rounded-2xl ringo-card">
         <table className="w-full text-right">
-          <thead className="bg-[#F5F2EC] dark:bg-white/[0.04] text-stone-600 dark:text-stone-300 border-b border-stone-200/80 dark:border-white/[0.08]">
+          <thead className="bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
             <tr>
               <th className="py-3.5 px-4 font-bold">الاسم</th>
               <th className="py-3.5 px-4 font-bold">البريد / الهاتف</th>
@@ -567,10 +567,10 @@ export function AdminUsersRolesPage() {
               <th className="py-3.5 px-4 font-bold">الحالة</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+          <tbody className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
             {usersList.map((u) => (
-              <tr key={String(u.id)} className="hover:bg-[#C69214]/[0.04] dark:hover:bg-white/[0.025] transition-colors">
-                <td className="py-3 px-4 font-bold text-[#171214] dark:text-[#F6F3EE]">{String(u.fullName)}</td>
+              <tr key={String(u.id)} className="hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors">
+                <td className="py-3 px-4 font-bold text-[#111318] dark:text-[#F3F4F6]">{String(u.fullName)}</td>
                 <td className="py-3 px-4 font-mono-nums" dir="ltr">
                   {String(u.email || u.phone || '—')}
                 </td>
@@ -589,14 +589,14 @@ export function AdminUsersRolesPage() {
 
       {/* RBAC Matrix */}
       <div className="p-4 rounded-2xl ringo-card">
-        <h4 className="font-extrabold text-[#171214] dark:text-[#F6F3EE] mb-3">مصفوفة صلاحيات الأدوار المعتمدة</h4>
+        <h4 className="font-extrabold text-[#111318] dark:text-[#F3F4F6] mb-3">مصفوفة صلاحيات الأدوار المعتمدة</h4>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {(Object.keys(ROLE_PERMISSIONS) as UserRole[]).map((role) => (
-            <div key={role} className="p-3.5 rounded-xl bg-[#FAF8F4] dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08]">
-              <div className="font-bold text-[#9E1224] dark:text-[#F4D37A] mb-1.5">
+            <div key={role} className="p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
+              <div className="font-bold text-[#A51717] dark:text-[#F59E0B] mb-1.5">
                 {ARABIC_LABELS.roles[role]} ({role})
               </div>
-              <div className="text-[11px] text-stone-600 dark:text-stone-400 leading-5">
+              <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] leading-5">
                 {ROLE_PERMISSIONS[role].join(' · ')}
               </div>
             </div>
@@ -647,7 +647,7 @@ export function AdminUsersRolesPage() {
             <option value="SUPER_ADMIN">مدير النظام الأعلى (Super Admin)</option>
           </select>
           <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setShowAdd(false)} className="px-4 py-2.5 min-h-[42px] rounded-xl border border-stone-200/90 dark:border-white/[0.11] font-semibold cursor-pointer">
+            <button type="button" onClick={() => setShowAdd(false)} className="px-4 py-2.5 min-h-[42px] rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] font-semibold cursor-pointer">
               إلغاء
             </button>
             <button type="button" onClick={createAdmin} className="px-5 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer">
@@ -688,33 +688,33 @@ export function AdminNotificationsPage() {
   return (
     <div className="space-y-4 text-xs">
       <div className="flex flex-wrap justify-between items-center gap-2">
-        <span className="text-stone-500">إشعارات الدوام والمسح والتكليفات</span>
+        <span className="text-[#525866]">إشعارات الدوام والمسح والتكليفات</span>
         <button
           type="button"
           onClick={markAll}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border border-stone-200/90 dark:border-white/[0.11] font-bold hover:bg-stone-50 dark:hover:bg-white/[0.04] cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] font-bold hover:bg-[#F9FAFB] dark:hover:bg-white/[0.04] cursor-pointer"
         >
-          <CheckCheck className="w-4 h-4 text-[#C69214]" /> تحديد الكل كمقروء
+          <CheckCheck className="w-4 h-4 text-[#D97706]" /> تحديد الكل كمقروء
         </button>
       </div>
-      <div className="rounded-2xl ringo-card divide-y divide-stone-100 dark:divide-white/[0.06]">
+      <div className="rounded-2xl ringo-card divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
         {loading ? (
           <div className="py-12 flex justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
           </div>
         ) : list.length === 0 ? (
-          <div className="py-12 text-center text-stone-500">لا توجد إشعارات حالياً</div>
+          <div className="py-12 text-center text-[#525866]">لا توجد إشعارات حالياً</div>
         ) : (
           list.map((n) => (
-            <div key={String(n.id)} className={`p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 ${!n.readAt ? 'bg-[#C69214]/[0.06] dark:bg-[#E5B84B]/[0.07]' : ''}`}>
+            <div key={String(n.id)} className={`p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 ${!n.readAt ? 'bg-[#D97706]/[0.06] dark:bg-[#F59E0B]/[0.07]' : ''}`}>
               <div className="flex items-start gap-3">
-                <Bell className="w-4 h-4 text-[#C69214] mt-0.5 shrink-0" />
+                <Bell className="w-4 h-4 text-[#D97706] mt-0.5 shrink-0" />
                 <div>
-                  <div className="font-bold text-[#171214] dark:text-[#F6F3EE]">{String(n.title)}</div>
-                  <div className="text-stone-600 dark:text-stone-300 mt-0.5 leading-5">{String(n.body)}</div>
+                  <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">{String(n.title)}</div>
+                  <div className="text-[#525866] dark:text-[#D1D5DB] mt-0.5 leading-5">{String(n.body)}</div>
                 </div>
               </div>
-              <span className="font-mono-nums text-[11px] text-stone-400 whitespace-nowrap self-end sm:self-start">
+              <span className="font-mono-nums text-[11px] text-[#9CA3AF] whitespace-nowrap self-end sm:self-start">
                 {new Date(String(n.createdAt)).toLocaleString('ar-YE')}
               </span>
             </div>
@@ -748,7 +748,7 @@ export function AdminAuditLogsPage() {
   return (
     <div className="space-y-4 text-xs">
       <div className="p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p className="text-stone-500">سجل تدقيق دائم غير قابل للحذف لجميع التعديلات الإدارية والحساسة.</p>
+        <p className="text-[#525866]">سجل تدقيق دائم غير قابل للحذف لجميع التعديلات الإدارية والحساسة.</p>
         <select
           value={entityType}
           onChange={(e) => setEntityType(e.target.value)}
@@ -768,10 +768,10 @@ export function AdminAuditLogsPage() {
       <div className="md:hidden space-y-2.5">
         {loading ? (
           <div className="py-12 flex justify-center rounded-2xl ringo-card">
-            <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
           </div>
         ) : logs.length === 0 ? (
-          <div className="py-12 text-center text-stone-500 rounded-2xl ringo-card">
+          <div className="py-12 text-center text-[#525866] rounded-2xl ringo-card">
             لا توجد سجلات تدقيق مطابقة
           </div>
         ) : (
@@ -779,19 +779,19 @@ export function AdminAuditLogsPage() {
             <div key={String(l.id)} className="p-4 rounded-2xl ringo-card space-y-2">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="font-bold text-[#171214] dark:text-[#F6F3EE]">{String(l.actorName)}</div>
-                  <div className="text-[11px] text-stone-400">{String(l.actorRole)}</div>
+                  <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">{String(l.actorName)}</div>
+                  <div className="text-[11px] text-[#9CA3AF]">{String(l.actorRole)}</div>
                 </div>
-                <span className="font-mono-nums font-bold text-[11px] text-[#B91C2E] dark:text-[#E5B84B]">
+                <span className="font-mono-nums font-bold text-[11px] text-[#C81E1E] dark:text-[#F59E0B]">
                   {String(l.action)}
                 </span>
               </div>
-              <div className="text-[11px] text-stone-600 dark:text-stone-300 pt-2 border-t border-stone-200/70 dark:border-white/[0.06] space-y-1">
+              <div className="text-[11px] text-[#525866] dark:text-[#D1D5DB] pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] space-y-1">
                 <div>
                   الكيان: <span className="font-mono-nums font-semibold">{String(l.entityType)} #{String(l.entityId)}</span>
                 </div>
                 <div>التفاصيل: {String(l.reason || '—')}</div>
-                <div className="font-mono-nums text-stone-400">
+                <div className="font-mono-nums text-[#9CA3AF]">
                   {new Date(String(l.createdAt)).toLocaleString('ar-YE')}
                 </div>
               </div>
@@ -804,11 +804,11 @@ export function AdminAuditLogsPage() {
       <div className="hidden md:block overflow-x-auto rounded-2xl ringo-card">
         {loading ? (
           <div className="py-12 flex justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
           </div>
         ) : (
           <table className="w-full text-right">
-            <thead className="bg-[#F5F2EC] dark:bg-white/[0.04] text-stone-600 dark:text-stone-300 border-b border-stone-200/80 dark:border-white/[0.08]">
+            <thead className="bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
               <tr>
                 <th className="py-3.5 px-3 font-bold">المنفذ والدور</th>
                 <th className="py-3.5 px-3 font-bold">الإجراء</th>
@@ -817,23 +817,23 @@ export function AdminAuditLogsPage() {
                 <th className="py-3.5 px-3 font-bold">الوقت</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+            <tbody className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
               {logs.map((l) => (
-                <tr key={String(l.id)} className="hover:bg-[#C69214]/[0.04] dark:hover:bg-white/[0.025] transition-colors">
+                <tr key={String(l.id)} className="hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors">
                   <td className="py-3 px-3">
-                    <div className="font-bold text-[#171214] dark:text-[#F6F3EE]">{String(l.actorName)}</div>
-                    <div className="text-[11px] text-stone-500">{String(l.actorRole)}</div>
+                    <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">{String(l.actorName)}</div>
+                    <div className="text-[11px] text-[#525866]">{String(l.actorRole)}</div>
                   </td>
-                  <td className="py-3 px-3 font-mono-nums font-bold text-[#B91C2E] dark:text-[#E5B84B]">
+                  <td className="py-3 px-3 font-mono-nums font-bold text-[#C81E1E] dark:text-[#F59E0B]">
                     {String(l.action)}
                   </td>
                   <td className="py-3 px-3 font-mono-nums">
                     {String(l.entityType)} #{String(l.entityId)}
                   </td>
-                  <td className="py-3 px-3 text-stone-600 dark:text-stone-300">
+                  <td className="py-3 px-3 text-[#525866] dark:text-[#D1D5DB]">
                     {String(l.reason || '—')}
                   </td>
-                  <td className="py-3 px-3 font-mono-nums text-stone-500 whitespace-nowrap">
+                  <td className="py-3 px-3 font-mono-nums text-[#525866] whitespace-nowrap">
                     {new Date(String(l.createdAt)).toLocaleString('ar-YE')}
                   </td>
                 </tr>
@@ -884,17 +884,17 @@ export function AdminSettingsPage({
       )}
 
       <div className="p-4 sm:p-5 rounded-2xl ringo-card space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-stone-200/80 dark:border-white/[0.08]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
           <div>
-            <h3 className="text-sm font-extrabold text-[#171214] dark:text-[#F6F3EE]">المظهر واللغة</h3>
-            <p className="text-stone-500 mt-0.5">نهاري / ليلي / تلقائي حسب الجهاز</p>
+            <h3 className="text-sm font-extrabold text-[#111318] dark:text-[#F3F4F6]">المظهر واللغة</h3>
+            <p className="text-[#525866] mt-0.5">نهاري / ليلي / تلقائي حسب الجهاز</p>
           </div>
           <ThemeSwitcher />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label className="block font-bold text-stone-600 dark:text-stone-300 mb-1.5">المنطقة الزمنية التشغيلية</label>
+            <label className="block font-bold text-[#525866] dark:text-[#D1D5DB] mb-1.5">المنطقة الزمنية التشغيلية</label>
             <select
               value={form.timezone}
               onChange={(e) => setForm({ ...form, timezone: e.target.value })}
@@ -909,7 +909,7 @@ export function AdminSettingsPage({
             </select>
           </div>
           <div>
-            <label className="block font-bold text-stone-600 dark:text-stone-300 mb-1.5">سياسة الحضور دون اتصال (Offline)</label>
+            <label className="block font-bold text-[#525866] dark:text-[#D1D5DB] mb-1.5">سياسة الحضور دون اتصال (Offline)</label>
             <select
               value={form.offlineAttendancePolicy}
               onChange={(e) =>
@@ -927,7 +927,7 @@ export function AdminSettingsPage({
             </select>
           </div>
           <div>
-            <label className="block font-bold text-stone-600 dark:text-stone-300 mb-1.5">حد نصف اليوم (%)</label>
+            <label className="block font-bold text-[#525866] dark:text-[#D1D5DB] mb-1.5">حد نصف اليوم (%)</label>
             <input
               type="number"
               min={10}
@@ -938,7 +938,7 @@ export function AdminSettingsPage({
             />
           </div>
           <div>
-            <label className="block font-bold text-stone-600 dark:text-stone-300 mb-1.5">حد الدوام الكامل (%)</label>
+            <label className="block font-bold text-[#525866] dark:text-[#D1D5DB] mb-1.5">حد الدوام الكامل (%)</label>
             <input
               type="number"
               min={50}
@@ -951,29 +951,29 @@ export function AdminSettingsPage({
         </div>
 
         <div className="space-y-2.5 pt-2">
-          <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#FAF8F4] dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08] cursor-pointer">
+          <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] cursor-pointer">
             <input
               type="checkbox"
               checked={form.allowGalleryUpload}
               onChange={(e) => setForm({ ...form, allowGalleryUpload: e.target.checked })}
-              className="mt-0.5 w-4 h-4 accent-[#B91C2E]"
+              className="mt-0.5 w-4 h-4 accent-[#C81E1E]"
             />
             <span className="leading-5">
               السماح باختيار صورة إثبات الزيارة من المعرض (<code>allow_gallery_upload</code> — معطل افتراضياً لفرض التصوير المباشر من الكاميرا)
             </span>
           </label>
-          <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#FAF8F4] dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08] cursor-pointer">
+          <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] cursor-pointer">
             <input
               type="checkbox"
               checked={form.allowNoNotesShortcut}
               onChange={(e) => setForm({ ...form, allowNoNotesShortcut: e.target.checked })}
-              className="mt-0.5 w-4 h-4 accent-[#B91C2E]"
+              className="mt-0.5 w-4 h-4 accent-[#C81E1E]"
             />
             <span className="leading-5">إتاحة زر اختيار «لا توجد ملاحظات» في حقل الملاحظات الإلزامي</span>
           </label>
         </div>
 
-        <div className="pt-3 border-t border-stone-200/80 dark:border-white/[0.08] flex justify-end">
+        <div className="pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A] flex justify-end">
           <button
             type="button"
             disabled={saving}

@@ -116,7 +116,7 @@ export function CameraCapture({
   return (
     <div className="space-y-3">
       {cameraOpen && (
-        <div className="rounded-2xl overflow-hidden bg-black border border-stone-300/80 dark:border-white/[0.12] relative">
+        <div className="rounded-2xl overflow-hidden bg-black border border-[#D1D5DB] dark:border-white/[0.12] relative">
           <video ref={videoRef} playsInline muted className="w-full h-64 object-cover" />
           <div className="p-3 bg-neutral-950/90 flex items-center justify-between gap-2">
             <button
@@ -139,7 +139,7 @@ export function CameraCapture({
 
       {!cameraOpen && value && (
         <div className="space-y-2">
-          <div className="rounded-2xl overflow-hidden border border-stone-200/80 dark:border-white/[0.08] bg-neutral-950">
+          <div className="rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-[#2A2F3A] bg-neutral-950">
             <img
               src={value}
               alt="معاينة صورة إثبات الزيارة"
@@ -155,7 +155,7 @@ export function CameraCapture({
               <button
                 type="button"
                 onClick={handleRotatePreview}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-stone-200/90 dark:border-white/[0.11] text-xs font-medium cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] text-xs font-medium cursor-pointer"
               >
                 <RotateCw className="w-3.5 h-3.5" /> تدوير
               </button>
@@ -165,14 +165,14 @@ export function CameraCapture({
                   onChange(null);
                   openLiveCamera();
                 }}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#C69214]/45 dark:border-[#E5B84B]/35 text-[#B91C2E] dark:text-[#E5B84B] text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#D97706]/45 dark:border-[#F59E0B]/35 text-[#C81E1E] dark:text-[#F59E0B] text-xs font-semibold cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> إعادة الالتقاط
               </button>
               <button
                 type="button"
                 onClick={() => onChange(null)}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-stone-200/90 dark:border-white/[0.11] text-stone-600 dark:text-stone-300 text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] text-[#525866] dark:text-[#D1D5DB] text-xs font-semibold cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" /> إزالة
               </button>
@@ -182,13 +182,13 @@ export function CameraCapture({
       )}
 
       {!cameraOpen && !value && (
-        <div className="p-5 rounded-2xl border-2 border-dashed border-[#C69214]/35 dark:border-[#E5B84B]/25 bg-[#FAF8F4] dark:bg-white/[0.03] text-center space-y-3">
-          <Camera className="w-8 h-8 text-[#C69214] mx-auto" />
+        <div className="p-5 rounded-2xl border-2 border-dashed border-[#D97706]/35 dark:border-[#F59E0B]/25 bg-[#F9FAFB] dark:bg-[#14171F] text-center space-y-3">
+          <Camera className="w-8 h-8 text-[#D97706] mx-auto" />
           <div>
-            <p className="text-xs font-bold text-stone-800 dark:text-stone-200">
+            <p className="text-xs font-bold text-[#111318] dark:text-[#E5E7EB]">
               صورة إثبات الزيارة (اختيارية حالياً)
             </p>
-            <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
+            <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
               يمكنك إرسال المسح بدون صورة حالياً أو التقاط صورة إثبات اختيارياً من الكاميرا
             </p>
           </div>
@@ -203,7 +203,7 @@ export function CameraCapture({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-stone-300/80 dark:border-white/[0.12] text-stone-700 dark:text-stone-200 text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-[#D1D5DB] dark:border-white/[0.12] text-[#374151] dark:text-[#E5E7EB] text-xs font-semibold cursor-pointer"
             >
               {allowGalleryUpload ? <ImageIcon className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
               {allowGalleryUpload ? 'اختيار من المعرض / الكاميرا' : 'كاميرا النظام'}

@@ -216,7 +216,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
   return (
     <div className="space-y-4">
       {actionMsg && (
-        <div className="p-3.5 rounded-2xl bg-[#0F7A52]/10 dark:bg-[#0F7A52]/20 border border-[#0F7A52]/30 text-xs text-[#0B5E3F] dark:text-[#6EE7B7] flex items-center justify-between gap-2">
+        <div className="p-3.5 rounded-2xl bg-[#15803D]/10 dark:bg-[#15803D]/20 border border-[#15803D]/30 text-xs text-[#15803D] dark:text-[#4ADE80] flex items-center justify-between gap-2">
           <span>{actionMsg}</span>
           <button type="button" onClick={() => setActionMsg(null)} className="underline cursor-pointer shrink-0">
             إغلاق
@@ -224,7 +224,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
         </div>
       )}
       {errorMsg && (
-        <div className="p-3.5 rounded-2xl bg-[#B91C2E]/10 dark:bg-[#B91C2E]/20 border border-[#B91C2E]/30 text-xs text-[#9E1224] dark:text-[#FDA4AF] flex items-center justify-between gap-2">
+        <div className="p-3.5 rounded-2xl bg-[#C81E1E]/10 dark:bg-[#C81E1E]/20 border border-[#C81E1E]/30 text-xs text-[#A51717] dark:text-[#FCA5A5] flex items-center justify-between gap-2">
           <span>{errorMsg}</span>
           <button type="button" onClick={() => setErrorMsg(null)} className="underline cursor-pointer shrink-0">
             إغلاق
@@ -236,7 +236,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
       <div className="p-3.5 sm:p-4 rounded-2xl ringo-card flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 flex-1">
           <div className="col-span-2 sm:flex-1 sm:max-w-xs relative">
-            <Search className="w-4 h-4 text-stone-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               placeholder="بحث بالاسم أو الهاتف أو المنطقة..."
@@ -291,14 +291,14 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
       {/* Loading State */}
       {loading ? (
         <div className="py-16 flex justify-center rounded-2xl ringo-card">
-          <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+          <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
         </div>
       ) : (
         <>
           {/* Mobile Cards View (< md) */}
           <div className="md:hidden space-y-3">
             {filtered.length === 0 ? (
-              <div className="p-8 rounded-2xl ringo-card text-center text-xs text-stone-500">
+              <div className="p-8 rounded-2xl ringo-card text-center text-xs text-[#525866]">
                 لا يوجد مروجون مطابقون — اضغط على «إضافة مروج» للبدء.
               </div>
             ) : (
@@ -306,10 +306,10 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                 <div key={p.id} className="p-4 rounded-2xl ringo-card space-y-3 text-xs">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="font-display font-bold text-sm text-[#141112] dark:text-[#F5F3EF] truncate">
+                      <div className="font-display font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate">
                         {p.fullName}
                       </div>
-                      <div className="text-[11px] font-mono-nums text-stone-500 mt-0.5" dir="ltr">
+                      <div className="text-[11px] font-mono-nums text-[#525866] mt-0.5" dir="ltr">
                         {p.phone}
                       </div>
                     </div>
@@ -318,10 +318,10 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                       label={p.accountStatus === 'ACTIVE' ? 'نشط' : 'معطل'}
                     />
                   </div>
-                  <div className="text-[11px] text-stone-500 dark:text-stone-400">
+                  <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF]">
                     {p.teamName} · {p.supervisorName} · {p.areaName}
                   </div>
-                  <div className="flex items-center justify-between pt-2.5 border-t border-stone-100 dark:border-white/[0.06]">
+                  <div className="flex items-center justify-between pt-2.5 border-t border-[#F3F4F6] dark:border-[#2A2F3A]">
                     <div className="space-y-0.5">
                       <StatusText
                         tone={
@@ -335,14 +335,14 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                         }
                         label={ARABIC_LABELS.checkInStatus[p.todayStatus] || p.todayStatus}
                       />
-                      <div className="text-[11px] font-mono-nums text-stone-500">
-                        الإنجاز: <strong className="text-[#141112] dark:text-white">{p.todayPercentage}%</strong> ({p.todayAchievementCount}/{p.defaultTarget})
+                      <div className="text-[11px] font-mono-nums text-[#525866]">
+                        الإنجاز: <strong className="text-[#111318] dark:text-white">{p.todayPercentage}%</strong> ({p.todayAchievementCount}/{p.defaultTarget})
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => loadProfile(p.id)}
-                      className="px-4 py-2 min-h-[40px] rounded-xl bg-[#B91C2E]/10 dark:bg-[#E5B84B]/15 text-[#B91C2E] dark:text-[#F4D37A] font-bold cursor-pointer"
+                      className="px-4 py-2 min-h-[40px] rounded-xl bg-[#C81E1E]/10 dark:bg-[#F59E0B]/15 text-[#C81E1E] dark:text-[#F59E0B] font-bold cursor-pointer"
                     >
                       فتح الملف
                     </button>
@@ -355,7 +355,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
           {/* Desktop Table View (md+) */}
           <div className="hidden md:block overflow-x-auto rounded-2xl ringo-card">
             <table className="w-full text-right text-xs">
-              <thead className="bg-[#F4F1EB] dark:bg-white/[0.04] text-stone-600 dark:text-stone-300 border-b border-stone-200/80 dark:border-white/[0.08]">
+              <thead className="bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
                 <tr>
                   <th className="py-3.5 px-4 font-bold">المروج</th>
                   <th className="py-3.5 px-4 font-bold">الفريق والمشرف</th>
@@ -366,25 +366,25 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                   <th className="py-3.5 px-4 font-bold">إجراءات</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+              <tbody className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-stone-500 dark:text-stone-400">
+                    <td colSpan={7} className="py-12 text-center text-[#525866] dark:text-[#9CA3AF]">
                       لا يوجد مروجون مطابقون — اضغط على «إضافة مروج» لإنشاء أول حساب مروج ميداني.
                     </td>
                   </tr>
                 ) : (
                   filtered.map((p) => (
-                    <tr key={p.id} className="hover:bg-[#C69214]/[0.045] dark:hover:bg-white/[0.025] transition-colors">
+                    <tr key={p.id} className="hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors">
                       <td className="py-3 px-4">
-                        <div className="font-bold text-[#141112] dark:text-[#F5F3EF]">{p.fullName}</div>
-                        <div className="text-[11px] font-mono-nums text-stone-500 dark:text-stone-400" dir="ltr">
+                        <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">{p.fullName}</div>
+                        <div className="text-[11px] font-mono-nums text-[#525866] dark:text-[#9CA3AF]" dir="ltr">
                           {p.phone}
                         </div>
                       </td>
                       <td className="py-3 px-4">
-                        <div className="text-stone-800 dark:text-stone-200">{p.teamName}</div>
-                        <div className="text-[11px] text-stone-500 dark:text-stone-400">
+                        <div className="text-[#111318] dark:text-[#E5E7EB]">{p.teamName}</div>
+                        <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF]">
                           {p.supervisorName} · {p.areaName}
                         </div>
                       </td>
@@ -409,21 +409,21 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                         />
                       </td>
                       <td className="py-3 px-4 font-mono-nums">
-                        <span className="font-bold text-[#141112] dark:text-[#F5F3EF]">
+                        <span className="font-bold text-[#111318] dark:text-[#F3F4F6]">
                           {p.todayPercentage}%
                         </span>
-                        <span className="text-stone-400 mr-1.5">
+                        <span className="text-[#9CA3AF] mr-1.5">
                           ({p.todayAchievementCount}/{p.defaultTarget})
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-mono-nums text-stone-500 dark:text-stone-400 whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono-nums text-[#525866] dark:text-[#9CA3AF] whitespace-nowrap">
                         {p.lastLoginAt ? new Date(p.lastLoginAt).toLocaleDateString('ar-YE') : 'لم يسجل بعد'}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => loadProfile(p.id)}
-                          className="text-[#B91C2E] dark:text-[#E5B84B] font-bold hover:underline cursor-pointer"
+                          className="text-[#C81E1E] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer"
                         >
                           فتح الملف
                         </button>
@@ -442,7 +442,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
         <div className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-medium text-stone-700 dark:text-stone-300 mb-1">
+              <label className="block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1">
                 الاسم الكامل *
               </label>
               <input
@@ -450,11 +450,11 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                 value={form.fullName}
                 onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                 placeholder="مثال: أحمد محمد الشمري"
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#171214] dark:text-[#F6F3EE]"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
               />
             </div>
             <div>
-              <label className="block font-medium text-stone-700 dark:text-stone-300 mb-1">
+              <label className="block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1">
                 رقم الهاتف الفريد *
               </label>
               <input
@@ -463,11 +463,11 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 placeholder="777123456"
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#171214] dark:text-[#F6F3EE] text-left"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6] text-left"
               />
             </div>
             <div>
-              <label className="block font-medium text-stone-700 dark:text-stone-300 mb-1">
+              <label className="block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1">
                 كلمة مرور الحساب الأولية *
               </label>
               <input
@@ -475,11 +475,11 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
                 placeholder="6 أحرف فأكثر"
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#171214] dark:text-[#F6F3EE]"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
               />
             </div>
             <div>
-              <label className="block font-medium text-stone-700 dark:text-stone-300 mb-1">
+              <label className="block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1">
                 كلمة مرور الحضور المستقلة *
               </label>
               <input
@@ -487,17 +487,17 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                 value={form.attendancePassword}
                 onChange={(e) => setForm({ ...form, attendancePassword: e.target.value })}
                 placeholder="منفصلة عن كلمة مرور الحساب (4+ أحرف)"
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#171214] dark:text-[#F6F3EE]"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
               />
             </div>
             <div>
-              <label className="block font-medium text-stone-700 dark:text-stone-300 mb-1">
+              <label className="block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1">
                 الفريق
               </label>
               <select
                 value={form.teamId}
                 onChange={(e) => setForm({ ...form, teamId: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#171214] dark:text-[#F6F3EE]"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
               >
                 <option value="">اختر الفريق</option>
                 {refData.teams.map((t) => (
@@ -508,13 +508,13 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
               </select>
             </div>
             <div>
-              <label className="block font-medium text-stone-700 dark:text-stone-300 mb-1">
+              <label className="block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1">
                 المشرف المباشر
               </label>
               <select
                 value={form.supervisorId}
                 onChange={(e) => setForm({ ...form, supervisorId: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#171214] dark:text-[#F6F3EE]"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
               >
                 <option value="">اختر المشرف</option>
                 {refData.supervisors.map((s) => (
@@ -525,13 +525,13 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
               </select>
             </div>
             <div>
-              <label className="block font-medium text-stone-700 dark:text-stone-300 mb-1">
+              <label className="block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1">
                 جدول الدوام
               </label>
               <select
                 value={form.scheduleId}
                 onChange={(e) => setForm({ ...form, scheduleId: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#171214] dark:text-[#F6F3EE]"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
               >
                 {refData.schedules.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -541,7 +541,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
               </select>
             </div>
             <div>
-              <label className="block font-medium text-stone-700 dark:text-stone-300 mb-1">
+              <label className="block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1">
                 الهدف اليومي الافتراضي *
               </label>
               <input
@@ -550,38 +550,38 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                 max={200}
                 value={form.defaultTarget}
                 onChange={(e) => setForm({ ...form, defaultTarget: Number(e.target.value) })}
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#171214] dark:text-[#F6F3EE]"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block font-medium text-stone-700 dark:text-stone-300 mb-1">
+              <label className="block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1">
                 المنطقة / نطاق العمل *
               </label>
               <input
                 type="text"
                 value={form.areaName}
                 onChange={(e) => setForm({ ...form, areaName: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#171214] dark:text-[#F6F3EE]"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block font-medium text-stone-700 dark:text-stone-300 mb-1">
+              <label className="block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1">
                 ملاحظات إدارية
               </label>
               <textarea
                 rows={2}
                 value={form.adminNotes}
                 onChange={(e) => setForm({ ...form, adminNotes: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#171214] dark:text-[#F6F3EE]"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-stone-200/80 dark:border-white/[0.08]">
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A]">
             <button
               type="button"
               onClick={() => setShowCreate(false)}
-              className="px-4 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] text-stone-600 dark:text-stone-300 cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] text-[#525866] dark:text-[#D1D5DB] cursor-pointer"
             >
               إلغاء
             </button>
@@ -589,7 +589,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
               type="button"
               disabled={submitting}
               onClick={() => handleCreate(true)}
-              className="px-4 py-2 rounded-lg border border-[#C69214] text-[#B91C2E] dark:text-[#E5B84B] font-semibold cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-lg border border-[#D97706] text-[#C81E1E] dark:text-[#F59E0B] font-semibold cursor-pointer disabled:opacity-50"
             >
               حفظ وإضافة مروج آخر
             </button>
@@ -614,17 +614,17 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
       >
         {!profile || !pDetail ? (
           <div className="py-12 flex justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
           </div>
         ) : (
           <div className="space-y-4 text-xs">
             {/* Profile Action Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200/80 dark:border-white/[0.08]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
               <div>
-                <div className="text-sm font-bold text-[#171214] dark:text-[#F6F3EE]">
+                <div className="text-sm font-bold text-[#111318] dark:text-[#F3F4F6]">
                   {pDetail.fullName}
                 </div>
-                <div className="text-stone-500 dark:text-stone-400">
+                <div className="text-[#525866] dark:text-[#9CA3AF]">
                   <span dir="ltr" className="font-mono-nums">{pDetail.phone}</span> · {pDetail.teamName} · {pDetail.supervisorName}
                 </div>
               </div>
@@ -651,14 +651,14 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                 <button
                   type="button"
                   onClick={() => setResetModal('account')}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-200/90 dark:border-white/[0.11] text-stone-700 dark:text-stone-200 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] text-[#374151] dark:text-[#E5E7EB] cursor-pointer"
                 >
                   <KeyRound className="w-3.5 h-3.5" /> إعادة كلمة المرور
                 </button>
                 <button
                   type="button"
                   onClick={() => setResetModal('attendance')}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-200/90 dark:border-white/[0.11] text-stone-700 dark:text-stone-200 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] text-[#374151] dark:text-[#E5E7EB] cursor-pointer"
                 >
                   <ShieldAlert className="w-3.5 h-3.5" /> كلمة مرور الحضور
                 </button>
@@ -673,7 +673,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
             </div>
 
             {/* 9 Tabs */}
-            <div className="flex flex-wrap gap-1 border-b border-stone-200/80 dark:border-white/[0.08] pb-2">
+            <div className="flex flex-wrap gap-1 border-b border-[#E5E7EB] dark:border-[#2A2F3A] pb-2">
               {[
                 ['overview', 'نظرة عامة'],
                 ['account', 'بيانات الحساب'],
@@ -692,7 +692,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                   className={`px-3 py-1.5 rounded-lg font-medium cursor-pointer transition-colors ${
                     profileTab === id
                       ? 'ringo-btn-crimson'
-                      : 'text-stone-600 dark:text-stone-400 hover:bg-slate-100 dark:hover:bg-neutral-800'
+                      : 'text-[#525866] dark:text-[#9CA3AF] hover:bg-slate-100 dark:hover:bg-neutral-800'
                   }`}
                 >
                   {label}
@@ -702,47 +702,47 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
 
             {profileTab === 'overview' && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="p-3 rounded-xl bg-[#FAF8F4] dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08]">
-                  <div className="text-stone-500">المنافذ المملوكة</div>
+                <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
+                  <div className="text-[#525866]">المنافذ المملوكة</div>
                   <div className="text-xl font-bold mt-1 tabular-nums">
                     {(profile.ownedOutlets as unknown[]).length}
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-[#FAF8F4] dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08]">
-                  <div className="text-stone-500">عمليات المسح الأولي</div>
-                  <div className="text-xl font-bold mt-1 tabular-nums text-[#B91C2E]">
+                <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
+                  <div className="text-[#525866]">عمليات المسح الأولي</div>
+                  <div className="text-xl font-bold mt-1 tabular-nums text-[#C81E1E]">
                     {(profile.initialScans as unknown[]).length}
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-[#FAF8F4] dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08]">
-                  <div className="text-stone-500">عمليات إعادة المسح</div>
+                <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
+                  <div className="text-[#525866]">عمليات إعادة المسح</div>
                   <div className="text-xl font-bold mt-1 tabular-nums">
                     {(profile.rescanVisits as unknown[]).length}
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-[#FAF8F4] dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08]">
-                  <div className="text-stone-500">الهدف اليومي الافتراضي</div>
+                <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
+                  <div className="text-[#525866]">الهدف اليومي الافتراضي</div>
                   <div className="text-xl font-bold mt-1 tabular-nums">{pDetail.defaultTarget}</div>
                 </div>
               </div>
             )}
 
             {profileTab === 'account' && (
-              <div className="grid grid-cols-2 gap-3 p-4 rounded-xl bg-[#FAF8F4] dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08]">
-                <div><span className="text-stone-500">الاسم:</span> {pDetail.fullName}</div>
-                <div><span className="text-stone-500">الهاتف:</span> <span dir="ltr">{pDetail.phone}</span></div>
-                <div><span className="text-stone-500">الفريق:</span> {pDetail.teamName}</div>
-                <div><span className="text-stone-500">المشرف:</span> {pDetail.supervisorName}</div>
-                <div><span className="text-stone-500">جدول الدوام:</span> {pDetail.scheduleName}</div>
-                <div><span className="text-stone-500">المنطقة:</span> {pDetail.areaName}</div>
-                <div className="col-span-2"><span className="text-stone-500">ملاحظات إدارية:</span> {pDetail.adminNotes || '—'}</div>
+              <div className="grid grid-cols-2 gap-3 p-4 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
+                <div><span className="text-[#525866]">الاسم:</span> {pDetail.fullName}</div>
+                <div><span className="text-[#525866]">الهاتف:</span> <span dir="ltr">{pDetail.phone}</span></div>
+                <div><span className="text-[#525866]">الفريق:</span> {pDetail.teamName}</div>
+                <div><span className="text-[#525866]">المشرف:</span> {pDetail.supervisorName}</div>
+                <div><span className="text-[#525866]">جدول الدوام:</span> {pDetail.scheduleName}</div>
+                <div><span className="text-[#525866]">المنطقة:</span> {pDetail.areaName}</div>
+                <div className="col-span-2"><span className="text-[#525866]">ملاحظات إدارية:</span> {pDetail.adminNotes || '—'}</div>
               </div>
             )}
 
             {profileTab === 'attendance' && (
-              <div className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+              <div className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
                 {(profile.attendance as Array<Record<string, unknown>>).length === 0 ? (
-                  <p className="py-6 text-center text-stone-500">لا توجد سجلات حضور بعد</p>
+                  <p className="py-6 text-center text-[#525866]">لا توجد سجلات حضور بعد</p>
                 ) : (
                   (profile.attendance as Array<Record<string, unknown>>).map((a) => (
                     <div key={String(a.id)} className="py-2.5 flex items-center justify-between">
@@ -757,18 +757,18 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
             )}
 
             {profileTab === 'outlets' && (
-              <div className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+              <div className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
                 {(profile.ownedOutlets as Array<Record<string, unknown>>).length === 0 ? (
-                  <p className="py-6 text-center text-stone-500">لا توجد منافذ مسجلة باسم هذا المروج</p>
+                  <p className="py-6 text-center text-[#525866]">لا توجد منافذ مسجلة باسم هذا المروج</p>
                 ) : (
                   (profile.ownedOutlets as Array<Record<string, unknown>>).map((o) => (
                     <div key={String(o.id)} className="py-2.5 flex items-center justify-between">
                       <div>
                         <span className="font-semibold">{String(o.currentName)}</span>
-                        <span className="text-stone-400 mx-1.5">·</span>
-                        <span className="text-stone-500">{String(o.currentAreaText)}</span>
+                        <span className="text-[#9CA3AF] mx-1.5">·</span>
+                        <span className="text-[#525866]">{String(o.currentAreaText)}</span>
                       </div>
-                      <span className="font-mono-nums text-stone-500">{String(o.outletCode)}</span>
+                      <span className="font-mono-nums text-[#525866]">{String(o.outletCode)}</span>
                     </div>
                   ))
                 )}
@@ -776,18 +776,18 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
             )}
 
             {(profileTab === 'initial' || profileTab === 'rescan') && (
-              <div className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+              <div className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
                 {((profileTab === 'initial' ? profile.initialScans : profile.rescanVisits) as Array<Record<string, unknown>>).length === 0 ? (
-                  <p className="py-6 text-center text-stone-500">لا توجد عمليات مسجلة</p>
+                  <p className="py-6 text-center text-[#525866]">لا توجد عمليات مسجلة</p>
                 ) : (
                   ((profileTab === 'initial' ? profile.initialScans : profile.rescanVisits) as Array<Record<string, unknown>>).map((v) => (
                     <div key={String(v.id)} className="py-2.5 flex items-center justify-between">
                       <div>
                         <span className="font-mono-nums font-semibold">{String(v.visitCode)}</span>
-                        <span className="text-stone-400 mx-1.5">·</span>
+                        <span className="text-[#9CA3AF] mx-1.5">·</span>
                         <span>{String(v.areaText)}</span>
                       </div>
-                      <span className="font-mono-nums text-stone-500">{String(v.workDate)}</span>
+                      <span className="font-mono-nums text-[#525866]">{String(v.workDate)}</span>
                     </div>
                   ))
                 )}
@@ -795,15 +795,15 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
             )}
 
             {profileTab === 'delegations' && (
-              <div className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+              <div className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
                 {(profile.delegations as Array<Record<string, unknown>>).length === 0 ? (
-                  <p className="py-6 text-center text-stone-500">لا توجد تكليفات مسندة لهذا المروج</p>
+                  <p className="py-6 text-center text-[#525866]">لا توجد تكليفات مسندة لهذا المروج</p>
                 ) : (
                   (profile.delegations as Array<Record<string, unknown>>).map((d) => (
                     <div key={String(d.id)} className="py-2.5 flex items-center justify-between">
                       <div>
                         <span className="font-mono-nums font-semibold">{String(d.delegationCode)}</span>
-                        <span className="text-stone-400 mx-1.5">·</span>
+                        <span className="text-[#9CA3AF] mx-1.5">·</span>
                         <span>{String(d.reason)}</span>
                       </div>
                       <span>{ARABIC_LABELS.delegationStatus[String(d.status)] || String(d.status)}</span>
@@ -814,14 +814,14 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
             )}
 
             {profileTab === 'sessions' && (
-              <div className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+              <div className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
                 {(profile.activeSessions as Array<Record<string, unknown>>).length === 0 ? (
-                  <p className="py-6 text-center text-stone-500">لا توجد جلسات نشطة حالياً</p>
+                  <p className="py-6 text-center text-[#525866]">لا توجد جلسات نشطة حالياً</p>
                 ) : (
                   (profile.activeSessions as Array<Record<string, unknown>>).map((s) => (
                     <div key={String(s.id)} className="py-2.5 flex items-center justify-between">
                       <span>{String(s.deviceName)} ({String(s.platform)})</span>
-                      <span className="font-mono-nums text-stone-500">
+                      <span className="font-mono-nums text-[#525866]">
                         {new Date(String(s.lastSeenAt)).toLocaleString('ar-YE')}
                       </span>
                     </div>
@@ -831,18 +831,18 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
             )}
 
             {profileTab === 'audits' && (
-              <div className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+              <div className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
                 {(profile.audits as Array<Record<string, unknown>>).length === 0 ? (
-                  <p className="py-6 text-center text-stone-500">لا توجد تعديلات مسجلة</p>
+                  <p className="py-6 text-center text-[#525866]">لا توجد تعديلات مسجلة</p>
                 ) : (
                   (profile.audits as Array<Record<string, unknown>>).map((a) => (
                     <div key={String(a.id)} className="py-2.5 flex items-center justify-between">
                       <div>
                         <span className="font-semibold">{String(a.action)}</span>
-                        <span className="text-stone-400 mx-1.5">·</span>
+                        <span className="text-[#9CA3AF] mx-1.5">·</span>
                         <span>{String(a.actorName)}</span>
                       </div>
-                      <span className="font-mono-nums text-stone-500">
+                      <span className="font-mono-nums text-[#525866]">
                         {new Date(String(a.createdAt)).toLocaleString('ar-YE')}
                       </span>
                     </div>

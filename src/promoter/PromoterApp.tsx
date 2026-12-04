@@ -46,7 +46,7 @@ function AchievementRing({ percentage }: { percentage: number }) {
   const circ = 2 * Math.PI * r;
   const offset = circ - (clamped / 100) * circ;
   const strokeColor =
-    percentage >= 100 ? '#10B981' : percentage >= 50 ? '#E5B84B' : '#FB7185';
+    percentage >= 100 ? '#22C55E' : percentage >= 50 ? '#F59E0B' : '#F87171';
 
   return (
     <div className="relative w-26 h-26 shrink-0 flex items-center justify-center">
@@ -73,10 +73,10 @@ function AchievementRing({ percentage }: { percentage: number }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-xl font-display font-bold text-white font-mono-nums">
+        <span className="text-xl font-display font-extrabold text-white font-mono-nums">
           {percentage}%
         </span>
-        <span className="text-[10px] text-stone-300">الإنجاز</span>
+        <span className="text-[10px] text-[#9CA3AF]">الإنجاز</span>
       </div>
     </div>
   );
@@ -299,16 +299,16 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
   }).format(new Date());
 
   return (
-    <div className="min-h-screen ringo-canvas flex flex-col text-[#171214] dark:text-[#F6F3EE] pb-24">
+    <div className="min-h-screen ringo-canvas flex flex-col text-[#111318] dark:text-[#F3F4F6] pb-24">
       {/* Compact Frosted Glass Top Header */}
       <header className="sticky top-0 z-30 h-15 px-4 sm:px-6 ringo-glass border-b flex items-center justify-between gap-3 no-print">
         <div className="flex items-center gap-3 min-w-0">
           <RingoLogo size="sm" />
-          <div className="hidden sm:block border-r border-stone-200/80 dark:border-white/[0.08] pr-3 min-w-0">
-            <div className="text-xs font-bold text-[#171214] dark:text-[#F6F3EE] truncate">
+          <div className="hidden sm:block border-r border-[#E5E7EB] dark:border-[#2A2F3A] pr-3 min-w-0">
+            <div className="text-xs font-bold text-[#111318] dark:text-[#F3F4F6] truncate">
               {user?.fullName}
             </div>
-            <div className="text-[11px] text-stone-500 dark:text-stone-400 truncate">
+            <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] truncate">
               {todayFormatted}
             </div>
           </div>
@@ -321,10 +321,10 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
             title={isOffline ? 'غير متصل بالإنترنت' : 'متصل ومتزامن'}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold cursor-pointer transition-colors ${
               isOffline
-                ? 'bg-[#C69214]/15 text-[#9A6F0A] dark:text-[#F4D37A]'
+                ? 'bg-[#FFFBEB] dark:bg-[#D97706]/15 text-[#B45309] dark:text-[#F59E0B]'
                 : pendingSyncCount > 0
-                  ? 'bg-[#B91C2E]/12 text-[#B91C2E] dark:text-[#FB7185]'
-                  : 'text-[#0F7A52] dark:text-[#34D399]'
+                  ? 'bg-[#FEF2F2] dark:bg-[#C81E1E]/15 text-[#C81E1E] dark:text-[#F87171]'
+                  : 'text-[#15803D] dark:text-[#22C55E]'
             }`}
           >
             {isOffline ? <WifiOff className="w-3.5 h-3.5" /> : <Wifi className="w-3.5 h-3.5" />}
@@ -343,11 +343,11 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
             type="button"
             onClick={() => setShowNotif(true)}
             aria-label="الإشعارات"
-            className="relative w-10 h-10 rounded-xl flex items-center justify-center text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/[0.06] cursor-pointer"
+            className="relative w-10 h-10 rounded-xl flex items-center justify-center text-[#525866] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] cursor-pointer"
           >
             <Bell className="w-4 h-4" />
             {unreadNotifs > 0 && (
-              <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#B91C2E] text-white text-[10px] font-mono-nums font-bold flex items-center justify-center">
+              <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#C81E1E] text-white text-[10px] font-mono-nums font-bold flex items-center justify-center">
                 {unreadNotifs}
               </span>
             )}
@@ -357,8 +357,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
             type="button"
             onClick={() => setShowProfile(true)}
             aria-label="الملف الشخصي والإعدادات"
-            className="w-10 h-10 rounded-xl text-[#F4D37A] flex items-center justify-center font-bold text-xs cursor-pointer border border-[#E5B84B]/35 shadow-xs"
-            style={{ background: 'linear-gradient(145deg, #B91C2E 0%, #6D0C19 100%)' }}
+            className="w-10 h-10 rounded-xl bg-[#C81E1E] hover:bg-[#A51717] text-white flex items-center justify-center font-bold text-xs cursor-pointer shadow-xs transition-colors"
           >
             <User className="w-4 h-4" />
           </button>
@@ -368,8 +367,8 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
       {/* Main Responsive Content */}
       <main className="flex-1 w-full max-w-5xl mx-auto p-4 md:p-6 space-y-5">
         {attSuccess && (
-          <div className="p-3.5 rounded-2xl bg-[#0F7A52]/10 dark:bg-[#0F7A52]/20 border border-[#0F7A52]/30 text-xs text-[#0B5E3F] dark:text-[#6EE7B7] flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2 font-medium">
+          <div className="p-3.5 rounded-2xl bg-[#ECFDF5] dark:bg-[#15803D]/15 border border-[#BBF7D0] dark:border-[#15803D]/30 text-xs text-[#15803D] dark:text-[#4ADE80] flex items-center justify-between gap-2">
+            <span className="flex items-center gap-2 font-semibold">
               <CheckCircle2 className="w-4 h-4 shrink-0" /> {attSuccess}
             </span>
             <button type="button" onClick={() => setAttSuccess(null)} className="underline cursor-pointer">
@@ -389,7 +388,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
             <div className="space-y-5">
               {/* Literal Late Absence Banner */}
               {evaluation?.lateAbsenceLiteralMessage && (
-                <div className="p-4 rounded-2xl bg-[#B91C2E]/10 dark:bg-[#B91C2E]/25 border border-[#B91C2E]/35 text-[#8E1222] dark:text-[#FDA4AF] flex items-start gap-3">
+                <div className="p-4 rounded-2xl bg-[#FEF2F2] dark:bg-[#C81E1E]/15 border border-[#FECACA] dark:border-[#C81E1E]/35 text-[#C81E1E] dark:text-[#FCA5A5] flex items-start gap-3">
                   <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
                   <div className="text-xs leading-6 font-bold">
                     {evaluation.lateAbsenceLiteralMessage}
@@ -397,23 +396,23 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                 </div>
               )}
 
-              {/* Sovereign Obsidian-Crimson-Gold Field Hero Card */}
+              {/* Sleek Studio Carbon Field Hero Card */}
               <div className="ringo-hero-sovereign rounded-3xl p-5 sm:p-7 text-white space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                   <div className="space-y-2 flex-1">
-                    <div className="text-xs font-semibold text-[#F4D37A]">
+                    <div className="text-xs font-semibold text-[#F59E0B]">
                       مرحباً، {user?.fullName} · {todayFormatted}
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-display font-bold text-white">
+                    <h2 className="text-xl sm:text-2xl font-display font-extrabold text-white">
                       {statusHeadline}
                     </h2>
-                    <p className="text-xs text-stone-300">
+                    <p className="text-xs text-[#D1D5DB]">
                       هدف اليوم الإجمالي:{' '}
                       <strong className="text-white font-mono-nums">
                         {evaluation ? `${evaluation.totalAchievement} / ${evaluation.target}` : '—'}
                       </strong>{' '}
                       · النتيجة المتوقعة:{' '}
-                      <strong className="text-[#34D399]">
+                      <strong className="text-[#22C55E]">
                         {evaluation ? ARABIC_LABELS.attendanceResult[evaluation.expectedResult] : '—'}
                       </strong>
                     </p>
@@ -421,16 +420,16 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                     {evaluation && (
                       <div className="grid grid-cols-3 gap-2 pt-2 text-xs font-mono-nums max-w-md">
                         <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08]">
-                          <div className="text-[10px] text-stone-400 font-sans">بداية الدوام</div>
+                          <div className="text-[10px] text-[#9CA3AF] font-sans">بداية الدوام</div>
                           <div className="font-bold text-white mt-0.5">{evaluation.shiftStartTime}</div>
                         </div>
                         <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08]">
-                          <div className="text-[10px] text-stone-400 font-sans">آخر مهلة</div>
-                          <div className="font-bold text-[#F4D37A] mt-0.5">{evaluation.lastAllowedTime}</div>
+                          <div className="text-[10px] text-[#9CA3AF] font-sans">آخر مهلة</div>
+                          <div className="font-bold text-[#F59E0B] mt-0.5">{evaluation.lastAllowedTime}</div>
                         </div>
                         <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08]">
-                          <div className="text-[10px] text-stone-400 font-sans">المغادرة</div>
-                          <div className="font-bold text-[#34D399] mt-0.5">
+                          <div className="text-[10px] text-[#9CA3AF] font-sans">المغادرة</div>
+                          <div className="font-bold text-[#22C55E] mt-0.5">
                             {evaluation.checkOutAvailableTime}
                           </div>
                         </div>
@@ -440,17 +439,17 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
 
                   <div className="flex items-center justify-between sm:flex-col gap-3">
                     <AchievementRing percentage={evaluation?.percentage ?? 0} />
-                    <div className="flex items-center gap-3 text-[11px] text-stone-300 font-mono-nums">
-                      <span>أولي: <strong className="text-[#FB7185]">{evaluation?.initialCount ?? 0}</strong></span>
+                    <div className="flex items-center gap-3 text-[11px] text-[#D1D5DB] font-mono-nums">
+                      <span>أولي: <strong className="text-[#F87171]">{evaluation?.initialCount ?? 0}</strong></span>
                       <span>·</span>
-                      <span>إعادة: <strong className="text-[#F4D37A]">{evaluation?.rescanCount ?? 0}</strong></span>
+                      <span>إعادة: <strong className="text-[#F59E0B]">{evaluation?.rescanCount ?? 0}</strong></span>
                       <span>·</span>
-                      <span>متبقي: <strong className="text-[#34D399]">{evaluation?.remainingToTarget ?? 0}</strong></span>
+                      <span>متبقي: <strong className="text-[#22C55E]">{evaluation?.remainingToTarget ?? 0}</strong></span>
                     </div>
                   </div>
                 </div>
 
-                <div className="ringo-gold-line" />
+                <div className="h-px w-full bg-white/10" />
 
                 <div className="flex flex-wrap gap-2.5">
                   {evaluation?.canCheckIn && (
@@ -482,7 +481,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                     onClick={() => setActiveTab('scan')}
                     className="ringo-btn-crimson flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <ScanLine className="w-4 h-4 text-[#F4D37A]" />
+                    <ScanLine className="w-4 h-4" />
                     <span>بدء مسح منفذ الآن</span>
                   </button>
                 </div>
@@ -493,54 +492,54 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                 <button
                   type="button"
                   onClick={() => setActiveTab('scan')}
-                  className="p-4 min-h-[84px] rounded-2xl ringo-card hover:border-[#B91C2E]/40 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between"
+                  className="p-4 min-h-[88px] rounded-2xl ringo-card hover:border-[#C81E1E]/40 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-[#B91C2E]/12 text-[#B91C2E] dark:text-[#FB7185] flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-[#FEF2F2] text-[#C81E1E] dark:bg-[#C81E1E]/15 dark:text-[#F87171] flex items-center justify-center">
                     <ScanLine className="w-5 h-5" />
                   </div>
-                  <span className="text-sm font-display font-bold">مسح المنافذ</span>
+                  <span className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">مسح المنافذ</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('history')}
-                  className="p-4 min-h-[84px] rounded-2xl ringo-card hover:border-[#C69214]/45 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between"
+                  className="p-4 min-h-[88px] rounded-2xl ringo-card hover:border-[#D97706]/40 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-[#C69214]/15 text-[#9A6F0A] dark:text-[#E5B84B] flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-[#FFFBEB] text-[#D97706] dark:bg-[#D97706]/15 dark:text-[#F59E0B] flex items-center justify-center">
                     <History className="w-5 h-5" />
                   </div>
-                  <span className="text-sm font-display font-bold">سجل المسح</span>
+                  <span className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">سجل المسح</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('reports')}
-                  className="p-4 min-h-[84px] rounded-2xl ringo-card hover:border-[#0F7A52]/40 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between"
+                  className="p-4 min-h-[88px] rounded-2xl ringo-card hover:border-[#15803D]/40 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-[#0F7A52]/12 text-[#0F7A52] dark:text-[#34D399] flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-[#ECFDF5] text-[#15803D] dark:bg-[#15803D]/15 dark:text-[#22C55E] flex items-center justify-center">
                     <BarChart3 className="w-5 h-5" />
                   </div>
-                  <span className="text-sm font-display font-bold">تقاريري</span>
+                  <span className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">تقاريري</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('attendance')}
-                  className="p-4 min-h-[84px] rounded-2xl ringo-card hover:border-[#C69214]/45 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between"
+                  className="p-4 min-h-[88px] rounded-2xl ringo-card hover:border-[#D97706]/40 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-[#C69214]/15 text-[#9A6F0A] dark:text-[#E5B84B] flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-[#FFFBEB] text-[#D97706] dark:bg-[#D97706]/15 dark:text-[#F59E0B] flex items-center justify-center">
                     <Clock className="w-5 h-5" />
                   </div>
-                  <span className="text-sm font-display font-bold">تفاصيل الدوام</span>
+                  <span className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">تفاصيل الدوام</span>
                 </button>
               </div>
 
               {/* Offline Sync Outbox Card */}
               <div className="p-4 sm:p-5 rounded-2xl ringo-card space-y-3 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+                  <div className="flex items-center gap-2 font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
                     {isOffline ? (
-                      <CloudOff className="w-4 h-4 text-[#C69214]" />
+                      <CloudOff className="w-4 h-4 text-[#D97706]" />
                     ) : (
                       <RefreshCw
-                        className={`w-4 h-4 text-[#0F7A52] dark:text-[#34D399] ${syncing ? 'animate-spin' : ''}`}
+                        className={`w-4 h-4 text-[#15803D] dark:text-[#22C55E] ${syncing ? 'animate-spin' : ''}`}
                       />
                     )}
                     <span>حالة الاتصال والمزامنة</span>
@@ -560,7 +559,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                       <button
                         type="button"
                         onClick={() => setOutbox(clearSyncedOutboxItems())}
-                        className="text-stone-500 hover:underline cursor-pointer"
+                        className="text-[#525866] hover:underline cursor-pointer"
                       >
                         مسح المكتمل
                       </button>
@@ -569,21 +568,21 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                 </div>
 
                 {outbox.length === 0 ? (
-                  <p className="text-stone-500 dark:text-stone-400">
+                  <p className="text-[#525866] dark:text-[#9CA3AF]">
                     {isOffline
                       ? 'أنت حالياً في وضع عدم الاتصال — أي عملية مسح ستُحفظ محلياً في قائمة الانتظار وتُرسل تلقائياً عند عودة الشبكة.'
                       : 'متصل ومتزامن بالكامل — لا توجد عمليات معلقة.'}
                   </p>
                 ) : (
-                  <div className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+                  <div className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
                     {outbox.map((item) => (
                       <div key={item.id} className="py-2.5 flex items-center justify-between gap-2">
                         <div>
-                          <div className="font-semibold text-stone-800 dark:text-stone-200">
+                          <div className="font-semibold text-[#111318] dark:text-[#E5E7EB]">
                             {item.summaryLabel}
                           </div>
                           {item.lastError && (
-                            <div className="text-[11px] text-[#B47D09] dark:text-[#E5B84B]">
+                            <div className="text-[11px] text-[#B45309] dark:text-[#F59E0B]">
                               {item.lastError}
                             </div>
                           )}
@@ -619,21 +618,21 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
             <div className="space-y-4 text-xs">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="p-5 rounded-2xl ringo-card space-y-3.5">
-                  <h3 className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+                  <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
                     إثبات الحضور اليومي (مستقل عن تسجيل الدخول)
                   </h3>
                   {evaluation && (
-                    <div className="space-y-1.5 text-stone-600 dark:text-stone-300 font-mono-nums">
-                      <div>تاريخ اليوم: <strong>{evaluation.workDate}</strong></div>
-                      <div>فتح نافذة الحضور: <strong>{evaluation.checkInOpenTime}</strong></div>
-                      <div>بداية الدوام: <strong>{evaluation.shiftStartTime}</strong> (مهلة {evaluation.graceMinutes} دقيقة)</div>
-                      <div>آخر وقت مسموح: <strong>{evaluation.lastAllowedTime}</strong></div>
-                      <div>توقيت الخادم الحالي: <strong>{evaluation.nowTimeStr}</strong></div>
+                    <div className="space-y-1.5 text-[#525866] dark:text-[#D1D5DB] font-mono-nums">
+                      <div>تاريخ اليوم: <strong className="text-[#111318] dark:text-[#F3F4F6]">{evaluation.workDate}</strong></div>
+                      <div>فتح نافذة الحضور: <strong className="text-[#111318] dark:text-[#F3F4F6]">{evaluation.checkInOpenTime}</strong></div>
+                      <div>بداية الدوام: <strong className="text-[#111318] dark:text-[#F3F4F6]">{evaluation.shiftStartTime}</strong> (مهلة {evaluation.graceMinutes} دقيقة)</div>
+                      <div>آخر وقت مسموح: <strong className="text-[#111318] dark:text-[#F3F4F6]">{evaluation.lastAllowedTime}</strong></div>
+                      <div>توقيت الخادم الحالي: <strong className="text-[#111318] dark:text-[#F3F4F6]">{evaluation.nowTimeStr}</strong></div>
                     </div>
                   )}
 
                   {evaluation?.lateAbsenceLiteralMessage && (
-                    <div className="p-3.5 rounded-xl bg-[#B91C2E]/10 dark:bg-[#B91C2E]/25 border border-[#B91C2E]/35 text-[#8E1222] dark:text-[#FDA4AF] font-semibold">
+                    <div className="p-3.5 rounded-xl bg-[#FEF2F2] dark:bg-[#C81E1E]/15 border border-[#FECACA] dark:border-[#C81E1E]/35 text-[#C81E1E] dark:text-[#FCA5A5] font-semibold">
                       {evaluation.lateAbsenceLiteralMessage}
                     </div>
                   )}
@@ -650,28 +649,28 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                       {isOffline ? 'تسجيل محاولة حضور (دون اتصال)' : 'تسجيل الحضور'}
                     </button>
                   ) : (
-                    <p className="p-3.5 rounded-xl bg-[#FAF8F4] dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08] text-stone-600 dark:text-stone-400">
+                    <p className="p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] text-[#525866] dark:text-[#9CA3AF]">
                       {evaluation?.checkInBlockedReason || 'تم تسجيل الحضور'}
                     </p>
                   )}
                 </div>
 
                 <div className="p-5 rounded-2xl ringo-card space-y-3.5">
-                  <h3 className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+                  <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
                     تسجيل المغادرة واحتساب نتيجة الدوام
                   </h3>
                   {evaluation && (
-                    <div className="space-y-1.5 text-stone-600 dark:text-stone-300">
-                      <div>وقت إتاحة المغادرة: <strong className="font-mono-nums">{evaluation.checkOutAvailableTime}</strong></div>
-                      <div>الهدف اليومي: <strong className="font-mono-nums">{evaluation.target}</strong> عملية</div>
+                    <div className="space-y-1.5 text-[#525866] dark:text-[#D1D5DB]">
+                      <div>وقت إتاحة المغادرة: <strong className="font-mono-nums text-[#111318] dark:text-[#F3F4F6]">{evaluation.checkOutAvailableTime}</strong></div>
+                      <div>الهدف اليومي: <strong className="font-mono-nums text-[#111318] dark:text-[#F3F4F6]">{evaluation.target}</strong> عملية</div>
                       <div>
-                        إنجازك المعتمد: <strong className="font-mono-nums">{evaluation.totalAchievement}</strong>{' '}
+                        إنجازك المعتمد: <strong className="font-mono-nums text-[#111318] dark:text-[#F3F4F6]">{evaluation.totalAchievement}</strong>{' '}
                         (أولي: {evaluation.initialCount} + إعادة: {evaluation.rescanCount}) —{' '}
-                        <strong className="text-[#C69214] dark:text-[#E5B84B] font-mono-nums">{evaluation.percentage}%</strong>
+                        <strong className="text-[#D97706] dark:text-[#F59E0B] font-mono-nums">{evaluation.percentage}%</strong>
                       </div>
                       <div>
                         النتيجة المتوقعة:{' '}
-                        <strong className="text-[#0F7A52] dark:text-[#34D399]">
+                        <strong className="text-[#15803D] dark:text-[#22C55E]">
                           {ARABIC_LABELS.attendanceResult[evaluation.expectedResult]}
                         </strong>
                       </div>
@@ -690,7 +689,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                       تأكيد المغادرة
                     </button>
                   ) : (
-                    <p className="p-3.5 rounded-xl bg-[#FAF8F4] dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08] text-stone-600 dark:text-stone-400">
+                    <p className="p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] text-[#525866] dark:text-[#9CA3AF]">
                       {evaluation?.checkOutBlockedReason || 'لم تتحقق شروط المغادرة بعد'}
                     </p>
                   )}
@@ -699,20 +698,20 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
 
               {/* Personal Attendance History */}
               <div className="p-5 rounded-2xl ringo-card space-y-3">
-                <h3 className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+                <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
                   سجل الدوام الشخصي (للعرض فقط)
                 </h3>
                 {attendanceHistory.length === 0 ? (
-                  <p className="py-6 text-center text-stone-500">لا توجد سجلات حضور سابقة بعد</p>
+                  <p className="py-6 text-center text-[#525866] dark:text-[#9CA3AF]">لا توجد سجلات حضور سابقة بعد</p>
                 ) : (
-                  <div className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+                  <div className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
                     {attendanceHistory.map((h) => (
                       <div key={String(h.id)} className="py-3 flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <div className="font-mono-nums font-bold text-[#171214] dark:text-[#F6F3EE]">
+                          <div className="font-mono-nums font-bold text-[#111318] dark:text-[#F3F4F6]">
                             {String(h.workDate)}
                           </div>
-                          <div className="text-[11px] text-stone-500">
+                          <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF]">
                             {ARABIC_LABELS.checkInStatus[String(h.checkInStatus)] || String(h.checkInStatus)} ·{' '}
                             {h.checkInAt ? new Date(String(h.checkInAt)).toLocaleTimeString('ar-YE') : '—'}
                           </div>
@@ -730,7 +729,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                             }
                             label={ARABIC_LABELS.attendanceResult[String(h.attendanceResult)] || String(h.attendanceResult)}
                           />
-                          <div className="text-[11px] font-mono-nums text-stone-500">
+                          <div className="text-[11px] font-mono-nums text-[#525866] dark:text-[#9CA3AF]">
                             إنجاز: {String(h.achievementPercentage)}%
                           </div>
                         </div>
@@ -763,8 +762,8 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
         </motion.div>
       </main>
 
-      {/* Flagship 2027 Glassmorphic Bottom Nav Bar with Raised Crimson-Gold Center Scan Action */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 ringo-glass border-t pb-safe no-print">
+      {/* Clean Modern Glass Bottom Navigation Bar */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 ringo-glass ringo-bottom-nav border-t pb-safe no-print">
         <div className="max-w-5xl mx-auto grid grid-cols-5 h-16 items-center">
           {(
             [
@@ -778,26 +777,20 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
             const active = activeTab === id;
             if (id === 'scan') {
               return (
-                <div key={id} className="flex flex-col items-center justify-center -mt-5">
+                <div key={id} className="flex flex-col items-center justify-center -mt-4">
                   <button
                     type="button"
                     onClick={() => setActiveTab(id)}
                     aria-label="مسح المنافذ"
-                    className={`w-13 h-13 rounded-2xl flex items-center justify-center text-white shadow-lg transition-transform duration-150 cursor-pointer border-2 ${
-                      active
-                        ? 'scale-105 border-[#F4D37A]'
-                        : 'border-[#E5B84B]/50 hover:scale-105'
+                    className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white bg-[#C81E1E] hover:bg-[#A51717] shadow-lg shadow-[#C81E1E]/30 transition-all duration-150 cursor-pointer ${
+                      active ? 'scale-105 ring-2 ring-[#C81E1E]/30' : ''
                     }`}
-                    style={{
-                      background: 'linear-gradient(145deg, #D92638 0%, #9E1224 62%, #6E0D1B 100%)',
-                      boxShadow: '0 10px 24px -6px rgba(185, 28, 46, 0.65)',
-                    }}
                   >
-                    <Icon className="w-6 h-6 text-[#F4D37A]" />
+                    <Icon className="w-5 h-5" />
                   </button>
                   <span
                     className={`text-[10px] mt-1 font-bold ${
-                      active ? 'text-[#B91C2E] dark:text-[#E5B84B]' : 'text-stone-500 dark:text-stone-400'
+                      active ? 'text-[#C81E1E] dark:text-[#F87171]' : 'text-[#525866] dark:text-[#9CA3AF]'
                     }`}
                   >
                     {label}
@@ -810,12 +803,15 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`flex flex-col items-center justify-center gap-1 min-h-[44px] cursor-pointer transition-colors ${
+                className={`relative flex flex-col items-center justify-center gap-1 min-h-[48px] cursor-pointer transition-colors ${
                   active
-                    ? 'text-[#B91C2E] dark:text-[#E5B84B] font-bold'
-                    : 'text-stone-500 dark:text-stone-400 hover:text-[#171214] dark:hover:text-stone-200'
+                    ? 'text-[#C81E1E] dark:text-[#F87171] font-bold'
+                    : 'text-[#525866] dark:text-[#9CA3AF] hover:text-[#111318] dark:hover:text-[#F3F4F6]'
                 }`}
               >
+                {active && (
+                  <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#C81E1E] dark:bg-[#F87171]" />
+                )}
                 <Icon className="w-5 h-5" />
                 <span className="text-[11px] whitespace-nowrap">{label}</span>
               </button>
@@ -832,7 +828,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
         maxWidth="max-w-md"
       >
         <div className="space-y-4 text-xs">
-          <p className="text-stone-600 dark:text-stone-300 leading-5">
+          <p className="text-[#525866] dark:text-[#9CA3AF] leading-5">
             اختر وسيلة الإثبات المعتمدة (بصمة الإصبع المحلية على الجهاز أو كلمة مرور الحضور المستقلة — لا يُستخدم التعرف على الوجه).
           </p>
 
@@ -842,8 +838,8 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
               onClick={() => setAttMethod('BIOMETRIC')}
               className={`p-3.5 rounded-2xl border flex flex-col items-center gap-1.5 font-bold cursor-pointer transition-colors ${
                 attMethod === 'BIOMETRIC'
-                  ? 'border-[#C69214] bg-[#C69214]/12 text-[#8A6108] dark:text-[#F4D37A]'
-                  : 'border-stone-200 dark:border-white/10'
+                  ? 'border-[#C81E1E] bg-[#FEF2F2] dark:bg-[#C81E1E]/15 text-[#C81E1E] dark:text-[#F87171]'
+                  : 'border-[#E5E7EB] dark:border-[#2A2F3A] text-[#525866] dark:text-[#9CA3AF]'
               }`}
             >
               <Fingerprint className="w-6 h-6" />
@@ -854,8 +850,8 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
               onClick={() => setAttMethod('ATTENDANCE_PASSWORD')}
               className={`p-3.5 rounded-2xl border flex flex-col items-center gap-1.5 font-bold cursor-pointer transition-colors ${
                 attMethod === 'ATTENDANCE_PASSWORD'
-                  ? 'border-[#C69214] bg-[#C69214]/12 text-[#8A6108] dark:text-[#F4D37A]'
-                  : 'border-stone-200 dark:border-white/10'
+                  ? 'border-[#C81E1E] bg-[#FEF2F2] dark:bg-[#C81E1E]/15 text-[#C81E1E] dark:text-[#F87171]'
+                  : 'border-[#E5E7EB] dark:border-[#2A2F3A] text-[#525866] dark:text-[#9CA3AF]'
               }`}
             >
               <KeyRound className="w-6 h-6" />
@@ -865,7 +861,9 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
 
           {attMethod === 'ATTENDANCE_PASSWORD' ? (
             <div>
-              <label className="block font-semibold mb-1.5">كلمة مرور الحضور المستقلة *</label>
+              <label className="block font-semibold text-[#374151] dark:text-[#D1D5DB] mb-1.5">
+                كلمة مرور الحضور المستقلة *
+              </label>
               <input
                 type="password"
                 value={attPassword}
@@ -875,16 +873,16 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
               />
             </div>
           ) : (
-            <div className="p-4 rounded-2xl bg-[#FAF8F4] dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08] text-center space-y-2">
-              <Fingerprint className="w-10 h-10 text-[#C69214] mx-auto" />
-              <p className="text-stone-700 dark:text-stone-200 font-medium">
+            <div className="p-4 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] text-center space-y-2">
+              <Fingerprint className="w-10 h-10 text-[#C81E1E] dark:text-[#F87171] mx-auto" />
+              <p className="text-[#374151] dark:text-[#E5E7EB] font-medium">
                 المصادقة المحلية الآمنة عبر النظام (لا تُخزن بيانات البصمة ولا تُرسل للخادم)
               </p>
             </div>
           )}
 
           {attError && (
-            <div className="p-3 rounded-xl bg-[#B91C2E]/10 dark:bg-[#B91C2E]/25 text-[#9E1224] dark:text-[#FDA4AF]">
+            <div className="p-3 rounded-xl bg-[#FEF2F2] dark:bg-[#C81E1E]/15 border border-[#FECACA] dark:border-[#C81E1E]/30 text-[#C81E1E] dark:text-[#FCA5A5]">
               {attError}
             </div>
           )}
@@ -919,13 +917,13 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
         maxWidth="max-w-sm"
       >
         <div className="space-y-4 text-center text-xs">
-          <div className="w-16 h-16 rounded-2xl bg-[#C69214]/15 text-[#C69214] dark:text-[#E5B84B] flex items-center justify-center mx-auto">
+          <div className="w-16 h-16 rounded-2xl bg-[#FFFBEB] dark:bg-[#D97706]/15 text-[#D97706] dark:text-[#F59E0B] flex items-center justify-center mx-auto">
             <Fingerprint className="w-9 h-9" />
           </div>
-          <p className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+          <p className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
             هل تريد تفعيل الدخول السريع بالبصمة؟
           </p>
-          <p className="text-stone-500 dark:text-stone-400 leading-5">
+          <p className="text-[#525866] dark:text-[#9CA3AF] leading-5">
             تستخدم المصادقة المحلية الآمنة للجهاز فقط دون تخزين البصمة ودون استخدام التعرف على الوجه.
             الدخول السريع لا يسجل الحضور تلقائياً.
           </p>
@@ -936,7 +934,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                 if (user?.id) localStorage.setItem(`ringo_bio_prompted_${user.id}`, '1');
                 setShowBioPrompt(false);
               }}
-              className="flex-1 py-2.5 min-h-[44px] rounded-xl border border-stone-200 dark:border-white/10 font-semibold cursor-pointer"
+              className="flex-1 py-2.5 min-h-[44px] rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-[#374151] dark:text-[#E5E7EB] font-semibold cursor-pointer"
             >
               لاحقاً
             </button>
@@ -960,15 +958,15 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
 
       {/* Notifications Modal */}
       <Modal open={showNotif} onClose={() => setShowNotif(false)} title="الإشعارات والتنبيهات">
-        <div className="divide-y divide-stone-100 dark:divide-white/[0.06] text-xs">
+        <div className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A] text-xs">
           {notificationsList.length === 0 ? (
-            <p className="py-8 text-center text-stone-500">لا توجد إشعارات حالياً</p>
+            <p className="py-8 text-center text-[#525866] dark:text-[#9CA3AF]">لا توجد إشعارات حالياً</p>
           ) : (
             notificationsList.map((n) => (
               <div key={String(n.id)} className="py-3">
-                <div className="font-bold text-[#171214] dark:text-[#F6F3EE]">{String(n.title)}</div>
-                <div className="text-stone-600 dark:text-stone-300 mt-0.5">{String(n.body)}</div>
-                <div className="text-[10px] font-mono-nums text-stone-400 mt-1">
+                <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">{String(n.title)}</div>
+                <div className="text-[#525866] dark:text-[#9CA3AF] mt-0.5">{String(n.body)}</div>
+                <div className="text-[10px] font-mono-nums text-[#9CA3AF] mt-1">
                   {new Date(String(n.createdAt)).toLocaleString('ar-YE')}
                 </div>
               </div>
@@ -985,25 +983,25 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
         maxWidth="max-w-md"
       >
         <div className="space-y-4 text-xs">
-          <div className="p-4 rounded-2xl bg-[#FAF8F4] dark:bg-white/[0.03] border border-[#C69214]/25 space-y-1">
-            <div className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+          <div className="p-4 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-1">
+            <div className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
               {user?.fullName}
             </div>
-            <div className="font-mono-nums text-stone-500" dir="ltr">
+            <div className="font-mono-nums text-[#525866] dark:text-[#9CA3AF]" dir="ltr">
               {user?.phone}
             </div>
-            <div className="text-stone-500">
+            <div className="text-[#525866] dark:text-[#9CA3AF]">
               المنطقة: {user?.areaName || '—'} · الهدف: {user?.defaultTarget}
             </div>
-            {schedule && <div className="text-stone-500">جدول الدوام: {String(schedule.name)}</div>}
+            {schedule && <div className="text-[#525866] dark:text-[#9CA3AF]">جدول الدوام: {String(schedule.name)}</div>}
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="font-semibold">المظهر (الثيم)</span>
+            <span className="font-semibold text-[#111318] dark:text-[#F3F4F6]">المظهر (الثيم)</span>
             <ThemeSwitcher />
           </div>
 
-          <label className="flex items-center justify-between p-3.5 rounded-xl border border-stone-200/80 dark:border-white/[0.08] cursor-pointer">
+          <label className="flex items-center justify-between p-3.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] cursor-pointer">
             <span>الدخول السريع بالبصمة (المحلية)</span>
             <input
               type="checkbox"
@@ -1015,7 +1013,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
             />
           </label>
 
-          <label className="flex items-center justify-between p-3.5 rounded-xl border border-stone-200/80 dark:border-white/[0.08] cursor-pointer">
+          <label className="flex items-center justify-between p-3.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] cursor-pointer">
             <span>وضع عدم الاتصال (Offline Test)</span>
             <input
               type="checkbox"
@@ -1030,7 +1028,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
               setShowProfile(false);
               onReplayOnboarding();
             }}
-            className="w-full py-3 rounded-xl border border-stone-200 dark:border-white/10 font-semibold cursor-pointer hover:bg-stone-50 dark:hover:bg-white/5"
+            className="w-full py-3 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] font-semibold cursor-pointer hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B]"
           >
             إعادة عرض الدليل التعريفي
           </button>

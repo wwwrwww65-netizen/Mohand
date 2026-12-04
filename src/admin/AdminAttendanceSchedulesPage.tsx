@@ -86,7 +86,7 @@ export function AdminAttendancePage() {
   return (
     <div className="space-y-4">
       {msg && (
-        <div className="p-3 rounded-xl bg-[#C69214]/10 dark:bg-[#E5B84B]/12 border border-[#C69214]/30 dark:border-[#E5B84B]/30 text-xs text-[#8A6106] dark:text-[#F4D37A] flex justify-between">
+        <div className="p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 dark:border-[#F59E0B]/30 text-xs text-[#B45309] dark:text-[#F59E0B] flex justify-between">
           <span>{msg}</span>
           <button type="button" onClick={() => setMsg(null)} className="underline cursor-pointer">
             إغلاق
@@ -96,8 +96,8 @@ export function AdminAttendancePage() {
 
       <div className="p-3.5 sm:p-4 rounded-2xl ringo-card flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-1 min-w-[200px]">
-          <Calendar className="w-4 h-4 text-[#C69214] shrink-0" />
-          <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 whitespace-nowrap">
+          <Calendar className="w-4 h-4 text-[#D97706] shrink-0" />
+          <label className="text-xs font-semibold text-[#525866] dark:text-[#D1D5DB] whitespace-nowrap">
             تاريخ الدوام:
           </label>
           <input
@@ -121,14 +121,14 @@ export function AdminAttendancePage() {
 
       {loading ? (
         <div className="py-12 flex justify-center rounded-2xl ringo-card">
-          <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+          <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
         </div>
       ) : (
         <>
           {/* Mobile Cards (< md) */}
           <div className="md:hidden space-y-3">
             {records.length === 0 ? (
-              <div className="p-8 rounded-2xl ringo-card text-center text-xs text-stone-500">
+              <div className="p-8 rounded-2xl ringo-card text-center text-xs text-[#525866]">
                 لا توجد سجلات حضور لهذا التاريخ
               </div>
             ) : (
@@ -136,10 +136,10 @@ export function AdminAttendancePage() {
                 <div key={r.promoterId} className="p-4 rounded-2xl ringo-card space-y-3 text-xs">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="font-display font-bold text-sm text-[#141112] dark:text-[#F5F3EF] truncate">
+                      <div className="font-display font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate">
                         {r.promoterName}
                       </div>
-                      <div className="text-[11px] text-stone-500">
+                      <div className="text-[11px] text-[#525866]">
                         {r.teamName} · {r.supervisorName}
                       </div>
                     </div>
@@ -156,21 +156,21 @@ export function AdminAttendancePage() {
                       label={ARABIC_LABELS.attendanceResult[r.attendanceResult] || r.attendanceResult}
                     />
                   </div>
-                  <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[#FAF9F7] dark:bg-white/[0.03] border border-stone-200/70 dark:border-white/[0.06] text-[11px] font-mono-nums text-center">
+                  <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px] font-mono-nums text-center">
                     <div>
-                      <div className="text-[10px] text-stone-400 font-sans">الحضور</div>
+                      <div className="text-[10px] text-[#9CA3AF] font-sans">الحضور</div>
                       <div className="font-bold mt-0.5">
                         {r.checkInAt ? new Date(r.checkInAt).toLocaleTimeString('ar-YE') : '—'}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-stone-400 font-sans">الإنجاز</div>
-                      <div className="font-bold text-[#B91C2E] dark:text-[#E5B84B] mt-0.5">
+                      <div className="text-[10px] text-[#9CA3AF] font-sans">الإنجاز</div>
+                      <div className="font-bold text-[#C81E1E] dark:text-[#F59E0B] mt-0.5">
                         {r.achievementPercentage}%
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-stone-400 font-sans">المغادرة</div>
+                      <div className="text-[10px] text-[#9CA3AF] font-sans">المغادرة</div>
                       <div className="font-bold mt-0.5">
                         {r.checkOutAt ? new Date(r.checkOutAt).toLocaleTimeString('ar-YE') : '—'}
                       </div>
@@ -196,7 +196,7 @@ export function AdminAttendancePage() {
                         setAdjStatus(r.checkInStatus === 'PENDING_VERIFICATION' ? 'ON_TIME' : r.checkInStatus);
                         setAdjResult(r.attendanceResult === 'PENDING' ? 'EXCUSED_LEAVE' : r.attendanceResult);
                       }}
-                      className="px-3.5 py-2 min-h-[38px] rounded-xl bg-[#B91C2E]/10 dark:bg-[#E5B84B]/15 text-[#B91C2E] dark:text-[#F4D37A] font-bold cursor-pointer"
+                      className="px-3.5 py-2 min-h-[38px] rounded-xl bg-[#C81E1E]/10 dark:bg-[#F59E0B]/15 text-[#C81E1E] dark:text-[#F59E0B] font-bold cursor-pointer"
                     >
                       تفاصيل / استثناء
                     </button>
@@ -209,7 +209,7 @@ export function AdminAttendancePage() {
           {/* Desktop Table (md+) */}
           <div className="hidden md:block overflow-x-auto rounded-2xl ringo-card">
             <table className="w-full text-right text-xs">
-              <thead className="bg-[#F4F1EB] dark:bg-white/[0.04] text-stone-600 dark:text-stone-300 border-b border-stone-200/80 dark:border-white/[0.08]">
+              <thead className="bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
                 <tr>
                   <th className="py-3.5 px-3 font-bold">المروج</th>
                   <th className="py-3.5 px-3 font-bold">الحضور الفعلي</th>
@@ -221,21 +221,21 @@ export function AdminAttendancePage() {
                   <th className="py-3.5 px-3 font-bold">إجراء</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+              <tbody className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
                 {records.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-10 text-center text-stone-500">
+                    <td colSpan={8} className="py-10 text-center text-[#525866]">
                       لا توجد سجلات حضور لهذا التاريخ
                     </td>
                   </tr>
                 ) : (
                   records.map((r) => (
-                    <tr key={r.promoterId} className="hover:bg-[#C69214]/[0.045] dark:hover:bg-white/[0.025]">
+                    <tr key={r.promoterId} className="hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60">
                       <td className="py-3 px-3">
-                        <div className="font-bold text-[#141112] dark:text-[#F5F3EF]">
+                        <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">
                           {r.promoterName}
                         </div>
-                        <div className="text-[11px] text-stone-500">
+                        <div className="text-[11px] text-[#525866]">
                           {r.teamName} · {r.supervisorName}
                         </div>
                       </td>
@@ -261,7 +261,7 @@ export function AdminAttendancePage() {
                       </td>
                       <td className="py-3 px-3 font-mono-nums">
                         {r.achievementCount} / {r.targetSnapshot}
-                        <span className="text-stone-400 mr-1.5">
+                        <span className="text-[#9CA3AF] mr-1.5">
                           ({r.initialCount} + {r.rescanCount})
                         </span>
                       </td>
@@ -291,7 +291,7 @@ export function AdminAttendancePage() {
                             setAdjStatus(r.checkInStatus === 'PENDING_VERIFICATION' ? 'ON_TIME' : r.checkInStatus);
                             setAdjResult(r.attendanceResult === 'PENDING' ? 'EXCUSED_LEAVE' : r.attendanceResult);
                           }}
-                          className="text-[#B91C2E] dark:text-[#E5B84B] font-bold hover:underline cursor-pointer"
+                          className="text-[#C81E1E] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer"
                         >
                           تفاصيل / استثناء
                         </button>
@@ -312,7 +312,7 @@ export function AdminAttendancePage() {
       >
         {selected && (
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-2 gap-3 p-4 rounded-xl bg-[#FAF8F4] dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08]">
+            <div className="grid grid-cols-2 gap-3 p-4 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
               <div>بداية الدوام: <strong className="font-mono-nums">{selected.shiftStartTime}</strong></div>
               <div>إتاحة المغادرة: <strong className="font-mono-nums">{selected.checkOutAvailableTime}</strong></div>
               <div>الحضور: <strong className="font-mono-nums">{selected.checkInAt ? new Date(selected.checkInAt).toLocaleTimeString('ar-YE') : 'لم يسجل'}</strong></div>
@@ -326,18 +326,18 @@ export function AdminAttendancePage() {
               )}
             </div>
 
-            <div className="space-y-3 pt-2 border-t border-stone-200/80 dark:border-white/[0.08]">
-              <h4 className="font-bold text-[#171214] dark:text-[#F6F3EE] flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#C69214]" />
+            <div className="space-y-3 pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A]">
+              <h4 className="font-bold text-[#111318] dark:text-[#F3F4F6] flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-[#D97706]" />
                 معالجة استثناء إداري موثّق (لا يمحو السجل الأصلي)
               </h4>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 text-stone-600 dark:text-stone-300">حالة الحضور</label>
+                  <label className="block mb-1 text-[#525866] dark:text-[#D1D5DB]">حالة الحضور</label>
                   <select
                     value={adjStatus}
                     onChange={(e) => setAdjStatus(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+                    className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
                   >
                     <option value="ON_TIME">حضور في الوقت (اعتماد)</option>
                     <option value="LATE_IN_GRACE">حضور متأخر ضمن المهلة</option>
@@ -345,11 +345,11 @@ export function AdminAttendancePage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block mb-1 text-stone-600 dark:text-stone-300">النتيجة المعتمدة</label>
+                  <label className="block mb-1 text-[#525866] dark:text-[#D1D5DB]">النتيجة المعتمدة</label>
                   <select
                     value={adjResult}
                     onChange={(e) => setAdjResult(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+                    className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
                   >
                     <option value="FULL_DAY">دوام كامل</option>
                     <option value="HALF_DAY">نصف يوم</option>
@@ -360,7 +360,7 @@ export function AdminAttendancePage() {
                 </div>
               </div>
               <div>
-                <label className="block mb-1 text-stone-600 dark:text-stone-300">
+                <label className="block mb-1 text-[#525866] dark:text-[#D1D5DB]">
                   سبب التعديل الإداري (إلزامي لسجل التدقيق) *
                 </label>
                 <input
@@ -368,14 +368,14 @@ export function AdminAttendancePage() {
                   value={adjReason}
                   onChange={(e) => setAdjReason(e.target.value)}
                   placeholder="مثال: مهمة ميدانية معتمدة / عطل تقني / اعتماد حضور أوفلاين"
-                  className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+                  className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
                 />
               </div>
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setSelected(null)}
-                  className="px-4 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] cursor-pointer"
                 >
                   إلغاء
                 </button>
@@ -444,7 +444,7 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-stone-500 dark:text-stone-400">
+        <p className="text-xs text-[#525866] dark:text-[#9CA3AF]">
           إدارة جداول الدوام وأوقات فتح الحضور ومهل التأخير وأوقات إتاحة المغادرة
         </p>
         <button
@@ -458,7 +458,7 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
 
       {loading ? (
         <div className="py-12 flex justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+          <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -468,7 +468,7 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
               className="p-5 rounded-2xl ringo-card space-y-3 text-xs"
             >
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#171214] dark:text-[#F6F3EE]">
+                <h3 className="text-sm font-bold text-[#111318] dark:text-[#F3F4F6]">
                   {String(s.name)}
                 </h3>
                 <StatusText
@@ -476,7 +476,7 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
                   label={s.status === 'ACTIVE' ? 'نشط' : 'موقوف'}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-2 text-stone-600 dark:text-stone-300 font-mono-nums">
+              <div className="grid grid-cols-2 gap-2 text-[#525866] dark:text-[#D1D5DB] font-mono-nums">
                 <div>فتح الحضور: {String(s.checkInOpenTime)}</div>
                 <div>بداية الدوام: {String(s.shiftStartTime)}</div>
                 <div>مهلة السماح: {String(s.graceMinutes)} دقيقة</div>
@@ -498,7 +498,7 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="مثال: جدول الفترة المسائية"
-              className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+              className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -508,7 +508,7 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
                 type="time"
                 value={form.checkInOpenTime}
                 onChange={(e) => setForm({ ...form, checkInOpenTime: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
               />
             </div>
             <div>
@@ -517,7 +517,7 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
                 type="time"
                 value={form.shiftStartTime}
                 onChange={(e) => setForm({ ...form, shiftStartTime: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
               />
             </div>
             <div>
@@ -526,7 +526,7 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
                 type="number"
                 value={form.graceMinutes}
                 onChange={(e) => setForm({ ...form, graceMinutes: Number(e.target.value) })}
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
               />
             </div>
             <div>
@@ -535,7 +535,7 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
                 type="time"
                 value={form.checkOutAvailableTime}
                 onChange={(e) => setForm({ ...form, checkOutAvailableTime: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
               />
             </div>
             <div>
@@ -544,15 +544,15 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
                 type="number"
                 value={form.defaultTarget}
                 onChange={(e) => setForm({ ...form, defaultTarget: Number(e.target.value) })}
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
               />
             </div>
           </div>
-          <div className="flex justify-end gap-2 pt-3 border-t border-stone-200/80 dark:border-white/[0.08]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A]">
             <button
               type="button"
               onClick={() => setShowModal(false)}
-              className="px-4 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] cursor-pointer"
             >
               إلغاء
             </button>
@@ -613,7 +613,7 @@ export function AdminTargetsPage() {
   return (
     <div className="space-y-4">
       <div className="p-3.5 sm:p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="text-xs text-stone-600 dark:text-stone-300 leading-5">
+        <div className="text-xs text-[#525866] dark:text-[#D1D5DB] leading-5">
           الهدف اليومي الإجمالي يشمل <strong>المسح الأولي + إعادة المسح</strong> المعتمدة معاً (أقل من 50% غياب · 50–99% نصف يوم · 100%+ دوام كامل)
         </div>
         <input
@@ -626,7 +626,7 @@ export function AdminTargetsPage() {
 
       {loading ? (
         <div className="py-12 flex justify-center rounded-2xl ringo-card">
-          <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+          <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
         </div>
       ) : (
         <>
@@ -634,29 +634,29 @@ export function AdminTargetsPage() {
             {rows.map((r) => (
               <div key={String(r.promoterId)} className="p-4 rounded-2xl ringo-card space-y-3 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-display font-bold text-sm text-[#141112] dark:text-[#F5F3EF]">
+                  <span className="font-display font-bold text-sm text-[#111318] dark:text-[#F3F4F6]">
                     {String(r.promoterName)}
                   </span>
-                  <span className="font-mono-nums font-extrabold text-[#B91C2E] dark:text-[#E5B84B]">
+                  <span className="font-mono-nums font-extrabold text-[#C81E1E] dark:text-[#F59E0B]">
                     {String(r.percentage)}%
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[#FAF9F7] dark:bg-white/[0.03] border border-stone-200/70 dark:border-white/[0.06] text-center font-mono-nums text-[11px]">
+                <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] text-center font-mono-nums text-[11px]">
                   <div>
-                    <div className="text-[10px] text-stone-400 font-sans">الهدف</div>
+                    <div className="text-[10px] text-[#9CA3AF] font-sans">الهدف</div>
                     <div className="font-bold mt-0.5">{String(r.effectiveTarget)}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-stone-400 font-sans">أولي / إعادة</div>
+                    <div className="text-[10px] text-[#9CA3AF] font-sans">أولي / إعادة</div>
                     <div className="font-bold mt-0.5">{String(r.initialCount)} / {String(r.rescanCount)}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-stone-400 font-sans">الإجمالي</div>
-                    <div className="font-bold text-[#0F7A52] dark:text-[#34D399] mt-0.5">{String(r.totalAchievement)}</div>
+                    <div className="text-[10px] text-[#9CA3AF] font-sans">الإجمالي</div>
+                    <div className="font-bold text-[#15803D] dark:text-[#22C55E] mt-0.5">{String(r.totalAchievement)}</div>
                   </div>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-stone-500">
+                  <span className="text-[#525866]">
                     {ARABIC_LABELS.attendanceResult[String(r.expectedResult)] || String(r.expectedResult)}
                   </span>
                   <button
@@ -668,7 +668,7 @@ export function AdminTargetsPage() {
                         target: Number(r.effectiveTarget),
                       })
                     }
-                    className="px-3.5 py-2 min-h-[38px] rounded-xl bg-[#B91C2E]/10 dark:bg-[#E5B84B]/15 text-[#B91C2E] dark:text-[#F4D37A] font-bold cursor-pointer"
+                    className="px-3.5 py-2 min-h-[38px] rounded-xl bg-[#C81E1E]/10 dark:bg-[#F59E0B]/15 text-[#C81E1E] dark:text-[#F59E0B] font-bold cursor-pointer"
                   >
                     ضبط الهدف
                   </button>
@@ -679,7 +679,7 @@ export function AdminTargetsPage() {
 
           <div className="hidden md:block overflow-x-auto rounded-2xl ringo-card">
             <table className="w-full text-right text-xs">
-              <thead className="bg-[#F4F1EB] dark:bg-white/[0.04] text-stone-600 dark:text-stone-300 border-b border-stone-200/80 dark:border-white/[0.08]">
+              <thead className="bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
                 <tr>
                   <th className="py-3.5 px-4 font-bold">المروج</th>
                   <th className="py-3.5 px-4 font-bold">الهدف المطبق</th>
@@ -691,17 +691,17 @@ export function AdminTargetsPage() {
                   <th className="py-3.5 px-4 font-bold">تعديل</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+              <tbody className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
                 {rows.map((r) => (
-                  <tr key={String(r.promoterId)} className="hover:bg-[#C69214]/[0.045] dark:hover:bg-white/[0.025]">
-                    <td className="py-3 px-4 font-bold text-[#141112] dark:text-[#F5F3EF]">
+                  <tr key={String(r.promoterId)} className="hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60">
+                    <td className="py-3 px-4 font-bold text-[#111318] dark:text-[#F3F4F6]">
                       {String(r.promoterName)}
                     </td>
                     <td className="py-3 px-4 font-mono-nums font-bold">{String(r.effectiveTarget)}</td>
                     <td className="py-3 px-4 font-mono-nums">{String(r.initialCount)}</td>
                     <td className="py-3 px-4 font-mono-nums">{String(r.rescanCount)}</td>
                     <td className="py-3 px-4 font-mono-nums font-semibold">{String(r.totalAchievement)}</td>
-                    <td className="py-3 px-4 font-mono-nums font-bold text-[#B91C2E] dark:text-[#E5B84B]">
+                    <td className="py-3 px-4 font-mono-nums font-bold text-[#C81E1E] dark:text-[#F59E0B]">
                       {String(r.percentage)}%
                     </td>
                     <td className="py-3 px-4">
@@ -717,7 +717,7 @@ export function AdminTargetsPage() {
                             target: Number(r.effectiveTarget),
                           })
                         }
-                        className="text-[#B91C2E] dark:text-[#E5B84B] font-bold hover:underline cursor-pointer"
+                        className="text-[#C81E1E] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer"
                       >
                         ضبط الهدف
                       </button>
@@ -744,7 +744,7 @@ export function AdminTargetsPage() {
                 min={1}
                 value={editing.target}
                 onChange={(e) => setEditing({ ...editing, target: Number(e.target.value) })}
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
               />
             </div>
             <label className="flex items-center gap-2 cursor-pointer">
@@ -759,7 +759,7 @@ export function AdminTargetsPage() {
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="px-4 py-2 rounded-lg border border-stone-200/90 dark:border-white/[0.11] cursor-pointer"
+                className="px-4 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] cursor-pointer"
               >
                 إلغاء
               </button>

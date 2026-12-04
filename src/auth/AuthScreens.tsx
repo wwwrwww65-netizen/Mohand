@@ -24,25 +24,25 @@ import { RingoLogo, ThemeSwitcher } from '../components/CommonUI.tsx';
 const ONBOARDING_SLIDES = [
   {
     icon: Clock,
-    accent: 'from-[#C81E32] to-[#8E1222]',
+    accent: 'bg-[#C81E1E]',
     title: 'إدارة يوم العمل والحضور بدقة',
     desc: 'تسجيل حضور ومغادرة مستقل تماماً عن تسجيل الدخول، وفق جداول دوام ومهل زمنية دقيقة وهدف يومي واضح.',
   },
   {
     icon: ScanLine,
-    accent: 'from-[#D4A024] to-[#A6780E]',
+    accent: 'bg-[#D97706]',
     title: 'مسح أولي سلس في شاشة واحدة',
-    desc: 'توثيق المنافذ التجارية الجديدة بسرعة فائقة مع التصوير المباشر من الكاميرا وربط الملكية الدائمة للمروج.',
+    desc: 'توثيق المنافذ التجارية الجديدة بسرعة فائقة مع تحديد الموقع عبر خرائط جوجل وربط الملكية الدائمة للمروج.',
   },
   {
     icon: RefreshCcw,
-    accent: 'from-[#0F8A5B] to-[#0A5E3E]',
+    accent: 'bg-[#15803D]',
     title: 'إعادة المسح وتاريخ غير قابل للاستبدال',
     desc: 'إعادة مسح منافذك أو المنافذ المكلف بها إدارياً مع حفظ كل زيارة كسجل تاريخي مستقل وموثق.',
   },
   {
     icon: BarChart3,
-    accent: 'from-[#C81E32] via-[#D4A024] to-[#0F8A5B]',
+    accent: 'bg-[#14171F]',
     title: 'تقارير دقيقة ومزامنة دون انقطاع',
     desc: 'متابعة نسبة إنجازك اليومي واستخراج تقارير Excel وPDF والملخص النصي، مع العمل الموثوق عند ضعف الاتصال.',
   },
@@ -58,17 +58,17 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
         className="w-full max-w-lg rounded-3xl ringo-card overflow-hidden"
       >
-        <div className="h-1 w-full bg-gradient-to-l from-[#B91C2E] via-[#D4A024] to-[#0F7A52]" />
+        <div className="h-1 w-full bg-[#C81E1E]" />
         <div className="p-6 sm:p-9 space-y-8 text-center">
           <div className="flex items-center justify-between">
             <RingoLogo size="sm" />
             <button
               type="button"
               onClick={onDone}
-              className="text-xs font-semibold text-stone-500 hover:text-[#B91C2E] dark:hover:text-[#E5B84B] transition-colors cursor-pointer"
+              className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF] hover:text-[#C81E1E] dark:hover:text-[#F87171] transition-colors cursor-pointer"
             >
               تخطي
             </button>
@@ -84,15 +84,15 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
               className="py-4 space-y-5"
             >
               <div
-                className={`w-20 h-20 rounded-3xl bg-gradient-to-br ${slide.accent} text-white flex items-center justify-center mx-auto shadow-lg shadow-black/15 border border-white/20`}
+                className={`w-18 h-18 rounded-2xl ${slide.accent} text-white flex items-center justify-center mx-auto shadow-md`}
               >
-                <Icon className="w-9 h-9" />
+                <Icon className="w-8 h-8" />
               </div>
               <div className="space-y-2.5 max-w-sm mx-auto">
-                <h2 className="text-2xl font-display font-bold text-[#171214] dark:text-[#F6F3EE] text-balance">
+                <h2 className="text-2xl font-display font-bold text-[#111318] dark:text-[#F3F4F6] text-balance">
                   {slide.title}
                 </h2>
-                <p className="text-sm text-stone-600 dark:text-stone-300 leading-7">{slide.desc}</p>
+                <p className="text-sm text-[#525866] dark:text-[#9CA3AF] leading-7">{slide.desc}</p>
               </div>
             </motion.div>
           </AnimatePresence>
@@ -106,8 +106,8 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
                 onClick={() => setIdx(i)}
                 className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
                   i === idx
-                    ? 'w-10 bg-gradient-to-l from-[#B91C2E] to-[#D4A024]'
-                    : 'w-2 bg-stone-300 dark:bg-white/15'
+                    ? 'w-9 bg-[#C81E1E]'
+                    : 'w-2 bg-[#D1D5DB] dark:bg-[#374151]'
                 }`}
               />
             ))}
@@ -118,7 +118,7 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
               <button
                 type="button"
                 onClick={() => setIdx((i) => i - 1)}
-                className="px-5 py-3.5 min-h-[48px] rounded-xl border border-stone-200 dark:border-white/10 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/5 cursor-pointer"
+                className="px-5 py-3.5 min-h-[48px] rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-xs font-semibold text-[#374151] dark:text-[#E5E7EB] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] cursor-pointer"
               >
                 السابق
               </button>
@@ -251,14 +251,14 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
 
   return (
     <div className="min-h-screen ringo-canvas flex flex-col">
-      <header className="h-16 px-5 sm:px-8 flex items-center justify-between border-b border-stone-200/80 dark:border-white/[0.08] ringo-glass sticky top-0 z-20">
+      <header className="h-16 px-5 sm:px-8 flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#2A2F3A] ringo-glass sticky top-0 z-20">
         <RingoLogo size="md" />
         <div className="flex items-center gap-3">
           <span
-            className={`hidden sm:inline-flex items-center gap-1.5 text-xs font-extrabold ${
+            className={`hidden sm:inline-flex items-center gap-1.5 text-xs font-bold ${
               isAdmin
-                ? 'text-[#B91C2E] dark:text-[#F4D37A]'
-                : 'text-[#0F7A52] dark:text-[#34D399]'
+                ? 'text-[#C81E1E] dark:text-[#F87171]'
+                : 'text-[#15803D] dark:text-[#22C55E]'
             }`}
           >
             {isAdmin ? <Monitor className="w-4 h-4" /> : <Smartphone className="w-4 h-4" />}
@@ -271,27 +271,27 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
       <div className="flex-1 flex items-center justify-center p-4 sm:p-8 lg:p-12">
         <motion.div
           key={portal}
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-[28px] overflow-hidden ringo-card items-stretch"
+          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden ringo-card items-stretch"
         >
-          {/* Dedicated Sovereign Brand Panel */}
+          {/* Dedicated Studio Carbon Brand Panel */}
           <div className="lg:col-span-5 ringo-hero-sovereign p-8 sm:p-10 text-white relative overflow-hidden flex flex-col justify-between gap-10 border-0">
             <svg
               viewBox="0 0 400 400"
-              className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 opacity-25"
+              className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 opacity-15"
               fill="none"
               aria-hidden="true"
             >
-              <circle cx="200" cy="200" r="170" stroke="#E5B84B" strokeWidth="1" strokeDasharray="4 6" />
-              <circle cx="200" cy="200" r="126" stroke="#DC2638" strokeWidth="1.2" />
-              <circle cx="200" cy="200" r="82" stroke="#10B981" strokeWidth="1.2" />
+              <circle cx="200" cy="200" r="170" stroke="#F59E0B" strokeWidth="1" strokeDasharray="4 6" />
+              <circle cx="200" cy="200" r="126" stroke="#C81E1E" strokeWidth="1.2" />
+              <circle cx="200" cy="200" r="82" stroke="#22C55E" strokeWidth="1.2" />
             </svg>
 
             <div className="relative z-10 space-y-5">
-              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#F4D37A]">
-                <ShieldCheck className="w-4 h-4 text-[#10B981]" />
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#F59E0B]">
+                <ShieldCheck className="w-4 h-4 text-[#22C55E]" />
                 <span>
                   {isAdmin ? 'مركز القيادة والحوكمة الإدارية' : 'تطبيق المروج الميداني — صنعاء'}
                 </span>
@@ -301,7 +301,7 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
                   ? 'لوحة إدارة منظومة RINGO للعمليات الميدانية'
                   : 'مرحباً بك في تطبيق RINGO الميداني'}
               </h1>
-              <p className="text-xs sm:text-sm text-stone-300 leading-7">
+              <p className="text-xs sm:text-sm text-[#D1D5DB] leading-7">
                 {isAdmin
                   ? 'إدارة المروجين وجداول الدوام والتكليفات الإدارية والتقارير الإحصائية الدقيقة وسجل التدقيق في بيئة محمية ومستقلة.'
                   : 'سجّل حضورك اليومي ونفّذ المسح الأولي وإعادة المسح وتحديد المواقع عبر خرائط جوجل بسرعة وسلاسة من جوالك.'}
@@ -309,47 +309,47 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
             </div>
 
             <div className="relative z-10 space-y-4">
-              <div className="ringo-gold-line" />
+              <div className="h-px w-full bg-white/10" />
               <div className="grid grid-cols-3 gap-3 pt-1 text-right">
                 <div>
-                  <div className="text-base font-display font-extrabold text-[#F4D37A] font-mono-nums">
+                  <div className="text-base font-display font-extrabold text-[#F59E0B] font-mono-nums">
                     100%
                   </div>
-                  <div className="text-[11px] text-stone-300 mt-0.5">ملكية محمية للمنافذ</div>
+                  <div className="text-[11px] text-[#9CA3AF] mt-0.5">ملكية محمية للمنافذ</div>
                 </div>
                 <div>
-                  <div className="text-base font-display font-extrabold text-[#34D399] font-mono-nums">
+                  <div className="text-base font-display font-extrabold text-[#22C55E] font-mono-nums">
                     0 تكرار
                   </div>
-                  <div className="text-[11px] text-stone-300 mt-0.5">دقة التقارير الإحصائية</div>
+                  <div className="text-[11px] text-[#9CA3AF] mt-0.5">دقة التقارير الإحصائية</div>
                 </div>
                 <div>
-                  <div className="text-base font-display font-extrabold text-[#FB7185] font-mono-nums">
+                  <div className="text-base font-display font-extrabold text-[#F87171] font-mono-nums">
                     Offline
                   </div>
-                  <div className="text-[11px] text-stone-300 mt-0.5">مزامنة ميدانية آمنة</div>
+                  <div className="text-[11px] text-[#9CA3AF] mt-0.5">مزامنة ميدانية آمنة</div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Dedicated Clean Login Form Panel (Single Role — No Cross-Portal Tabs) */}
-          <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-6">
-            <div className="flex items-center gap-3">
+          {/* Dedicated Clean Login Form Panel */}
+          <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-6 bg-white dark:bg-[#171A21]">
+            <div className="flex items-center gap-3.5">
               <div
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
                   isAdmin
-                    ? 'bg-[#B91C2E]/12 text-[#B91C2E] dark:text-[#F4D37A] border-[#C69214]/30'
-                    : 'bg-[#0F7A52]/12 text-[#0F7A52] dark:text-[#34D399] border-[#0F7A52]/25'
+                    ? 'bg-[#FEF2F2] text-[#C81E1E] dark:bg-[#C81E1E]/15 dark:text-[#F87171]'
+                    : 'bg-[#ECFDF5] text-[#15803D] dark:bg-[#15803D]/15 dark:text-[#22C55E]'
                 }`}
               >
                 {isAdmin ? <Monitor className="w-6 h-6" /> : <Smartphone className="w-6 h-6" />}
               </div>
               <div>
-                <h2 className="text-xl sm:text-2xl font-display font-extrabold text-[#171214] dark:text-[#F6F3EE]">
+                <h2 className="text-xl sm:text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
                   {isAdmin ? 'تسجيل دخول الإدارة' : 'تسجيل دخول المروج'}
                 </h2>
-                <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 leading-5">
+                <p className="text-xs text-[#525866] dark:text-[#9CA3AF] mt-0.5 leading-5">
                   {isAdmin
                     ? 'هذه البوابة مخصصة لمسؤولي الإدارة والمشرفين فقط.'
                     : 'أدخل رقم هاتفك وكلمة المرور للوصول لحسابك الميداني.'}
@@ -358,18 +358,18 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
             </div>
 
             {error && (
-              <div className="p-3.5 rounded-2xl bg-[#B91C2E]/8 dark:bg-[#B91C2E]/20 border border-[#B91C2E]/30 text-xs font-bold text-[#9E1224] dark:text-[#FDA4AF]">
+              <div className="p-3.5 rounded-xl bg-[#FEF2F2] dark:bg-[#C81E1E]/15 border border-[#FECACA] dark:border-[#C81E1E]/30 text-xs font-bold text-[#C81E1E] dark:text-[#FCA5A5]">
                 {error}
               </div>
             )}
 
             <form onSubmit={handleLogin} className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-stone-700 dark:text-stone-300 mb-1.5">
+                <label className="block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1.5">
                   {isAdmin ? 'البريد الإلكتروني أو رقم الهاتف' : 'رقم الهاتف'}
                 </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-stone-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Phone className="w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     dir="ltr"
@@ -383,11 +383,11 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
               </div>
 
               <div>
-                <label className="block font-bold text-stone-700 dark:text-stone-300 mb-1.5">
+                <label className="block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1.5">
                   كلمة مرور الحساب
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-stone-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Lock className="w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type={showPass ? 'text' : 'password'}
                     required
@@ -400,7 +400,7 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
                     type="button"
                     onClick={() => setShowPass(!showPass)}
                     aria-label={showPass ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#B91C2E] dark:hover:text-[#E5B84B] transition-colors cursor-pointer"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#C81E1E] dark:hover:text-[#F87171] transition-colors cursor-pointer"
                   >
                     {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -417,13 +417,13 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
                     onClick={() => setRememberMe((v) => !v)}
                     className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors cursor-pointer ${
                       rememberMe
-                        ? 'bg-[#0F7A52] border-[#0F7A52] text-white'
-                        : 'bg-[#FAF8F4] dark:bg-white/[0.04] border-stone-300 dark:border-white/20'
+                        ? 'bg-[#15803D] border-[#15803D] text-white'
+                        : 'bg-[#F9FAFB] dark:bg-[#14171F] border-[#D1D5DB] dark:border-[#374151]'
                     }`}
                   >
                     {rememberMe && <Check className="w-3.5 h-3.5" />}
                   </button>
-                  <span className="text-xs font-bold text-stone-700 dark:text-stone-200">
+                  <span className="text-xs font-semibold text-[#374151] dark:text-[#D1D5DB]">
                     تذكّر وحفظ بيانات التسجيل تلقائياً
                   </span>
                 </label>
@@ -432,7 +432,7 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
                   <button
                     type="button"
                     onClick={handleSaveNow}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#C69214]/14 dark:bg-[#E5B84B]/15 border border-[#C69214]/35 text-[#8A6106] dark:text-[#F4D37A] text-[11px] font-bold hover:bg-[#C69214]/22 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/35 text-[#B45309] dark:text-[#F59E0B] text-[11px] font-bold hover:bg-[#FEF3C7] dark:hover:bg-[#D97706]/25 transition-colors cursor-pointer"
                   >
                     <BookmarkCheck className="w-3.5 h-3.5" />
                     <span>حفظ بيانات التسجيل</span>
@@ -442,7 +442,7 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
                       type="button"
                       onClick={handleClearSaved}
                       title="مسح البيانات المحفوظة"
-                      className="p-1.5 rounded-xl border border-stone-200 dark:border-white/10 text-stone-500 hover:text-[#B91C2E] cursor-pointer"
+                      className="p-1.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-[#6B7280] hover:text-[#C81E1E] cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -451,7 +451,7 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
               </div>
 
               {savedNotice && (
-                <div className="px-3 py-2 rounded-xl bg-[#0F7A52]/10 dark:bg-[#10B981]/12 border border-[#0F7A52]/25 text-[11px] font-bold text-[#0F7A52] dark:text-[#34D399]">
+                <div className="px-3 py-2 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/15 border border-[#BBF7D0] dark:border-[#15803D]/30 text-[11px] font-bold text-[#15803D] dark:text-[#22C55E]">
                   {savedNotice}
                 </div>
               )}
@@ -461,7 +461,7 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
                 disabled={loading}
                 className={`${
                   isAdmin ? 'ringo-btn-crimson' : 'ringo-btn-emerald'
-                } w-full py-3.5 min-h-[50px] rounded-xl text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50`}
+                } w-full py-3.5 min-h-[50px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50`}
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>{isAdmin ? 'الدخول إلى لوحة الإدارة' : 'الدخول إلى تطبيق المروج'}</span>
@@ -470,7 +470,7 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
             </form>
 
             {!isAdmin && (
-              <p className="text-[11px] text-stone-500 dark:text-stone-400 text-center">
+              <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] text-center">
                 تُنشأ حسابات المروجين وكلمات مرور الحضور من قِبل الإدارة (تسجيل الدخول لا يسجل حضوراً تلقائياً).
               </p>
             )}

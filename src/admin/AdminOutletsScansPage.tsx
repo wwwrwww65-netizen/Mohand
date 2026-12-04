@@ -109,7 +109,7 @@ export function AdminOutletsPage() {
   return (
     <div className="space-y-4">
       {msg && (
-        <div className="p-3 rounded-xl bg-[#C69214]/10 dark:bg-[#E5B84B]/12 border border-[#C69214]/30 dark:border-[#E5B84B]/30 text-xs text-[#8A6106] dark:text-[#F4D37A] flex justify-between">
+        <div className="p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 dark:border-[#F59E0B]/30 text-xs text-[#B45309] dark:text-[#F59E0B] flex justify-between">
           <span>{msg}</span>
           <button type="button" onClick={() => setMsg(null)} className="underline cursor-pointer">
             إغلاق
@@ -119,7 +119,7 @@ export function AdminOutletsPage() {
 
       <div className="p-3.5 sm:p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center gap-2.5">
         <div className="relative flex-1 min-w-0 sm:max-w-sm">
-          <Search className="w-4 h-4 text-stone-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             placeholder="بحث باسم المنفذ أو المالك أو الهاتف أو الكود..."
@@ -143,10 +143,10 @@ export function AdminOutletsPage() {
       <div className="md:hidden space-y-2.5">
         {loading ? (
           <div className="py-12 flex justify-center rounded-2xl ringo-card">
-            <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
           </div>
         ) : outletsList.length === 0 ? (
-          <div className="py-12 text-center text-xs text-stone-500 rounded-2xl ringo-card">
+          <div className="py-12 text-center text-xs text-[#525866] rounded-2xl ringo-card">
             لا توجد منافذ مسجلة بعد
           </div>
         ) : (
@@ -154,10 +154,10 @@ export function AdminOutletsPage() {
             <div key={o.id} className="p-4 rounded-2xl ringo-card space-y-3 text-xs">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="font-bold text-sm text-[#171214] dark:text-[#F6F3EE] truncate">
+                  <div className="font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate">
                     {o.currentName}
                   </div>
-                  <div className="text-[11px] font-mono-nums text-stone-400 mt-0.5">
+                  <div className="text-[11px] font-mono-nums text-[#9CA3AF] mt-0.5">
                     {o.outletCode} · {o.currentAreaText}
                   </div>
                 </div>
@@ -167,22 +167,22 @@ export function AdminOutletsPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-stone-200/70 dark:border-white/[0.06] text-[11px]">
+              <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px]">
                 <div>
-                  <span className="text-stone-400 block">المالك</span>
-                  <span className="font-semibold text-stone-700 dark:text-stone-200">{o.currentOwnerName}</span>
+                  <span className="text-[#9CA3AF] block">المالك</span>
+                  <span className="font-semibold text-[#374151] dark:text-[#E5E7EB]">{o.currentOwnerName}</span>
                 </div>
                 <div>
-                  <span className="text-stone-400 block">المروج المالك الأصلي</span>
-                  <span className="font-bold text-[#9E1224] dark:text-[#F4D37A]">{o.ownerPromoterName}</span>
+                  <span className="text-[#9CA3AF] block">المروج المالك الأصلي</span>
+                  <span className="font-bold text-[#A51717] dark:text-[#F59E0B]">{o.ownerPromoterName}</span>
                 </div>
                 <div>
-                  <span className="text-stone-400 block">الموزع</span>
-                  <span className="text-stone-600 dark:text-stone-300">{o.distributorName}</span>
+                  <span className="text-[#9CA3AF] block">الموزع</span>
+                  <span className="text-[#525866] dark:text-[#D1D5DB]">{o.distributorName}</span>
                 </div>
                 <div>
-                  <span className="text-stone-400 block">آخر مسح</span>
-                  <span className="font-mono-nums text-stone-600 dark:text-stone-300">
+                  <span className="text-[#9CA3AF] block">آخر مسح</span>
+                  <span className="font-mono-nums text-[#525866] dark:text-[#D1D5DB]">
                     {o.lastScannedAt ? new Date(o.lastScannedAt).toLocaleDateString('ar-YE') : '—'}
                   </span>
                 </div>
@@ -191,7 +191,7 @@ export function AdminOutletsPage() {
               <button
                 type="button"
                 onClick={() => openDetail(o.id)}
-                className="w-full min-h-[42px] rounded-xl border border-[#C69214]/35 dark:border-[#E5B84B]/30 bg-[#C69214]/[0.07] dark:bg-[#E5B84B]/[0.08] text-[#9E1224] dark:text-[#F4D37A] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full min-h-[42px] rounded-xl border border-[#D97706]/35 dark:border-[#F59E0B]/30 bg-[#D97706]/[0.07] dark:bg-[#F59E0B]/[0.08] text-[#A51717] dark:text-[#F59E0B] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Eye className="w-4 h-4" /> عرض التفاصيل والتاريخ
               </button>
@@ -204,11 +204,11 @@ export function AdminOutletsPage() {
       <div className="hidden md:block overflow-x-auto rounded-2xl ringo-card">
         {loading ? (
           <div className="py-12 flex justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
           </div>
         ) : (
           <table className="w-full text-right text-xs">
-            <thead className="bg-[#F5F2EC] dark:bg-white/[0.04] text-stone-600 dark:text-stone-300 border-b border-stone-200/80 dark:border-white/[0.08]">
+            <thead className="bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
               <tr>
                 <th className="py-3.5 px-4 font-bold">المنفذ</th>
                 <th className="py-3.5 px-4 font-bold">المالك والهاتف</th>
@@ -219,32 +219,32 @@ export function AdminOutletsPage() {
                 <th className="py-3.5 px-4 font-bold">التاريخ</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+            <tbody className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
               {outletsList.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-stone-500">
+                  <td colSpan={7} className="py-12 text-center text-[#525866]">
                     لا توجد منافذ مسجلة بعد
                   </td>
                 </tr>
               ) : (
                 outletsList.map((o) => (
-                  <tr key={o.id} className="hover:bg-[#C69214]/[0.04] dark:hover:bg-white/[0.025] transition-colors">
+                  <tr key={o.id} className="hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors">
                     <td className="py-3 px-4">
-                      <div className="font-bold text-[#171214] dark:text-[#F6F3EE]">{o.currentName}</div>
-                      <div className="text-[11px] font-mono-nums text-stone-400">{o.outletCode}</div>
+                      <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">{o.currentName}</div>
+                      <div className="text-[11px] font-mono-nums text-[#9CA3AF]">{o.outletCode}</div>
                     </td>
                     <td className="py-3 px-4">
                       <div>{o.currentOwnerName}</div>
-                      <div className="text-[11px] font-mono-nums text-stone-500" dir="ltr">
+                      <div className="text-[11px] font-mono-nums text-[#525866]" dir="ltr">
                         {o.currentOwnerPhone}
                       </div>
                     </td>
-                    <td className="py-3 px-4 font-bold text-[#9E1224] dark:text-[#F4D37A]">
+                    <td className="py-3 px-4 font-bold text-[#A51717] dark:text-[#F59E0B]">
                       {o.ownerPromoterName}
                     </td>
                     <td className="py-3 px-4">
                       <div>{o.lastScannedByName}</div>
-                      <div className="text-[11px] font-mono-nums text-stone-500">
+                      <div className="text-[11px] font-mono-nums text-[#525866]">
                         {o.lastScannedAt ? new Date(o.lastScannedAt).toLocaleDateString('ar-YE') : '—'}
                       </div>
                     </td>
@@ -256,13 +256,13 @@ export function AdminOutletsPage() {
                     </td>
                     <td className="py-3 px-4">
                       <div>{o.currentAreaText}</div>
-                      <div className="text-[11px] text-stone-500">{o.distributorName}</div>
+                      <div className="text-[11px] text-[#525866]">{o.distributorName}</div>
                     </td>
                     <td className="py-3 px-4">
                       <button
                         type="button"
                         onClick={() => openDetail(o.id)}
-                        className="inline-flex items-center gap-1 text-[#B91C2E] dark:text-[#E5B84B] font-bold hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[#C81E1E] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" /> التفاصيل والتاريخ
                       </button>
@@ -284,24 +284,24 @@ export function AdminOutletsPage() {
       >
         {!outletObj ? (
           <div className="py-12 flex justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
           </div>
         ) : (
           <div className="space-y-4 text-xs">
-            <div className="p-3.5 rounded-xl bg-[#C69214]/8 dark:bg-[#E5B84B]/10 border border-[#C69214]/30 dark:border-[#E5B84B]/25 flex flex-wrap items-center justify-between gap-2">
+            <div className="p-3.5 rounded-xl bg-[#D97706]/8 dark:bg-[#F59E0B]/10 border border-[#D97706]/30 dark:border-[#F59E0B]/25 flex flex-wrap items-center justify-between gap-2">
               <div>
                 المالك الأصلي الثابت للمنفذ:{' '}
-                <strong className="text-[#9E1224] dark:text-[#F4D37A]">
+                <strong className="text-[#A51717] dark:text-[#F59E0B]">
                   {outletObj.ownerPromoterName}
                 </strong>{' '}
                 (لا تتغير الملكية بإعادة المسح أو التكليف)
               </div>
-              <span className="font-mono-nums text-stone-500 font-semibold">
+              <span className="font-mono-nums text-[#525866] font-semibold">
                 إجمالي الزيارات التاريخية: {historyList.length}
               </span>
             </div>
 
-            <div className="flex overflow-x-auto no-scrollbar gap-1.5 border-b border-stone-200/80 dark:border-white/[0.08] pb-2.5">
+            <div className="flex overflow-x-auto no-scrollbar gap-1.5 border-b border-[#E5E7EB] dark:border-[#2A2F3A] pb-2.5">
               {[
                 ['current', 'المعلومات الحالية'],
                 ['initial', 'المسح الأولي'],
@@ -317,7 +317,7 @@ export function AdminOutletsPage() {
                   className={`px-3.5 py-2 rounded-xl font-bold whitespace-nowrap cursor-pointer transition-all ${
                     detailTab === id
                       ? 'ringo-btn-crimson'
-                      : 'text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-white/[0.06]'
+                      : 'text-[#525866] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B]'
                   }`}
                 >
                   {label}
@@ -326,7 +326,7 @@ export function AdminOutletsPage() {
             </div>
 
             {detailTab === 'current' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#FAF8F4] dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
                 <div>اسم المنفذ: <strong>{outletObj.currentName}</strong></div>
                 <div>اسم المالك: <strong>{outletObj.currentOwnerName}</strong></div>
                 <div>رقم المالك: <strong dir="ltr">{outletObj.currentOwnerPhone}</strong></div>
@@ -357,18 +357,18 @@ export function AdminOutletsPage() {
                     return (
                       <div
                         key={String(v.id)}
-                        className="p-4 rounded-xl border border-stone-200/80 dark:border-white/[0.08] space-y-2"
+                        className="p-4 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-mono-nums font-bold text-[#B91C2E] dark:text-[#E5B84B]">
+                          <span className="font-mono-nums font-bold text-[#C81E1E] dark:text-[#F59E0B]">
                             {String(v.visitCode)} · {String(v.workDate)}
                           </span>
-                          <span className="text-stone-500">
+                          <span className="text-[#525866]">
                             المنفّذ: <strong>{String(v.performedByName)}</strong>
                             {v.delegationId ? ' (بتكليف إداري)' : ''}
                           </span>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-stone-600 dark:text-stone-300">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[#525866] dark:text-[#D1D5DB]">
                           <div>اسم المنفذ وقت الزيارة: <strong>{String(snap.outletName || '—')}</strong></div>
                           <div>التوفر: <strong>{v.availabilityStatus === 'AVAILABLE' ? 'متوفر' : 'غير متوفر'}</strong></div>
                           <div>المنافس: <strong>{String(v.competitorName)}</strong></div>
@@ -386,10 +386,10 @@ export function AdminOutletsPage() {
                 {historyList.map((v) => (
                   <div
                     key={String(v.id)}
-                    className="p-3 rounded-xl border border-stone-200/80 dark:border-white/[0.08] space-y-2"
+                    className="p-3 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2"
                   >
                     <ProtectedVisitPhoto photoId={v.photoId as number | null} />
-                    <div className="flex justify-between text-[11px] text-stone-500">
+                    <div className="flex justify-between text-[11px] text-[#525866]">
                       <span>{ARABIC_LABELS.scanType[String(v.scanType)]} · {String(v.visitCode)}</span>
                       <span className="font-mono-nums">{String(v.workDate)}</span>
                     </div>
@@ -399,9 +399,9 @@ export function AdminOutletsPage() {
             )}
 
             {detailTab === 'delegations' && (
-              <div className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+              <div className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
                 {delList.length === 0 ? (
-                  <p className="py-6 text-center text-stone-500">لا توجد تكليفات على هذا المنفذ</p>
+                  <p className="py-6 text-center text-[#525866]">لا توجد تكليفات على هذا المنفذ</p>
                 ) : (
                   delList.map((d) => (
                     <div key={String(d.id)} className="py-3 flex flex-wrap items-center justify-between gap-2">
@@ -418,7 +418,7 @@ export function AdminOutletsPage() {
 
             {detailTab === 'edit' && (
               <div className="space-y-3">
-                <p className="text-stone-500">
+                <p className="text-[#525866]">
                   التعديل الإداري يحدّث البيانات الحالية المرجعية للمنفذ فقط، ولا يغير أبداً نسخ
                   Snapshot المحفوظة في الزيارات السابقة.
                 </p>
@@ -519,7 +519,7 @@ export function AdminScansPage() {
   return (
     <div className="space-y-4">
       {msg && (
-        <div className="p-3 rounded-xl bg-[#C69214]/10 dark:bg-[#E5B84B]/12 border border-[#C69214]/30 dark:border-[#E5B84B]/30 text-xs text-[#8A6106] dark:text-[#F4D37A] flex justify-between">
+        <div className="p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 dark:border-[#F59E0B]/30 text-xs text-[#B45309] dark:text-[#F59E0B] flex justify-between">
           <span>{msg}</span>
           <button type="button" onClick={() => setMsg(null)} className="underline cursor-pointer">
             إغلاق
@@ -541,8 +541,8 @@ export function AdminScansPage() {
             onClick={() => setTab(id)}
             className={`flex-1 sm:flex-none px-4 py-2 min-h-[38px] rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${
               tab === id
-                ? 'bg-white dark:bg-[#22181B] text-[#B91C2E] dark:text-[#E5B84B] shadow-xs'
-                : 'text-stone-600 dark:text-stone-400'
+                ? 'bg-white dark:bg-[#1E222B] text-[#C81E1E] dark:text-[#F59E0B] shadow-xs'
+                : 'text-[#525866] dark:text-[#9CA3AF]'
             }`}
           >
             {label}
@@ -554,10 +554,10 @@ export function AdminScansPage() {
       <div className="md:hidden space-y-2.5">
         {loading ? (
           <div className="py-12 flex justify-center rounded-2xl ringo-card">
-            <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
           </div>
         ) : visits.length === 0 ? (
-          <div className="py-12 text-center text-xs text-stone-500 rounded-2xl ringo-card">
+          <div className="py-12 text-center text-xs text-[#525866] rounded-2xl ringo-card">
             لا توجد عمليات مسح مسجلة
           </div>
         ) : (
@@ -567,10 +567,10 @@ export function AdminScansPage() {
               <div key={String(v.id)} className="p-4 rounded-2xl ringo-card space-y-3 text-xs">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-bold text-sm text-[#171214] dark:text-[#F6F3EE] truncate">
+                    <div className="font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate">
                       {String(snap.outletName || '—')}
                     </div>
-                    <div className="text-[11px] font-mono-nums text-stone-400 mt-0.5">
+                    <div className="text-[11px] font-mono-nums text-[#9CA3AF] mt-0.5">
                       {String(v.visitCode)} · {String(v.workDate)}
                     </div>
                   </div>
@@ -586,32 +586,32 @@ export function AdminScansPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-stone-200/70 dark:border-white/[0.06] text-[11px]">
+                <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px]">
                   <div>
-                    <span className="text-stone-400 block">نوع المسح</span>
-                    <span className="font-semibold text-stone-700 dark:text-stone-200">
+                    <span className="text-[#9CA3AF] block">نوع المسح</span>
+                    <span className="font-semibold text-[#374151] dark:text-[#E5E7EB]">
                       {ARABIC_LABELS.scanType[String(v.scanType)]}
                       {Boolean(v.isDelegated) && ' (تكليف)'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-stone-400 block">المنطقة</span>
-                    <span className="text-stone-600 dark:text-stone-300">{String(v.areaText)}</span>
+                    <span className="text-[#9CA3AF] block">المنطقة</span>
+                    <span className="text-[#525866] dark:text-[#D1D5DB]">{String(v.areaText)}</span>
                   </div>
                   <div>
-                    <span className="text-stone-400 block">المروج المنفذ</span>
-                    <span className="font-semibold text-stone-700 dark:text-stone-200">{String(v.performedByName)}</span>
+                    <span className="text-[#9CA3AF] block">المروج المنفذ</span>
+                    <span className="font-semibold text-[#374151] dark:text-[#E5E7EB]">{String(v.performedByName)}</span>
                   </div>
                   <div>
-                    <span className="text-stone-400 block">المالك الأصلي</span>
-                    <span className="text-stone-600 dark:text-stone-300">{String(v.originalOwnerName)}</span>
+                    <span className="text-[#9CA3AF] block">المالك الأصلي</span>
+                    <span className="text-[#525866] dark:text-[#D1D5DB]">{String(v.originalOwnerName)}</span>
                   </div>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setSelected(v)}
-                  className="w-full min-h-[42px] rounded-xl border border-[#C69214]/35 dark:border-[#E5B84B]/30 bg-[#C69214]/[0.07] dark:bg-[#E5B84B]/[0.08] text-[#9E1224] dark:text-[#F4D37A] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full min-h-[42px] rounded-xl border border-[#D97706]/35 dark:border-[#F59E0B]/30 bg-[#D97706]/[0.07] dark:bg-[#F59E0B]/[0.08] text-[#A51717] dark:text-[#F59E0B] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Eye className="w-4 h-4" /> عرض التفاصيل والصورة
                 </button>
@@ -625,11 +625,11 @@ export function AdminScansPage() {
       <div className="hidden md:block overflow-x-auto rounded-2xl ringo-card">
         {loading ? (
           <div className="py-12 flex justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
           </div>
         ) : (
           <table className="w-full text-right text-xs">
-            <thead className="bg-[#F5F2EC] dark:bg-white/[0.04] text-stone-600 dark:text-stone-300 border-b border-stone-200/80 dark:border-white/[0.08]">
+            <thead className="bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
               <tr>
                 <th className="py-3.5 px-3 font-bold">رقم العملية</th>
                 <th className="py-3.5 px-3 font-bold">المنفذ</th>
@@ -641,10 +641,10 @@ export function AdminScansPage() {
                 <th className="py-3.5 px-3 font-bold">إجراء</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+            <tbody className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
               {visits.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-10 text-center text-stone-500">
+                  <td colSpan={8} className="py-10 text-center text-[#525866]">
                     لا توجد عمليات مسح مسجلة
                   </td>
                 </tr>
@@ -652,13 +652,13 @@ export function AdminScansPage() {
                 visits.map((v) => {
                   const snap = (v.snapshotJson || {}) as Record<string, unknown>;
                   return (
-                    <tr key={String(v.id)} className="hover:bg-[#C69214]/[0.04] dark:hover:bg-white/[0.025] transition-colors">
+                    <tr key={String(v.id)} className="hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors">
                       <td className="py-3 px-3 font-mono-nums font-bold">{String(v.visitCode)}</td>
                       <td className="py-3 px-3">
-                        <div className="font-bold text-[#171214] dark:text-[#F6F3EE]">
+                        <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">
                           {String(snap.outletName || '—')}
                         </div>
-                        <div className="text-[11px] text-stone-500">{String(v.areaText)}</div>
+                        <div className="text-[11px] text-[#525866]">{String(v.areaText)}</div>
                       </td>
                       <td className="py-3 px-3">
                         {ARABIC_LABELS.scanType[String(v.scanType)]}
@@ -685,7 +685,7 @@ export function AdminScansPage() {
                         <button
                           type="button"
                           onClick={() => setSelected(v)}
-                          className="text-[#B91C2E] dark:text-[#E5B84B] font-bold hover:underline cursor-pointer"
+                          className="text-[#C81E1E] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer"
                         >
                           تفاصيل وصورة
                         </button>
@@ -710,7 +710,7 @@ export function AdminScansPage() {
               photoId={selected.photoId as number | null}
               className="w-full h-56 sm:h-60 object-cover rounded-xl"
             />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5 rounded-xl bg-[#FAF8F4] dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
               <div>المنفذ: <strong>{String((selected.snapshotJson as Record<string, unknown>)?.outletName || '—')}</strong></div>
               <div>المالك: <strong>{String((selected.snapshotJson as Record<string, unknown>)?.ownerName || '—')}</strong></div>
               <div>المنفّذ: <strong>{String(selected.performedByName)}</strong></div>
@@ -720,7 +720,7 @@ export function AdminScansPage() {
               <div className="sm:col-span-2">الملاحظة: <strong>{String(selected.note)}</strong></div>
             </div>
 
-            <div className="space-y-2.5 pt-3 border-t border-stone-200/80 dark:border-white/[0.08]">
+            <div className="space-y-2.5 pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A]">
               <input
                 type="text"
                 value={voidReason}
@@ -848,7 +848,7 @@ export function AdminDelegationsPage() {
   return (
     <div className="space-y-4">
       {msg && (
-        <div className="p-3 rounded-xl bg-[#C69214]/10 dark:bg-[#E5B84B]/12 border border-[#C69214]/30 dark:border-[#E5B84B]/30 text-xs text-[#8A6106] dark:text-[#F4D37A] flex justify-between">
+        <div className="p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 dark:border-[#F59E0B]/30 text-xs text-[#B45309] dark:text-[#F59E0B] flex justify-between">
           <span>{msg}</span>
           <button type="button" onClick={() => setMsg(null)} className="underline cursor-pointer">
             إغلاق
@@ -857,7 +857,7 @@ export function AdminDelegationsPage() {
       )}
 
       <div className="p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p className="text-xs text-stone-500 dark:text-stone-400">
+        <p className="text-xs text-[#525866] dark:text-[#9CA3AF]">
           تسمح هذه الصلاحية للإدارة فقط بتكليف مروج بإعادة مسح منفذ مملوك لمروج آخر لفترة محددة دون نقل الملكية.
         </p>
         <button
@@ -873,10 +873,10 @@ export function AdminDelegationsPage() {
       <div className="md:hidden space-y-2.5">
         {loading ? (
           <div className="py-12 flex justify-center rounded-2xl ringo-card">
-            <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
           </div>
         ) : delegations.length === 0 ? (
-          <div className="py-12 text-center text-xs text-stone-500 rounded-2xl ringo-card">
+          <div className="py-12 text-center text-xs text-[#525866] rounded-2xl ringo-card">
             لا توجد تكليفات إعادة مسح حالياً
           </div>
         ) : (
@@ -884,10 +884,10 @@ export function AdminDelegationsPage() {
             <div key={String(d.id)} className="p-4 rounded-2xl ringo-card space-y-3 text-xs">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="font-bold text-sm text-[#171214] dark:text-[#F6F3EE] truncate">
+                  <div className="font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate">
                     {String(d.outletName)}
                   </div>
-                  <div className="text-[11px] font-mono-nums text-stone-400 mt-0.5">
+                  <div className="text-[11px] font-mono-nums text-[#9CA3AF] mt-0.5">
                     {String(d.delegationCode)}
                   </div>
                 </div>
@@ -903,25 +903,25 @@ export function AdminDelegationsPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-stone-200/70 dark:border-white/[0.06] text-[11px]">
+              <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px]">
                 <div>
-                  <span className="text-stone-400 block">المالك الأصلي</span>
-                  <span className="font-semibold text-stone-700 dark:text-stone-200">{String(d.ownerPromoterName)}</span>
+                  <span className="text-[#9CA3AF] block">المالك الأصلي</span>
+                  <span className="font-semibold text-[#374151] dark:text-[#E5E7EB]">{String(d.ownerPromoterName)}</span>
                 </div>
                 <div>
-                  <span className="text-stone-400 block">المروج المكلف</span>
-                  <span className="font-bold text-[#B91C2E] dark:text-[#E5B84B]">{String(d.assignedPromoterName)}</span>
+                  <span className="text-[#9CA3AF] block">المروج المكلف</span>
+                  <span className="font-bold text-[#C81E1E] dark:text-[#F59E0B]">{String(d.assignedPromoterName)}</span>
                 </div>
                 <div className="col-span-2">
-                  <span className="text-stone-400 block">فترة الصلاحية</span>
-                  <span className="font-mono-nums text-stone-600 dark:text-stone-300">
+                  <span className="text-[#9CA3AF] block">فترة الصلاحية</span>
+                  <span className="font-mono-nums text-[#525866] dark:text-[#D1D5DB]">
                     {new Date(String(d.validFrom)).toLocaleDateString('ar-YE')} —{' '}
                     {new Date(String(d.validUntil)).toLocaleDateString('ar-YE')}
                   </span>
                 </div>
                 <div className="col-span-2">
-                  <span className="text-stone-400 block">السبب</span>
-                  <span className="text-stone-600 dark:text-stone-300">{String(d.reason)}</span>
+                  <span className="text-[#9CA3AF] block">السبب</span>
+                  <span className="text-[#525866] dark:text-[#D1D5DB]">{String(d.reason)}</span>
                 </div>
               </div>
 
@@ -943,11 +943,11 @@ export function AdminDelegationsPage() {
       <div className="hidden md:block overflow-x-auto rounded-2xl ringo-card">
         {loading ? (
           <div className="py-12 flex justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#C69214]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#D97706]" />
           </div>
         ) : (
           <table className="w-full text-right text-xs">
-            <thead className="bg-[#F5F2EC] dark:bg-white/[0.04] text-stone-600 dark:text-stone-300 border-b border-stone-200/80 dark:border-white/[0.08]">
+            <thead className="bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
               <tr>
                 <th className="py-3.5 px-3 font-bold">رقم التكليف</th>
                 <th className="py-3.5 px-3 font-bold">المنفذ</th>
@@ -959,24 +959,24 @@ export function AdminDelegationsPage() {
                 <th className="py-3.5 px-3 font-bold">إجراء</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100 dark:divide-white/[0.06]">
+            <tbody className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
               {delegations.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-10 text-center text-stone-500">
+                  <td colSpan={8} className="py-10 text-center text-[#525866]">
                     لا توجد تكليفات إعادة مسح حالياً
                   </td>
                 </tr>
               ) : (
                 delegations.map((d) => (
-                  <tr key={String(d.id)} className="hover:bg-[#C69214]/[0.04] dark:hover:bg-white/[0.025] transition-colors">
+                  <tr key={String(d.id)} className="hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors">
                     <td className="py-3 px-3 font-mono-nums font-bold">
                       {String(d.delegationCode)}
                     </td>
-                    <td className="py-3 px-3 font-bold text-[#171214] dark:text-[#F6F3EE]">
+                    <td className="py-3 px-3 font-bold text-[#111318] dark:text-[#F3F4F6]">
                       {String(d.outletName)}
                     </td>
                     <td className="py-3 px-3">{String(d.ownerPromoterName)}</td>
-                    <td className="py-3 px-3 font-bold text-[#B91C2E] dark:text-[#E5B84B]">
+                    <td className="py-3 px-3 font-bold text-[#C81E1E] dark:text-[#F59E0B]">
                       {String(d.assignedPromoterName)}
                     </td>
                     <td className="py-3 px-3 font-mono-nums text-[11px]">
@@ -1019,7 +1019,7 @@ export function AdminDelegationsPage() {
       <Modal open={showCreate} onClose={() => setShowCreate(false)} title="إنشاء تكليف إعادة مسح">
         <div className="space-y-3 text-xs">
           <div>
-            <label className="block mb-1.5 font-semibold text-stone-600 dark:text-stone-300">اختر المنفذ *</label>
+            <label className="block mb-1.5 font-semibold text-[#525866] dark:text-[#D1D5DB]">اختر المنفذ *</label>
             <select
               value={form.outletId}
               onChange={(e) => setForm({ ...form, outletId: e.target.value })}
@@ -1034,15 +1034,15 @@ export function AdminDelegationsPage() {
             </select>
           </div>
           {selectedOutlet && (
-            <div className="p-3 rounded-xl bg-[#C69214]/8 dark:bg-[#E5B84B]/10 border border-[#C69214]/30 dark:border-[#E5B84B]/25 flex items-center gap-2">
-              <UserCheck className="w-4 h-4 text-[#B91C2E] dark:text-[#E5B84B] shrink-0" />
+            <div className="p-3 rounded-xl bg-[#D97706]/8 dark:bg-[#F59E0B]/10 border border-[#D97706]/30 dark:border-[#F59E0B]/25 flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-[#C81E1E] dark:text-[#F59E0B] shrink-0" />
               <span>
                 المالك الأصلي (سيبقى ثابتاً): <strong>{selectedOutlet.ownerPromoterName}</strong>
               </span>
             </div>
           )}
           <div>
-            <label className="block mb-1.5 font-semibold text-stone-600 dark:text-stone-300">المروج المكلف بإعادة المسح *</label>
+            <label className="block mb-1.5 font-semibold text-[#525866] dark:text-[#D1D5DB]">المروج المكلف بإعادة المسح *</label>
             <select
               value={form.assignedPromoterId}
               onChange={(e) => setForm({ ...form, assignedPromoterId: e.target.value })}
@@ -1060,7 +1060,7 @@ export function AdminDelegationsPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block mb-1.5 font-semibold text-stone-600 dark:text-stone-300">تاريخ البداية *</label>
+              <label className="block mb-1.5 font-semibold text-[#525866] dark:text-[#D1D5DB]">تاريخ البداية *</label>
               <input
                 type="date"
                 value={form.validFrom}
@@ -1069,7 +1069,7 @@ export function AdminDelegationsPage() {
               />
             </div>
             <div>
-              <label className="block mb-1.5 font-semibold text-stone-600 dark:text-stone-300">تاريخ النهاية *</label>
+              <label className="block mb-1.5 font-semibold text-[#525866] dark:text-[#D1D5DB]">تاريخ النهاية *</label>
               <input
                 type="date"
                 value={form.validUntil}
@@ -1079,7 +1079,7 @@ export function AdminDelegationsPage() {
             </div>
           </div>
           <div>
-            <label className="block mb-1.5 font-semibold text-stone-600 dark:text-stone-300">سبب التكليف *</label>
+            <label className="block mb-1.5 font-semibold text-[#525866] dark:text-[#D1D5DB]">سبب التكليف *</label>
             <input
               type="text"
               value={form.reason}
@@ -1088,11 +1088,11 @@ export function AdminDelegationsPage() {
               className="w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
             />
           </div>
-          <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t border-stone-200/80 dark:border-white/[0.08]">
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A]">
             <button
               type="button"
               onClick={() => setShowCreate(false)}
-              className="px-4 py-2.5 min-h-[42px] rounded-xl border border-stone-200/90 dark:border-white/[0.11] font-semibold cursor-pointer"
+              className="px-4 py-2.5 min-h-[42px] rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] font-semibold cursor-pointer"
             >
               إلغاء
             </button>
@@ -1114,7 +1114,7 @@ export function AdminDelegationsPage() {
         title="إلغاء التكليف الإداري"
       >
         <div className="space-y-3 text-xs">
-          <p className="text-stone-600 dark:text-stone-300">
+          <p className="text-[#525866] dark:text-[#D1D5DB]">
             يرجى إدخال سبب إلغاء التكليف (سيُحفظ في سجل التدقيق ويُرسل إشعار للمروج المكلف):
           </p>
           <input
@@ -1128,7 +1128,7 @@ export function AdminDelegationsPage() {
             <button
               type="button"
               onClick={() => setCancelTarget(null)}
-              className="px-4 py-2.5 min-h-[42px] rounded-xl border border-stone-200/90 dark:border-white/[0.11] font-semibold cursor-pointer"
+              className="px-4 py-2.5 min-h-[42px] rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] font-semibold cursor-pointer"
             >
               تراجع
             </button>

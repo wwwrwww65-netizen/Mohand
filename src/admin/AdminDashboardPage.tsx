@@ -112,7 +112,7 @@ function shiftDate(daysAgo: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-const SOVEREIGN_PIE_COLORS = ['#0F8A5B', '#D4A024', '#C81E32', '#78716C'];
+const STUDIO_PIE_COLORS = ['#15803D', '#D97706', '#C81E1E', '#6B7280'];
 
 export function AdminDashboardPage({
   refData,
@@ -172,8 +172,8 @@ export function AdminDashboardPage({
 
   if (loading && !data) {
     return (
-      <div className="py-24 flex flex-col items-center justify-center gap-3 text-stone-500 dark:text-stone-400">
-        <Loader2 className="w-7 h-7 animate-spin text-[#C69214]" />
+      <div className="py-24 flex flex-col items-center justify-center gap-3 text-[#525866] dark:text-[#9CA3AF]">
+        <Loader2 className="w-7 h-7 animate-spin text-[#C81E1E] dark:text-[#F87171]" />
         <span className="text-sm font-medium">جاري تحميل مؤشرات مركز القيادة...</span>
       </div>
     );
@@ -181,7 +181,7 @@ export function AdminDashboardPage({
 
   if (error && !data) {
     return (
-      <div className="p-6 rounded-2xl bg-[#B91C2E]/8 dark:bg-[#B91C2E]/20 border border-[#B91C2E]/30 text-[#9E1224] dark:text-[#FDA4AF] text-sm">
+      <div className="p-6 rounded-2xl bg-[#FEF2F2] dark:bg-[#C81E1E]/15 border border-[#FECACA] dark:border-[#C81E1E]/30 text-[#C81E1E] dark:text-[#FCA5A5] text-sm">
         {error}
       </div>
     );
@@ -199,71 +199,71 @@ export function AdminDashboardPage({
       label: 'إجمالي المروجين',
       value: data.kpis.totalPromoters,
       sub: `النشطون: ${data.kpis.activePromoters}`,
-      accent: 'bg-[#D4A024]',
-      valueClass: 'text-[#171214] dark:text-[#F6F3EE]',
+      accent: 'bg-[#D97706]',
+      valueClass: 'text-[#111318] dark:text-[#F3F4F6]',
     },
     {
       label: 'الحاضرون اليوم',
       value: data.kpis.presentCount,
       sub: `متأخر ضمن المهلة: ${data.kpis.lateCount}`,
-      accent: 'bg-[#0F8A5B]',
-      valueClass: 'text-[#0F7A52] dark:text-[#34D399]',
+      accent: 'bg-[#15803D]',
+      valueClass: 'text-[#15803D] dark:text-[#22C55E]',
     },
     {
       label: 'الغائبون',
       value: data.kpis.absentCount,
       sub: `لم يكمل المغادرة: ${data.kpis.incompleteCheckoutCount}`,
-      accent: 'bg-[#C81E32]',
-      valueClass: 'text-[#B91C2E] dark:text-[#FB7185]',
+      accent: 'bg-[#C81E1E]',
+      valueClass: 'text-[#C81E1E] dark:text-[#F87171]',
     },
     {
       label: 'سجلوا المغادرة',
       value: data.kpis.checkedOutCount,
       sub: `تاريخ: ${data.dateTo}`,
-      accent: 'bg-[#0F8A5B]',
-      valueClass: 'text-[#171214] dark:text-[#F6F3EE]',
+      accent: 'bg-[#15803D]',
+      valueClass: 'text-[#111318] dark:text-[#F3F4F6]',
     },
     {
       label: 'المسح الأولي',
       value: data.kpis.initialScansCount,
       sub: 'منافذ جديدة مضافة',
-      accent: 'bg-[#C81E32]',
-      valueClass: 'text-[#B91C2E] dark:text-[#F4D37A]',
+      accent: 'bg-[#C81E1E]',
+      valueClass: 'text-[#C81E1E] dark:text-[#F87171]',
     },
     {
       label: 'إعادة المسح',
       value: data.kpis.rescanCount,
       sub: `إجمالي الزيارات: ${data.kpis.totalVisitsCount}`,
-      accent: 'bg-[#D4A024]',
-      valueClass: 'text-[#9A6F0A] dark:text-[#E5B84B]',
+      accent: 'bg-[#D97706]',
+      valueClass: 'text-[#D97706] dark:text-[#F59E0B]',
     },
     {
       label: 'بانتظار المراجعة',
       value: data.kpis.pendingReviewCount,
       sub: 'عمليات تحتاج اعتماداً',
-      accent: data.kpis.pendingReviewCount > 0 ? 'bg-[#C81E32]' : 'bg-stone-300 dark:bg-stone-700',
+      accent: data.kpis.pendingReviewCount > 0 ? 'bg-[#C81E1E]' : 'bg-[#D1D5DB] dark:bg-[#374151]',
       valueClass:
         data.kpis.pendingReviewCount > 0
-          ? 'text-[#B91C2E] dark:text-[#FB7185]'
-          : 'text-stone-600 dark:text-stone-400',
+          ? 'text-[#C81E1E] dark:text-[#F87171]'
+          : 'text-[#525866] dark:text-[#9CA3AF]',
     },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Executive Sovereign Hero Strip */}
+      {/* Executive Studio Carbon Hero Strip */}
       <div className="ringo-hero-sovereign rounded-3xl p-5 sm:p-7 text-white relative overflow-hidden">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
-            <p className="text-[11px] sm:text-xs font-semibold text-[#F4D37A] tabular-nums">
+            <p className="text-[11px] sm:text-xs font-semibold text-[#F59E0B] tabular-nums">
               ملخص العمليات الميدانية · الفترة {data.dateFrom} {data.dateFrom !== data.dateTo ? `إلى ${data.dateTo}` : ''}
             </p>
             <h2 className="text-xl sm:text-2xl lg:text-3xl font-display font-extrabold text-white leading-snug">
               أداء الميدان وتغطية المنافذ في لحظة واحدة
             </h2>
-            <p className="text-xs sm:text-sm text-stone-300 leading-relaxed">
-              نسبة الالتزام بالحضور اليوم <strong className="text-[#34D399] font-mono-nums">{attendanceRate}%</strong> · إجمالي الزيارات المعتمدة{' '}
-              <strong className="text-[#F4D37A] font-mono-nums">{data.kpis.totalVisitsCount}</strong> عملية مسح.
+            <p className="text-xs sm:text-sm text-[#D1D5DB] leading-relaxed">
+              نسبة الالتزام بالحضور اليوم <strong className="text-[#22C55E] font-mono-nums">{attendanceRate}%</strong> · إجمالي الزيارات المعتمدة{' '}
+              <strong className="text-[#F59E0B] font-mono-nums">{data.kpis.totalVisitsCount}</strong> عملية مسح.
             </p>
           </div>
 
@@ -281,7 +281,7 @@ export function AdminDashboardPage({
               onClick={() => onNavigate('promoters')}
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Users className="w-4 h-4 text-[#F4D37A]" />
+              <Users className="w-4 h-4 text-[#F59E0B]" />
               <span>المروجون</span>
             </button>
           </div>
@@ -306,8 +306,8 @@ export function AdminDashboardPage({
               onClick={() => applyPreset(id)}
               className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 preset === id
-                  ? 'bg-white dark:bg-[#231B1E] text-[#B91C2E] dark:text-[#F4D37A] shadow-xs border border-[#C69214]/25'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-[#141112] dark:hover:text-white border border-transparent'
+                  ? 'bg-white dark:bg-[#1E222B] text-[#C81E1E] dark:text-[#F87171] shadow-xs border border-[#E5E7EB] dark:border-[#2A2F3A]'
+                  : 'text-[#525866] dark:text-[#9CA3AF] hover:text-[#111318] dark:hover:text-[#F3F4F6] border border-transparent'
               }`}
             >
               {label}
@@ -379,28 +379,28 @@ export function AdminDashboardPage({
               idx === kpiCards.length - 1 ? 'col-span-2 sm:col-span-1' : ''
             }`}
           >
-            <p className="text-[11px] font-semibold text-stone-500 dark:text-stone-400 truncate">
+            <p className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF] truncate">
               {c.label}
             </p>
             <p className={`text-2xl font-display font-extrabold mt-2 tabular-nums ${c.valueClass}`}>
               {c.value}
             </p>
             <div className="mt-2.5 space-y-1.5">
-              <div className={`h-0.5 w-8 rounded-full ${c.accent}`} />
-              <p className="text-[11px] text-stone-500 dark:text-stone-400 truncate">{c.sub}</p>
+              <div className={`h-1 w-8 rounded-full ${c.accent}`} />
+              <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] truncate">{c.sub}</p>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Charts Row — Crimson · Gold · Emerald Data Visualization */}
+      {/* Charts Row — Pure Red · Gold · Emerald Visualization */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="p-5 rounded-2xl ringo-card">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+            <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
               الحضور والانصراف
             </h3>
-            <span className="text-[11px] font-mono-nums text-[#0F7A52] dark:text-[#34D399] font-semibold">
+            <span className="text-[11px] font-mono-nums text-[#15803D] dark:text-[#22C55E] font-semibold">
               {attendanceRate}% التزام
             </span>
           </div>
@@ -417,15 +417,15 @@ export function AdminDashboardPage({
                   stroke="none"
                 >
                   {data.charts.attendanceBreakdown.map((_, idx) => (
-                    <Cell key={idx} fill={SOVEREIGN_PIE_COLORS[idx % SOVEREIGN_PIE_COLORS.length]} />
+                    <Cell key={idx} fill={STUDIO_PIE_COLORS[idx % STUDIO_PIE_COLORS.length]} />
                   ))}
                 </Pie>
                 <Tooltip
                   contentStyle={{
                     borderRadius: 12,
-                    border: '1px solid rgba(212,160,36,0.3)',
-                    background: '#141012',
-                    color: '#F6F3EE',
+                    border: '1px solid #2A2F3A',
+                    background: '#171A21',
+                    color: '#F3F4F6',
                     fontSize: 12,
                   }}
                 />
@@ -436,54 +436,48 @@ export function AdminDashboardPage({
             {data.charts.attendanceBreakdown.map((item, idx) => (
               <div
                 key={item.name}
-                className="flex items-center justify-between text-stone-600 dark:text-stone-300"
+                className="flex items-center justify-between text-[#525866] dark:text-[#D1D5DB]"
               >
                 <span className="inline-flex items-center gap-1.5">
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
-                    style={{ background: SOVEREIGN_PIE_COLORS[idx % SOVEREIGN_PIE_COLORS.length] }}
+                    style={{ background: STUDIO_PIE_COLORS[idx % STUDIO_PIE_COLORS.length] }}
                   />
                   {item.name}
                 </span>
-                <span className="font-mono-nums font-bold">{item.value}</span>
+                <span className="font-mono-nums font-bold text-[#111318] dark:text-[#F3F4F6]">{item.value}</span>
               </div>
             ))}
           </div>
         </div>
 
         <div className="p-5 rounded-2xl ringo-card">
-          <h3 className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE] mb-4">
+          <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6] mb-4">
             توزيع التوفر حسب الأصناف
           </h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.charts.availabilityBreakdown}>
-                <defs>
-                  <linearGradient id="ringoGoldBar" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#E5B84B" />
-                    <stop offset="100%" stopColor="#B8830F" />
-                  </linearGradient>
-                </defs>
                 <CartesianGrid strokeDasharray="3 3" opacity={0.12} />
                 <XAxis dataKey="name" tick={{ fontSize: 12 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                 <Tooltip
                   contentStyle={{
                     borderRadius: 12,
-                    border: '1px solid rgba(212,160,36,0.3)',
-                    background: '#141012',
-                    color: '#F6F3EE',
+                    border: '1px solid #2A2F3A',
+                    background: '#171A21',
+                    color: '#F3F4F6',
                     fontSize: 12,
                   }}
                 />
-                <Bar dataKey="value" name="عدد السجلات" fill="url(#ringoGoldBar)" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="value" name="عدد السجلات" fill="#D97706" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         <div className="p-5 rounded-2xl ringo-card">
-          <h3 className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE] mb-4">
+          <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6] mb-4">
             المسح الأولي مقابل إعادة المسح حسب الفريق
           </h3>
           <div className="h-64">
@@ -495,14 +489,14 @@ export function AdminDashboardPage({
                 <Tooltip
                   contentStyle={{
                     borderRadius: 12,
-                    border: '1px solid rgba(212,160,36,0.3)',
-                    background: '#141012',
-                    color: '#F6F3EE',
+                    border: '1px solid #2A2F3A',
+                    background: '#171A21',
+                    color: '#F3F4F6',
                     fontSize: 12,
                   }}
                 />
-                <Bar dataKey="initial" name="مسح أولي" fill="#C81E32" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="rescan" name="إعادة مسح" fill="#0F8A5B" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="initial" name="مسح أولي" fill="#C81E1E" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="rescan" name="إعادة مسح" fill="#15803D" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -514,42 +508,42 @@ export function AdminDashboardPage({
         <div className="p-5 rounded-2xl ringo-card">
           <div className="flex items-center justify-between mb-3.5">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#0F8A5B] dark:text-[#34D399]" />
-              <h3 className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+              <CheckCircle2 className="w-4 h-4 text-[#15803D] dark:text-[#22C55E]" />
+              <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
                 أعلى المروجين إنجازاً
               </h3>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('promoters')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#B91C2E] dark:text-[#E5B84B] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#C81E1E] dark:text-[#F87171] hover:underline cursor-pointer"
             >
               عرض الكل <ArrowUpLeft className="w-3.5 h-3.5" />
             </button>
           </div>
           {data.quickTables.topPromoters.length === 0 ? (
-            <p className="text-xs text-stone-500 dark:text-stone-400 py-8 text-center">
+            <p className="text-xs text-[#525866] dark:text-[#9CA3AF] py-8 text-center">
               لم يتم إضافة مروجين بعد — أضف أول مروج من قسم المروجين للبدء.
             </p>
           ) : (
-            <div className="divide-y divide-stone-100 dark:divide-white/[0.06] text-xs">
+            <div className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A] text-xs">
               {data.quickTables.topPromoters.map((p) => (
                 <div key={p.promoterId} className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-bold text-[#171214] dark:text-[#F6F3EE]">{p.fullName}</div>
-                    <div className="text-stone-500 dark:text-stone-400">{p.teamName}</div>
+                    <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">{p.fullName}</div>
+                    <div className="text-[#525866] dark:text-[#9CA3AF]">{p.teamName}</div>
                   </div>
                   <div className="text-left tabular-nums">
                     <div
                       className={`font-bold ${
                         p.percentage >= 100
-                          ? 'text-[#0F7A52] dark:text-[#34D399]'
-                          : 'text-[#C69214] dark:text-[#E5B84B]'
+                          ? 'text-[#15803D] dark:text-[#22C55E]'
+                          : 'text-[#D97706] dark:text-[#F59E0B]'
                       }`}
                     >
                       {p.percentage}%
                     </div>
-                    <div className="text-stone-500 dark:text-stone-400">
+                    <div className="text-[#525866] dark:text-[#9CA3AF]">
                       {p.totalAchievement} / {p.target}
                     </div>
                   </div>
@@ -562,35 +556,35 @@ export function AdminDashboardPage({
         <div className="p-5 rounded-2xl ringo-card">
           <div className="flex items-center justify-between mb-3.5">
             <div className="flex items-center gap-2">
-              <ClipboardList className="w-4 h-4 text-[#C69214] dark:text-[#E5B84B]" />
-              <h3 className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+              <ClipboardList className="w-4 h-4 text-[#D97706] dark:text-[#F59E0B]" />
+              <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
                 آخر عمليات المسح الميداني
               </h3>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('scans')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#B91C2E] dark:text-[#E5B84B] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#C81E1E] dark:text-[#F87171] hover:underline cursor-pointer"
             >
               عرض السجل <ArrowUpLeft className="w-3.5 h-3.5" />
             </button>
           </div>
           {data.quickTables.recentScans.length === 0 ? (
-            <p className="text-xs text-stone-500 dark:text-stone-400 py-8 text-center">
+            <p className="text-xs text-[#525866] dark:text-[#9CA3AF] py-8 text-center">
               لا توجد عمليات مسح مسجلة في الفترة المختارة.
             </p>
           ) : (
-            <div className="divide-y divide-stone-100 dark:divide-white/[0.06] text-xs">
+            <div className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A] text-xs">
               {data.quickTables.recentScans.map((s) => (
                 <div key={s.id} className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-bold text-[#171214] dark:text-[#F6F3EE]">
+                    <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">
                       {s.outletName}{' '}
-                      <span className="font-mono-nums font-normal text-stone-400">
+                      <span className="font-mono-nums font-normal text-[#9CA3AF]">
                         · {s.visitCode}
                       </span>
                     </div>
-                    <div className="text-stone-500 dark:text-stone-400">
+                    <div className="text-[#525866] dark:text-[#9CA3AF]">
                       {s.performedByName} · {s.areaText}
                       {s.isDelegated ? ' · بتكليف إداري' : ''}
                     </div>
@@ -610,25 +604,25 @@ export function AdminDashboardPage({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="p-5 rounded-2xl ringo-card">
           <div className="flex items-center gap-2 mb-3.5">
-            <ShieldAlert className="w-4 h-4 text-[#B91C2E] dark:text-[#FB7185]" />
-            <h3 className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+            <ShieldAlert className="w-4 h-4 text-[#C81E1E] dark:text-[#F87171]" />
+            <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
               المروجون أقل من الحد الأدنى (50%)
             </h3>
           </div>
           {data.quickTables.belowHalfPromoters.length === 0 ? (
-            <p className="text-xs text-stone-500 dark:text-stone-400 py-4">
+            <p className="text-xs text-[#525866] dark:text-[#9CA3AF] py-4">
               لا يوجد مروجون دون الحد الأدنى في الفترة الحالية.
             </p>
           ) : (
-            <div className="divide-y divide-stone-100 dark:divide-white/[0.06] text-xs">
+            <div className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A] text-xs">
               {data.quickTables.belowHalfPromoters.map((p) => (
                 <div key={p.promoterId} className="py-3 flex items-center justify-between">
                   <div>
-                    <span className="font-bold text-[#171214] dark:text-[#F6F3EE]">{p.fullName}</span>
-                    <span className="text-stone-400 mx-1.5">·</span>
-                    <span className="text-stone-500 dark:text-stone-400">{p.teamName}</span>
+                    <span className="font-bold text-[#111318] dark:text-[#F3F4F6]">{p.fullName}</span>
+                    <span className="text-[#9CA3AF] mx-1.5">·</span>
+                    <span className="text-[#525866] dark:text-[#9CA3AF]">{p.teamName}</span>
                   </div>
-                  <span className="font-mono-nums font-bold text-[#B91C2E] dark:text-[#FB7185]">
+                  <span className="font-mono-nums font-bold text-[#C81E1E] dark:text-[#F87171]">
                     {p.percentage}% ({p.totalAchievement}/{p.target})
                   </span>
                 </div>
@@ -639,36 +633,36 @@ export function AdminDashboardPage({
 
         <div className="p-5 rounded-2xl ringo-card">
           <div className="flex items-center justify-between mb-3.5">
-            <h3 className="text-sm font-display font-bold text-[#171214] dark:text-[#F6F3EE]">
+            <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
               آخر التعديلات الإدارية وسجل التدقيق
             </h3>
             <button
               type="button"
               onClick={() => onNavigate('audit')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#B91C2E] dark:text-[#E5B84B] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#C81E1E] dark:text-[#F87171] hover:underline cursor-pointer"
             >
               سجل التدقيق <ArrowUpLeft className="w-3.5 h-3.5" />
             </button>
           </div>
           {data.quickTables.recentAudits.length === 0 ? (
-            <p className="text-xs text-stone-500 dark:text-stone-400 py-4">
+            <p className="text-xs text-[#525866] dark:text-[#9CA3AF] py-4">
               لا توجد أحداث تدقيق مسجلة بعد.
             </p>
           ) : (
-            <div className="divide-y divide-stone-100 dark:divide-white/[0.06] text-xs">
+            <div className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A] text-xs">
               {data.quickTables.recentAudits.map((a) => (
                 <div key={a.id} className="py-3 flex items-center justify-between gap-2">
                   <div>
-                    <span className="font-bold text-[#171214] dark:text-[#F6F3EE]">{a.actorName}</span>
-                    <span className="text-stone-400 mx-1.5">·</span>
-                    <span className="text-stone-600 dark:text-stone-300">{a.action}</span>
+                    <span className="font-bold text-[#111318] dark:text-[#F3F4F6]">{a.actorName}</span>
+                    <span className="text-[#9CA3AF] mx-1.5">·</span>
+                    <span className="text-[#525866] dark:text-[#D1D5DB]">{a.action}</span>
                     {a.reason && (
-                      <div className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
+                      <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
                         {a.reason}
                       </div>
                     )}
                   </div>
-                  <span className="font-mono-nums text-[11px] text-stone-400 whitespace-nowrap">
+                  <span className="font-mono-nums text-[11px] text-[#9CA3AF] whitespace-nowrap">
                     {new Date(a.createdAt).toLocaleTimeString('ar-YE')}
                   </span>
                 </div>

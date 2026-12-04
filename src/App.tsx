@@ -49,10 +49,10 @@ function RingoRouter() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 ringo-hero-sovereign text-white border-0">
         <RingoLogo size="lg" inverted />
-        <p className="text-xs text-[#F4D37A]/90 font-medium">
+        <p className="text-xs text-[#F59E0B]/90 font-medium">
           {adminPath ? 'مركز القيادة ولوحة إدارة RINGO' : 'منظومة إدارة المروجين والمسح الميداني والتقارير'}
         </p>
-        <Loader2 className="w-5 h-5 animate-spin text-[#E5B84B] mt-1" />
+        <Loader2 className="w-5 h-5 animate-spin text-[#F59E0B] mt-1" />
       </div>
     );
   }
