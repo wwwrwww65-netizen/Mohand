@@ -1,0 +1,6 @@
+{
+  "name": "RINGO Field Management",
+  "description": "منظومة RINGO لإدارة المروجين والدوام والمسح الميداني للمنافذ التجارية والتقارير",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
