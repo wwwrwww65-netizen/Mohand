@@ -150,7 +150,7 @@ export function AdminLayout() {
           {!collapsed ? (
             <RingoLogo size="sm" />
           ) : (
-            <div className="w-8 h-8 rounded-xl bg-[#C81E1E] text-white flex items-center justify-center font-display font-extrabold text-xs mx-auto shadow-xs">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-1 ring-[#F59E0B]/45 text-white flex items-center justify-center font-display font-extrabold text-xs mx-auto shadow-xs">
               R
             </div>
           )}
@@ -158,7 +158,7 @@ export function AdminLayout() {
             type="button"
             onClick={() => setCollapsed(!collapsed)}
             aria-label="طي القائمة"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6B7280] hover:text-[#C81E1E] dark:hover:text-[#F87171] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6B7280] hover:text-[#991B1B] dark:hover:text-[#F59E0B] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] transition-colors cursor-pointer"
           >
             {collapsed ? <PanelRightOpen className="w-4 h-4" /> : <PanelRightClose className="w-4 h-4" />}
           </button>
@@ -183,20 +183,20 @@ export function AdminLayout() {
                     title={collapsed ? item.label : undefined}
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all duration-150 cursor-pointer whitespace-nowrap ${
                       active
-                        ? 'bg-[#C81E1E] text-white font-bold shadow-sm shadow-[#C81E1E]/25'
+                        ? 'bg-gradient-to-l from-[#991B1B] to-[#7F1D1D] text-white font-bold shadow-sm shadow-[#991B1B]/30 ring-1 ring-[#F59E0B]/35'
                         : 'text-[#525866] dark:text-[#9CA3AF] font-medium hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] hover:text-[#111318] dark:hover:text-[#F3F4F6]'
                     }`}
                   >
                     <Icon
                       className={`w-4 h-4 shrink-0 ${
-                        active ? 'text-white' : 'text-[#9CA3AF] dark:text-[#6B7280]'
+                        active ? 'text-[#FDE68A]' : 'text-[#9CA3AF] dark:text-[#6B7280]'
                       }`}
                     />
                     {!collapsed && <span className="truncate">{item.label}</span>}
                     {item.id === 'notifications' && unreadCount > 0 && !collapsed && (
                       <span
                         className={`mr-auto text-[11px] font-mono-nums font-bold ${
-                          active ? 'text-white/90' : 'text-[#C81E1E] dark:text-[#F87171]'
+                          active ? 'text-[#FDE68A]' : 'text-[#991B1B] dark:text-[#F59E0B]'
                         }`}
                       >
                         {unreadCount}
@@ -260,7 +260,7 @@ export function AdminLayout() {
               )}
             </button>
             <div className="hidden sm:flex items-center gap-2.5 pr-3 border-r border-[#E5E7EB] dark:border-[#2A2F3A]">
-              <div className="w-9 h-9 rounded-xl bg-[#C81E1E] text-white flex items-center justify-center text-xs font-display font-bold shadow-xs">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-1 ring-[#F59E0B]/45 text-white flex items-center justify-center text-xs font-display font-bold shadow-xs">
                 {(user?.fullName || 'م').slice(0, 1)}
               </div>
               <div className="leading-tight">
@@ -331,8 +331,8 @@ export function AdminLayout() {
                     type="button"
                     onClick={() => navigateTo(item.id)}
                     aria-label={item.label}
-                    className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white bg-[#C81E1E] hover:bg-[#A51717] shadow-lg shadow-[#C81E1E]/30 transition-all duration-150 cursor-pointer ${
-                      active ? 'scale-105 ring-2 ring-[#C81E1E]/30' : ''
+                    className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-2 ring-[#F59E0B]/45 hover:brightness-110 shadow-lg shadow-[#991B1B]/35 transition-all duration-150 cursor-pointer ${
+                      active ? 'scale-105 ring-[#F59E0B]' : ''
                     }`}
                   >
                     <Icon className="w-5 h-5" />
@@ -340,7 +340,7 @@ export function AdminLayout() {
                   <span
                     className={`text-[10px] mt-1 font-bold whitespace-nowrap ${
                       active
-                        ? 'text-[#C81E1E] dark:text-[#F87171]'
+                        ? 'text-[#991B1B] dark:text-[#F59E0B]'
                         : 'text-[#525866] dark:text-[#9CA3AF]'
                     }`}
                   >
@@ -356,12 +356,12 @@ export function AdminLayout() {
                 onClick={() => navigateTo(item.id)}
                 className={`relative flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl cursor-pointer transition-colors ${
                   active
-                    ? 'text-[#C81E1E] dark:text-[#F87171] font-bold'
+                    ? 'text-[#991B1B] dark:text-[#F59E0B] font-bold'
                     : 'text-[#525866] dark:text-[#9CA3AF]'
                 }`}
               >
                 {active && (
-                  <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#C81E1E] dark:bg-[#F87171]" />
+                  <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#991B1B] dark:bg-[#F59E0B]" />
                 )}
                 <Icon className="w-5 h-5" />
                 <span className="text-[10px] font-semibold whitespace-nowrap">{item.label}</span>
@@ -375,17 +375,17 @@ export function AdminLayout() {
             onClick={() => setMoreSheetOpen(true)}
             className={`relative flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl cursor-pointer transition-colors ${
               moreSheetOpen || isMoreActive
-                ? 'text-[#C81E1E] dark:text-[#F87171] font-bold'
+                ? 'text-[#991B1B] dark:text-[#F59E0B] font-bold'
                 : 'text-[#525866] dark:text-[#9CA3AF]'
             }`}
           >
             {(moreSheetOpen || isMoreActive) && (
-              <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#C81E1E] dark:bg-[#F87171]" />
+              <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#991B1B] dark:bg-[#F59E0B]" />
             )}
             <Grid2x2 className="w-5 h-5" />
             <span className="text-[10px] font-semibold whitespace-nowrap">المزيد</span>
             {unreadCount > 0 && (
-              <span className="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-[#C81E1E]" />
+              <span className="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-[#D97706]" />
             )}
           </button>
         </div>
@@ -406,13 +406,14 @@ export function AdminLayout() {
               className="w-full max-h-[85vh] rounded-t-3xl bg-white dark:bg-[#171A21] border-t border-[#E5E7EB] dark:border-[#2A2F3A] shadow-2xl flex flex-col overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
+              <div className="h-1 w-full ringo-brand-stripe" />
               <div className="flex justify-center pt-2.5 pb-1">
                 <div className="w-10 h-1 rounded-full bg-[#D1D5DB] dark:bg-[#374151]" />
               </div>
 
               <div className="px-5 py-3 flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-[#C81E1E] text-white flex items-center justify-center text-sm font-display font-bold shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-1 ring-[#F59E0B]/45 text-white flex items-center justify-center text-sm font-display font-bold shrink-0">
                     {(user?.fullName || 'م').slice(0, 1)}
                   </div>
                   <div className="min-w-0">
@@ -456,13 +457,13 @@ export function AdminLayout() {
                             onClick={() => navigateTo(item.id)}
                             className={`relative p-3 min-h-[76px] rounded-2xl flex flex-col items-center justify-center gap-1.5 text-center transition-all cursor-pointer border ${
                               active
-                                ? 'bg-[#C81E1E] text-white border-[#C81E1E] shadow-sm shadow-[#C81E1E]/25'
-                                : 'bg-[#F9FAFB] dark:bg-[#14171F] border-[#E5E7EB] dark:border-[#2A2F3A] text-[#374151] dark:text-[#E5E7EB] hover:border-[#C81E1E]/40'
+                                ? 'bg-gradient-to-br from-[#991B1B] to-[#7F1D1D] text-white border-[#F59E0B]/50 shadow-sm shadow-[#991B1B]/30'
+                                : 'bg-[#F9FAFB] dark:bg-[#14171F] border-[#E5E7EB] dark:border-[#2A2F3A] text-[#374151] dark:text-[#E5E7EB] hover:border-[#991B1B]/45'
                             }`}
                           >
                             <Icon
                               className={`w-5 h-5 ${
-                                active ? 'text-white' : 'text-[#C81E1E] dark:text-[#F87171]'
+                                active ? 'text-[#FDE68A]' : 'text-[#991B1B] dark:text-[#F59E0B]'
                               }`}
                             />
                             <span className="text-[11px] font-bold leading-tight">

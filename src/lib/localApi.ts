@@ -1003,9 +1003,12 @@ export async function handleLocalApiRequest<T = unknown>(
   // ---------------- AUDIT LOGS ----------------
   if (pathname === '/api/audit-logs' && method === 'GET') {
     const actionFilter = params.get('action')?.trim().toLowerCase() || '';
-    const logs = db.auditLogs.filter(
-      (l) => !actionFilter || l.action.toLowerCase().includes(actionFilter),
-    );
+    const entityFilter = params.get('entityType')?.trim().toLowerCase() || '';
+    const logs = db.auditLogs.filter((l) => {
+      if (actionFilter && !l.action.toLowerCase().includes(actionFilter)) return false;
+      if (entityFilter && !l.entityType.toLowerCase().includes(entityFilter)) return false;
+      return true;
+    });
     return { logs: logs.slice(0, 150) } as T;
   }
 
@@ -1223,12 +1226,27 @@ export async function handleLocalApiRequest<T = unknown>(
     const workDate = params.get('workDate') || today;
     const targets = db.promoters.map((p) => {
       const override = db.dailyTargets.find((t) => t.promoterId === p.id && t.workDate === workDate);
+      const effectiveTarget = override ? override.targetCount : p.defaultTarget;
+      const { initialCount, rescanCount } = getPromoterDailyCounts(db, p.id, workDate);
+      const ach = computeAchievementResult(
+        initialCount,
+        rescanCount,
+        effectiveTarget,
+        db.settings.halfDayThreshold,
+        db.settings.fullDayThreshold,
+      );
       return {
         promoterId: p.id,
         promoterName: p.fullName,
         areaName: p.areaName,
         defaultTarget: p.defaultTarget,
-        targetCount: override ? override.targetCount : p.defaultTarget,
+        effectiveTarget,
+        targetCount: effectiveTarget,
+        initialCount,
+        rescanCount,
+        totalAchievement: ach.totalAchievement,
+        percentage: Math.round(ach.percentage),
+        expectedResult: ach.result,
         isCustom: Boolean(override),
       };
     });
@@ -1246,6 +1264,10 @@ export async function handleLocalApiRequest<T = unknown>(
       existing.targetCount = targetCount;
     } else {
       db.dailyTargets.push({ id: nextId(db), promoterId, workDate, targetCount });
+    }
+    if (body.updateDefault) {
+      const p = db.promoters.find((x) => x.id === promoterId);
+      if (p) p.defaultTarget = targetCount;
     }
     const att = db.attendance.find((a) => a.promoterId === promoterId && a.workDate === workDate);
     if (att) att.targetSnapshot = targetCount;
@@ -1689,11 +1711,27 @@ export async function handleLocalApiRequest<T = unknown>(
       .map((o) => enrichOutlet(db, o, actor));
     const visits = db.visits
       .filter((v) => v.performedByPromoterId === id)
+      .sort((a, b) => b.receivedAtServer.localeCompare(a.receivedAtServer))
       .map((v) => enrichVisit(db, v));
-    const attendance = db.attendance.filter((a) => a.promoterId === id);
+    const initialScans = visits.filter((v) => v.scanType === 'INITIAL');
+    const rescanVisits = visits.filter((v) => v.scanType === 'RESCAN');
+    const attendance = db.attendance
+      .filter((a) => a.promoterId === id)
+      .sort((a, b) => b.workDate.localeCompare(a.workDate));
     const delegations = db.delegations.filter(
       (d) => d.assignedPromoterId === id || d.ownerPromoterId === id,
     );
+    const activeSessions = db.sessions
+      .filter((s) => s.userId === p.userId)
+      .map((s, idx) => ({
+        id: idx + 1,
+        deviceName: `متصفح المروج (${s.deviceId.slice(0, 10)})`,
+        platform: 'WEB',
+        lastSeenAt: s.createdAt,
+      }));
+    const audits = db.auditLogs
+      .filter((l) => l.entityId === String(id) || l.actorUserId === p.userId)
+      .slice(0, 30);
     return {
       promoter: {
         ...p,
@@ -1704,10 +1742,14 @@ export async function handleLocalApiRequest<T = unknown>(
         scheduleName: db.schedules.find((s) => s.id === p.scheduleId)?.name || '—',
       },
       ownedOutlets,
+      initialScans,
+      rescanVisits,
       visits,
       attendance,
       delegations,
-      auditLogs: db.auditLogs.filter((l) => l.entityId === String(id)).slice(0, 30),
+      activeSessions,
+      audits,
+      auditLogs: audits,
     } as T;
   }
 
@@ -1835,10 +1877,12 @@ export async function handleLocalApiRequest<T = unknown>(
     const dateFrom = params.get('dateFrom') || today;
     const dateTo = params.get('dateTo') || today;
     const teamId = params.get('teamId') ? Number(params.get('teamId')) : null;
+    const supervisorIdFilter = params.get('supervisorId') ? Number(params.get('supervisorId')) : null;
     const promoterIdFilter = params.get('promoterId') ? Number(params.get('promoterId')) : null;
 
     const scopedPromoters = db.promoters.filter((p) => {
       if (teamId && p.teamId !== teamId) return false;
+      if (supervisorIdFilter && p.supervisorId !== supervisorIdFilter) return false;
       if (promoterIdFilter && p.id !== promoterIdFilter) return false;
       return true;
     });
@@ -1959,8 +2003,17 @@ export async function handleLocalApiRequest<T = unknown>(
               isDelegated: ev.isDelegated,
               approvalStatus: ev.approvalStatus,
               workDate: ev.workDate,
+              createdAt: ev.receivedAtServer,
             };
           }),
+        recentAudits: db.auditLogs.slice(0, 8).map((a) => ({
+          id: a.id,
+          actorName: a.actorName,
+          action: a.action,
+          entityType: a.entityType,
+          reason: a.reason,
+          createdAt: a.createdAt,
+        })),
       },
     } as T;
   }

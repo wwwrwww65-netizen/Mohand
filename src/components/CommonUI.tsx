@@ -39,10 +39,10 @@ export function RingoLogo({
   return (
     <div className="inline-flex items-center gap-2.5 shrink-0 select-none">
       <div
-        className={`${dim} relative flex items-center justify-center overflow-hidden bg-[#C81E1E] shadow-sm shadow-[#C81E1E]/25`}
+        className={`${dim} relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-1 ring-[#F59E0B]/50 shadow-sm shadow-[#991B1B]/30`}
       >
         <svg viewBox="0 0 36 36" className="w-5 h-5" fill="none" aria-hidden="true">
-          <circle cx="18" cy="18" r="10.5" stroke="#FFFFFF" strokeWidth="2.5" strokeOpacity="0.92" />
+          <circle cx="18" cy="18" r="10.5" stroke="#FFFFFF" strokeWidth="2.5" strokeOpacity="0.94" />
           <path
             d="M18 7.5A10.5 10.5 0 0 1 28.5 18"
             stroke="#22C55E"
@@ -89,7 +89,7 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
             title={o.label}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
               active
-                ? 'bg-white dark:bg-[#1E222B] text-[#C81E1E] dark:text-[#F87171] shadow-xs border border-[#E5E7EB] dark:border-[#2A2F3A]'
+                ? 'bg-white dark:bg-[#1E222B] text-[#991B1B] dark:text-[#F59E0B] shadow-xs border border-[#E5E7EB] dark:border-[#2A2F3A]'
                 : 'text-[#525866] dark:text-[#9CA3AF] hover:text-[#111318] dark:hover:text-[#F3F4F6] border border-transparent'
             }`}
           >
@@ -112,8 +112,8 @@ export function StatusText({
   const colorMap = {
     success: 'text-[#15803D] dark:text-[#22C55E]',
     warning: 'text-[#B45309] dark:text-[#F59E0B]',
-    danger: 'text-[#C81E1E] dark:text-[#F87171]',
-    info: 'text-[#C81E1E] dark:text-[#F59E0B]',
+    danger: 'text-[#991B1B] dark:text-[#F87171]',
+    info: 'text-[#991B1B] dark:text-[#F59E0B]',
     neutral: 'text-[#525866] dark:text-[#9CA3AF]',
   };
   return <span className={`text-xs font-bold whitespace-nowrap ${colorMap[tone]}`}>{label}</span>;
@@ -203,7 +203,7 @@ export function Modal({
         className={`w-full ${maxWidth} max-h-[92vh] sm:max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#171A21] border border-[#E5E7EB] dark:border-[#2A2F3A] shadow-2xl overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="h-1 w-full bg-[#C81E1E]" />
+        <div className="h-1 w-full ringo-brand-stripe" />
         <div className="sm:hidden flex justify-center pt-2.5 pb-1">
           <div className="w-10 h-1 rounded-full bg-[#D1D5DB] dark:bg-[#374151]" />
         </div>

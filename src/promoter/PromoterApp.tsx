@@ -46,7 +46,7 @@ function AchievementRing({ percentage }: { percentage: number }) {
   const circ = 2 * Math.PI * r;
   const offset = circ - (clamped / 100) * circ;
   const strokeColor =
-    percentage >= 100 ? '#22C55E' : percentage >= 50 ? '#F59E0B' : '#F87171';
+    percentage >= 100 ? '#4ADE80' : percentage >= 50 ? '#FDE047' : '#FCD34D';
 
   return (
     <div className="relative w-26 h-26 shrink-0 flex items-center justify-center">
@@ -56,7 +56,7 @@ function AchievementRing({ percentage }: { percentage: number }) {
           cy="50"
           r={r}
           fill="none"
-          stroke="rgba(255,255,255,0.12)"
+          stroke="rgba(255,255,255,0.22)"
           strokeWidth="8"
         />
         <circle
@@ -76,7 +76,7 @@ function AchievementRing({ percentage }: { percentage: number }) {
         <span className="text-xl font-display font-extrabold text-white font-mono-nums">
           {percentage}%
         </span>
-        <span className="text-[10px] text-[#9CA3AF]">الإنجاز</span>
+        <span className="text-[10px] font-semibold text-white/85">الإنجاز</span>
       </div>
     </div>
   );
@@ -357,7 +357,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
             type="button"
             onClick={() => setShowProfile(true)}
             aria-label="الملف الشخصي والإعدادات"
-            className="w-10 h-10 rounded-xl bg-[#C81E1E] hover:bg-[#A51717] text-white flex items-center justify-center font-bold text-xs cursor-pointer shadow-xs transition-colors"
+            className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-1 ring-[#F59E0B]/45 hover:brightness-110 text-white flex items-center justify-center font-bold text-xs cursor-pointer shadow-sm transition-all"
           >
             <User className="w-4 h-4" />
           </button>
@@ -396,40 +396,50 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                 </div>
               )}
 
-              {/* Sleek Studio Carbon Field Hero Card */}
-              <div className="ringo-hero-sovereign rounded-3xl p-5 sm:p-7 text-white space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                  <div className="space-y-2 flex-1">
-                    <div className="text-xs font-semibold text-[#F59E0B]">
+              {/* Royal Deep Red & Gold Field Hero Card */}
+              <div className="ringo-hero-sovereign rounded-3xl p-5 sm:p-7 text-white space-y-5 relative overflow-hidden">
+                <svg
+                  viewBox="0 0 320 320"
+                  className="pointer-events-none absolute -top-20 -left-20 w-64 h-64 opacity-15"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle cx="160" cy="160" r="140" stroke="#FDE68A" strokeWidth="1.2" strokeDasharray="5 6" />
+                  <circle cx="160" cy="160" r="96" stroke="#FFFFFF" strokeWidth="1" />
+                </svg>
+
+                <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                  <div className="space-y-2.5 flex-1">
+                    <div className="text-xs font-bold text-[#FDE68A]">
                       مرحباً، {user?.fullName} · {todayFormatted}
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-display font-extrabold text-white">
+                    <h2 className="text-xl sm:text-2xl font-display font-extrabold text-white leading-snug">
                       {statusHeadline}
                     </h2>
-                    <p className="text-xs text-[#D1D5DB]">
+                    <p className="text-xs sm:text-[13px] text-white/90">
                       هدف اليوم الإجمالي:{' '}
                       <strong className="text-white font-mono-nums">
                         {evaluation ? `${evaluation.totalAchievement} / ${evaluation.target}` : '—'}
                       </strong>{' '}
                       · النتيجة المتوقعة:{' '}
-                      <strong className="text-[#22C55E]">
+                      <strong className="text-[#86EFAC]">
                         {evaluation ? ARABIC_LABELS.attendanceResult[evaluation.expectedResult] : '—'}
                       </strong>
                     </p>
 
                     {evaluation && (
                       <div className="grid grid-cols-3 gap-2 pt-2 text-xs font-mono-nums max-w-md">
-                        <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08]">
-                          <div className="text-[10px] text-[#9CA3AF] font-sans">بداية الدوام</div>
+                        <div className="p-2.5 rounded-xl bg-white/12 border border-white/20 backdrop-blur-xs">
+                          <div className="text-[10px] text-white/80 font-sans">بداية الدوام</div>
                           <div className="font-bold text-white mt-0.5">{evaluation.shiftStartTime}</div>
                         </div>
-                        <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08]">
-                          <div className="text-[10px] text-[#9CA3AF] font-sans">آخر مهلة</div>
-                          <div className="font-bold text-[#F59E0B] mt-0.5">{evaluation.lastAllowedTime}</div>
+                        <div className="p-2.5 rounded-xl bg-white/12 border border-white/20 backdrop-blur-xs">
+                          <div className="text-[10px] text-white/80 font-sans">آخر مهلة</div>
+                          <div className="font-bold text-[#FDE68A] mt-0.5">{evaluation.lastAllowedTime}</div>
                         </div>
-                        <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08]">
-                          <div className="text-[10px] text-[#9CA3AF] font-sans">المغادرة</div>
-                          <div className="font-bold text-[#22C55E] mt-0.5">
+                        <div className="p-2.5 rounded-xl bg-white/12 border border-white/20 backdrop-blur-xs">
+                          <div className="text-[10px] text-white/80 font-sans">المغادرة</div>
+                          <div className="font-bold text-[#86EFAC] mt-0.5">
                             {evaluation.checkOutAvailableTime}
                           </div>
                         </div>
@@ -439,19 +449,19 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
 
                   <div className="flex items-center justify-between sm:flex-col gap-3">
                     <AchievementRing percentage={evaluation?.percentage ?? 0} />
-                    <div className="flex items-center gap-3 text-[11px] text-[#D1D5DB] font-mono-nums">
-                      <span>أولي: <strong className="text-[#F87171]">{evaluation?.initialCount ?? 0}</strong></span>
-                      <span>·</span>
-                      <span>إعادة: <strong className="text-[#F59E0B]">{evaluation?.rescanCount ?? 0}</strong></span>
-                      <span>·</span>
-                      <span>متبقي: <strong className="text-[#22C55E]">{evaluation?.remainingToTarget ?? 0}</strong></span>
+                    <div className="flex items-center gap-2.5 text-[11px] text-white/90 font-mono-nums">
+                      <span>أولي: <strong className="text-white">{evaluation?.initialCount ?? 0}</strong></span>
+                      <span className="text-[#FDE68A]/60">·</span>
+                      <span>إعادة: <strong className="text-[#FDE68A]">{evaluation?.rescanCount ?? 0}</strong></span>
+                      <span className="text-[#FDE68A]/60">·</span>
+                      <span>متبقي: <strong className="text-[#86EFAC]">{evaluation?.remainingToTarget ?? 0}</strong></span>
                     </div>
                   </div>
                 </div>
 
-                <div className="h-px w-full bg-white/10" />
+                <div className="relative z-10 h-px w-full bg-[#FDE68A]/25" />
 
-                <div className="flex flex-wrap gap-2.5">
+                <div className="relative z-10 flex flex-wrap gap-2.5">
                   {evaluation?.canCheckIn && (
                     <button
                       type="button"
@@ -479,11 +489,36 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                   <button
                     type="button"
                     onClick={() => setActiveTab('scan')}
-                    className="ringo-btn-crimson flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
+                    className="ringo-btn-hero-light flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <ScanLine className="w-4 h-4" />
+                    <ScanLine className="w-4 h-4 text-[#991B1B]" />
                     <span>بدء مسح منفذ الآن</span>
                   </button>
+                </div>
+              </div>
+
+              {/* Today's 3-Metric Progress Strip (Deep Red · Gold · Emerald) */}
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                <div className="p-3.5 sm:p-4 rounded-2xl ringo-card">
+                  <div className="h-1 w-8 rounded-full bg-[#991B1B] mb-2.5" />
+                  <p className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]">المسح الأولي</p>
+                  <p className="text-2xl font-display font-extrabold text-[#991B1B] dark:text-[#F87171] font-mono-nums mt-0.5">
+                    {evaluation?.initialCount ?? 0}
+                  </p>
+                </div>
+                <div className="p-3.5 sm:p-4 rounded-2xl ringo-card">
+                  <div className="h-1 w-8 rounded-full bg-[#D97706] mb-2.5" />
+                  <p className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]">إعادة المسح</p>
+                  <p className="text-2xl font-display font-extrabold text-[#D97706] dark:text-[#F59E0B] font-mono-nums mt-0.5">
+                    {evaluation?.rescanCount ?? 0}
+                  </p>
+                </div>
+                <div className="p-3.5 sm:p-4 rounded-2xl ringo-card">
+                  <div className="h-1 w-8 rounded-full bg-[#15803D] mb-2.5" />
+                  <p className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]">المتبقي للهدف</p>
+                  <p className="text-2xl font-display font-extrabold text-[#15803D] dark:text-[#22C55E] font-mono-nums mt-0.5">
+                    {evaluation?.remainingToTarget ?? 0}
+                  </p>
                 </div>
               </div>
 
@@ -492,42 +527,54 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                 <button
                   type="button"
                   onClick={() => setActiveTab('scan')}
-                  className="p-4 min-h-[88px] rounded-2xl ringo-card hover:border-[#C81E1E]/40 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between"
+                  className="p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#991B1B]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-[#FEF2F2] text-[#C81E1E] dark:bg-[#C81E1E]/15 dark:text-[#F87171] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] dark:bg-[#991B1B]/20 dark:text-[#F87171] dark:border-[#991B1B]/35 flex items-center justify-center">
                     <ScanLine className="w-5 h-5" />
                   </div>
-                  <span className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">مسح المنافذ</span>
+                  <div>
+                    <div className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">مسح المنافذ</div>
+                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">مسح أولي أو إعادة مسح</div>
+                  </div>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('history')}
-                  className="p-4 min-h-[88px] rounded-2xl ringo-card hover:border-[#D97706]/40 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between"
+                  className="p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#D97706]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-[#FFFBEB] text-[#D97706] dark:bg-[#D97706]/15 dark:text-[#F59E0B] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A] dark:bg-[#D97706]/20 dark:text-[#F59E0B] dark:border-[#D97706]/35 flex items-center justify-center">
                     <History className="w-5 h-5" />
                   </div>
-                  <span className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">سجل المسح</span>
+                  <div>
+                    <div className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">سجل المسح</div>
+                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">أرشيف الزيارات والصور</div>
+                  </div>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('reports')}
-                  className="p-4 min-h-[88px] rounded-2xl ringo-card hover:border-[#15803D]/40 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between"
+                  className="p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#15803D]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-[#ECFDF5] text-[#15803D] dark:bg-[#15803D]/15 dark:text-[#22C55E] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] text-[#15803D] border border-[#BBF7D0] dark:bg-[#15803D]/20 dark:text-[#22C55E] dark:border-[#15803D]/35 flex items-center justify-center">
                     <BarChart3 className="w-5 h-5" />
                   </div>
-                  <span className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">تقاريري</span>
+                  <div>
+                    <div className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">تقاريري</div>
+                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">تصدير Excel وPDF</div>
+                  </div>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('attendance')}
-                  className="p-4 min-h-[88px] rounded-2xl ringo-card hover:border-[#D97706]/40 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between"
+                  className="p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#D97706]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-[#FFFBEB] text-[#D97706] dark:bg-[#D97706]/15 dark:text-[#F59E0B] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A] dark:bg-[#D97706]/20 dark:text-[#F59E0B] dark:border-[#D97706]/35 flex items-center justify-center">
                     <Clock className="w-5 h-5" />
                   </div>
-                  <span className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">تفاصيل الدوام</span>
+                  <div>
+                    <div className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">تفاصيل الدوام</div>
+                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">أوقات الحضور والمهل</div>
+                  </div>
                 </button>
               </div>
 
@@ -782,15 +829,15 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                     type="button"
                     onClick={() => setActiveTab(id)}
                     aria-label="مسح المنافذ"
-                    className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white bg-[#C81E1E] hover:bg-[#A51717] shadow-lg shadow-[#C81E1E]/30 transition-all duration-150 cursor-pointer ${
-                      active ? 'scale-105 ring-2 ring-[#C81E1E]/30' : ''
+                    className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-2 ring-[#F59E0B]/45 hover:brightness-110 shadow-lg shadow-[#991B1B]/35 transition-all duration-150 cursor-pointer ${
+                      active ? 'scale-105 ring-[#F59E0B]' : ''
                     }`}
                   >
                     <Icon className="w-5 h-5" />
                   </button>
                   <span
                     className={`text-[10px] mt-1 font-bold ${
-                      active ? 'text-[#C81E1E] dark:text-[#F87171]' : 'text-[#525866] dark:text-[#9CA3AF]'
+                      active ? 'text-[#991B1B] dark:text-[#F59E0B]' : 'text-[#525866] dark:text-[#9CA3AF]'
                     }`}
                   >
                     {label}
@@ -805,12 +852,12 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                 onClick={() => setActiveTab(id)}
                 className={`relative flex flex-col items-center justify-center gap-1 min-h-[48px] cursor-pointer transition-colors ${
                   active
-                    ? 'text-[#C81E1E] dark:text-[#F87171] font-bold'
+                    ? 'text-[#991B1B] dark:text-[#F59E0B] font-bold'
                     : 'text-[#525866] dark:text-[#9CA3AF] hover:text-[#111318] dark:hover:text-[#F3F4F6]'
                 }`}
               >
                 {active && (
-                  <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#C81E1E] dark:bg-[#F87171]" />
+                  <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#991B1B] dark:bg-[#F59E0B]" />
                 )}
                 <Icon className="w-5 h-5" />
                 <span className="text-[11px] whitespace-nowrap">{label}</span>

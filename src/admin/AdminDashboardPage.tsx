@@ -112,7 +112,7 @@ function shiftDate(daysAgo: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-const STUDIO_PIE_COLORS = ['#15803D', '#D97706', '#C81E1E', '#6B7280'];
+const STUDIO_PIE_COLORS = ['#15803D', '#D97706', '#991B1B', '#6B7280'];
 
 export function AdminDashboardPage({
   refData,
@@ -213,8 +213,8 @@ export function AdminDashboardPage({
       label: 'الغائبون',
       value: data.kpis.absentCount,
       sub: `لم يكمل المغادرة: ${data.kpis.incompleteCheckoutCount}`,
-      accent: 'bg-[#C81E1E]',
-      valueClass: 'text-[#C81E1E] dark:text-[#F87171]',
+      accent: 'bg-[#991B1B]',
+      valueClass: 'text-[#991B1B] dark:text-[#F87171]',
     },
     {
       label: 'سجلوا المغادرة',
@@ -227,8 +227,8 @@ export function AdminDashboardPage({
       label: 'المسح الأولي',
       value: data.kpis.initialScansCount,
       sub: 'منافذ جديدة مضافة',
-      accent: 'bg-[#C81E1E]',
-      valueClass: 'text-[#C81E1E] dark:text-[#F87171]',
+      accent: 'bg-[#991B1B]',
+      valueClass: 'text-[#991B1B] dark:text-[#F87171]',
     },
     {
       label: 'إعادة المسح',
@@ -241,29 +241,39 @@ export function AdminDashboardPage({
       label: 'بانتظار المراجعة',
       value: data.kpis.pendingReviewCount,
       sub: 'عمليات تحتاج اعتماداً',
-      accent: data.kpis.pendingReviewCount > 0 ? 'bg-[#C81E1E]' : 'bg-[#D1D5DB] dark:bg-[#374151]',
+      accent: data.kpis.pendingReviewCount > 0 ? 'bg-[#991B1B]' : 'bg-[#D1D5DB] dark:bg-[#374151]',
       valueClass:
         data.kpis.pendingReviewCount > 0
-          ? 'text-[#C81E1E] dark:text-[#F87171]'
+          ? 'text-[#991B1B] dark:text-[#F87171]'
           : 'text-[#525866] dark:text-[#9CA3AF]',
     },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Executive Studio Carbon Hero Strip */}
+      {/* Executive Royal Deep Red & Gold Hero Strip */}
       <div className="ringo-hero-sovereign rounded-3xl p-5 sm:p-7 text-white relative overflow-hidden">
+        <svg
+          viewBox="0 0 360 360"
+          className="pointer-events-none absolute -bottom-24 -left-20 w-72 h-72 opacity-15"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="180" cy="180" r="155" stroke="#FDE68A" strokeWidth="1.2" strokeDasharray="5 7" />
+          <circle cx="180" cy="180" r="108" stroke="#FFFFFF" strokeWidth="1" />
+        </svg>
+
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
-            <p className="text-[11px] sm:text-xs font-semibold text-[#F59E0B] tabular-nums">
+            <p className="text-[11px] sm:text-xs font-bold text-[#FDE68A] tabular-nums">
               ملخص العمليات الميدانية · الفترة {data.dateFrom} {data.dateFrom !== data.dateTo ? `إلى ${data.dateTo}` : ''}
             </p>
             <h2 className="text-xl sm:text-2xl lg:text-3xl font-display font-extrabold text-white leading-snug">
               أداء الميدان وتغطية المنافذ في لحظة واحدة
             </h2>
-            <p className="text-xs sm:text-sm text-[#D1D5DB] leading-relaxed">
-              نسبة الالتزام بالحضور اليوم <strong className="text-[#22C55E] font-mono-nums">{attendanceRate}%</strong> · إجمالي الزيارات المعتمدة{' '}
-              <strong className="text-[#F59E0B] font-mono-nums">{data.kpis.totalVisitsCount}</strong> عملية مسح.
+            <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
+              نسبة الالتزام بالحضور اليوم <strong className="text-[#86EFAC] font-mono-nums">{attendanceRate}%</strong> · إجمالي الزيارات المعتمدة{' '}
+              <strong className="text-[#FDE68A] font-mono-nums">{data.kpis.totalVisitsCount}</strong> عملية مسح.
             </p>
           </div>
 
@@ -279,9 +289,9 @@ export function AdminDashboardPage({
             <button
               type="button"
               onClick={() => onNavigate('promoters')}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition-colors cursor-pointer whitespace-nowrap"
+              className="ringo-btn-hero-light inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap"
             >
-              <Users className="w-4 h-4 text-[#F59E0B]" />
+              <Users className="w-4 h-4 text-[#991B1B]" />
               <span>المروجون</span>
             </button>
           </div>
@@ -306,7 +316,7 @@ export function AdminDashboardPage({
               onClick={() => applyPreset(id)}
               className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 preset === id
-                  ? 'bg-white dark:bg-[#1E222B] text-[#C81E1E] dark:text-[#F87171] shadow-xs border border-[#E5E7EB] dark:border-[#2A2F3A]'
+                  ? 'bg-white dark:bg-[#1E222B] text-[#991B1B] dark:text-[#F59E0B] shadow-xs border border-[#E5E7EB] dark:border-[#2A2F3A]'
                   : 'text-[#525866] dark:text-[#9CA3AF] hover:text-[#111318] dark:hover:text-[#F3F4F6] border border-transparent'
               }`}
             >
@@ -495,7 +505,7 @@ export function AdminDashboardPage({
                     fontSize: 12,
                   }}
                 />
-                <Bar dataKey="initial" name="مسح أولي" fill="#C81E1E" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="initial" name="مسح أولي" fill="#991B1B" radius={[6, 6, 0, 0]} />
                 <Bar dataKey="rescan" name="إعادة مسح" fill="#15803D" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

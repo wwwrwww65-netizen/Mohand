@@ -24,7 +24,7 @@ import { RingoLogo, ThemeSwitcher } from '../components/CommonUI.tsx';
 const ONBOARDING_SLIDES = [
   {
     icon: Clock,
-    accent: 'bg-[#C81E1E]',
+    accent: 'bg-[#991B1B]',
     title: 'إدارة يوم العمل والحضور بدقة',
     desc: 'تسجيل حضور ومغادرة مستقل تماماً عن تسجيل الدخول، وفق جداول دوام ومهل زمنية دقيقة وهدف يومي واضح.',
   },
@@ -42,7 +42,7 @@ const ONBOARDING_SLIDES = [
   },
   {
     icon: BarChart3,
-    accent: 'bg-[#14171F]',
+    accent: 'bg-[#991B1B]',
     title: 'تقارير دقيقة ومزامنة دون انقطاع',
     desc: 'متابعة نسبة إنجازك اليومي واستخراج تقارير Excel وPDF والملخص النصي، مع العمل الموثوق عند ضعف الاتصال.',
   },
@@ -61,14 +61,14 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
         className="w-full max-w-lg rounded-3xl ringo-card overflow-hidden"
       >
-        <div className="h-1 w-full bg-[#C81E1E]" />
+        <div className="h-1.5 w-full ringo-brand-stripe" />
         <div className="p-6 sm:p-9 space-y-8 text-center">
           <div className="flex items-center justify-between">
             <RingoLogo size="sm" />
             <button
               type="button"
               onClick={onDone}
-              className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF] hover:text-[#C81E1E] dark:hover:text-[#F87171] transition-colors cursor-pointer"
+              className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF] hover:text-[#991B1B] dark:hover:text-[#F59E0B] transition-colors cursor-pointer"
             >
               تخطي
             </button>
@@ -84,7 +84,7 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
               className="py-4 space-y-5"
             >
               <div
-                className={`w-18 h-18 rounded-2xl ${slide.accent} text-white flex items-center justify-center mx-auto shadow-md`}
+                className={`w-18 h-18 rounded-2xl ${slide.accent} text-white flex items-center justify-center mx-auto shadow-lg ring-2 ring-[#F59E0B]/35`}
               >
                 <Icon className="w-8 h-8" />
               </div>
@@ -106,7 +106,7 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
                 onClick={() => setIdx(i)}
                 className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
                   i === idx
-                    ? 'w-9 bg-[#C81E1E]'
+                    ? 'w-9 bg-[#991B1B] dark:bg-[#F59E0B]'
                     : 'w-2 bg-[#D1D5DB] dark:bg-[#374151]'
                 }`}
               />
@@ -257,7 +257,7 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
           <span
             className={`hidden sm:inline-flex items-center gap-1.5 text-xs font-bold ${
               isAdmin
-                ? 'text-[#C81E1E] dark:text-[#F87171]'
+                ? 'text-[#991B1B] dark:text-[#F59E0B]'
                 : 'text-[#15803D] dark:text-[#22C55E]'
             }`}
           >
@@ -268,94 +268,100 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
         </div>
       </header>
 
-      <div className="flex-1 flex items-center justify-center p-4 sm:p-8 lg:p-12">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-8 lg:p-10">
         <motion.div
           key={portal}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden ringo-card items-stretch"
+          className="w-full max-w-5xl rounded-3xl overflow-hidden ringo-card shadow-xl shadow-black/5 dark:shadow-black/30"
         >
-          {/* Dedicated Studio Carbon Brand Panel */}
-          <div className="lg:col-span-5 ringo-hero-sovereign p-8 sm:p-10 text-white relative overflow-hidden flex flex-col justify-between gap-10 border-0">
-            <svg
-              viewBox="0 0 400 400"
-              className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 opacity-15"
-              fill="none"
-              aria-hidden="true"
+          <div className="h-1.5 w-full ringo-brand-stripe" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            {/* Pure Brand Showcase Panel — Royal Deep Red (Admin) / Rich Emerald Green (Promoter) + Gold Trim */}
+            <div
+              className={`lg:col-span-5 ${
+                isAdmin ? 'ringo-hero-sovereign' : 'ringo-hero-emerald'
+              } p-7 sm:p-10 text-white relative overflow-hidden flex flex-col justify-between gap-8 border-0`}
             >
-              <circle cx="200" cy="200" r="170" stroke="#F59E0B" strokeWidth="1" strokeDasharray="4 6" />
-              <circle cx="200" cy="200" r="126" stroke="#C81E1E" strokeWidth="1.2" />
-              <circle cx="200" cy="200" r="82" stroke="#22C55E" strokeWidth="1.2" />
-            </svg>
-
-            <div className="relative z-10 space-y-5">
-              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#F59E0B]">
-                <ShieldCheck className="w-4 h-4 text-[#22C55E]" />
-                <span>
-                  {isAdmin ? 'مركز القيادة والحوكمة الإدارية' : 'تطبيق المروج الميداني — صنعاء'}
-                </span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-display font-extrabold leading-snug text-balance text-white">
-                {isAdmin
-                  ? 'لوحة إدارة منظومة RINGO للعمليات الميدانية'
-                  : 'مرحباً بك في تطبيق RINGO الميداني'}
-              </h1>
-              <p className="text-xs sm:text-sm text-[#D1D5DB] leading-7">
-                {isAdmin
-                  ? 'إدارة المروجين وجداول الدوام والتكليفات الإدارية والتقارير الإحصائية الدقيقة وسجل التدقيق في بيئة محمية ومستقلة.'
-                  : 'سجّل حضورك اليومي ونفّذ المسح الأولي وإعادة المسح وتحديد المواقع عبر خرائط جوجل بسرعة وسلاسة من جوالك.'}
-              </p>
-            </div>
-
-            <div className="relative z-10 space-y-4">
-              <div className="h-px w-full bg-white/10" />
-              <div className="grid grid-cols-3 gap-3 pt-1 text-right">
-                <div>
-                  <div className="text-base font-display font-extrabold text-[#F59E0B] font-mono-nums">
-                    100%
-                  </div>
-                  <div className="text-[11px] text-[#9CA3AF] mt-0.5">ملكية محمية للمنافذ</div>
-                </div>
-                <div>
-                  <div className="text-base font-display font-extrabold text-[#22C55E] font-mono-nums">
-                    0 تكرار
-                  </div>
-                  <div className="text-[11px] text-[#9CA3AF] mt-0.5">دقة التقارير الإحصائية</div>
-                </div>
-                <div>
-                  <div className="text-base font-display font-extrabold text-[#F87171] font-mono-nums">
-                    Offline
-                  </div>
-                  <div className="text-[11px] text-[#9CA3AF] mt-0.5">مزامنة ميدانية آمنة</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Dedicated Clean Login Form Panel */}
-          <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-6 bg-white dark:bg-[#171A21]">
-            <div className="flex items-center gap-3.5">
-              <div
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
-                  isAdmin
-                    ? 'bg-[#FEF2F2] text-[#C81E1E] dark:bg-[#C81E1E]/15 dark:text-[#F87171]'
-                    : 'bg-[#ECFDF5] text-[#15803D] dark:bg-[#15803D]/15 dark:text-[#22C55E]'
-                }`}
+              <svg
+                viewBox="0 0 400 400"
+                className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 opacity-20"
+                fill="none"
+                aria-hidden="true"
               >
-                {isAdmin ? <Monitor className="w-6 h-6" /> : <Smartphone className="w-6 h-6" />}
-              </div>
-              <div>
-                <h2 className="text-xl sm:text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
-                  {isAdmin ? 'تسجيل دخول الإدارة' : 'تسجيل دخول المروج'}
-                </h2>
-                <p className="text-xs text-[#525866] dark:text-[#9CA3AF] mt-0.5 leading-5">
+                <circle cx="200" cy="200" r="170" stroke="#FDE68A" strokeWidth="1.2" strokeDasharray="5 7" />
+                <circle cx="200" cy="200" r="126" stroke="#FFFFFF" strokeWidth="1" strokeOpacity="0.5" />
+                <circle cx="200" cy="200" r="82" stroke="#F59E0B" strokeWidth="1.4" />
+              </svg>
+
+              <div className="relative z-10 space-y-4">
+                <div className="inline-flex items-center gap-2 text-xs font-bold text-[#FDE68A]">
+                  <ShieldCheck className="w-4 h-4 text-[#86EFAC]" />
+                  <span>
+                    {isAdmin ? 'مركز القيادة والحوكمة الإدارية' : 'تطبيق المروج الميداني — صنعاء'}
+                  </span>
+                </div>
+                <h1 className="text-2xl sm:text-3xl font-display font-extrabold leading-snug text-balance text-white">
                   {isAdmin
-                    ? 'هذه البوابة مخصصة لمسؤولي الإدارة والمشرفين فقط.'
-                    : 'أدخل رقم هاتفك وكلمة المرور للوصول لحسابك الميداني.'}
+                    ? 'لوحة إدارة منظومة RINGO للعمليات الميدانية'
+                    : 'مرحباً بك في تطبيق RINGO الميداني'}
+                </h1>
+                <p className="text-xs sm:text-sm text-white/85 leading-7">
+                  {isAdmin
+                    ? 'إدارة المروجين وجداول الدوام والتكليفات الإدارية والتقارير الإحصائية الدقيقة وسجل التدقيق في بيئة محمية ومستقلة.'
+                    : 'سجّل حضورك اليومي ونفّذ المسح الأولي وإعادة المسح وتحديد المواقع عبر خرائط جوجل بسرعة وسلاسة من جوالك.'}
                 </p>
               </div>
+
+              <div className="relative z-10 space-y-4">
+                <div className="h-px w-full bg-[#FDE68A]/25" />
+                <div className="grid grid-cols-3 gap-2.5 pt-1 text-right">
+                  <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+                    <div className="text-sm sm:text-base font-display font-extrabold text-[#FDE68A] font-mono-nums">
+                      100%
+                    </div>
+                    <div className="text-[11px] text-white/85 mt-0.5 leading-tight">ملكية محمية</div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+                    <div className="text-sm sm:text-base font-display font-extrabold text-[#86EFAC] font-mono-nums">
+                      0 تكرار
+                    </div>
+                    <div className="text-[11px] text-white/85 mt-0.5 leading-tight">دقة التقارير</div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+                    <div className="text-sm sm:text-base font-display font-extrabold text-white font-mono-nums">
+                      Offline
+                    </div>
+                    <div className="text-[11px] text-white/85 mt-0.5 leading-tight">مزامنة آمنة</div>
+                  </div>
+                </div>
+              </div>
             </div>
+
+            {/* Dedicated Clean Login Form Panel */}
+            <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-6 bg-white dark:bg-[#171A21]">
+              <div className="flex items-center gap-3.5">
+                <div
+                  className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${
+                    isAdmin
+                      ? 'bg-[#FEF2F2] text-[#991B1B] border-[#FECACA] dark:bg-[#991B1B]/20 dark:text-[#F59E0B] dark:border-[#991B1B]/40'
+                      : 'bg-[#ECFDF5] text-[#15803D] border-[#BBF7D0] dark:bg-[#15803D]/20 dark:text-[#4ADE80] dark:border-[#15803D]/40'
+                  }`}
+                >
+                  {isAdmin ? <Monitor className="w-6 h-6" /> : <Smartphone className="w-6 h-6" />}
+                </div>
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+                    {isAdmin ? 'تسجيل دخول الإدارة' : 'تسجيل دخول المروج'}
+                  </h2>
+                  <p className="text-xs text-[#525866] dark:text-[#9CA3AF] mt-0.5 leading-5">
+                    {isAdmin
+                      ? 'هذه البوابة مخصصة لمسؤولي الإدارة والمشرفين فقط.'
+                      : 'أدخل رقم هاتفك وكلمة المرور للوصول لحسابك الميداني.'}
+                  </p>
+                </div>
+              </div>
 
             {error && (
               <div className="p-3.5 rounded-xl bg-[#FEF2F2] dark:bg-[#C81E1E]/15 border border-[#FECACA] dark:border-[#C81E1E]/30 text-xs font-bold text-[#C81E1E] dark:text-[#FCA5A5]">
@@ -474,6 +480,7 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
                 تُنشأ حسابات المروجين وكلمات مرور الحضور من قِبل الإدارة (تسجيل الدخول لا يسجل حضوراً تلقائياً).
               </p>
             )}
+            </div>
           </div>
         </motion.div>
       </div>

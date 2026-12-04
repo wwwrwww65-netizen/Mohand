@@ -517,11 +517,11 @@ export function PromoterScanFlow({
             }}
             className="p-6 rounded-3xl ringo-hero-sovereign text-white text-right transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer space-y-3"
           >
-            <div className="w-12 h-12 rounded-2xl bg-[#C81E1E] text-[#F59E0B] flex items-center justify-center border border-[#F59E0B]/40 shadow-md">
+            <div className="w-12 h-12 rounded-2xl bg-white/12 text-[#FDE68A] flex items-center justify-center border border-[#FDE68A]/40 shadow-sm">
               <ClipboardPlus className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-display font-bold text-white">المسح الأولي السريع</h3>
-            <p className="text-xs text-[#D1D5DB] leading-6">
+            <h3 className="text-lg font-display font-extrabold text-white">المسح الأولي السريع</h3>
+            <p className="text-xs text-white/85 leading-6">
               تسجيل منفذ جديد في شاشة واحدة مرتبة وسريعة مع تصوير مباشر وربط الملكية الدائمة بحسابك.
             </p>
           </button>
@@ -529,15 +529,15 @@ export function PromoterScanFlow({
           <button
             type="button"
             onClick={() => setMode('RESCAN_LIST')}
-            className="p-6 rounded-3xl ringo-card hover:border-[#D97706]/60 text-right transition-all duration-150 hover:-translate-y-0.5 cursor-pointer space-y-3"
+            className="p-6 rounded-3xl ringo-hero-emerald text-white text-right transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer space-y-3"
           >
-            <div className="w-12 h-12 rounded-2xl bg-[#15803D]/15 text-[#15803D] dark:text-[#22C55E] flex items-center justify-center border border-[#15803D]/25">
+            <div className="w-12 h-12 rounded-2xl bg-white/12 text-[#FDE68A] flex items-center justify-center border border-[#FDE68A]/40 shadow-sm">
               <RefreshCcw className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
+            <h3 className="text-lg font-display font-extrabold text-white">
               إعادة المسح
             </h3>
-            <p className="text-xs text-[#525866] dark:text-[#9CA3AF] leading-6">
+            <p className="text-xs text-white/85 leading-6">
               تسجيل زيارة جديدة مستقلة لمنفذ تملكه أو منفذ كلفتك الإدارة بإعادة مسحه دون مسح التاريخ السابق.
             </p>
           </button>
@@ -546,8 +546,8 @@ export function PromoterScanFlow({
         {evaluation && (
           <div className="p-5 rounded-2xl ringo-card grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
             <div>
-              <div className="text-[11px] text-[#525866]">المسح الأولي اليوم</div>
-              <div className="text-xl font-display font-bold text-[#C81E1E] dark:text-[#F87171] font-mono-nums mt-0.5">
+              <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF]">المسح الأولي اليوم</div>
+              <div className="text-xl font-display font-bold text-[#991B1B] dark:text-[#F87171] font-mono-nums mt-0.5">
                 {evaluation.initialCount}
               </div>
             </div>

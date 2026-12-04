@@ -360,7 +360,7 @@ function MapPickerInner({
             title="اسحب الدبوس أو انقر على الخريطة لتحديد موقع المنفذ"
           >
             <Pin
-              background="#C81E1E"
+              background="#991B1B"
               borderColor="#F59E0B"
               glyphColor="#FFFFFF"
               scale={1.2}
@@ -368,7 +368,7 @@ function MapPickerInner({
           </AdvancedMarker>
         </GoogleMap>
 
-        <div className="pointer-events-none absolute top-2.5 right-2.5 px-3 py-1.5 rounded-xl bg-[#14171F]/85 text-[#F59E0B] text-[11px] font-bold backdrop-blur-md border border-[#F59E0B]/30">
+        <div className="pointer-events-none absolute top-2.5 right-2.5 px-3 py-1.5 rounded-xl bg-[#7F1D1D]/92 text-[#FDE68A] text-[11px] font-bold backdrop-blur-md border border-[#F59E0B]/45 shadow-sm">
           انقر على الخريطة أو اسحب الدبوس لتحديد موقع المنفذ
         </div>
       </div>

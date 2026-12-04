@@ -7,9 +7,9 @@
     --font-sans: 'IBM Plex Sans Arabic', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-    /* Modern Studio Palette (Red · Amber-Gold · Emerald on Crisp Neutrals) */
-    --rango-brand: #C81E1E;
-    --rango-brand-hover: #A51717;
+    /* Signature RINGO Palette (Deep Red · Luxury Gold · Emerald Green on Crisp Neutrals) */
+    --rango-brand: #991B1B;
+    --rango-brand-hover: #7F1D1D;
     --rango-brand-soft: #FEF2F2;
     --rango-accent: #D97706;
     --rango-accent-soft: #FFFBEB;
@@ -26,9 +26,9 @@
   }
 
   .dark {
-    --rango-brand: #E02424;
-    --rango-brand-hover: #F05252;
-    --rango-brand-soft: rgba(224, 36, 36, 0.14);
+    --rango-brand: #DC2626;
+    --rango-brand-hover: #EF4444;
+    --rango-brand-soft: rgba(185, 28, 28, 0.16);
     --rango-accent: #F59E0B;
     --rango-accent-soft: rgba(245, 158, 11, 0.14);
     --rango-emerald: #22C55E;
@@ -90,7 +90,7 @@
 .ringo-card {
   background-color: var(--rango-surface);
   border: 1px solid var(--rango-border);
-  box-shadow: 0 1px 2px rgba(17, 19, 24, 0.04);
+  box-shadow: 0 1px 3px rgba(17, 19, 24, 0.04);
 }
 
 .dark .ringo-card {
@@ -99,9 +99,14 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
+/* Signature 3-Color Brand Accent Hairline (Deep Red · Gold · Emerald) */
+.ringo-brand-stripe {
+  background: linear-gradient(270deg, #991B1B 0%, #D97706 50%, #15803D 100%);
+}
+
 /* Frosted Glass Sticky Top & Bottom Navigation Bars */
 .ringo-glass {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   border-color: #E5E7EB;
@@ -123,45 +128,73 @@
   box-shadow: 0 -10px 28px -6px rgba(0, 0, 0, 0.55);
 }
 
-/* Refined Modern Studio Hero Surface (Carbon + Subtle Brand Crimson Glow) */
+/* Pure Royal Deep Red Hero Surface with Crisp Gold Rim Highlight */
 .ringo-hero-sovereign {
   background:
-    radial-gradient(68% 120% at 96% 0%, rgba(200, 30, 30, 0.34) 0%, transparent 62%),
-    radial-gradient(48% 85% at 6% 100%, rgba(21, 128, 61, 0.2) 0%, transparent 58%),
-    linear-gradient(135deg, #14171F 0%, #111318 65%, #171A21 100%);
-  border: 1px solid #2A2F3A;
-  box-shadow: 0 18px 38px -20px rgba(17, 19, 24, 0.5);
+    radial-gradient(60% 115% at 96% 0%, rgba(245, 158, 11, 0.24) 0%, transparent 58%),
+    radial-gradient(45% 80% at 4% 100%, rgba(220, 38, 38, 0.28) 0%, transparent 60%),
+    linear-gradient(135deg, #A31621 0%, #8B0F1A 52%, #6E0B14 100%);
+  border: 1px solid rgba(245, 158, 11, 0.34);
+  box-shadow: 0 18px 36px -18px rgba(139, 15, 26, 0.45);
 }
 
-/* Clean, Flat Modern Signature Action Buttons (No Dated Glossy Bevels) */
+/* Pure Emerald Green Hero Surface with Crisp Gold Rim Highlight */
+.ringo-hero-emerald {
+  background:
+    radial-gradient(60% 115% at 96% 0%, rgba(245, 158, 11, 0.22) 0%, transparent 58%),
+    radial-gradient(45% 80% at 4% 100%, rgba(34, 197, 94, 0.26) 0%, transparent 60%),
+    linear-gradient(135deg, #15803D 0%, #166534 55%, #14532D 100%);
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  box-shadow: 0 18px 36px -18px rgba(21, 128, 61, 0.42);
+}
+
+/* Clean, Flat Modern Signature Action Buttons */
 .ringo-btn-crimson {
-  background-color: #C81E1E;
+  background-color: #991B1B;
   color: #FFFFFF;
-  border: 1px solid transparent;
-  box-shadow: 0 2px 8px -2px rgba(200, 30, 30, 0.35);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  box-shadow: 0 2px 10px -2px rgba(153, 27, 27, 0.38);
   transition: background-color 150ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease;
 }
 
 .ringo-btn-crimson:hover:not(:disabled) {
-  background-color: #A51717;
-  box-shadow: 0 6px 14px -4px rgba(200, 30, 30, 0.42);
+  background-color: #7F1D1D;
+  box-shadow: 0 6px 16px -4px rgba(153, 27, 27, 0.48);
 }
 
 .ringo-btn-crimson:active:not(:disabled) {
   transform: scale(0.985);
 }
 
+/* Crisp High-Contrast Light CTA for Deep Red / Emerald Hero Banners */
+.ringo-btn-hero-light {
+  background-color: #FFFFFF;
+  color: #8B0F1A;
+  border: 1px solid rgba(253, 230, 138, 0.65);
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.22);
+  transition: background-color 150ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease;
+}
+
+.ringo-btn-hero-light:hover:not(:disabled) {
+  background-color: #FFFBEB;
+  box-shadow: 0 8px 18px -4px rgba(0, 0, 0, 0.28);
+}
+
+.ringo-btn-hero-light:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
 .ringo-btn-emerald {
   background-color: #15803D;
   color: #FFFFFF;
-  border: 1px solid transparent;
-  box-shadow: 0 2px 8px -2px rgba(21, 128, 61, 0.32);
+  border: 1px solid rgba(245, 158, 11, 0.16);
+  box-shadow: 0 2px 10px -2px rgba(21, 128, 61, 0.34);
   transition: background-color 150ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease;
 }
 
 .ringo-btn-emerald:hover:not(:disabled) {
   background-color: #166534;
-  box-shadow: 0 6px 14px -4px rgba(21, 128, 61, 0.4);
+  box-shadow: 0 6px 16px -4px rgba(21, 128, 61, 0.44);
 }
 
 .ringo-btn-emerald:active:not(:disabled) {
@@ -171,14 +204,14 @@
 .ringo-btn-gold {
   background-color: #D97706;
   color: #FFFFFF;
-  border: 1px solid transparent;
-  box-shadow: 0 2px 8px -2px rgba(217, 119, 6, 0.32);
+  border: 1px solid rgba(253, 230, 138, 0.28);
+  box-shadow: 0 2px 10px -2px rgba(217, 119, 6, 0.36);
   transition: background-color 150ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease;
 }
 
 .ringo-btn-gold:hover:not(:disabled) {
   background-color: #B45309;
-  box-shadow: 0 6px 14px -4px rgba(217, 119, 6, 0.4);
+  box-shadow: 0 6px 16px -4px rgba(217, 119, 6, 0.45);
 }
 
 .ringo-btn-gold:active:not(:disabled) {
@@ -195,8 +228,8 @@
 
 .ringo-input:focus {
   background-color: #FFFFFF;
-  border-color: #C81E1E;
-  box-shadow: 0 0 0 3px rgba(200, 30, 30, 0.1);
+  border-color: #991B1B;
+  box-shadow: 0 0 0 3px rgba(153, 27, 27, 0.12);
   outline: none;
 }
 
@@ -208,8 +241,8 @@
 
 .dark .ringo-input:focus {
   background-color: #171A21;
-  border-color: #E02424;
-  box-shadow: 0 0 0 3px rgba(224, 36, 36, 0.16);
+  border-color: #DC2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
   outline: none;
 }
 
@@ -227,7 +260,7 @@
 /* Subtle Accent Divider */
 .ringo-gold-line {
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(245, 158, 11, 0.4) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(245, 158, 11, 0.45) 50%, transparent 100%);
 }
 
 /* Safe area helper for mobile bottom bars */
