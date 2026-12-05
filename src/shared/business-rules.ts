@@ -167,6 +167,7 @@ export function computeAchievementResult(
   halfDayThreshold: number = 50,
   fullDayThreshold: number = 100,
   rescanTarget?: number,
+  dailyTaskMode?: 'INITIAL' | 'RESCAN' | null,
 ): {
   initialTarget: number;
   initialPercentage: number;
@@ -174,6 +175,8 @@ export function computeAchievementResult(
   rescanTarget: number;
   rescanPercentage: number;
   rescanRemaining: number;
+  activeTaskTarget: number;
+  activeTaskCount: number;
   totalAchievement: number;
   percentage: number;
   remainingToTarget: number;
@@ -191,13 +194,30 @@ export function computeAchievementResult(
   const initialRemaining = Math.max(0, safeInitTarget - safeInitCount);
   const rescanRemaining = Math.max(0, safeRescanTarget - safeRescanCount);
 
-  // Day's effective progress follows whichever primary mission is further along (Initial day OR Rescan day)
-  const percentage = Math.max(initialPercentage, rescanPercentage);
+  let percentage: number;
+  let remainingToTarget: number;
+  let activeTaskTarget: number;
+  let activeTaskCount: number;
+
+  if (dailyTaskMode === 'INITIAL') {
+    percentage = initialPercentage;
+    remainingToTarget = initialRemaining;
+    activeTaskTarget = safeInitTarget;
+    activeTaskCount = safeInitCount;
+  } else if (dailyTaskMode === 'RESCAN') {
+    percentage = rescanPercentage;
+    remainingToTarget = rescanRemaining;
+    activeTaskTarget = safeRescanTarget;
+    activeTaskCount = safeRescanCount;
+  } else {
+    percentage = Math.max(initialPercentage, rescanPercentage);
+    const useRescan = safeRescanCount > 0 && rescanPercentage > initialPercentage;
+    remainingToTarget = useRescan ? rescanRemaining : initialRemaining;
+    activeTaskTarget = useRescan ? safeRescanTarget : safeInitTarget;
+    activeTaskCount = useRescan ? safeRescanCount : safeInitCount;
+  }
+
   const totalAchievement = safeInitCount + safeRescanCount;
-  const remainingToTarget =
-    safeRescanCount > 0 && rescanPercentage > initialPercentage
-      ? rescanRemaining
-      : initialRemaining;
 
   let result: AttendanceResult = 'ABSENT';
   let meetsCheckoutMinimum = false;
@@ -219,6 +239,8 @@ export function computeAchievementResult(
     rescanTarget: safeRescanTarget,
     rescanPercentage,
     rescanRemaining,
+    activeTaskTarget,
+    activeTaskCount,
     totalAchievement,
     percentage,
     remainingToTarget,
@@ -242,6 +264,7 @@ export function evaluateAttendanceState(params: {
     checkInStatus: string;
     checkOutAt: Date | string | null;
     attendanceResult: string;
+    dailyTaskMode?: string | null;
   } | null;
   target: number;
   rescanTarget?: number;
@@ -274,6 +297,26 @@ export function evaluateAttendanceState(params: {
     (schedule.checkOutAvailableTime === '00:00' ? '23:59' : minutesToTime(checkOutMin + 60));
   const checkOutCloseMin = timeToMinutes(checkOutCloseTime);
 
+  const rawMode = record?.dailyTaskMode;
+  const resolvedDailyTaskMode: 'INITIAL' | 'RESCAN' | null =
+    rawMode === 'INITIAL' || rawMode === 'RESCAN'
+      ? rawMode
+      : initialCount > 0 && rescanCount === 0
+        ? 'INITIAL'
+        : rescanCount > 0 && initialCount === 0
+          ? 'RESCAN'
+          : null;
+
+  const canChangeDailyTaskMode = Boolean(
+    record?.checkInAt &&
+      !record.checkOutAt &&
+      record.checkInStatus !== 'NOT_STARTED' &&
+      record.checkInStatus !== 'ABSENT_AUTO' &&
+      record.attendanceResult === 'PENDING' &&
+      initialCount === 0 &&
+      rescanCount === 0,
+  );
+
   const ach = computeAchievementResult(
     initialCount,
     rescanCount,
@@ -281,6 +324,7 @@ export function evaluateAttendanceState(params: {
     halfDayThreshold,
     fullDayThreshold,
     rescanTarget ?? target,
+    resolvedDailyTaskMode,
   );
 
   const baseMetrics = {
@@ -292,6 +336,10 @@ export function evaluateAttendanceState(params: {
     lastAllowedTime,
     checkOutAvailableTime: schedule.checkOutAvailableTime,
     checkOutCloseTime,
+    dailyTaskMode: resolvedDailyTaskMode,
+    canChangeDailyTaskMode,
+    activeTaskTarget: ach.activeTaskTarget,
+    activeTaskCount: ach.activeTaskCount,
     target: ach.initialTarget,
     initialTarget: ach.initialTarget,
     initialCount,

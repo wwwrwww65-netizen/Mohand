@@ -10,6 +10,7 @@ import {
   ExternalLink,
   Link2,
   Loader2,
+  Lock,
   MapPin,
   PackageCheck,
   Plus,
@@ -91,18 +92,26 @@ export function PromoterScanFlow({
   refData,
   evaluation,
   isOffline,
+  isCheckedIn = true,
   requestedMode,
   onModeConsumed,
+  onOpenTaskSelector,
+  onOpenCheckIn,
   onCompleted,
 }: {
   refData: RefData;
   evaluation: AttendanceEvaluation | null;
   isOffline: boolean;
+  isCheckedIn?: boolean;
   requestedMode?: 'MENU' | 'INITIAL' | 'RESCAN' | null;
   onModeConsumed?: () => void;
+  onOpenTaskSelector?: () => void;
+  onOpenCheckIn?: () => void;
   onCompleted: () => void;
 }) {
   const { user } = useAuth();
+  const dailyTaskMode = evaluation?.dailyTaskMode ?? null;
+  const canChangeDailyTask = Boolean(evaluation?.canChangeDailyTaskMode);
   const [mode, setMode] = useState<'MENU' | 'INITIAL' | 'RESCAN_LIST' | 'RESCAN_DETAIL' | 'RESCAN_FORM'>('MENU');
   const [selectedOutlet, setSelectedOutlet] = useState<AllowedOutlet | null>(null);
   const [outletDetailData, setOutletDetailData] = useState<Record<string, unknown> | null>(null);
@@ -241,16 +250,30 @@ export function PromoterScanFlow({
   useEffect(() => {
     if (!requestedMode) return;
     setSuccessInfo(null);
-    if (requestedMode === 'INITIAL') {
+    if (!isCheckedIn || !dailyTaskMode) {
+      setMode('MENU');
+      onModeConsumed?.();
+      return;
+    }
+    if (requestedMode === 'INITIAL' && dailyTaskMode === 'INITIAL') {
       resetForm();
       setMode('INITIAL');
-    } else if (requestedMode === 'RESCAN') {
+    } else if (requestedMode === 'RESCAN' && dailyTaskMode === 'RESCAN') {
       setMode('RESCAN_LIST');
     } else {
       setMode('MENU');
     }
     onModeConsumed?.();
-  }, [requestedMode, resetForm, onModeConsumed]);
+  }, [requestedMode, isCheckedIn, dailyTaskMode, resetForm, onModeConsumed]);
+
+  // If the promoter changes their daily task (before first scan), reset mode if mismatched
+  useEffect(() => {
+    if (dailyTaskMode === 'INITIAL' && (mode === 'RESCAN_LIST' || mode === 'RESCAN_DETAIL' || mode === 'RESCAN_FORM')) {
+      setMode('MENU');
+    } else if (dailyTaskMode === 'RESCAN' && mode === 'INITIAL') {
+      setMode('MENU');
+    }
+  }, [dailyTaskMode, mode]);
 
   const openRescanDetail = async (outlet: AllowedOutlet) => {
     setSelectedOutlet(outlet);
@@ -562,71 +585,202 @@ export function PromoterScanFlow({
     );
   }
 
-  // MENU SCREEN — Completely Separated Tasks (Initial Scan vs Rescan)
+  // GATE 1: Must check in first
+  if (!isCheckedIn) {
+    return (
+      <div className="p-6 sm:p-8 rounded-3xl ringo-card text-center space-y-4">
+        <div className="w-14 h-14 rounded-2xl bg-[#FEF2F2] dark:bg-[#991B1B]/20 text-[#991B1B] dark:text-[#F87171] border border-[#FECACA] dark:border-[#991B1B]/35 mx-auto flex items-center justify-center">
+          <Lock className="w-7 h-7" />
+        </div>
+        <div className="space-y-1.5">
+          <h3 className="text-lg font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+            سجّل بصمة الحضور أولاً
+          </h3>
+          <p className="text-xs text-[#525866] dark:text-[#9CA3AF] max-w-md mx-auto leading-6">
+            يجب تسجيل الحضور أولاً، ثم اختيار مهمتك اليومية (المسح الأولي أو إعادة المسح) قبل البدء بمسح المنافذ.
+          </p>
+        </div>
+        {onOpenCheckIn && (
+          <button
+            type="button"
+            onClick={onOpenCheckIn}
+            className="ringo-btn-gold px-6 py-3 rounded-xl text-sm font-bold cursor-pointer"
+          >
+            الانتقال لتسجيل الحضور
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  // GATE 2: Must select today's exclusive mission (Initial Scan OR Rescan)
+  if (!dailyTaskMode) {
+    return (
+      <div className="p-6 sm:p-8 rounded-3xl ringo-card text-center space-y-4 border-2 border-[#FDE68A] dark:border-[#D97706]/40">
+        <div className="w-14 h-14 rounded-2xl bg-[#FFFBEB] dark:bg-[#D97706]/20 text-[#D97706] dark:text-[#F59E0B] border border-[#FDE68A] dark:border-[#D97706]/35 mx-auto flex items-center justify-center">
+          <ClipboardPlus className="w-7 h-7" />
+        </div>
+        <div className="space-y-1.5">
+          <h3 className="text-lg font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+            حدد مهمتك اليومية أولاً
+          </h3>
+          <p className="text-xs text-[#525866] dark:text-[#9CA3AF] max-w-md mx-auto leading-6">
+            اختر ما إذا كانت مهمة اليوم بالكامل هي <strong>المسح الأولي</strong> أم <strong>إعادة المسح</strong>. يمكنك تعديل اختيارك فقط قبل إضافة أو مسح أي منفذ.
+          </p>
+        </div>
+        {onOpenTaskSelector && (
+          <button
+            type="button"
+            onClick={onOpenTaskSelector}
+            className="ringo-btn-crimson px-6 py-3 rounded-xl text-sm font-bold cursor-pointer"
+          >
+            تحديد المهمة اليومية الآن
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  // MENU SCREEN — Exclusive Daily Task Mode (Only the selected task is unlocked today)
   if (mode === 'MENU') {
+    const initialLocked = dailyTaskMode === 'RESCAN';
+    const rescanLocked = dailyTaskMode === 'INITIAL';
+
     return (
       <div className="space-y-4">
+        <div
+          className={`p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-3 text-xs ${
+            canChangeDailyTask
+              ? 'bg-[#FFFBEB] dark:bg-[#D97706]/10 border-[#FDE68A] dark:border-[#D97706]/35 text-[#92400E] dark:text-[#FCD34D]'
+              : 'bg-[#FEF2F2] dark:bg-[#991B1B]/12 border-[#FECACA] dark:border-[#991B1B]/35 text-[#7F1D1D] dark:text-[#FCA5A5]'
+          }`}
+        >
+          <div className="flex items-center gap-2 font-bold">
+            {canChangeDailyTask ? (
+              <RefreshCcw className="w-4 h-4 text-[#D97706] shrink-0" />
+            ) : (
+              <Lock className="w-4 h-4 text-[#991B1B] dark:text-[#F87171] shrink-0" />
+            )}
+            <span>
+              {canChangeDailyTask
+                ? `مهمتك المحددة اليوم: ${dailyTaskMode === 'INITIAL' ? 'المسح الأولي' : 'إعادة المسح'} — يمكنك التعديل فقط قبل مسح أول منفذ.`
+                : `تم قفل مهمة اليوم نهائياً (${dailyTaskMode === 'INITIAL' ? 'المسح الأولي' : 'إعادة المسح'}) بعد تسجيل أول منفذ.`}
+            </span>
+          </div>
+          {canChangeDailyTask && onOpenTaskSelector && (
+            <button
+              type="button"
+              onClick={onOpenTaskSelector}
+              className="px-3.5 py-1.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-bold cursor-pointer shrink-0"
+            >
+              تعديل المهمة
+            </button>
+          )}
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <button
             type="button"
+            disabled={initialLocked}
             onClick={() => {
+              if (initialLocked) return;
               resetForm();
               setMode('INITIAL');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="p-6 rounded-3xl ringo-hero-sovereign text-white text-right transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer space-y-4"
+            className={`p-6 rounded-3xl text-right space-y-4 transition-all ${
+              initialLocked
+                ? 'bg-[#F3F4F6] dark:bg-[#1E222B] text-[#6B7280] border border-[#E5E7EB] dark:border-[#2A2F3A] opacity-60 cursor-not-allowed'
+                : 'ringo-hero-sovereign text-white hover:-translate-y-0.5 cursor-pointer'
+            }`}
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-white/12 text-[#FDE68A] flex items-center justify-center border border-[#FDE68A]/40 shadow-sm">
-                <ClipboardPlus className="w-6 h-6" />
+              <div
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center border shadow-sm ${
+                  initialLocked
+                    ? 'bg-[#E5E7EB] dark:bg-[#2A2F3A] text-[#6B7280] border-[#D1D5DB] dark:border-[#374151]'
+                    : 'bg-white/12 text-[#FDE68A] border-[#FDE68A]/40'
+                }`}
+              >
+                {initialLocked ? <Lock className="w-6 h-6" /> : <ClipboardPlus className="w-6 h-6" />}
               </div>
               {evaluation && (
-                <div className="text-left font-mono-nums bg-black/20 px-3 py-1.5 rounded-xl border border-white/15">
-                  <div className="text-base font-extrabold text-white">
+                <div
+                  className={`text-left font-mono-nums px-3 py-1.5 rounded-xl border ${
+                    initialLocked
+                      ? 'bg-[#E5E7EB]/60 dark:bg-[#111318] border-[#D1D5DB] dark:border-[#2A2F3A]'
+                      : 'bg-black/20 border-white/15'
+                  }`}
+                >
+                  <div className={`text-base font-extrabold ${initialLocked ? 'text-[#6B7280]' : 'text-white'}`}>
                     {evaluation.initialCount} / {evaluation.initialTarget}
                   </div>
-                  <div className="text-[11px] font-bold text-[#FDE68A]">
-                    {evaluation.initialPercentage}% · متبقي {evaluation.initialRemaining}
+                  <div className={`text-[11px] font-bold ${initialLocked ? 'text-[#6B7280]' : 'text-[#FDE68A]'}`}>
+                    {initialLocked ? 'مغلق اليوم' : `${evaluation.initialPercentage}% · متبقي ${evaluation.initialRemaining}`}
                   </div>
                 </div>
               )}
             </div>
             <div className="space-y-1.5">
-              <h3 className="text-lg font-display font-extrabold text-white">
-                مهمة المسح الأولي (منفصلة)
+              <h3 className={`text-lg font-display font-extrabold ${initialLocked ? 'text-[#4B5563] dark:text-[#9CA3AF]' : 'text-white'}`}>
+                مهمة المسح الأولي {initialLocked ? '(مغلقة اليوم)' : '(مهمتك اليوم)'}
               </h3>
-              <p className="text-xs text-white/85 leading-6">
-                تسجيل منفذ جديد بالكامل في شاشة واحدة مرتبة مع تصوير مباشر وتوثيق موقع المنفذ، بهدف وتقرير مستقلين.
+              <p className={`text-xs leading-6 ${initialLocked ? 'text-[#6B7280]' : 'text-white/85'}`}>
+                {initialLocked
+                  ? 'لقد اخترت «إعادة المسح» كمهمة اليوم — لا يمكن تنفيذ المسح الأولي في نفس اليوم.'
+                  : 'تسجيل منفذ جديد بالكامل في شاشة واحدة مرتبة مع تصوير مباشر وتوثيق موقع المنفذ، بهدف وتقرير مستقلين.'}
               </p>
             </div>
           </button>
 
           <button
             type="button"
-            onClick={() => setMode('RESCAN_LIST')}
-            className="p-6 rounded-3xl ringo-hero-emerald text-white text-right transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer space-y-4"
+            disabled={rescanLocked}
+            onClick={() => {
+              if (rescanLocked) return;
+              setMode('RESCAN_LIST');
+            }}
+            className={`p-6 rounded-3xl text-right space-y-4 transition-all ${
+              rescanLocked
+                ? 'bg-[#F3F4F6] dark:bg-[#1E222B] text-[#6B7280] border border-[#E5E7EB] dark:border-[#2A2F3A] opacity-60 cursor-not-allowed'
+                : 'ringo-hero-emerald text-white hover:-translate-y-0.5 cursor-pointer'
+            }`}
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-white/12 text-[#FDE68A] flex items-center justify-center border border-[#FDE68A]/40 shadow-sm">
-                <RefreshCcw className="w-6 h-6" />
+              <div
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center border shadow-sm ${
+                  rescanLocked
+                    ? 'bg-[#E5E7EB] dark:bg-[#2A2F3A] text-[#6B7280] border-[#D1D5DB] dark:border-[#374151]'
+                    : 'bg-white/12 text-[#FDE68A] border-[#FDE68A]/40'
+                }`}
+              >
+                {rescanLocked ? <Lock className="w-6 h-6" /> : <RefreshCcw className="w-6 h-6" />}
               </div>
               {evaluation && (
-                <div className="text-left font-mono-nums bg-black/20 px-3 py-1.5 rounded-xl border border-white/15">
-                  <div className="text-base font-extrabold text-white">
+                <div
+                  className={`text-left font-mono-nums px-3 py-1.5 rounded-xl border ${
+                    rescanLocked
+                      ? 'bg-[#E5E7EB]/60 dark:bg-[#111318] border-[#D1D5DB] dark:border-[#2A2F3A]'
+                      : 'bg-black/20 border-white/15'
+                  }`}
+                >
+                  <div className={`text-base font-extrabold ${rescanLocked ? 'text-[#6B7280]' : 'text-white'}`}>
                     {evaluation.rescanCount} / {evaluation.rescanTarget}
                   </div>
-                  <div className="text-[11px] font-bold text-[#FDE68A]">
-                    {evaluation.rescanPercentage}% · متبقي {evaluation.rescanRemaining}
+                  <div className={`text-[11px] font-bold ${rescanLocked ? 'text-[#6B7280]' : 'text-[#FDE68A]'}`}>
+                    {rescanLocked ? 'مغلق اليوم' : `${evaluation.rescanPercentage}% · متبقي ${evaluation.rescanRemaining}`}
                   </div>
                 </div>
               )}
             </div>
             <div className="space-y-1.5">
-              <h3 className="text-lg font-display font-extrabold text-white">
-                مهمة إعادة المسح (منفصلة)
+              <h3 className={`text-lg font-display font-extrabold ${rescanLocked ? 'text-[#4B5563] dark:text-[#9CA3AF]' : 'text-white'}`}>
+                مهمة إعادة المسح {rescanLocked ? '(مغلقة اليوم)' : '(مهمتك اليوم)'}
               </h3>
-              <p className="text-xs text-white/85 leading-6">
-                زيارة متابعة مستقلة لمنفذ تملكه أو منفذ كلفتك الإدارة بإعادة مسحه دون مسح التاريخ السابق، بهدف وتقرير مستقلين.
+              <p className={`text-xs leading-6 ${rescanLocked ? 'text-[#6B7280]' : 'text-white/85'}`}>
+                {rescanLocked
+                  ? 'لقد اخترت «المسح الأولي» كمهمة اليوم — لا يمكن تنفيذ إعادة المسح في نفس اليوم.'
+                  : 'زيارة متابعة مستقلة لمنفذ تملكه أو منفذ كلفتك الإدارة بإعادة مسحه دون مسح التاريخ السابق، بهدف وتقرير مستقلين.'}
               </p>
             </div>
           </button>

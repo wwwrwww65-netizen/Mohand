@@ -28,6 +28,7 @@ import {
 import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { apiRequest, ensureBackendMode, isLocalBackendMode } from '../lib/api.ts';
+import { authenticateWithPhoneBiometric } from '../lib/native-biometric.ts';
 import {
   clearSyncedOutboxItems,
   enqueueOutboxItem,
@@ -94,13 +95,12 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState<PromoterTab>('home');
   const [requestedScanMode, setRequestedScanMode] = useState<'MENU' | 'INITIAL' | 'RESCAN' | null>(null);
-  const openScanTask = useCallback((task: 'MENU' | 'INITIAL' | 'RESCAN') => {
-    setRequestedScanMode(task);
-    setActiveTab('scan');
-  }, []);
   const [evaluation, setEvaluation] = useState<AttendanceEvaluation | null>(null);
   const [todayRecord, setTodayRecord] = useState<Record<string, unknown> | null>(null);
   const [schedule, setSchedule] = useState<Record<string, unknown> | null>(null);
+  const [taskModalOpen, setTaskModalOpen] = useState(false);
+  const [taskSaving, setTaskSaving] = useState(false);
+  const [taskError, setTaskError] = useState<string | null>(null);
   const [attendanceHistory, setAttendanceHistory] = useState<Array<Record<string, unknown>>>([]);
   const [notificationsList, setNotificationsList] = useState<Array<Record<string, unknown>>>([]);
   const [refData, setRefData] = useState<{
@@ -169,6 +169,9 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
     if (!user?.id) return false;
     return !localStorage.getItem(`ringo_bio_prompted_${user.id}`);
   });
+  const [bioPromptLoading, setBioPromptLoading] = useState(false);
+  const [bioPromptError, setBioPromptError] = useState<string | null>(null);
+  const [attBioPrompting, setAttBioPrompting] = useState(false);
 
   const isOffline = simulatedOffline || !browserOnline;
 
@@ -196,6 +199,67 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
     },
     [user?.email, user?.fullName, user?.id, user?.phone],
   );
+
+  const handleToggleDeviceQuickUnlock = async (enable: boolean, closePromptOnSuccess = false) => {
+    setBioPromptError(null);
+    if (!enable) {
+      setDeviceBioPreference(false);
+      return;
+    }
+    setBioPromptLoading(true);
+    try {
+      const auth = await authenticateWithPhoneBiometric({
+        title: 'تفعيل الدخول السريع — RINGO',
+        subtitle: 'أكّد هويتك ببصمة الهاتف أو النمط / رمز القفل لتفعيل الدخول السريع',
+      });
+      if (!auth.verified) {
+        setBioPromptError(
+          auth.error || 'لم يتم التحقق ببصمة الهاتف أو رمز القفل — تأكد من تفعيل قفل الشاشة في هاتفك',
+        );
+        return;
+      }
+      setDeviceBioPreference(true);
+      if (closePromptOnSuccess) setShowBioPrompt(false);
+    } finally {
+      setBioPromptLoading(false);
+    }
+  };
+
+  const handleNativeSystemBioEnrollScan = async () => {
+    setSysBioErr(null);
+    setAttBioPrompting(true);
+    try {
+      const auth = await authenticateWithPhoneBiometric({
+        title: 'تسجيل بصمة الحضور في النظام',
+        subtitle: 'استخدم بصمة الهاتف أو رمز القفل / النمط لتأكيد تسجيل بصمتك',
+      });
+      if (!auth.verified) {
+        setSysBioErr(auth.error || 'لم يكتمل التحقق ببصمة الهاتف أو رمز القفل');
+        return;
+      }
+      setSysBioScanVerified(true);
+    } finally {
+      setAttBioPrompting(false);
+    }
+  };
+
+  const handleNativeAttendanceScan = async () => {
+    setAttError(null);
+    setAttBioPrompting(true);
+    try {
+      const auth = await authenticateWithPhoneBiometric({
+        title: attModal === 'CHECK_OUT' ? 'تأكيد بصمة المغادرة — RINGO' : 'تأكيد بصمة الحضور — RINGO',
+        subtitle: 'استخدم بصمة الهاتف أو رمز القفل / النمط لإثبات هويتك',
+      });
+      if (!auth.verified) {
+        setAttError(auth.error || 'لم يكتمل التحقق ببصمة الهاتف أو النمط / رمز القفل');
+        return;
+      }
+      setAttSysBioTouched(true);
+    } finally {
+      setAttBioPrompting(false);
+    }
+  };
 
   const loadData = useCallback(async () => {
     const mode = await ensureBackendMode();
@@ -274,6 +338,90 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
       handleSync();
     }
   }, [isOffline, handleSync, outbox]);
+
+  const isCheckedInToday = Boolean(
+    todayRecord?.checkInAt && todayRecord?.checkInStatus !== 'NOT_STARTED',
+  );
+  const dailyTaskMode = evaluation?.dailyTaskMode ?? null;
+  const canChangeDailyTask = Boolean(evaluation?.canChangeDailyTaskMode);
+  const needsDailyTaskSelection = Boolean(
+    isCheckedInToday &&
+      !todayRecord?.checkOutAt &&
+      evaluation &&
+      evaluation.windowState !== 'ABSENT' &&
+      evaluation.windowState !== 'EXCUSED' &&
+      evaluation.windowState !== 'CHECKOUT_CLOSED' &&
+      !dailyTaskMode,
+  );
+
+  // Automatically open the Daily Task Selection window right after check-in (or on re-entry if not selected yet)
+  useEffect(() => {
+    if (needsDailyTaskSelection) {
+      setTaskError(null);
+      setTaskModalOpen(true);
+    }
+  }, [needsDailyTaskSelection]);
+
+  const handleSelectDailyTask = async (mode: 'INITIAL' | 'RESCAN') => {
+    setTaskSaving(true);
+    setTaskError(null);
+    try {
+      const res = await apiRequest<{
+        record: Record<string, unknown> | null;
+        evaluation: AttendanceEvaluation;
+        schedule?: Record<string, unknown>;
+        message?: string;
+      }>('/api/attendance/task-mode', {
+        method: 'POST',
+        body: { taskMode: mode },
+      });
+      setTodayRecord(res.record);
+      setEvaluation(res.evaluation);
+      if (res.schedule) setSchedule(res.schedule);
+      setTaskModalOpen(false);
+      setAttSuccess(
+        res.message ||
+          (mode === 'INITIAL'
+            ? 'تم تحديد مهمتك اليومية: المسح الأولي'
+            : 'تم تحديد مهمتك اليومية: إعادة المسح'),
+      );
+      await loadData();
+    } catch (e) {
+      setTaskError((e as Error).message);
+    } finally {
+      setTaskSaving(false);
+    }
+  };
+
+  const openScanTask = useCallback(
+    (task: 'MENU' | 'INITIAL' | 'RESCAN') => {
+      if (!isCheckedInToday) {
+        if (evaluation?.canCheckIn) {
+          setAttError(null);
+          setAttSysBioTouched(false);
+          setAttModal('CHECK_IN');
+        } else {
+          setActiveTab('attendance');
+        }
+        return;
+      }
+      if (!dailyTaskMode) {
+        setTaskError(null);
+        setTaskModalOpen(true);
+        return;
+      }
+      // Strictly block launching the opposite task on the same day
+      if (task !== 'MENU' && task !== dailyTaskMode) {
+        setAttSuccess(null);
+        setActiveTab('scan');
+        setRequestedScanMode('MENU');
+        return;
+      }
+      setRequestedScanMode(task === 'MENU' ? dailyTaskMode : task);
+      setActiveTab('scan');
+    },
+    [isCheckedInToday, evaluation?.canCheckIn, dailyTaskMode],
+  );
 
   const handleSaveSystemBiometric = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -458,7 +606,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
       case 'CHECKED_OUT':
         return evaluation.expectedResult === 'FULL_DAY'
           ? 'اكتمل الدوام (دوام كامل)'
-          : 'اكتمل الدوام (نصف يوم)';
+          : 'اكتمل الدوام (نصف دوام - نصف راتب)';
       case 'EXCUSED':
         return ARABIC_LABELS.attendanceResult[evaluation.expectedResult] || 'حالة إدارية معتمدة';
       default:
@@ -595,18 +743,37 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                       {statusHeadline}
                     </h2>
                     <p className="text-xs sm:text-[13px] text-white/90 leading-6">
-                      المسح الأولي:{' '}
-                      <strong className="text-white font-mono-nums">
-                        {evaluation ? `${evaluation.initialCount} / ${evaluation.initialTarget}` : '—'}
-                      </strong>{' '}
-                      · إعادة المسح:{' '}
-                      <strong className="text-[#FDE68A] font-mono-nums">
-                        {evaluation ? `${evaluation.rescanCount} / ${evaluation.rescanTarget}` : '—'}
-                      </strong>{' '}
-                      · النتيجة:{' '}
-                      <strong className="text-[#86EFAC]">
-                        {evaluation ? ARABIC_LABELS.attendanceResult[evaluation.expectedResult] : '—'}
-                      </strong>
+                      {dailyTaskMode ? (
+                        <>
+                          مهمة اليوم:{' '}
+                          <strong className="text-[#FDE68A]">
+                            {dailyTaskMode === 'INITIAL' ? 'المسح الأولي فقط' : 'إعادة المسح فقط'}
+                          </strong>{' '}
+                          · الإنجاز:{' '}
+                          <strong className="text-white font-mono-nums">
+                            {evaluation ? `${evaluation.activeTaskCount} / ${evaluation.activeTaskTarget} منفذ` : '—'}
+                          </strong>{' '}
+                          · النتيجة:{' '}
+                          <strong className="text-[#86EFAC]">
+                            {evaluation ? ARABIC_LABELS.attendanceResult[evaluation.expectedResult] : '—'}
+                          </strong>
+                        </>
+                      ) : (
+                        <>
+                          المسح الأولي:{' '}
+                          <strong className="text-white font-mono-nums">
+                            {evaluation ? `${evaluation.initialTarget} منفذ` : '—'}
+                          </strong>{' '}
+                          · إعادة المسح:{' '}
+                          <strong className="text-[#FDE68A] font-mono-nums">
+                            {evaluation ? `${evaluation.rescanTarget} منفذ` : '—'}
+                          </strong>{' '}
+                          ·{' '}
+                          <strong className="text-[#86EFAC]">
+                            {isCheckedInToday ? 'يرجى تحديد مهمة اليوم' : 'اختر مهمتك بعد الحضور'}
+                          </strong>
+                        </>
+                      )}
                     </p>
 
                     {evaluation && (
@@ -631,10 +798,12 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
 
                   <div className="flex items-center justify-between sm:flex-col gap-3">
                     <AchievementRing percentage={evaluation?.percentage ?? 0} />
-                    <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] text-white/90 font-mono-nums">
-                      <span>أولي: <strong className="text-white">{evaluation?.initialPercentage ?? 0}%</strong></span>
-                      <span className="text-[#FDE68A]/60">·</span>
-                      <span>إعادة: <strong className="text-[#FDE68A]">{evaluation?.rescanPercentage ?? 0}%</strong></span>
+                    <div className="text-[11px] text-white/95 font-bold text-center">
+                      {dailyTaskMode === 'INITIAL'
+                        ? 'مهمة اليوم: المسح الأولي'
+                        : dailyTaskMode === 'RESCAN'
+                          ? 'مهمة اليوم: إعادة المسح'
+                          : 'لم تُحدد المهمة بعد'}
                     </div>
                   </div>
                 </div>
@@ -664,6 +833,19 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                       <span>بصمة الحضور الآن</span>
                     </button>
                   )}
+                  {needsDailyTaskSelection && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTaskError(null);
+                        setTaskModalOpen(true);
+                      }}
+                      className="ringo-btn-gold flex-1 min-w-[190px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <ClipboardPlus className="w-4 h-4" />
+                      <span>تحديد المهمة اليومية الآن</span>
+                    </button>
+                  )}
                   {evaluation?.canCheckOut && (
                     <button
                       type="button"
@@ -678,148 +860,265 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                       <span>بصمة المغادرة الآن (مفتوحة)</span>
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => openScanTask('INITIAL')}
-                    className="ringo-btn-hero-light flex-1 min-w-[140px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <ClipboardPlus className="w-4 h-4 text-[#991B1B]" />
-                    <span>المسح الأولي</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openScanTask('RESCAN')}
-                    className="flex-1 min-w-[140px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold bg-[#15803D] hover:bg-[#166534] text-white border border-[#86EFAC]/40 inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
-                  >
-                    <RefreshCcw className="w-4 h-4 text-[#FDE68A]" />
-                    <span>إعادة المسح</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* TWO Completely Separated Independent Daily Tasks (Initial Scan vs Rescan) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="p-4 sm:p-5 rounded-2xl ringo-card space-y-3.5 border-r-4 border-r-[#991B1B]">
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-display font-extrabold text-[#991B1B] dark:text-[#F87171]">
-                        مهمة المسح الأولي (مستقلة)
-                      </p>
-                      <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
-                        مسار منفصل تماماً عن إعادة المسح
-                      </p>
-                    </div>
-                    <span className="text-lg font-display font-extrabold font-mono-nums text-[#991B1B] dark:text-[#F87171]">
-                      {evaluation?.initialPercentage ?? 0}%
-                    </span>
-                  </div>
-                  <div className="flex items-baseline justify-between font-mono-nums">
-                    <span className="text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
-                      {evaluation?.initialCount ?? 0}{' '}
-                      <span className="text-sm font-semibold text-[#525866] dark:text-[#9CA3AF]">
-                        / {evaluation?.initialTarget ?? user?.defaultTarget ?? 20} منفذ
-                      </span>
-                    </span>
-                    <span className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF]">
-                      متبقي: {evaluation?.initialRemaining ?? 0}
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-[#FEE2E2] dark:bg-[#991B1B]/25 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-[#991B1B] dark:bg-[#F87171] transition-all duration-300"
-                      style={{ width: `${Math.min(100, evaluation?.initialPercentage ?? 0)}%` }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    <span className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]">
-                      {(evaluation?.initialPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50)
-                        ? '✓ تم بلوغ شرط 50% لفتح بصمة المغادرة'
-                        : `شرط فتح المغادرة: ${Math.ceil(((evaluation?.initialTarget ?? 20) * (refData.settings.halfDayThreshold || 50)) / 100)} منفذ (50%)`}
-                    </span>
+                  {dailyTaskMode === 'INITIAL' && (
                     <button
                       type="button"
                       onClick={() => openScanTask('INITIAL')}
-                      className="px-3.5 py-2 rounded-xl ringo-btn-crimson text-xs font-bold cursor-pointer shrink-0"
+                      className="ringo-btn-hero-light flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      بدء المسح الأولي
+                      <ClipboardPlus className="w-4 h-4 text-[#991B1B]" />
+                      <span>بدء المسح الأولي</span>
                     </button>
-                  </div>
-                </div>
-
-                <div className="p-4 sm:p-5 rounded-2xl ringo-card space-y-3.5 border-r-4 border-r-[#15803D]">
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-display font-extrabold text-[#15803D] dark:text-[#22C55E]">
-                        مهمة إعادة المسح (مستقلة)
-                      </p>
-                      <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
-                        مسار منفصل تماماً عن المسح الأولي
-                      </p>
-                    </div>
-                    <span className="text-lg font-display font-extrabold font-mono-nums text-[#15803D] dark:text-[#22C55E]">
-                      {evaluation?.rescanPercentage ?? 0}%
-                    </span>
-                  </div>
-                  <div className="flex items-baseline justify-between font-mono-nums">
-                    <span className="text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
-                      {evaluation?.rescanCount ?? 0}{' '}
-                      <span className="text-sm font-semibold text-[#525866] dark:text-[#9CA3AF]">
-                        / {evaluation?.rescanTarget ?? user?.defaultRescanTarget ?? user?.defaultTarget ?? 20} منفذ
-                      </span>
-                    </span>
-                    <span className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF]">
-                      متبقي: {evaluation?.rescanRemaining ?? 0}
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-[#DCFCE7] dark:bg-[#15803D]/25 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-[#15803D] dark:bg-[#22C55E] transition-all duration-300"
-                      style={{ width: `${Math.min(100, evaluation?.rescanPercentage ?? 0)}%` }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    <span className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]">
-                      {(evaluation?.rescanPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50)
-                        ? '✓ تم بلوغ شرط 50% لفتح بصمة المغادرة'
-                        : `شرط فتح المغادرة: ${Math.ceil(((evaluation?.rescanTarget ?? 20) * (refData.settings.halfDayThreshold || 50)) / 100)} منفذ (50%)`}
-                    </span>
+                  )}
+                  {dailyTaskMode === 'RESCAN' && (
                     <button
                       type="button"
                       onClick={() => openScanTask('RESCAN')}
-                      className="px-3.5 py-2 rounded-xl ringo-btn-emerald text-xs font-bold cursor-pointer shrink-0"
+                      className="flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold bg-[#15803D] hover:bg-[#166534] text-white border border-[#86EFAC]/40 inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
                     >
-                      بدء إعادة المسح
+                      <RefreshCcw className="w-4 h-4 text-[#FDE68A]" />
+                      <span>بدء إعادة المسح</span>
                     </button>
-                  </div>
+                  )}
+                  {dailyTaskMode && canChangeDailyTask && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTaskError(null);
+                        setTaskModalOpen(true);
+                      }}
+                      className="px-4 py-3.5 min-h-[48px] rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-[#FDE68A] border border-[#FDE68A]/45 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <RefreshCcw className="w-3.5 h-3.5" />
+                      <span>تعديل المهمة</span>
+                    </button>
+                  )}
                 </div>
+              </div>
+
+              {/* Daily Mission Status Banner (Editable before first scan / Locked permanently after first scan) */}
+              {isCheckedInToday && dailyTaskMode && (
+                <div
+                  className={`p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-3 text-xs ${
+                    canChangeDailyTask
+                      ? 'bg-[#FFFBEB] dark:bg-[#D97706]/10 border-[#FDE68A] dark:border-[#D97706]/35 text-[#92400E] dark:text-[#FCD34D]'
+                      : 'bg-[#FEF2F2] dark:bg-[#991B1B]/12 border-[#FECACA] dark:border-[#991B1B]/35 text-[#7F1D1D] dark:text-[#FCA5A5]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 font-bold">
+                    {canChangeDailyTask ? (
+                      <RefreshCcw className="w-4 h-4 text-[#D97706] shrink-0" />
+                    ) : (
+                      <Lock className="w-4 h-4 text-[#991B1B] dark:text-[#F87171] shrink-0" />
+                    )}
+                    <span>
+                      {canChangeDailyTask
+                        ? `مهمتك اليومية: ${dailyTaskMode === 'INITIAL' ? 'المسح الأولي' : 'إعادة المسح'} — يمكنك تعديلها الآن فقط قبل مسح أي منفذ.`
+                        : `مهمة اليوم مقفلة نهائياً (${dailyTaskMode === 'INITIAL' ? 'المسح الأولي' : 'إعادة المسح'}) — لا يمكن التعديل بعد إضافة منفذ.`}
+                    </span>
+                  </div>
+                  {canChangeDailyTask && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTaskError(null);
+                        setTaskModalOpen(true);
+                      }}
+                      className="px-3.5 py-1.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-bold cursor-pointer shrink-0"
+                    >
+                      تغيير المهمة
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* TWO Completely Separated Exclusive Daily Tasks (Initial Scan vs Rescan — Only ONE allowed per day) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {(() => {
+                  const isLockedOut = dailyTaskMode === 'RESCAN';
+                  const isActiveTask = dailyTaskMode === 'INITIAL';
+                  return (
+                    <div
+                      className={`p-4 sm:p-5 rounded-2xl ringo-card space-y-3.5 border-r-4 border-r-[#991B1B] transition-opacity ${
+                        isLockedOut ? 'opacity-55' : isActiveTask ? 'ring-2 ring-[#991B1B]/45' : ''
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-display font-extrabold text-[#991B1B] dark:text-[#F87171]">
+                            مهمة المسح الأولي {isActiveTask ? '(مهمة اليوم)' : isLockedOut ? '(مغلقة اليوم)' : ''}
+                          </p>
+                          <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
+                            {isLockedOut
+                              ? 'لا يمكن الجمع بين المسح الأولي وإعادة المسح في نفس اليوم'
+                              : 'إضافة ومسح منافذ جديدة بالكامل بهدف يومي مستقل'}
+                          </p>
+                        </div>
+                        <span className="text-lg font-display font-extrabold font-mono-nums text-[#991B1B] dark:text-[#F87171]">
+                          {evaluation?.initialPercentage ?? 0}%
+                        </span>
+                      </div>
+                      <div className="flex items-baseline justify-between font-mono-nums">
+                        <span className="text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+                          {evaluation?.initialCount ?? 0}{' '}
+                          <span className="text-sm font-semibold text-[#525866] dark:text-[#9CA3AF]">
+                            / {evaluation?.initialTarget ?? user?.defaultTarget ?? 20} منفذ
+                          </span>
+                        </span>
+                        <span className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF]">
+                          متبقي: {evaluation?.initialRemaining ?? 0}
+                        </span>
+                      </div>
+                      <div className="h-2 rounded-full bg-[#FEE2E2] dark:bg-[#991B1B]/25 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#991B1B] dark:bg-[#F87171] transition-all duration-300"
+                          style={{ width: `${Math.min(100, evaluation?.initialPercentage ?? 0)}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <span className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]">
+                          {isLockedOut
+                            ? 'مغلق — اخترت إعادة المسح لهذا اليوم'
+                            : (evaluation?.initialPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50)
+                              ? '✓ تم بلوغ شرط 50% لفتح بصمة المغادرة'
+                              : `شرط فتح المغادرة: ${Math.ceil(((evaluation?.initialTarget ?? 20) * (refData.settings.halfDayThreshold || 50)) / 100)} منفذ (50%)`}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={isLockedOut}
+                          onClick={() => openScanTask('INITIAL')}
+                          className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 inline-flex items-center gap-1.5 ${
+                            isLockedOut
+                              ? 'bg-[#E5E7EB] dark:bg-[#2A2F3A] text-[#6B7280] cursor-not-allowed'
+                              : 'ringo-btn-crimson cursor-pointer'
+                          }`}
+                        >
+                          {isLockedOut ? (
+                            <>
+                              <Lock className="w-3.5 h-3.5" /> مغلق اليوم
+                            </>
+                          ) : (
+                            'بدء المسح الأولي'
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {(() => {
+                  const isLockedOut = dailyTaskMode === 'INITIAL';
+                  const isActiveTask = dailyTaskMode === 'RESCAN';
+                  return (
+                    <div
+                      className={`p-4 sm:p-5 rounded-2xl ringo-card space-y-3.5 border-r-4 border-r-[#15803D] transition-opacity ${
+                        isLockedOut ? 'opacity-55' : isActiveTask ? 'ring-2 ring-[#15803D]/45' : ''
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-display font-extrabold text-[#15803D] dark:text-[#22C55E]">
+                            مهمة إعادة المسح {isActiveTask ? '(مهمة اليوم)' : isLockedOut ? '(مغلقة اليوم)' : ''}
+                          </p>
+                          <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
+                            {isLockedOut
+                              ? 'لا يمكن الجمع بين المسح الأولي وإعادة المسح في نفس اليوم'
+                              : 'إعادة مسح المنافذ السابقة بعد يومين إلى ثلاثة أيام بهدف مستقل'}
+                          </p>
+                        </div>
+                        <span className="text-lg font-display font-extrabold font-mono-nums text-[#15803D] dark:text-[#22C55E]">
+                          {evaluation?.rescanPercentage ?? 0}%
+                        </span>
+                      </div>
+                      <div className="flex items-baseline justify-between font-mono-nums">
+                        <span className="text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+                          {evaluation?.rescanCount ?? 0}{' '}
+                          <span className="text-sm font-semibold text-[#525866] dark:text-[#9CA3AF]">
+                            / {evaluation?.rescanTarget ?? user?.defaultRescanTarget ?? user?.defaultTarget ?? 20} منفذ
+                          </span>
+                        </span>
+                        <span className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF]">
+                          متبقي: {evaluation?.rescanRemaining ?? 0}
+                        </span>
+                      </div>
+                      <div className="h-2 rounded-full bg-[#DCFCE7] dark:bg-[#15803D]/25 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#15803D] dark:bg-[#22C55E] transition-all duration-300"
+                          style={{ width: `${Math.min(100, evaluation?.rescanPercentage ?? 0)}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <span className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]">
+                          {isLockedOut
+                            ? 'مغلق — اخترت المسح الأولي لهذا اليوم'
+                            : (evaluation?.rescanPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50)
+                              ? '✓ تم بلوغ شرط 50% لفتح بصمة المغادرة'
+                              : `شرط فتح المغادرة: ${Math.ceil(((evaluation?.rescanTarget ?? 20) * (refData.settings.halfDayThreshold || 50)) / 100)} منفذ (50%)`}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={isLockedOut}
+                          onClick={() => openScanTask('RESCAN')}
+                          className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 inline-flex items-center gap-1.5 ${
+                            isLockedOut
+                              ? 'bg-[#E5E7EB] dark:bg-[#2A2F3A] text-[#6B7280] cursor-not-allowed'
+                              : 'ringo-btn-emerald cursor-pointer'
+                          }`}
+                        >
+                          {isLockedOut ? (
+                            <>
+                              <Lock className="w-3.5 h-3.5" /> مغلق اليوم
+                            </>
+                          ) : (
+                            'بدء إعادة المسح'
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Quick Access Bento Strip */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <button
                   type="button"
+                  disabled={dailyTaskMode === 'RESCAN'}
                   onClick={() => openScanTask('INITIAL')}
-                  className="p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#991B1B]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3"
+                  className={`p-4 min-h-[108px] rounded-2xl ringo-card text-right transition-all flex flex-col justify-between gap-3 ${
+                    dailyTaskMode === 'RESCAN'
+                      ? 'opacity-45 cursor-not-allowed'
+                      : 'hover:border-[#991B1B]/50 hover:-translate-y-0.5 cursor-pointer'
+                  }`}
                 >
                   <div className="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] dark:bg-[#991B1B]/20 dark:text-[#F87171] dark:border-[#991B1B]/35 flex items-center justify-center">
-                    <ClipboardPlus className="w-5 h-5" />
+                    {dailyTaskMode === 'RESCAN' ? <Lock className="w-5 h-5" /> : <ClipboardPlus className="w-5 h-5" />}
                   </div>
                   <div>
                     <div className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">المسح الأولي</div>
-                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">تسجيل منفذ جديد</div>
+                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
+                      {dailyTaskMode === 'RESCAN' ? 'مغلق لبقية اليوم' : 'تسجيل منفذ جديد'}
+                    </div>
                   </div>
                 </button>
                 <button
                   type="button"
+                  disabled={dailyTaskMode === 'INITIAL'}
                   onClick={() => openScanTask('RESCAN')}
-                  className="p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#15803D]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3"
+                  className={`p-4 min-h-[108px] rounded-2xl ringo-card text-right transition-all flex flex-col justify-between gap-3 ${
+                    dailyTaskMode === 'INITIAL'
+                      ? 'opacity-45 cursor-not-allowed'
+                      : 'hover:border-[#15803D]/50 hover:-translate-y-0.5 cursor-pointer'
+                  }`}
                 >
                   <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] text-[#15803D] border border-[#BBF7D0] dark:bg-[#15803D]/20 dark:text-[#22C55E] dark:border-[#15803D]/35 flex items-center justify-center">
-                    <RefreshCcw className="w-5 h-5" />
+                    {dailyTaskMode === 'INITIAL' ? <Lock className="w-5 h-5" /> : <RefreshCcw className="w-5 h-5" />}
                   </div>
                   <div>
                     <div className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">إعادة المسح</div>
-                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">متابعة منفذ مسجل</div>
+                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
+                      {dailyTaskMode === 'INITIAL' ? 'مغلق لبقية اليوم' : 'متابعة منفذ مسجل'}
+                    </div>
                   </div>
                 </button>
                 <button
@@ -1133,8 +1432,22 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
               refData={refData}
               evaluation={evaluation}
               isOffline={isOffline}
+              isCheckedIn={isCheckedInToday}
               requestedMode={requestedScanMode}
               onModeConsumed={() => setRequestedScanMode(null)}
+              onOpenTaskSelector={() => {
+                setTaskError(null);
+                setTaskModalOpen(true);
+              }}
+              onOpenCheckIn={() => {
+                if (evaluation?.canCheckIn) {
+                  setAttError(null);
+                  setAttSysBioTouched(false);
+                  setAttModal('CHECK_IN');
+                } else {
+                  setActiveTab('attendance');
+                }
+              }}
               onCompleted={() => {
                 setOutbox(getOutboxItems());
                 loadData();
@@ -1305,8 +1618,9 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
             <div className="space-y-3">
               <button
                 type="button"
-                onClick={() => setAttSysBioTouched(true)}
-                className={`w-full p-4 rounded-2xl border-2 border-dashed text-center space-y-2 transition-all cursor-pointer ${
+                disabled={attBioPrompting}
+                onClick={handleNativeAttendanceScan}
+                className={`w-full p-4 rounded-2xl border-2 border-dashed text-center space-y-2 transition-all cursor-pointer disabled:opacity-60 ${
                   attSysBioTouched
                     ? 'border-[#15803D] bg-[#ECFDF5] dark:bg-[#15803D]/15 text-[#15803D] dark:text-[#4ADE80]'
                     : 'border-[#D97706]/50 bg-[#FFFBEB] dark:bg-[#14171F] hover:border-[#991B1B] text-[#111318] dark:text-[#F3F4F6]'
@@ -1318,9 +1632,11 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                   }`}
                 />
                 <p className="font-bold text-xs">
-                  {attSysBioTouched
-                    ? `تم التقاط البصمة (${sysBioStatus.label || 'بصمة النظام'}) — أدخل الرمز السري للتأكيد`
-                    : `انقر هنا لمسح بصمة الحضور المسجلة (${sysBioStatus.label || 'بصمة النظام'})`}
+                  {attBioPrompting
+                    ? 'جاري فتح نافذة بصمة الهاتف / رمز القفل...'
+                    : attSysBioTouched
+                      ? `تم التحقق ببصمة الهاتف بنجاح (${sysBioStatus.label || 'بصمة النظام'}) ✓ — أدخل الرمز السري للتأكيد`
+                      : `انقر هنا لفتح بصمة الهاتف أو النمط (${sysBioStatus.label || 'بصمة النظام'})`}
                 </p>
               </button>
 
@@ -1382,29 +1698,33 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
             هل تريد تفعيل الدخول السريع ببصمة الهاتف من المرة القادمة؟
           </p>
           <p className="text-[#525866] dark:text-[#9CA3AF] leading-6">
-            تُكتب بيانات الدخول لأول مرة فقط، ومن المرة الثانية يمكنك فتح التطبيق مباشرةً ببصمة هاتفك
-            أو بكلمة المرور (خيار اختياري يمكنك تغييره من الإعدادات في أي وقت).
+            تُكتب بيانات الدخول لأول مرة فقط، ومن المرة الثانية تفتح نافذة <strong>بصمة الهاتف أو النمط / رمز القفل</strong> الحقيقية (مثل تطبيقات البنوك) لتسجيل الدخول فوراً.
           </p>
+          {bioPromptError && (
+            <div className="p-2.5 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/20 border border-[#FECACA] text-[#991B1B] dark:text-[#FCA5A5] font-semibold text-right leading-5">
+              {bioPromptError}
+            </div>
+          )}
           <div className="flex gap-2.5">
             <button
               type="button"
+              disabled={bioPromptLoading}
               onClick={() => {
                 if (user?.id) localStorage.setItem(`ringo_bio_prompted_${user.id}`, '1');
+                setBioPromptError(null);
                 setShowBioPrompt(false);
               }}
-              className="flex-1 py-2.5 min-h-[44px] rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-[#374151] dark:text-[#E5E7EB] font-semibold cursor-pointer"
+              className="flex-1 py-2.5 min-h-[44px] rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-[#374151] dark:text-[#E5E7EB] font-semibold cursor-pointer disabled:opacity-50"
             >
               لاحقاً
             </button>
             <button
               type="button"
-              onClick={() => {
-                setDeviceBioPreference(true);
-                setShowBioPrompt(false);
-              }}
-              className="ringo-btn-emerald flex-1 py-2.5 min-h-[44px] rounded-xl font-bold cursor-pointer"
+              disabled={bioPromptLoading}
+              onClick={() => handleToggleDeviceQuickUnlock(true, true)}
+              className="ringo-btn-emerald flex-1 py-2.5 min-h-[44px] rounded-xl font-bold cursor-pointer disabled:opacity-50"
             >
-              تفعيل الآن
+              {bioPromptLoading ? 'جاري فتح البصمة...' : 'تفعيل الآن'}
             </button>
           </div>
         </div>
@@ -1531,8 +1851,9 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
               <form onSubmit={handleSaveSystemBiometric} className="space-y-3 pt-2 border-t border-[#FDE68A]/60 dark:border-[#D97706]/25">
                 <button
                   type="button"
-                  onClick={() => setSysBioScanVerified(true)}
-                  className={`w-full p-3.5 rounded-xl border-2 border-dashed flex items-center justify-center gap-2.5 font-bold cursor-pointer transition-all ${
+                  disabled={attBioPrompting}
+                  onClick={handleNativeSystemBioEnrollScan}
+                  className={`w-full p-3.5 rounded-xl border-2 border-dashed flex items-center justify-center gap-2.5 font-bold cursor-pointer transition-all disabled:opacity-60 ${
                     sysBioScanVerified
                       ? 'border-[#15803D] bg-[#ECFDF5] dark:bg-[#15803D]/15 text-[#15803D] dark:text-[#4ADE80]'
                       : 'border-[#991B1B]/40 bg-white dark:bg-[#171A21] text-[#991B1B] dark:text-[#F59E0B]'
@@ -1540,9 +1861,11 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                 >
                   <Fingerprint className="w-6 h-6" />
                   <span>
-                    {sysBioScanVerified
-                      ? 'تم التقاط نموذج بصمتك بنجاح ✓'
-                      : 'اضغط هنا لمسح وتسجيل بصمتك في النظام'}
+                    {attBioPrompting
+                      ? 'جاري فتح نافذة بصمة الهاتف / رمز القفل...'
+                      : sysBioScanVerified
+                        ? 'تم التحقق ببصمة الهاتف والتقاط البصمة بنجاح ✓'
+                        : 'اضغط هنا لفتح بصمة الهاتف أو النمط وتسجيلها في النظام'}
                   </span>
                 </button>
 
@@ -1621,23 +1944,31 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
           </div>
 
           {/* 2) Device OS Fingerprint Quick Unlock for Subsequent Logins (Item #7 — Optional Toggle) */}
-          <label className="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2F3A] bg-white dark:bg-[#171A21] cursor-pointer">
-            <div className="space-y-0.5">
-              <div className="font-bold text-[#111318] dark:text-[#F3F4F6] inline-flex items-center gap-1.5">
-                <Smartphone className="w-4 h-4 text-[#15803D] dark:text-[#22C55E]" />
-                <span>الدخول السريع ببصمة الهاتف (من المرة الثانية فأكثر)</span>
+          <div className="space-y-2">
+            <label className="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2F3A] bg-white dark:bg-[#171A21] cursor-pointer">
+              <div className="space-y-0.5">
+                <div className="font-bold text-[#111318] dark:text-[#F3F4F6] inline-flex items-center gap-1.5">
+                  <Smartphone className="w-4 h-4 text-[#15803D] dark:text-[#22C55E]" />
+                  <span>الدخول السريع ببصمة الهاتف أو النمط / الرمز</span>
+                </div>
+                <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] leading-5">
+                  خيار اختياري: يفتح نافذة بصمة الأندرويد الحقيقية (أو النمط/الرمز إن لم توجد بصمة) لفتح التطبيق لاحقاً.
+                </p>
               </div>
-              <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] leading-5">
-                خيار اختياري: يسمح بفتح التطبيق لاحقاً عبر بصمة جهازك أو بكلمة المرور دون إعادة كتابة بياناتك.
-              </p>
-            </div>
-            <input
-              type="checkbox"
-              className="w-5 h-5 accent-[#15803D] shrink-0 cursor-pointer"
-              checked={deviceQuickUnlockEnabled}
-              onChange={(e) => setDeviceBioPreference(e.target.checked)}
-            />
-          </label>
+              <input
+                type="checkbox"
+                disabled={bioPromptLoading}
+                className="w-5 h-5 accent-[#15803D] shrink-0 cursor-pointer"
+                checked={deviceQuickUnlockEnabled}
+                onChange={(e) => handleToggleDeviceQuickUnlock(e.target.checked, false)}
+              />
+            </label>
+            {bioPromptError && (
+              <div className="p-2.5 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/20 text-[#991B1B] dark:text-[#FCA5A5] font-semibold">
+                {bioPromptError}
+              </div>
+            )}
+          </div>
 
           <div className="flex items-center justify-between p-3 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A]">
             <span className="font-semibold text-[#111318] dark:text-[#F3F4F6]">المظهر (الثيم)</span>
@@ -1679,6 +2010,105 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
             <span>حزمة التطبيق: <strong className="font-mono-nums" dir="ltr">{APP_PACKAGE_ID}</strong></span>
             <span className="font-mono-nums font-bold text-[#991B1B] dark:text-[#F59E0B]">v{APP_VERSION}</span>
           </div>
+        </div>
+      </Modal>
+
+      {/* Mandatory Daily Task Selection Modal (Appears automatically after Check-In; editable only before first scan) */}
+      <Modal
+        open={taskModalOpen}
+        onClose={() => {
+          if (!taskSaving) setTaskModalOpen(false);
+        }}
+        title={dailyTaskMode ? 'تعديل المهمة اليومية (قبل إضافة أي منفذ)' : 'تحديد المهمة اليومية لليوم'}
+      >
+        <div className="space-y-4">
+          <div className="p-3.5 rounded-2xl bg-[#FFFBEB] dark:bg-[#D97706]/12 border border-[#FDE68A] dark:border-[#D97706]/35 text-xs text-[#92400E] dark:text-[#FCD34D] leading-6">
+            <strong className="block text-[#78350F] dark:text-[#FDE68A] mb-1">
+              اختر مهمتك اليومية لكامل اليوم:
+            </strong>
+            لا يمكن الجمع بين <strong>المسح الأولي</strong> و<strong>إعادة المسح</strong> في نفس اليوم. يمكنك تعديل اختيارك فقط <strong>قبل إضافة أو مسح أي منفذ</strong>، وبمجرد مسح أول منفذ تُقفل المهمة نهائياً طوال اليوم.
+          </div>
+
+          <div className="grid grid-cols-1 gap-3">
+            <button
+              type="button"
+              disabled={taskSaving}
+              onClick={() => handleSelectDailyTask('INITIAL')}
+              className={`p-4 rounded-2xl text-right border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                dailyTaskMode === 'INITIAL'
+                  ? 'border-[#991B1B] bg-[#FEF2F2] dark:bg-[#991B1B]/20'
+                  : 'border-[#FECACA] dark:border-[#991B1B]/40 bg-white dark:bg-[#171A21] hover:border-[#991B1B]'
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <div className="w-11 h-11 rounded-xl bg-[#991B1B] text-white flex items-center justify-center shrink-0">
+                  <ClipboardPlus className="w-5 h-5" />
+                </div>
+                <div className="space-y-1">
+                  <div className="text-sm font-display font-extrabold text-[#991B1B] dark:text-[#F87171]">
+                    المسح الأولي {dailyTaskMode === 'INITIAL' ? '(المحدد حالياً)' : ''}
+                  </div>
+                  <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] leading-5">
+                    إضافة ومسح منافذ جديدة بالكامل طوال اليوم (تُقفل إعادة المسح لهذا اليوم).
+                  </p>
+                  <div className="text-[11px] font-bold text-[#7F1D1D] dark:text-[#FDE68A] font-mono-nums">
+                    الهدف المحدد من الإدارة: {evaluation?.initialTarget ?? user?.defaultTarget ?? 20} منفذ · شرط المغادرة (50%): {Math.ceil(((evaluation?.initialTarget ?? user?.defaultTarget ?? 20) * (refData.settings.halfDayThreshold || 50)) / 100)} منفذ
+                  </div>
+                </div>
+              </div>
+              <CheckCircle2
+                className={`w-5 h-5 shrink-0 ${
+                  dailyTaskMode === 'INITIAL' ? 'text-[#991B1B]' : 'text-[#D1D5DB]'
+                }`}
+              />
+            </button>
+
+            <button
+              type="button"
+              disabled={taskSaving}
+              onClick={() => handleSelectDailyTask('RESCAN')}
+              className={`p-4 rounded-2xl text-right border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                dailyTaskMode === 'RESCAN'
+                  ? 'border-[#15803D] bg-[#ECFDF5] dark:bg-[#15803D]/20'
+                  : 'border-[#BBF7D0] dark:border-[#15803D]/40 bg-white dark:bg-[#171A21] hover:border-[#15803D]'
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <div className="w-11 h-11 rounded-xl bg-[#15803D] text-white flex items-center justify-center shrink-0">
+                  <RefreshCcw className="w-5 h-5" />
+                </div>
+                <div className="space-y-1">
+                  <div className="text-sm font-display font-extrabold text-[#15803D] dark:text-[#22C55E]">
+                    إعادة المسح {dailyTaskMode === 'RESCAN' ? '(المحدد حالياً)' : ''}
+                  </div>
+                  <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] leading-5">
+                    إعادة مسح المنافذ السابقة طوال اليوم (يُقفل المسح الأولي لهذا اليوم).
+                  </p>
+                  <div className="text-[11px] font-bold text-[#14532D] dark:text-[#86EFAC] font-mono-nums">
+                    الهدف المحدد من الإدارة: {evaluation?.rescanTarget ?? user?.defaultRescanTarget ?? user?.defaultTarget ?? 20} منفذ · شرط المغادرة (50%): {Math.ceil(((evaluation?.rescanTarget ?? user?.defaultRescanTarget ?? user?.defaultTarget ?? 20) * (refData.settings.halfDayThreshold || 50)) / 100)} منفذ
+                  </div>
+                </div>
+              </div>
+              <CheckCircle2
+                className={`w-5 h-5 shrink-0 ${
+                  dailyTaskMode === 'RESCAN' ? 'text-[#15803D]' : 'text-[#D1D5DB]'
+                }`}
+              />
+            </button>
+          </div>
+
+          {taskError && (
+            <div className="p-3 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/20 border border-[#FECACA] text-xs font-bold text-[#991B1B] dark:text-[#FCA5A5]">
+              {taskError}
+            </div>
+          )}
+
+          {taskSaving && (
+            <div className="flex items-center justify-center gap-2 text-xs font-bold text-[#991B1B] dark:text-[#F59E0B] py-1">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>جاري اعتماد المهمة اليومية...</span>
+            </div>
+          )}
         </div>
       </Modal>
     </div>

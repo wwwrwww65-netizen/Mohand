@@ -456,6 +456,7 @@ fieldRouter.post('/attendance/check-out', requireAuth, async (req: AuthRequest, 
       settings.halfDayThreshold,
       settings.fullDayThreshold,
       record.rescanTargetSnapshot ?? evaluation.rescanTarget,
+      evaluation.dailyTaskMode,
     );
 
     await db
@@ -473,7 +474,7 @@ fieldRouter.post('/attendance/check-out', requireAuth, async (req: AuthRequest, 
     await createNotification({
       userId: req.authUser!.id,
       title: 'تم تسجيل المغادرة بنجاح',
-      body: `اكتمل دوامك ليوم ${evaluation.workDate} بنسبة إنجاز ${calc.percentage}% (${calc.result === 'FULL_DAY' ? 'دوام كامل' : 'نصف يوم'}).`,
+      body: `اكتمل دوامك ليوم ${evaluation.workDate} بنسبة إنجاز ${calc.percentage}% (${calc.result === 'FULL_DAY' ? 'دوام كامل' : 'نصف دوام (نصف راتب)'}).`,
       type: 'SUCCESS',
       entityType: 'attendance',
       entityId: record.id,
@@ -484,6 +485,63 @@ fieldRouter.post('/attendance/check-out', requireAuth, async (req: AuthRequest, 
   } catch (error) {
     console.error('Check-out error:', error);
     return res.status(500).json({ error: 'تعذر إتمام تسجيل المغادرة' });
+  }
+});
+
+// Exclusive daily task selection (INITIAL or RESCAN) — editable ONLY before any outlet is scanned
+fieldRouter.post('/attendance/task-mode', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const promoterId = req.authUser!.promoterId;
+    if (!promoterId) {
+      return res.status(403).json({ error: 'تحديد المهمة اليومية متاح للمروجين فقط' });
+    }
+
+    const taskMode = String(req.body.taskMode || '').trim();
+    if (taskMode !== 'INITIAL' && taskMode !== 'RESCAN') {
+      return res.status(400).json({ error: 'يرجى اختيار مهمة صالحة: المسح الأولي أو إعادة المسح' });
+    }
+
+    const { record, evaluation } = await recalculateAndGetTodayAttendance(promoterId);
+    if (!record || !record.checkInAt || record.checkInStatus === 'NOT_STARTED') {
+      return res.status(400).json({ error: 'يجب تسجيل بصمة الحضور أولاً قبل تحديد المهمة اليومية' });
+    }
+    if (record.checkOutAt || record.attendanceResult !== 'PENDING') {
+      return res.status(400).json({ error: 'لا يمكن تعديل المهمة اليومية بعد انتهاء الدوام أو اعتماد حالة اليوم' });
+    }
+    if (evaluation.initialCount > 0 || evaluation.rescanCount > 0) {
+      return res.status(400).json({
+        error: 'لا يمكن تعديل المهمة اليومية إطلاقاً بعد إضافة أو مسح أي منفذ في هذا اليوم',
+      });
+    }
+
+    await db
+      .update(attendanceRecords)
+      .set({
+        dailyTaskMode: taskMode,
+        updatedAt: new Date(),
+      })
+      .where(eq(attendanceRecords.id, record.id));
+
+    await recordAuditLog({
+      actor: req.authUser!,
+      action: 'SET_DAILY_TASK_MODE',
+      entityType: 'attendance',
+      entityId: record.id,
+      oldValues: { dailyTaskMode: record.dailyTaskMode ?? null },
+      newValues: { dailyTaskMode: taskMode },
+    });
+
+    const refreshed = await recalculateAndGetTodayAttendance(promoterId);
+    return res.json({
+      ...refreshed,
+      message:
+        taskMode === 'INITIAL'
+          ? `تم تحديد مهمتك اليومية: المسح الأولي (الهدف ${refreshed.evaluation.initialTarget} منفذ)`
+          : `تم تحديد مهمتك اليومية: إعادة المسح (الهدف ${refreshed.evaluation.rescanTarget} منفذ)`,
+    });
+  } catch (error) {
+    console.error('Set daily task mode error:', error);
+    return res.status(500).json({ error: 'تعذر حفظ المهمة اليومية' });
   }
 });
 
@@ -770,6 +828,26 @@ fieldRouter.post('/scans/initial', requireAuth, async (req: AuthRequest, res) =>
     const settings = await getSystemSettings();
     const { workDate } = getOperationalDateAndTime(settings.timezone);
 
+    // Enforce exclusive daily task selection (Initial Scan vs Rescan cannot be mixed in the same day)
+    const todayAtt = await recalculateAndGetTodayAttendance(promoterId);
+    if (!data.offlineSubmitted) {
+      if (!todayAtt.record?.checkInAt || todayAtt.record.checkInStatus === 'NOT_STARTED') {
+        return res.status(400).json({
+          error: 'يرجى تسجيل بصمة الحضور وتحديد المهمة اليومية أولاً قبل إضافة أي منفذ',
+        });
+      }
+      if (!todayAtt.evaluation.dailyTaskMode) {
+        return res.status(400).json({
+          error: 'يجب تحديد المهمة اليومية أولاً (المسح الأولي أو إعادة المسح) بعد تسجيل الحضور',
+        });
+      }
+    }
+    if (todayAtt.evaluation.dailyTaskMode === 'RESCAN') {
+      return res.status(403).json({
+        error: 'مهمتك اليومية المحددة هي «إعادة المسح» فقط — لا يمكن تنفيذ «المسح الأولي» في نفس اليوم',
+      });
+    }
+
     // Resolve manual Distributor & Supervisor names (and link IDs if matching existing records)
     const [allDist, allSup, [promoter]] = await Promise.all([
       db.select().from(distributors),
@@ -992,6 +1070,26 @@ fieldRouter.post('/scans/rescan', requireAuth, async (req: AuthRequest, res) => 
         visit: existingVisit,
         duplicatePrevented: true,
         message: 'تم اعتماد عملية إعادة المسح مسبقاً',
+      });
+    }
+
+    // Enforce exclusive daily task selection (Rescan vs Initial Scan cannot be mixed in the same day)
+    const todayAtt = await recalculateAndGetTodayAttendance(promoterId);
+    if (!data.offlineSubmitted) {
+      if (!todayAtt.record?.checkInAt || todayAtt.record.checkInStatus === 'NOT_STARTED') {
+        return res.status(400).json({
+          error: 'يرجى تسجيل بصمة الحضور وتحديد المهمة اليومية أولاً قبل إعادة مسح أي منفذ',
+        });
+      }
+      if (!todayAtt.evaluation.dailyTaskMode) {
+        return res.status(400).json({
+          error: 'يجب تحديد المهمة اليومية أولاً (المسح الأولي أو إعادة المسح) بعد تسجيل الحضور',
+        });
+      }
+    }
+    if (todayAtt.evaluation.dailyTaskMode === 'INITIAL') {
+      return res.status(403).json({
+        error: 'مهمتك اليومية المحددة هي «المسح الأولي» فقط — لا يمكن تنفيذ «إعادة المسح» في نفس اليوم',
       });
     }
 

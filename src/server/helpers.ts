@@ -381,6 +381,9 @@ export async function recalculateAndGetTodayAttendance(promoterId: number): Prom
       settings.halfDayThreshold,
       settings.fullDayThreshold,
       record.rescanTargetSnapshot ?? effectiveRescanTarget,
+      (record.dailyTaskMode === 'INITIAL' || record.dailyTaskMode === 'RESCAN'
+        ? record.dailyTaskMode
+        : null),
     );
     const shouldUpdateResult =
       record.checkOutAt &&

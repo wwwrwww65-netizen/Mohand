@@ -195,6 +195,7 @@ export const attendanceRecords = pgTable(
     checkOutAt: timestamp('check_out_at'),
     checkOutMethod: text('check_out_method'),
     attendanceResult: text('attendance_result').notNull().default('PENDING'), // PENDING | FULL_DAY | HALF_DAY | ABSENT | EXCUSED_LEAVE | FIELD_MISSION
+    dailyTaskMode: text('daily_task_mode'), // INITIAL | RESCAN | null (chosen once after check-in; locked once >= 1 scan is recorded)
     targetSnapshot: integer('target_snapshot').notNull().default(20),
     rescanTargetSnapshot: integer('rescan_target_snapshot').notNull().default(20),
     initialCountSnapshot: integer('initial_count_snapshot').notNull().default(0),

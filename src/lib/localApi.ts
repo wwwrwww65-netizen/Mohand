@@ -125,6 +125,7 @@ interface LocalAttendanceRecord {
   checkOutAt: string | null;
   checkOutMethod: string | null;
   attendanceResult: string;
+  dailyTaskMode?: 'INITIAL' | 'RESCAN' | null;
   targetSnapshot: number;
   rescanTargetSnapshot?: number;
   initialCountSnapshot: number;
@@ -776,6 +777,7 @@ function evaluatePromoterToday(db: LocalDatabase, promoter: LocalPromoter) {
       db.settings.halfDayThreshold,
       db.settings.fullDayThreshold,
       effectiveRescanTarget,
+      record.dailyTaskMode ?? null,
     );
     record.initialCountSnapshot = initialCount;
     record.rescanCountSnapshot = rescanCount;
@@ -1248,6 +1250,41 @@ export async function handleLocalApiRequest<T = unknown>(
     } as T;
   }
 
+  if (pathname === '/api/attendance/task-mode' && method === 'POST') {
+    const promoter = db.promoters.find((p) => p.id === actor.promoterId);
+    if (!promoter) throw new LocalApiError('ملف المروج غير موجود', 404);
+    const taskMode = String(body.taskMode || '').trim();
+    if (taskMode !== 'INITIAL' && taskMode !== 'RESCAN') {
+      throw new LocalApiError('يرجى اختيار مهمة صالحة: المسح الأولي أو إعادة المسح', 400);
+    }
+    const { record, evaluation } = evaluatePromoterToday(db, promoter);
+    if (!record || !record.checkInAt || record.checkInStatus === 'NOT_STARTED') {
+      throw new LocalApiError('يجب تسجيل بصمة الحضور أولاً قبل تحديد المهمة اليومية', 400);
+    }
+    if (record.checkOutAt || record.attendanceResult !== 'PENDING') {
+      throw new LocalApiError('لا يمكن تعديل المهمة اليومية بعد انتهاء الدوام أو اعتماد حالة اليوم', 400);
+    }
+    if (evaluation.initialCount > 0 || evaluation.rescanCount > 0) {
+      throw new LocalApiError(
+        'لا يمكن تعديل المهمة اليومية إطلاقاً بعد إضافة أو مسح أي منفذ في هذا اليوم',
+        400,
+      );
+    }
+    record.dailyTaskMode = taskMode;
+    const updated = evaluatePromoterToday(db, promoter);
+    addAudit(db, actor, 'SET_DAILY_TASK_MODE', 'ATTENDANCE', record.id);
+    saveDb(db);
+    return {
+      record: updated.record,
+      evaluation: updated.evaluation,
+      schedule: updated.schedule,
+      message:
+        taskMode === 'INITIAL'
+          ? `تم تحديد مهمتك اليومية: المسح الأولي (الهدف ${updated.evaluation.initialTarget} منفذ)`
+          : `تم تحديد مهمتك اليومية: إعادة المسح (الهدف ${updated.evaluation.rescanTarget} منفذ)`,
+    } as T;
+  }
+
   // ---------------- ADMIN ATTENDANCE, SCHEDULES, TARGETS ----------------
   if (pathname === '/api/attendance' && method === 'GET') {
     const { workDate: today } = getOperationalDateAndTime(db.settings.timezone);
@@ -1271,6 +1308,7 @@ export async function handleLocalApiRequest<T = unknown>(
         db.settings.halfDayThreshold,
         db.settings.fullDayThreshold,
         rescanTargetSnapshot,
+        rec?.dailyTaskMode ?? null,
       );
       return {
         recordId: rec?.id ?? null,
@@ -1291,6 +1329,7 @@ export async function handleLocalApiRequest<T = unknown>(
         checkOutAt: rec?.checkOutAt ?? null,
         checkOutMethod: rec?.checkOutMethod ?? null,
         attendanceResult: rec?.attendanceResult ?? 'PENDING',
+        dailyTaskMode: rec?.dailyTaskMode ?? null,
         targetSnapshot,
         rescanTargetSnapshot,
         initialCount,
@@ -1559,6 +1598,22 @@ export async function handleLocalApiRequest<T = unknown>(
       return { visit: enrichVisit(db, existingIdem) } as T;
     }
 
+    const todayAtt = evaluatePromoterToday(db, promoter);
+    if (!d.offlineSubmitted) {
+      if (!todayAtt.record?.checkInAt || todayAtt.record.checkInStatus === 'NOT_STARTED') {
+        throw new LocalApiError('يرجى تسجيل بصمة الحضور وتحديد المهمة اليومية أولاً قبل إضافة أي منفذ', 400);
+      }
+      if (!todayAtt.evaluation.dailyTaskMode) {
+        throw new LocalApiError('يجب تحديد المهمة اليومية أولاً (المسح الأولي أو إعادة المسح) بعد تسجيل الحضور', 400);
+      }
+    }
+    if (todayAtt.evaluation.dailyTaskMode === 'RESCAN') {
+      throw new LocalApiError(
+        'مهمتك اليومية المحددة هي «إعادة المسح» فقط — لا يمكن تنفيذ «المسح الأولي» في نفس اليوم',
+        403,
+      );
+    }
+
     let photoId: number | null = null;
     if (d.photoBase64 && d.photoBase64.startsWith('data:image/')) {
       photoId = nextId(db);
@@ -1675,6 +1730,22 @@ export async function handleLocalApiRequest<T = unknown>(
     const existingIdem = db.visits.find((v) => v.idempotencyKey === d.idempotencyKey);
     if (existingIdem) {
       return { visit: enrichVisit(db, existingIdem) } as T;
+    }
+
+    const todayAtt = evaluatePromoterToday(db, promoter);
+    if (!d.offlineSubmitted) {
+      if (!todayAtt.record?.checkInAt || todayAtt.record.checkInStatus === 'NOT_STARTED') {
+        throw new LocalApiError('يرجى تسجيل بصمة الحضور وتحديد المهمة اليومية أولاً قبل إعادة مسح أي منفذ', 400);
+      }
+      if (!todayAtt.evaluation.dailyTaskMode) {
+        throw new LocalApiError('يجب تحديد المهمة اليومية أولاً (المسح الأولي أو إعادة المسح) بعد تسجيل الحضور', 400);
+      }
+    }
+    if (todayAtt.evaluation.dailyTaskMode === 'INITIAL') {
+      throw new LocalApiError(
+        'مهمتك اليومية المحددة هي «المسح الأولي» فقط — لا يمكن تنفيذ «إعادة المسح» في نفس اليوم',
+        403,
+      );
     }
 
     const now = Date.now();

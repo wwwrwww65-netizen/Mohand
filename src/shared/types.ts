@@ -78,6 +78,11 @@ export interface AttendanceEvaluation {
   checkOutBlockedReason: string | null;
   lateAbsenceLiteralMessage: string | null;
   expectedResult: AttendanceResult;
+  // Exclusive daily task mode (chosen after check-in; editable only while 0 outlets scanned)
+  dailyTaskMode: 'INITIAL' | 'RESCAN' | null;
+  canChangeDailyTaskMode: boolean;
+  activeTaskTarget: number;
+  activeTaskCount: number;
   // Separate primary daily targets (Initial Scan vs Rescan — NOT merged)
   target: number; // Alias for initialTarget (backward-compatible)
   initialTarget: number;

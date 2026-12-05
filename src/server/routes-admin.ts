@@ -844,6 +844,7 @@ adminRouter.get(
           checkOutAt: rec?.checkOutAt || null,
           checkOutMethod: rec?.checkOutMethod || null,
           attendanceResult: rec?.attendanceResult || 'PENDING',
+          dailyTaskMode: rec?.dailyTaskMode || null,
           targetSnapshot: rec?.targetSnapshot ?? p.defaultTarget,
           rescanTargetSnapshot: rec?.rescanTargetSnapshot ?? p.defaultRescanTarget ?? p.defaultTarget,
           initialCount: rec?.initialCountSnapshot ?? 0,

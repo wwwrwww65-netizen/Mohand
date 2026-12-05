@@ -17784,8 +17784,8 @@ var parse$1 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse = /* @__PURE__ */ _safeParse(ZodRealError);
 var safeParseAsync = /* @__PURE__ */ _safeParseAsync(ZodRealError);
-var encode$1 = /* @__PURE__ */ _encode(ZodRealError);
-var decode$1 = /* @__PURE__ */ _decode(ZodRealError);
+var encode$2 = /* @__PURE__ */ _encode(ZodRealError);
+var decode$2 = /* @__PURE__ */ _decode(ZodRealError);
 var encodeAsync = /* @__PURE__ */ _encodeAsync(ZodRealError);
 var decodeAsync = /* @__PURE__ */ _decodeAsync(ZodRealError);
 var safeEncode = /* @__PURE__ */ _safeEncode(ZodRealError);
@@ -17935,10 +17935,10 @@ var ZodType = /*@__PURE__*/ $constructor("ZodType", (inst, def) => {
 		return validateAsync$1(this, data, params);
 	},
 	encode: function _encode(data, params) {
-		return encode$1(this, data, params, { callee: _encode });
+		return encode$2(this, data, params, { callee: _encode });
 	},
 	decode: function _decode(data, params) {
-		return decode$1(this, data, params, { callee: _decode });
+		return decode$2(this, data, params, { callee: _decode });
 	},
 	encodeAsync: async function _encodeAsync(data, params) {
 		return await encodeAsync(this, data, params, { callee: _encodeAsync });
@@ -18770,7 +18770,7 @@ function getOperationalDateAndTime(timezone = "Asia/Aden", date = /* @__PURE__ *
 		};
 	}
 }
-function computeAchievementResult(initialCount, rescanCount, initialTarget, halfDayThreshold = 50, fullDayThreshold = 100, rescanTarget) {
+function computeAchievementResult(initialCount, rescanCount, initialTarget, halfDayThreshold = 50, fullDayThreshold = 100, rescanTarget, dailyTaskMode) {
 	const safeInitCount = Math.max(0, initialCount);
 	const safeRescanCount = Math.max(0, rescanCount);
 	const safeInitTarget = Math.max(1, initialTarget);
@@ -18779,9 +18779,28 @@ function computeAchievementResult(initialCount, rescanCount, initialTarget, half
 	const rescanPercentage = Math.round(safeRescanCount / safeRescanTarget * 1e3) / 10;
 	const initialRemaining = Math.max(0, safeInitTarget - safeInitCount);
 	const rescanRemaining = Math.max(0, safeRescanTarget - safeRescanCount);
-	const percentage = Math.max(initialPercentage, rescanPercentage);
+	let percentage;
+	let remainingToTarget;
+	let activeTaskTarget;
+	let activeTaskCount;
+	if (dailyTaskMode === "INITIAL") {
+		percentage = initialPercentage;
+		remainingToTarget = initialRemaining;
+		activeTaskTarget = safeInitTarget;
+		activeTaskCount = safeInitCount;
+	} else if (dailyTaskMode === "RESCAN") {
+		percentage = rescanPercentage;
+		remainingToTarget = rescanRemaining;
+		activeTaskTarget = safeRescanTarget;
+		activeTaskCount = safeRescanCount;
+	} else {
+		percentage = Math.max(initialPercentage, rescanPercentage);
+		const useRescan = safeRescanCount > 0 && rescanPercentage > initialPercentage;
+		remainingToTarget = useRescan ? rescanRemaining : initialRemaining;
+		activeTaskTarget = useRescan ? safeRescanTarget : safeInitTarget;
+		activeTaskCount = useRescan ? safeRescanCount : safeInitCount;
+	}
 	const totalAchievement = safeInitCount + safeRescanCount;
-	const remainingToTarget = safeRescanCount > 0 && rescanPercentage > initialPercentage ? rescanRemaining : initialRemaining;
 	let result = "ABSENT";
 	let meetsCheckoutMinimum = false;
 	if (percentage >= fullDayThreshold) {
@@ -18801,6 +18820,8 @@ function computeAchievementResult(initialCount, rescanCount, initialTarget, half
 		rescanTarget: safeRescanTarget,
 		rescanPercentage,
 		rescanRemaining,
+		activeTaskTarget,
+		activeTaskCount,
 		totalAchievement,
 		percentage,
 		remainingToTarget,
@@ -18818,7 +18839,10 @@ function evaluateAttendanceState(params) {
 	const checkOutMin = timeToMinutes(schedule.checkOutAvailableTime);
 	const checkOutCloseTime = schedule.checkOutCloseTime || (schedule.checkOutAvailableTime === "00:00" ? "23:59" : minutesToTime(checkOutMin + 60));
 	const checkOutCloseMin = timeToMinutes(checkOutCloseTime);
-	const ach = computeAchievementResult(initialCount, rescanCount, target, halfDayThreshold, fullDayThreshold, rescanTarget ?? target);
+	const rawMode = record?.dailyTaskMode;
+	const resolvedDailyTaskMode = rawMode === "INITIAL" || rawMode === "RESCAN" ? rawMode : initialCount > 0 && rescanCount === 0 ? "INITIAL" : rescanCount > 0 && initialCount === 0 ? "RESCAN" : null;
+	const canChangeDailyTaskMode = Boolean(record?.checkInAt && !record.checkOutAt && record.checkInStatus !== "NOT_STARTED" && record.checkInStatus !== "ABSENT_AUTO" && record.attendanceResult === "PENDING" && initialCount === 0 && rescanCount === 0);
+	const ach = computeAchievementResult(initialCount, rescanCount, target, halfDayThreshold, fullDayThreshold, rescanTarget ?? target, resolvedDailyTaskMode);
 	const baseMetrics = {
 		workDate,
 		nowTimeStr,
@@ -18828,6 +18852,10 @@ function evaluateAttendanceState(params) {
 		lastAllowedTime,
 		checkOutAvailableTime: schedule.checkOutAvailableTime,
 		checkOutCloseTime,
+		dailyTaskMode: resolvedDailyTaskMode,
+		canChangeDailyTaskMode,
+		activeTaskTarget: ach.activeTaskTarget,
+		activeTaskCount: ach.activeTaskCount,
 		target: ach.initialTarget,
 		initialTarget: ach.initialTarget,
 		initialCount,
@@ -19744,7 +19772,7 @@ function evaluatePromoterToday(db, promoter) {
 	const effectiveTarget = record?.targetSnapshot ?? target;
 	const effectiveRescanTarget = record?.rescanTargetSnapshot ?? rescanTarget;
 	if (record) {
-		const ach = computeAchievementResult(initialCount, rescanCount, effectiveTarget, db.settings.halfDayThreshold, db.settings.fullDayThreshold, effectiveRescanTarget);
+		const ach = computeAchievementResult(initialCount, rescanCount, effectiveTarget, db.settings.halfDayThreshold, db.settings.fullDayThreshold, effectiveRescanTarget, record.dailyTaskMode ?? null);
 		record.initialCountSnapshot = initialCount;
 		record.rescanCountSnapshot = rescanCount;
 		record.rescanTargetSnapshot = effectiveRescanTarget;
@@ -20095,6 +20123,26 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 			message: "تم تسجيل المغادرة واعتماد نتيجة الدوام بنجاح"
 		};
 	}
+	if (pathname === "/api/attendance/task-mode" && method === "POST") {
+		const promoter = db.promoters.find((p) => p.id === actor.promoterId);
+		if (!promoter) throw new LocalApiError("ملف المروج غير موجود", 404);
+		const taskMode = String(body.taskMode || "").trim();
+		if (taskMode !== "INITIAL" && taskMode !== "RESCAN") throw new LocalApiError("يرجى اختيار مهمة صالحة: المسح الأولي أو إعادة المسح", 400);
+		const { record, evaluation } = evaluatePromoterToday(db, promoter);
+		if (!record || !record.checkInAt || record.checkInStatus === "NOT_STARTED") throw new LocalApiError("يجب تسجيل بصمة الحضور أولاً قبل تحديد المهمة اليومية", 400);
+		if (record.checkOutAt || record.attendanceResult !== "PENDING") throw new LocalApiError("لا يمكن تعديل المهمة اليومية بعد انتهاء الدوام أو اعتماد حالة اليوم", 400);
+		if (evaluation.initialCount > 0 || evaluation.rescanCount > 0) throw new LocalApiError("لا يمكن تعديل المهمة اليومية إطلاقاً بعد إضافة أو مسح أي منفذ في هذا اليوم", 400);
+		record.dailyTaskMode = taskMode;
+		const updated = evaluatePromoterToday(db, promoter);
+		addAudit(db, actor, "SET_DAILY_TASK_MODE", "ATTENDANCE", record.id);
+		saveDb(db);
+		return {
+			record: updated.record,
+			evaluation: updated.evaluation,
+			schedule: updated.schedule,
+			message: taskMode === "INITIAL" ? `تم تحديد مهمتك اليومية: المسح الأولي (الهدف ${updated.evaluation.initialTarget} منفذ)` : `تم تحديد مهمتك اليومية: إعادة المسح (الهدف ${updated.evaluation.rescanTarget} منفذ)`
+		};
+	}
 	if (pathname === "/api/attendance" && method === "GET") {
 		const { workDate: today } = getOperationalDateAndTime(db.settings.timezone);
 		const workDate = params.get("workDate") || today;
@@ -20110,7 +20158,7 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 				const t = getTargetsForPromoterDate(db, p, workDate);
 				const targetSnapshot = rec?.targetSnapshot ?? t.target;
 				const rescanTargetSnapshot = rec?.rescanTargetSnapshot ?? t.rescanTarget;
-				const ach = computeAchievementResult(initialCount, rescanCount, targetSnapshot, db.settings.halfDayThreshold, db.settings.fullDayThreshold, rescanTargetSnapshot);
+				const ach = computeAchievementResult(initialCount, rescanCount, targetSnapshot, db.settings.halfDayThreshold, db.settings.fullDayThreshold, rescanTargetSnapshot, rec?.dailyTaskMode ?? null);
 				return {
 					recordId: rec?.id ?? null,
 					promoterId: p.id,
@@ -20129,6 +20177,7 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 					checkOutAt: rec?.checkOutAt ?? null,
 					checkOutMethod: rec?.checkOutMethod ?? null,
 					attendanceResult: rec?.attendanceResult ?? "PENDING",
+					dailyTaskMode: rec?.dailyTaskMode ?? null,
 					targetSnapshot,
 					rescanTargetSnapshot,
 					initialCount,
@@ -20360,6 +20409,12 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 		const d = parsed.data;
 		const existingIdem = db.visits.find((v) => v.idempotencyKey === d.idempotencyKey);
 		if (existingIdem) return { visit: enrichVisit(db, existingIdem) };
+		const todayAtt = evaluatePromoterToday(db, promoter);
+		if (!d.offlineSubmitted) {
+			if (!todayAtt.record?.checkInAt || todayAtt.record.checkInStatus === "NOT_STARTED") throw new LocalApiError("يرجى تسجيل بصمة الحضور وتحديد المهمة اليومية أولاً قبل إضافة أي منفذ", 400);
+			if (!todayAtt.evaluation.dailyTaskMode) throw new LocalApiError("يجب تحديد المهمة اليومية أولاً (المسح الأولي أو إعادة المسح) بعد تسجيل الحضور", 400);
+		}
+		if (todayAtt.evaluation.dailyTaskMode === "RESCAN") throw new LocalApiError("مهمتك اليومية المحددة هي «إعادة المسح» فقط — لا يمكن تنفيذ «المسح الأولي» في نفس اليوم", 403);
 		let photoId = null;
 		if (d.photoBase64 && d.photoBase64.startsWith("data:image/")) {
 			photoId = nextId(db);
@@ -20458,6 +20513,12 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 		const d = parsed.data;
 		const existingIdem = db.visits.find((v) => v.idempotencyKey === d.idempotencyKey);
 		if (existingIdem) return { visit: enrichVisit(db, existingIdem) };
+		const todayAtt = evaluatePromoterToday(db, promoter);
+		if (!d.offlineSubmitted) {
+			if (!todayAtt.record?.checkInAt || todayAtt.record.checkInStatus === "NOT_STARTED") throw new LocalApiError("يرجى تسجيل بصمة الحضور وتحديد المهمة اليومية أولاً قبل إعادة مسح أي منفذ", 400);
+			if (!todayAtt.evaluation.dailyTaskMode) throw new LocalApiError("يجب تحديد المهمة اليومية أولاً (المسح الأولي أو إعادة المسح) بعد تسجيل الحضور", 400);
+		}
+		if (todayAtt.evaluation.dailyTaskMode === "INITIAL") throw new LocalApiError("مهمتك اليومية المحددة هي «المسح الأولي» فقط — لا يمكن تنفيذ «إعادة المسح» في نفس اليوم", 403);
 		const now = Date.now();
 		const activeDelegation = outlet.ownerPromoterId !== promoter.id ? db.delegations.find((del) => del.outletId === outlet.id && del.assignedPromoterId === promoter.id && del.status === "ACTIVE" && new Date(del.validFrom).getTime() <= now && new Date(del.validUntil).getTime() >= now) : null;
 		if (outlet.ownerPromoterId !== promoter.id && !activeDelegation) throw new LocalApiError("غير مصرح لك بإعادة مسح هذا المنفذ بدون تكليف إداري نشط", 403);
@@ -78795,11 +78856,11 @@ function _slicedToArray$26(r, e) {
 	return _iterableToArrayLimit$26(r, e) || _unsupportedIterableToArray$26(r, e) || _nonIterableRest$26();
 }
 // node_modules/iobuffer/lib-esm/text.js
-function decode(bytes, encoding = "utf8") {
+function decode$1(bytes, encoding = "utf8") {
 	return new TextDecoder(encoding).decode(bytes);
 }
 var encoder = new TextEncoder();
-function encode(str) {
+function encode$1(str) {
 	return encoder.encode(str);
 }
 // node_modules/iobuffer/lib-esm/IOBuffer.js
@@ -79173,7 +79234,7 @@ var IOBuffer = class IOBuffer {
 	* @returns The decoded string.
 	*/
 	readUtf8(n = 1) {
-		return decode(this.readBytes(n));
+		return decode$1(this.readBytes(n));
 	}
 	/**
 	* Read the next `n` bytes, return a string decoded with `encoding` and move pointer
@@ -79184,7 +79245,7 @@ var IOBuffer = class IOBuffer {
 	* @returns The decoded string.
 	*/
 	decodeText(n = 1, encoding = "utf8") {
-		return decode(this.readBytes(n), encoding);
+		return decode$1(this.readBytes(n), encoding);
 	}
 	/**
 	* Write 0xff if the passed value is truthy, 0x00 otherwise and move pointer
@@ -79369,7 +79430,7 @@ var IOBuffer = class IOBuffer {
 	* @returns This.
 	*/
 	writeUtf8(str) {
-		return this.writeBytes(encode(str));
+		return this.writeBytes(encode$1(str));
 	}
 	/**
 	* Export a Uint8Array view of the internal buffer.
@@ -97665,7 +97726,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E$1.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-BjVHxHOh.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-yiqrpwxX.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -98832,7 +98893,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-u_zHm9lr.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-BJYSqdIV.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -104164,6 +104225,533 @@ function ReportResultView({ report }) {
 		]
 	});
 }
+// node_modules/@capacitor/core/dist/index.js
+/*! Capacitor: https://capacitorjs.com/ - MIT License */
+var ExceptionCode;
+(function(ExceptionCode) {
+	/**
+	* API is not implemented.
+	*
+	* This usually means the API can't be used because it is not implemented for
+	* the current platform.
+	*/
+	ExceptionCode["Unimplemented"] = "UNIMPLEMENTED";
+	/**
+	* API is not available.
+	*
+	* This means the API can't be used right now because:
+	*   - it is currently missing a prerequisite, such as network connectivity
+	*   - it requires a particular platform or browser version
+	*/
+	ExceptionCode["Unavailable"] = "UNAVAILABLE";
+})(ExceptionCode || (ExceptionCode = {}));
+var CapacitorException = class extends Error {
+	constructor(message, code, data) {
+		super(message);
+		this.message = message;
+		this.code = code;
+		this.data = data;
+	}
+};
+var getPlatformId = (win) => {
+	var _a, _b;
+	if (win === null || win === void 0 ? void 0 : win.androidBridge) return "android";
+	else if ((_b = (_a = win === null || win === void 0 ? void 0 : win.webkit) === null || _a === void 0 ? void 0 : _a.messageHandlers) === null || _b === void 0 ? void 0 : _b.bridge) return "ios";
+	else return "web";
+};
+var createCapacitor = (win) => {
+	const capCustomPlatform = win.CapacitorCustomPlatform || null;
+	const cap = win.Capacitor || {};
+	const Plugins = cap.Plugins = cap.Plugins || {};
+	const getPlatform = () => {
+		return capCustomPlatform !== null ? capCustomPlatform.name : getPlatformId(win);
+	};
+	const isNativePlatform = () => getPlatform() !== "web";
+	const isPluginAvailable = (pluginName) => {
+		const plugin = registeredPlugins.get(pluginName);
+		if (plugin === null || plugin === void 0 ? void 0 : plugin.platforms.has(getPlatform())) return true;
+		if (getPluginHeader(pluginName)) return true;
+		return false;
+	};
+	const getPluginHeader = (pluginName) => {
+		var _a;
+		return (_a = cap.PluginHeaders) === null || _a === void 0 ? void 0 : _a.find((h) => h.name === pluginName);
+	};
+	const handleError = (err) => win.console.error(err);
+	const registeredPlugins = /* @__PURE__ */ new Map();
+	const registerPlugin = (pluginName, jsImplementations = {}) => {
+		const registeredPlugin = registeredPlugins.get(pluginName);
+		if (registeredPlugin) {
+			console.warn(`Capacitor plugin "${pluginName}" already registered. Cannot register plugins twice.`);
+			return registeredPlugin.proxy;
+		}
+		const platform = getPlatform();
+		const pluginHeader = getPluginHeader(pluginName);
+		let jsImplementation;
+		const loadPluginImplementation = async () => {
+			if (!jsImplementation && platform in jsImplementations) jsImplementation = typeof jsImplementations[platform] === "function" ? jsImplementation = await jsImplementations[platform]() : jsImplementation = jsImplementations[platform];
+			else if (capCustomPlatform !== null && !jsImplementation && "web" in jsImplementations) jsImplementation = typeof jsImplementations["web"] === "function" ? jsImplementation = await jsImplementations["web"]() : jsImplementation = jsImplementations["web"];
+			return jsImplementation;
+		};
+		const createPluginMethod = (impl, prop) => {
+			var _a, _b;
+			if (pluginHeader) {
+				const methodHeader = pluginHeader === null || pluginHeader === void 0 ? void 0 : pluginHeader.methods.find((m) => prop === m.name);
+				if (methodHeader) {
+					if (methodHeader.rtype === "promise") return (options) => cap.nativePromise(pluginName, prop.toString(), options);
+					else return (options, callback) => cap.nativeCallback(pluginName, prop.toString(), options, callback);
+				} else if (impl) return (_a = impl[prop]) === null || _a === void 0 ? void 0 : _a.bind(impl);
+			} else if (impl) return (_b = impl[prop]) === null || _b === void 0 ? void 0 : _b.bind(impl);
+			else throw new CapacitorException(`"${pluginName}" plugin is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+		};
+		const createPluginMethodWrapper = (prop) => {
+			let remove;
+			const wrapper = (...args) => {
+				const p = loadPluginImplementation().then((impl) => {
+					const fn = createPluginMethod(impl, prop);
+					if (fn) {
+						const p = fn(...args);
+						remove = p === null || p === void 0 ? void 0 : p.remove;
+						return p;
+					} else throw new CapacitorException(`"${pluginName}.${prop}()" is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+				});
+				if (prop === "addListener") p.remove = async () => remove();
+				return p;
+			};
+			wrapper.toString = () => `${prop.toString()}() { [capacitor code] }`;
+			Object.defineProperty(wrapper, "name", {
+				value: prop,
+				writable: false,
+				configurable: false
+			});
+			return wrapper;
+		};
+		const addListener = createPluginMethodWrapper("addListener");
+		const removeListener = createPluginMethodWrapper("removeListener");
+		const addListenerNative = (eventName, callback) => {
+			const call = addListener({ eventName }, callback);
+			const remove = async () => {
+				const callbackId = await call;
+				removeListener({
+					eventName,
+					callbackId
+				}, callback);
+			};
+			const p = new Promise((resolve) => call.then(() => resolve({ remove })));
+			p.remove = async () => {
+				console.warn(`Using addListener() without 'await' is deprecated.`);
+				await remove();
+			};
+			return p;
+		};
+		const proxy = new Proxy({}, { get(_, prop) {
+			switch (prop) {
+				case "$$typeof": return;
+				case "toJSON": return () => ({});
+				case "addListener": return pluginHeader ? addListenerNative : addListener;
+				case "removeListener": return removeListener;
+				default: return createPluginMethodWrapper(prop);
+			}
+		} });
+		Plugins[pluginName] = proxy;
+		registeredPlugins.set(pluginName, {
+			name: pluginName,
+			proxy,
+			platforms: /* @__PURE__ */ new Set([...Object.keys(jsImplementations), ...pluginHeader ? [platform] : []])
+		});
+		return proxy;
+	};
+	if (!cap.convertFileSrc) cap.convertFileSrc = (filePath) => filePath;
+	cap.getPlatform = getPlatform;
+	cap.handleError = handleError;
+	cap.isNativePlatform = isNativePlatform;
+	cap.isPluginAvailable = isPluginAvailable;
+	cap.registerPlugin = registerPlugin;
+	cap.Exception = CapacitorException;
+	cap.DEBUG = !!cap.DEBUG;
+	cap.isLoggingEnabled = !!cap.isLoggingEnabled;
+	return cap;
+};
+var initCapacitorGlobal = (win) => win.Capacitor = createCapacitor(win);
+var Capacitor = /*#__PURE__*/ initCapacitorGlobal(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
+var registerPlugin = Capacitor.registerPlugin;
+/**
+* Base class web plugins should extend.
+*/
+var WebPlugin = class {
+	constructor() {
+		this.listeners = {};
+		this.retainedEventArguments = {};
+		this.windowListeners = {};
+	}
+	addListener(eventName, listenerFunc) {
+		let firstListener = false;
+		if (!this.listeners[eventName]) {
+			this.listeners[eventName] = [];
+			firstListener = true;
+		}
+		this.listeners[eventName].push(listenerFunc);
+		const windowListener = this.windowListeners[eventName];
+		if (windowListener && !windowListener.registered) this.addWindowListener(windowListener);
+		if (firstListener) this.sendRetainedArgumentsForEvent(eventName);
+		const remove = async () => this.removeListener(eventName, listenerFunc);
+		return Promise.resolve({ remove });
+	}
+	async removeAllListeners() {
+		this.listeners = {};
+		for (const listener in this.windowListeners) this.removeWindowListener(this.windowListeners[listener]);
+		this.windowListeners = {};
+	}
+	notifyListeners(eventName, data, retainUntilConsumed) {
+		const listeners = this.listeners[eventName];
+		if (!listeners) {
+			if (retainUntilConsumed) {
+				let args = this.retainedEventArguments[eventName];
+				if (!args) args = [];
+				args.push(data);
+				this.retainedEventArguments[eventName] = args;
+			}
+			return;
+		}
+		listeners.forEach((listener) => listener(data));
+	}
+	hasListeners(eventName) {
+		var _a;
+		return !!((_a = this.listeners[eventName]) === null || _a === void 0 ? void 0 : _a.length);
+	}
+	registerWindowListener(windowEventName, pluginEventName) {
+		this.windowListeners[pluginEventName] = {
+			registered: false,
+			windowEventName,
+			pluginEventName,
+			handler: (event) => {
+				this.notifyListeners(pluginEventName, event);
+			}
+		};
+	}
+	unimplemented(msg = "not implemented") {
+		return new Capacitor.Exception(msg, ExceptionCode.Unimplemented);
+	}
+	unavailable(msg = "not available") {
+		return new Capacitor.Exception(msg, ExceptionCode.Unavailable);
+	}
+	async removeListener(eventName, listenerFunc) {
+		const listeners = this.listeners[eventName];
+		if (!listeners) return;
+		const index = listeners.indexOf(listenerFunc);
+		this.listeners[eventName].splice(index, 1);
+		if (!this.listeners[eventName].length) this.removeWindowListener(this.windowListeners[eventName]);
+	}
+	addWindowListener(handle) {
+		window.addEventListener(handle.windowEventName, handle.handler);
+		handle.registered = true;
+	}
+	removeWindowListener(handle) {
+		if (!handle) return;
+		window.removeEventListener(handle.windowEventName, handle.handler);
+		handle.registered = false;
+	}
+	sendRetainedArgumentsForEvent(eventName) {
+		const args = this.retainedEventArguments[eventName];
+		if (!args) return;
+		delete this.retainedEventArguments[eventName];
+		args.forEach((arg) => {
+			this.notifyListeners(eventName, arg);
+		});
+	}
+};
+/******** END WEB VIEW PLUGIN ********/
+/******** COOKIES PLUGIN ********/
+/**
+* Safely web encode a string value (inspired by js-cookie)
+* @param str The string value to encode
+*/
+var encode = (str) => encodeURIComponent(str).replace(/%(2[346B]|5E|60|7C)/g, decodeURIComponent).replace(/[()]/g, escape);
+/**
+* Safely web decode a string value (inspired by js-cookie)
+* @param str The string value to decode
+*/
+var decode = (str) => str.replace(/(%[\dA-F]{2})+/gi, decodeURIComponent);
+var CapacitorCookiesPluginWeb = class extends WebPlugin {
+	async getCookies() {
+		const cookies = document.cookie;
+		const cookieMap = {};
+		cookies.split(";").forEach((cookie) => {
+			if (cookie.length <= 0) return;
+			let [key, value] = cookie.replace(/=/, "CAP_COOKIE").split("CAP_COOKIE");
+			key = decode(key).trim();
+			value = decode(value).trim();
+			cookieMap[key] = value;
+		});
+		return cookieMap;
+	}
+	async setCookie(options) {
+		try {
+			const encodedKey = encode(options.key);
+			const encodedValue = encode(options.value);
+			const expires = options.expires ? `; expires=${options.expires.replace("expires=", "")}` : "";
+			const path = (options.path || "/").replace("path=", "");
+			const domain = options.url != null && options.url.length > 0 ? `domain=${options.url}` : "";
+			document.cookie = `${encodedKey}=${encodedValue || ""}${expires}; path=${path}; ${domain};`;
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async deleteCookie(options) {
+		try {
+			document.cookie = `${options.key}=; Max-Age=0`;
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async clearCookies() {
+		try {
+			const cookies = document.cookie.split(";") || [];
+			for (const cookie of cookies) document.cookie = cookie.replace(/^ +/, "").replace(/=.*/, `=;expires=${(/* @__PURE__ */ new Date()).toUTCString()};path=/`);
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async clearAllCookies() {
+		try {
+			await this.clearCookies();
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+};
+registerPlugin("CapacitorCookies", { web: () => new CapacitorCookiesPluginWeb() });
+/**
+* Read in a Blob value and return it as a base64 string
+* @param blob The blob value to convert to a base64 string
+*/
+var readBlobAsBase64 = async (blob) => new Promise((resolve, reject) => {
+	const reader = new FileReader();
+	reader.onload = () => {
+		const base64String = reader.result;
+		resolve(base64String.indexOf(",") >= 0 ? base64String.split(",")[1] : base64String);
+	};
+	reader.onerror = (error) => reject(error);
+	reader.readAsDataURL(blob);
+});
+/**
+* Normalize an HttpHeaders map by lowercasing all of the values
+* @param headers The HttpHeaders object to normalize
+*/
+var normalizeHttpHeaders = (headers = {}) => {
+	const originalKeys = Object.keys(headers);
+	return Object.keys(headers).map((k) => k.toLocaleLowerCase()).reduce((acc, key, index) => {
+		acc[key] = headers[originalKeys[index]];
+		return acc;
+	}, {});
+};
+/**
+* Builds a string of url parameters that
+* @param params A map of url parameters
+* @param shouldEncode true if you should encodeURIComponent() the values (true by default)
+*/
+var buildUrlParams = (params, shouldEncode = true) => {
+	if (!params) return null;
+	return Object.entries(params).reduce((accumulator, entry) => {
+		const [key, value] = entry;
+		let encodedValue;
+		let item;
+		if (Array.isArray(value)) {
+			item = "";
+			value.forEach((str) => {
+				encodedValue = shouldEncode ? encodeURIComponent(str) : str;
+				item += `${key}=${encodedValue}&`;
+			});
+			item.slice(0, -1);
+		} else {
+			encodedValue = shouldEncode ? encodeURIComponent(value) : value;
+			item = `${key}=${encodedValue}`;
+		}
+		return `${accumulator}&${item}`;
+	}, "").substr(1);
+};
+/**
+* Build the RequestInit object based on the options passed into the initial request
+* @param options The Http plugin options
+* @param extra Any extra RequestInit values
+*/
+var buildRequestInit = (options, extra = {}) => {
+	const output = Object.assign({
+		method: options.method || "GET",
+		headers: options.headers
+	}, extra);
+	const type = normalizeHttpHeaders(options.headers)["content-type"] || "";
+	if (typeof options.data === "string") output.body = options.data;
+	else if (type.includes("application/x-www-form-urlencoded")) {
+		const params = new URLSearchParams();
+		for (const [key, value] of Object.entries(options.data || {})) params.set(key, value);
+		output.body = params.toString();
+	} else if (type.includes("multipart/form-data") || options.data instanceof FormData) {
+		const form = new FormData();
+		if (options.data instanceof FormData) options.data.forEach((value, key) => {
+			form.append(key, value);
+		});
+		else for (const key of Object.keys(options.data)) form.append(key, options.data[key]);
+		output.body = form;
+		const headers = new Headers(output.headers);
+		headers.delete("content-type");
+		output.headers = headers;
+	} else if (type.includes("application/json") || typeof options.data === "object") output.body = JSON.stringify(options.data);
+	return output;
+};
+var CapacitorHttpPluginWeb = class extends WebPlugin {
+	/**
+	* Perform an Http request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async request(options) {
+		const requestInit = buildRequestInit(options, options.webFetchExtra);
+		const urlParams = buildUrlParams(options.params, options.shouldEncodeUrlParams);
+		const url = urlParams ? `${options.url}?${urlParams}` : options.url;
+		const response = await fetch(url, requestInit);
+		const contentType = response.headers.get("content-type") || "";
+		let { responseType = "text" } = response.ok ? options : {};
+		if (contentType.includes("application/json")) responseType = "json";
+		let data;
+		let blob;
+		switch (responseType) {
+			case "arraybuffer":
+			case "blob":
+				blob = await response.blob();
+				data = await readBlobAsBase64(blob);
+				break;
+			case "json":
+				data = await response.json();
+				break;
+			default: data = await response.text();
+		}
+		const headers = {};
+		response.headers.forEach((value, key) => {
+			headers[key] = value;
+		});
+		return {
+			data,
+			headers,
+			status: response.status,
+			url: response.url
+		};
+	}
+	/**
+	* Perform an Http GET request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async get(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "GET" }));
+	}
+	/**
+	* Perform an Http POST request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async post(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "POST" }));
+	}
+	/**
+	* Perform an Http PUT request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async put(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "PUT" }));
+	}
+	/**
+	* Perform an Http PATCH request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async patch(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "PATCH" }));
+	}
+	/**
+	* Perform an Http DELETE request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async delete(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "DELETE" }));
+	}
+};
+registerPlugin("CapacitorHttp", { web: () => new CapacitorHttpPluginWeb() });
+// src/lib/native-biometric.ts
+var RingoBiometric = registerPlugin("RingoBiometric");
+function isRunningNativeApp() {
+	try {
+		return Capacitor.isNativePlatform();
+	} catch {
+		return false;
+	}
+}
+/**
+* Triggers the real Android OS BiometricPrompt (Fingerprint / Face Unlock / Pattern / PIN / Device Password)
+* on the native Android APK, with graceful Web fallback when previewed in a desktop browser.
+*/
+async function authenticateWithPhoneBiometric(options) {
+	if (isRunningNativeApp()) try {
+		const res = await RingoBiometric.authenticate({
+			title: options.title,
+			subtitle: options.subtitle,
+			description: options.description || ""
+		});
+		if (res && res.verified) return {
+			verified: true,
+			method: res.method || "ANDROID_BIOMETRIC_PROMPT"
+		};
+		return {
+			verified: false,
+			method: "ANDROID_BIOMETRIC_PROMPT",
+			error: "فشل التحقق ببصمة الهاتف"
+		};
+	} catch (err) {
+		return {
+			verified: false,
+			method: "ANDROID_BIOMETRIC_PROMPT",
+			error: err?.message || "تم إلغاء التحقق ببصمة الهاتف أو رمز القفل"
+		};
+	}
+	try {
+		if (typeof window !== "undefined" && window.self === window.top && typeof window !== "undefined" && window.isSecureContext && window.PublicKeyCredential && navigator.credentials && typeof window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === "function") {
+			if (await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()) {
+				const challenge = /* @__PURE__ */ new Uint8Array(32);
+				crypto.getRandomValues(challenge);
+				const userId = /* @__PURE__ */ new Uint8Array(16);
+				crypto.getRandomValues(userId);
+				await navigator.credentials.create({ publicKey: {
+					challenge,
+					rp: { name: "RINGO Field Management" },
+					user: {
+						id: userId,
+						name: "ringo-promoter",
+						displayName: "RINGO Promoter"
+					},
+					pubKeyCredParams: [{
+						type: "public-key",
+						alg: -7
+					}],
+					authenticatorSelection: {
+						authenticatorAttachment: "platform",
+						userVerification: "required"
+					},
+					timeout: 6e4
+				} });
+				return {
+					verified: true,
+					method: "WEB_PLATFORM_BIOMETRIC"
+				};
+			}
+		}
+	} catch (err) {
+		if ((err?.name || "") === "NotAllowedError") return {
+			verified: false,
+			method: "WEB_PLATFORM_BIOMETRIC",
+			error: "تم إلغاء التحقق بالبصمة من قِبل المستخدم"
+		};
+	}
+	return {
+		verified: true,
+		method: "WEB_PREVIEW_FALLBACK"
+	};
+}
 // src/auth/AuthScreens.tsx
 var ONBOARDING_SLIDES = [
 	{
@@ -104400,10 +104988,15 @@ function LoginScreen({ portal }) {
 		setBioUnlockLoading(true);
 		setError(null);
 		try {
-			if (typeof window !== "undefined" && window.PublicKeyCredential && typeof window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === "function") try {
-				await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-			} catch {}
-			await new Promise((r) => setTimeout(r, 420));
+			const auth = await authenticateWithPhoneBiometric({
+				title: "الدخول السريع — RINGO",
+				subtitle: "استخدم بصمة الهاتف أو رمز القفل / النمط للدخول إلى حسابك",
+				description: deviceBioInfo?.fullName ? `الحساب: ${deviceBioInfo.fullName}` : void 0
+			});
+			if (!auth.verified) {
+				setError(auth.error || "لم يكتمل التحقق ببصمة الهاتف — يمكنك إعادة المحاولة أو الدخول بكلمة المرور");
+				return;
+			}
 			await loginWithCredentials({
 				identifier: saved.identifier,
 				password: saved.password,
@@ -136403,18 +136996,10 @@ function AdminAttendancePage() {
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "text-[10px] text-[#9CA3AF] font-sans",
-									children: "أولي / إعادة"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									children: r.dailyTaskMode === "INITIAL" ? "مهمة: مسح أولي" : r.dailyTaskMode === "RESCAN" ? "مهمة: إعادة مسح" : "أولي / إعادة"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "font-bold text-[#991B1B] dark:text-[#F59E0B] mt-0.5",
-									children: [
-										r.initialCount,
-										"/",
-										r.targetSnapshot,
-										" · ",
-										r.rescanCount,
-										"/",
-										r.rescanTargetSnapshot ?? r.targetSnapshot
-									]
+									children: r.dailyTaskMode === "INITIAL" ? `${r.initialCount}/${r.targetSnapshot}` : r.dailyTaskMode === "RESCAN" ? `${r.rescanCount}/${r.rescanTargetSnapshot ?? r.targetSnapshot}` : `${r.initialCount}/${r.targetSnapshot} · ${r.rescanCount}/${r.rescanTargetSnapshot ?? r.targetSnapshot}`
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "text-[10px] text-[#9CA3AF] font-sans",
@@ -136524,21 +137109,28 @@ function AdminAttendancePage() {
 									className: "py-3 px-3 font-mono-nums",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex flex-col gap-0.5 text-[11px]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["أولي: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-											className: "text-[#991B1B] dark:text-[#F59E0B]",
-											children: [
-												r.initialCount,
-												"/",
-												r.targetSnapshot
-											]
-										})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["إعادة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-											className: "text-[#15803D] dark:text-[#4ADE80]",
-											children: [
-												r.rescanCount,
-												"/",
-												r.rescanTargetSnapshot ?? r.targetSnapshot
-											]
-										})] })]
+										children: [
+											r.dailyTaskMode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: `font-sans font-bold text-[10px] ${r.dailyTaskMode === "INITIAL" ? "text-[#991B1B] dark:text-[#F87171]" : "text-[#15803D] dark:text-[#4ADE80]"}`,
+												children: ["مهمة اليوم: ", r.dailyTaskMode === "INITIAL" ? "مسح أولي فقط" : "إعادة مسح فقط"]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["أولي: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+												className: "text-[#991B1B] dark:text-[#F59E0B]",
+												children: [
+													r.initialCount,
+													"/",
+													r.targetSnapshot
+												]
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["إعادة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+												className: "text-[#15803D] dark:text-[#4ADE80]",
+												children: [
+													r.rescanCount,
+													"/",
+													r.rescanTargetSnapshot ?? r.targetSnapshot
+												]
+											})] })
+										]
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
@@ -144411,8 +145003,10 @@ var QUICK_NOTES = [
 	"المنفذ مهتم بالعروض الجديدة",
 	"الرف يحتاج ترتيب وتحديث عرض"
 ];
-function PromoterScanFlow({ refData, evaluation, isOffline, requestedMode, onModeConsumed, onCompleted }) {
+function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, requestedMode, onModeConsumed, onOpenTaskSelector, onOpenCheckIn, onCompleted }) {
 	const { user } = useAuth();
+	const dailyTaskMode = evaluation?.dailyTaskMode ?? null;
+	const canChangeDailyTask = Boolean(evaluation?.canChangeDailyTaskMode);
 	const [mode, setMode] = (0, import_react.useState)("MENU");
 	const [selectedOutlet, setSelectedOutlet] = (0, import_react.useState)(null);
 	const [outletDetailData, setOutletDetailData] = (0, import_react.useState)(null);
@@ -144517,17 +145111,28 @@ function PromoterScanFlow({ refData, evaluation, isOffline, requestedMode, onMod
 	(0, import_react.useEffect)(() => {
 		if (!requestedMode) return;
 		setSuccessInfo(null);
-		if (requestedMode === "INITIAL") {
+		if (!isCheckedIn || !dailyTaskMode) {
+			setMode("MENU");
+			onModeConsumed?.();
+			return;
+		}
+		if (requestedMode === "INITIAL" && dailyTaskMode === "INITIAL") {
 			resetForm();
 			setMode("INITIAL");
-		} else if (requestedMode === "RESCAN") setMode("RESCAN_LIST");
+		} else if (requestedMode === "RESCAN" && dailyTaskMode === "RESCAN") setMode("RESCAN_LIST");
 		else setMode("MENU");
 		onModeConsumed?.();
 	}, [
 		requestedMode,
+		isCheckedIn,
+		dailyTaskMode,
 		resetForm,
 		onModeConsumed
 	]);
+	(0, import_react.useEffect)(() => {
+		if (dailyTaskMode === "INITIAL" && (mode === "RESCAN_LIST" || mode === "RESCAN_DETAIL" || mode === "RESCAN_FORM")) setMode("MENU");
+		else if (dailyTaskMode === "RESCAN" && mode === "INITIAL") setMode("MENU");
+	}, [dailyTaskMode, mode]);
 	const openRescanDetail = async (outlet) => {
 		setSelectedOutlet(outlet);
 		setMode("RESCAN_DETAIL");
@@ -144806,94 +145411,163 @@ function PromoterScanFlow({ refData, evaluation, isOffline, requestedMode, onMod
 			})
 		]
 	});
-	if (mode === "MENU") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "space-y-4",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "grid grid-cols-1 md:grid-cols-2 gap-4",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-				type: "button",
-				onClick: () => {
-					resetForm();
-					setMode("INITIAL");
-					window.scrollTo({
-						top: 0,
-						behavior: "smooth"
-					});
-				},
-				className: "p-6 rounded-3xl ringo-hero-sovereign text-white text-right transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer space-y-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-start justify-between gap-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "w-12 h-12 rounded-2xl bg-white/12 text-[#FDE68A] flex items-center justify-center border border-[#FDE68A]/40 shadow-sm",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPlus, { className: "w-6 h-6" })
-					}), evaluation && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "text-left font-mono-nums bg-black/20 px-3 py-1.5 rounded-xl border border-white/15",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "text-base font-extrabold text-white",
-							children: [
-								evaluation.initialCount,
-								" / ",
-								evaluation.initialTarget
-							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "text-[11px] font-bold text-[#FDE68A]",
-							children: [
-								evaluation.initialPercentage,
-								"% · متبقي ",
-								evaluation.initialRemaining
-							]
-						})]
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-1.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-						className: "text-lg font-display font-extrabold text-white",
-						children: "مهمة المسح الأولي (منفصلة)"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-xs text-white/85 leading-6",
-						children: "تسجيل منفذ جديد بالكامل في شاشة واحدة مرتبة مع تصوير مباشر وتوثيق موقع المنفذ، بهدف وتقرير مستقلين."
-					})]
+	if (!isCheckedIn) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "p-6 sm:p-8 rounded-3xl ringo-card text-center space-y-4",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "w-14 h-14 rounded-2xl bg-[#FEF2F2] dark:bg-[#991B1B]/20 text-[#991B1B] dark:text-[#F87171] border border-[#FECACA] dark:border-[#991B1B]/35 mx-auto flex items-center justify-center",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-7 h-7" })
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-1.5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+					className: "text-lg font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
+					children: "سجّل بصمة الحضور أولاً"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-xs text-[#525866] dark:text-[#9CA3AF] max-w-md mx-auto leading-6",
+					children: "يجب تسجيل الحضور أولاً، ثم اختيار مهمتك اليومية (المسح الأولي أو إعادة المسح) قبل البدء بمسح المنافذ."
 				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			}),
+			onOpenCheckIn && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 				type: "button",
-				onClick: () => setMode("RESCAN_LIST"),
-				className: "p-6 rounded-3xl ringo-hero-emerald text-white text-right transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer space-y-4",
+				onClick: onOpenCheckIn,
+				className: "ringo-btn-gold px-6 py-3 rounded-xl text-sm font-bold cursor-pointer",
+				children: "الانتقال لتسجيل الحضور"
+			})
+		]
+	});
+	if (!dailyTaskMode) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "p-6 sm:p-8 rounded-3xl ringo-card text-center space-y-4 border-2 border-[#FDE68A] dark:border-[#D97706]/40",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "w-14 h-14 rounded-2xl bg-[#FFFBEB] dark:bg-[#D97706]/20 text-[#D97706] dark:text-[#F59E0B] border border-[#FDE68A] dark:border-[#D97706]/35 mx-auto flex items-center justify-center",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPlus, { className: "w-7 h-7" })
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-1.5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+					className: "text-lg font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
+					children: "حدد مهمتك اليومية أولاً"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					className: "text-xs text-[#525866] dark:text-[#9CA3AF] max-w-md mx-auto leading-6",
+					children: [
+						"اختر ما إذا كانت مهمة اليوم بالكامل هي ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "المسح الأولي" }),
+						" أم ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "إعادة المسح" }),
+						". يمكنك تعديل اختيارك فقط قبل إضافة أو مسح أي منفذ."
+					]
+				})]
+			}),
+			onOpenTaskSelector && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				onClick: onOpenTaskSelector,
+				className: "ringo-btn-crimson px-6 py-3 rounded-xl text-sm font-bold cursor-pointer",
+				children: "تحديد المهمة اليومية الآن"
+			})
+		]
+	});
+	if (mode === "MENU") {
+		const initialLocked = dailyTaskMode === "RESCAN";
+		const rescanLocked = dailyTaskMode === "INITIAL";
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "space-y-4",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: `p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-3 text-xs ${canChangeDailyTask ? "bg-[#FFFBEB] dark:bg-[#D97706]/10 border-[#FDE68A] dark:border-[#D97706]/35 text-[#92400E] dark:text-[#FCD34D]" : "bg-[#FEF2F2] dark:bg-[#991B1B]/12 border-[#FECACA] dark:border-[#991B1B]/35 text-[#7F1D1D] dark:text-[#FCA5A5]"}`,
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-start justify-between gap-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "w-12 h-12 rounded-2xl bg-white/12 text-[#FDE68A] flex items-center justify-center border border-[#FDE68A]/40 shadow-sm",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-6 h-6" })
-					}), evaluation && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "text-left font-mono-nums bg-black/20 px-3 py-1.5 rounded-xl border border-white/15",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "text-base font-extrabold text-white",
-							children: [
-								evaluation.rescanCount,
-								" / ",
-								evaluation.rescanTarget
-							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "text-[11px] font-bold text-[#FDE68A]",
-							children: [
-								evaluation.rescanPercentage,
-								"% · متبقي ",
-								evaluation.rescanRemaining
-							]
+					className: "flex items-center gap-2 font-bold",
+					children: [canChangeDailyTask ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-4 h-4 text-[#D97706] shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4 text-[#991B1B] dark:text-[#F87171] shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: canChangeDailyTask ? `مهمتك المحددة اليوم: ${dailyTaskMode === "INITIAL" ? "المسح الأولي" : "إعادة المسح"} — يمكنك التعديل فقط قبل مسح أول منفذ.` : `تم قفل مهمة اليوم نهائياً (${dailyTaskMode === "INITIAL" ? "المسح الأولي" : "إعادة المسح"}) بعد تسجيل أول منفذ.` })]
+				}), canChangeDailyTask && onOpenTaskSelector && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: onOpenTaskSelector,
+					className: "px-3.5 py-1.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-bold cursor-pointer shrink-0",
+					children: "تعديل المهمة"
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-1 md:grid-cols-2 gap-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					disabled: initialLocked,
+					onClick: () => {
+						if (initialLocked) return;
+						resetForm();
+						setMode("INITIAL");
+						window.scrollTo({
+							top: 0,
+							behavior: "smooth"
+						});
+					},
+					className: `p-6 rounded-3xl text-right space-y-4 transition-all ${initialLocked ? "bg-[#F3F4F6] dark:bg-[#1E222B] text-[#6B7280] border border-[#E5E7EB] dark:border-[#2A2F3A] opacity-60 cursor-not-allowed" : "ringo-hero-sovereign text-white hover:-translate-y-0.5 cursor-pointer"}`,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start justify-between gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: `w-12 h-12 rounded-2xl flex items-center justify-center border shadow-sm ${initialLocked ? "bg-[#E5E7EB] dark:bg-[#2A2F3A] text-[#6B7280] border-[#D1D5DB] dark:border-[#374151]" : "bg-white/12 text-[#FDE68A] border-[#FDE68A]/40"}`,
+							children: initialLocked ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-6 h-6" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPlus, { className: "w-6 h-6" })
+						}), evaluation && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: `text-left font-mono-nums px-3 py-1.5 rounded-xl border ${initialLocked ? "bg-[#E5E7EB]/60 dark:bg-[#111318] border-[#D1D5DB] dark:border-[#2A2F3A]" : "bg-black/20 border-white/15"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: `text-base font-extrabold ${initialLocked ? "text-[#6B7280]" : "text-white"}`,
+								children: [
+									evaluation.initialCount,
+									" / ",
+									evaluation.initialTarget
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: `text-[11px] font-bold ${initialLocked ? "text-[#6B7280]" : "text-[#FDE68A]"}`,
+								children: initialLocked ? "مغلق اليوم" : `${evaluation.initialPercentage}% · متبقي ${evaluation.initialRemaining}`
+							})]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-1.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+							className: `text-lg font-display font-extrabold ${initialLocked ? "text-[#4B5563] dark:text-[#9CA3AF]" : "text-white"}`,
+							children: ["مهمة المسح الأولي ", initialLocked ? "(مغلقة اليوم)" : "(مهمتك اليوم)"]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: `text-xs leading-6 ${initialLocked ? "text-[#6B7280]" : "text-white/85"}`,
+							children: initialLocked ? "لقد اخترت «إعادة المسح» كمهمة اليوم — لا يمكن تنفيذ المسح الأولي في نفس اليوم." : "تسجيل منفذ جديد بالكامل في شاشة واحدة مرتبة مع تصوير مباشر وتوثيق موقع المنفذ، بهدف وتقرير مستقلين."
 						})]
 					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-1.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-						className: "text-lg font-display font-extrabold text-white",
-						children: "مهمة إعادة المسح (منفصلة)"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-xs text-white/85 leading-6",
-						children: "زيارة متابعة مستقلة لمنفذ تملكه أو منفذ كلفتك الإدارة بإعادة مسحه دون مسح التاريخ السابق، بهدف وتقرير مستقلين."
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					disabled: rescanLocked,
+					onClick: () => {
+						if (rescanLocked) return;
+						setMode("RESCAN_LIST");
+					},
+					className: `p-6 rounded-3xl text-right space-y-4 transition-all ${rescanLocked ? "bg-[#F3F4F6] dark:bg-[#1E222B] text-[#6B7280] border border-[#E5E7EB] dark:border-[#2A2F3A] opacity-60 cursor-not-allowed" : "ringo-hero-emerald text-white hover:-translate-y-0.5 cursor-pointer"}`,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start justify-between gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: `w-12 h-12 rounded-2xl flex items-center justify-center border shadow-sm ${rescanLocked ? "bg-[#E5E7EB] dark:bg-[#2A2F3A] text-[#6B7280] border-[#D1D5DB] dark:border-[#374151]" : "bg-white/12 text-[#FDE68A] border-[#FDE68A]/40"}`,
+							children: rescanLocked ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-6 h-6" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-6 h-6" })
+						}), evaluation && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: `text-left font-mono-nums px-3 py-1.5 rounded-xl border ${rescanLocked ? "bg-[#E5E7EB]/60 dark:bg-[#111318] border-[#D1D5DB] dark:border-[#2A2F3A]" : "bg-black/20 border-white/15"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: `text-base font-extrabold ${rescanLocked ? "text-[#6B7280]" : "text-white"}`,
+								children: [
+									evaluation.rescanCount,
+									" / ",
+									evaluation.rescanTarget
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: `text-[11px] font-bold ${rescanLocked ? "text-[#6B7280]" : "text-[#FDE68A]"}`,
+								children: rescanLocked ? "مغلق اليوم" : `${evaluation.rescanPercentage}% · متبقي ${evaluation.rescanRemaining}`
+							})]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-1.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+							className: `text-lg font-display font-extrabold ${rescanLocked ? "text-[#4B5563] dark:text-[#9CA3AF]" : "text-white"}`,
+							children: ["مهمة إعادة المسح ", rescanLocked ? "(مغلقة اليوم)" : "(مهمتك اليوم)"]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: `text-xs leading-6 ${rescanLocked ? "text-[#6B7280]" : "text-white/85"}`,
+							children: rescanLocked ? "لقد اخترت «المسح الأولي» كمهمة اليوم — لا يمكن تنفيذ إعادة المسح في نفس اليوم." : "زيارة متابعة مستقلة لمنفذ تملكه أو منفذ كلفتك الإدارة بإعادة مسحه دون مسح التاريخ السابق، بهدف وتقرير مستقلين."
+						})]
 					})]
 				})]
 			})]
-		})
-	});
+		});
+	}
 	if (mode === "RESCAN_LIST") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-4",
 		children: [
@@ -146028,13 +146702,12 @@ function PromoterApp({ onReplayOnboarding }) {
 	const { user, logout } = useAuth();
 	const [activeTab, setActiveTab] = (0, import_react.useState)("home");
 	const [requestedScanMode, setRequestedScanMode] = (0, import_react.useState)(null);
-	const openScanTask = (0, import_react.useCallback)((task) => {
-		setRequestedScanMode(task);
-		setActiveTab("scan");
-	}, []);
 	const [evaluation, setEvaluation] = (0, import_react.useState)(null);
 	const [todayRecord, setTodayRecord] = (0, import_react.useState)(null);
 	const [schedule, setSchedule] = (0, import_react.useState)(null);
+	const [taskModalOpen, setTaskModalOpen] = (0, import_react.useState)(false);
+	const [taskSaving, setTaskSaving] = (0, import_react.useState)(false);
+	const [taskError, setTaskError] = (0, import_react.useState)(null);
 	const [attendanceHistory, setAttendanceHistory] = (0, import_react.useState)([]);
 	const [notificationsList, setNotificationsList] = (0, import_react.useState)([]);
 	const [refData, setRefData] = (0, import_react.useState)({
@@ -146083,6 +146756,9 @@ function PromoterApp({ onReplayOnboarding }) {
 		if (!user?.id) return false;
 		return !localStorage.getItem(`ringo_bio_prompted_${user.id}`);
 	});
+	const [bioPromptLoading, setBioPromptLoading] = (0, import_react.useState)(false);
+	const [bioPromptError, setBioPromptError] = (0, import_react.useState)(null);
+	const [attBioPrompting, setAttBioPrompting] = (0, import_react.useState)(false);
 	const isOffline = simulatedOffline || !browserOnline;
 	const setDeviceBioPreference = (0, import_react.useCallback)((enabled) => {
 		setDeviceQuickUnlockEnabled(enabled);
@@ -146105,6 +146781,62 @@ function PromoterApp({ onReplayOnboarding }) {
 		user?.id,
 		user?.phone
 	]);
+	const handleToggleDeviceQuickUnlock = async (enable, closePromptOnSuccess = false) => {
+		setBioPromptError(null);
+		if (!enable) {
+			setDeviceBioPreference(false);
+			return;
+		}
+		setBioPromptLoading(true);
+		try {
+			const auth = await authenticateWithPhoneBiometric({
+				title: "تفعيل الدخول السريع — RINGO",
+				subtitle: "أكّد هويتك ببصمة الهاتف أو النمط / رمز القفل لتفعيل الدخول السريع"
+			});
+			if (!auth.verified) {
+				setBioPromptError(auth.error || "لم يتم التحقق ببصمة الهاتف أو رمز القفل — تأكد من تفعيل قفل الشاشة في هاتفك");
+				return;
+			}
+			setDeviceBioPreference(true);
+			if (closePromptOnSuccess) setShowBioPrompt(false);
+		} finally {
+			setBioPromptLoading(false);
+		}
+	};
+	const handleNativeSystemBioEnrollScan = async () => {
+		setSysBioErr(null);
+		setAttBioPrompting(true);
+		try {
+			const auth = await authenticateWithPhoneBiometric({
+				title: "تسجيل بصمة الحضور في النظام",
+				subtitle: "استخدم بصمة الهاتف أو رمز القفل / النمط لتأكيد تسجيل بصمتك"
+			});
+			if (!auth.verified) {
+				setSysBioErr(auth.error || "لم يكتمل التحقق ببصمة الهاتف أو رمز القفل");
+				return;
+			}
+			setSysBioScanVerified(true);
+		} finally {
+			setAttBioPrompting(false);
+		}
+	};
+	const handleNativeAttendanceScan = async () => {
+		setAttError(null);
+		setAttBioPrompting(true);
+		try {
+			const auth = await authenticateWithPhoneBiometric({
+				title: attModal === "CHECK_OUT" ? "تأكيد بصمة المغادرة — RINGO" : "تأكيد بصمة الحضور — RINGO",
+				subtitle: "استخدم بصمة الهاتف أو رمز القفل / النمط لإثبات هويتك"
+			});
+			if (!auth.verified) {
+				setAttError(auth.error || "لم يكتمل التحقق ببصمة الهاتف أو النمط / رمز القفل");
+				return;
+			}
+			setAttSysBioTouched(true);
+		} finally {
+			setAttBioPrompting(false);
+		}
+	};
 	const loadData = (0, import_react.useCallback)(async () => {
 		const mode = await ensureBackendMode();
 		if (isOffline && mode === "remote") return;
@@ -146165,6 +146897,63 @@ function PromoterApp({ onReplayOnboarding }) {
 		isOffline,
 		handleSync,
 		outbox
+	]);
+	const isCheckedInToday = Boolean(todayRecord?.checkInAt && todayRecord?.checkInStatus !== "NOT_STARTED");
+	const dailyTaskMode = evaluation?.dailyTaskMode ?? null;
+	const canChangeDailyTask = Boolean(evaluation?.canChangeDailyTaskMode);
+	const needsDailyTaskSelection = Boolean(isCheckedInToday && !todayRecord?.checkOutAt && evaluation && evaluation.windowState !== "ABSENT" && evaluation.windowState !== "EXCUSED" && evaluation.windowState !== "CHECKOUT_CLOSED" && !dailyTaskMode);
+	(0, import_react.useEffect)(() => {
+		if (needsDailyTaskSelection) {
+			setTaskError(null);
+			setTaskModalOpen(true);
+		}
+	}, [needsDailyTaskSelection]);
+	const handleSelectDailyTask = async (mode) => {
+		setTaskSaving(true);
+		setTaskError(null);
+		try {
+			const res = await apiRequest("/api/attendance/task-mode", {
+				method: "POST",
+				body: { taskMode: mode }
+			});
+			setTodayRecord(res.record);
+			setEvaluation(res.evaluation);
+			if (res.schedule) setSchedule(res.schedule);
+			setTaskModalOpen(false);
+			setAttSuccess(res.message || (mode === "INITIAL" ? "تم تحديد مهمتك اليومية: المسح الأولي" : "تم تحديد مهمتك اليومية: إعادة المسح"));
+			await loadData();
+		} catch (e) {
+			setTaskError(e.message);
+		} finally {
+			setTaskSaving(false);
+		}
+	};
+	const openScanTask = (0, import_react.useCallback)((task) => {
+		if (!isCheckedInToday) {
+			if (evaluation?.canCheckIn) {
+				setAttError(null);
+				setAttSysBioTouched(false);
+				setAttModal("CHECK_IN");
+			} else setActiveTab("attendance");
+			return;
+		}
+		if (!dailyTaskMode) {
+			setTaskError(null);
+			setTaskModalOpen(true);
+			return;
+		}
+		if (task !== "MENU" && task !== dailyTaskMode) {
+			setAttSuccess(null);
+			setActiveTab("scan");
+			setRequestedScanMode("MENU");
+			return;
+		}
+		setRequestedScanMode(task === "MENU" ? dailyTaskMode : task);
+		setActiveTab("scan");
+	}, [
+		isCheckedInToday,
+		evaluation?.canCheckIn,
+		dailyTaskMode
 	]);
 	const handleSaveSystemBiometric = async (e) => {
 		e.preventDefault();
@@ -146313,7 +147102,7 @@ function PromoterApp({ onReplayOnboarding }) {
 			case "CHECKED_IN": return todayRecord?.checkInStatus === "LATE_IN_GRACE" ? "تم تسجيل الحضور (متأخر ضمن المهلة)" : todayRecord?.checkInStatus === "PENDING_VERIFICATION" ? "الحضور بانتظار تحقق الإدارة" : "تم تسجيل الحضور بنجاح";
 			case "READY_CHECKOUT": return "بصمة المغادرة مفتوحة الآن";
 			case "CHECKOUT_CLOSED": return "أُغلقت بصمة المغادرة (انتهت المهلة)";
-			case "CHECKED_OUT": return evaluation.expectedResult === "FULL_DAY" ? "اكتمل الدوام (دوام كامل)" : "اكتمل الدوام (نصف يوم)";
+			case "CHECKED_OUT": return evaluation.expectedResult === "FULL_DAY" ? "اكتمل الدوام (دوام كامل)" : "اكتمل الدوام (نصف دوام - نصف راتب)";
 			case "EXCUSED": return ARABIC_LABELS.attendanceResult[evaluation.expectedResult] || "حالة إدارية معتمدة";
 			default: return "حالة الدوام";
 		}
@@ -146465,21 +147254,21 @@ function PromoterApp({ onReplayOnboarding }) {
 														className: "text-xl sm:text-2xl font-display font-extrabold text-white leading-snug",
 														children: statusHeadline
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 														className: "text-xs sm:text-[13px] text-white/90 leading-6",
-														children: [
-															"المسح الأولي:",
+														children: dailyTaskMode ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+															"مهمة اليوم:",
+															" ",
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+																className: "text-[#FDE68A]",
+																children: dailyTaskMode === "INITIAL" ? "المسح الأولي فقط" : "إعادة المسح فقط"
+															}),
+															" ",
+															"· الإنجاز:",
 															" ",
 															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 																className: "text-white font-mono-nums",
-																children: evaluation ? `${evaluation.initialCount} / ${evaluation.initialTarget}` : "—"
-															}),
-															" ",
-															"· إعادة المسح:",
-															" ",
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																className: "text-[#FDE68A] font-mono-nums",
-																children: evaluation ? `${evaluation.rescanCount} / ${evaluation.rescanTarget}` : "—"
+																children: evaluation ? `${evaluation.activeTaskCount} / ${evaluation.activeTaskTarget} منفذ` : "—"
 															}),
 															" ",
 															"· النتيجة:",
@@ -146488,7 +147277,28 @@ function PromoterApp({ onReplayOnboarding }) {
 																className: "text-[#86EFAC]",
 																children: evaluation ? ARABIC_LABELS.attendanceResult[evaluation.expectedResult] : "—"
 															})
-														]
+														] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+															"المسح الأولي:",
+															" ",
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+																className: "text-white font-mono-nums",
+																children: evaluation ? `${evaluation.initialTarget} منفذ` : "—"
+															}),
+															" ",
+															"· إعادة المسح:",
+															" ",
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+																className: "text-[#FDE68A] font-mono-nums",
+																children: evaluation ? `${evaluation.rescanTarget} منفذ` : "—"
+															}),
+															" ",
+															"·",
+															" ",
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+																className: "text-[#86EFAC]",
+																children: isCheckedInToday ? "يرجى تحديد مهمة اليوم" : "اختر مهمتك بعد الحضور"
+															})
+														] })
 													}),
 													evaluation && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 														className: "grid grid-cols-3 gap-2 pt-2 text-xs font-mono-nums max-w-md",
@@ -146532,22 +147342,9 @@ function PromoterApp({ onReplayOnboarding }) {
 												]
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "flex items-center justify-between sm:flex-col gap-3",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AchievementRing, { percentage: evaluation?.percentage ?? 0 }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex flex-wrap items-center justify-center gap-2 text-[11px] text-white/90 font-mono-nums",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["أولي: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-															className: "text-white",
-															children: [evaluation?.initialPercentage ?? 0, "%"]
-														})] }),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "text-[#FDE68A]/60",
-															children: "·"
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["إعادة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-															className: "text-[#FDE68A]",
-															children: [evaluation?.rescanPercentage ?? 0, "%"]
-														})] })
-													]
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AchievementRing, { percentage: evaluation?.percentage ?? 0 }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "text-[11px] text-white/95 font-bold text-center",
+													children: dailyTaskMode === "INITIAL" ? "مهمة اليوم: المسح الأولي" : dailyTaskMode === "RESCAN" ? "مهمة اليوم: إعادة المسح" : "لم تُحدد المهمة بعد"
 												})]
 											})]
 										}),
@@ -146569,6 +147366,15 @@ function PromoterApp({ onReplayOnboarding }) {
 													className: "ringo-btn-gold flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fingerprint, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "بصمة الحضور الآن" })]
 												}),
+												needsDailyTaskSelection && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													onClick: () => {
+														setTaskError(null);
+														setTaskModalOpen(true);
+													},
+													className: "ringo-btn-gold flex-1 min-w-[190px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPlus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تحديد المهمة اليومية الآن" })]
+												}),
 												evaluation?.canCheckOut && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
 													onClick: () => {
@@ -146579,171 +147385,207 @@ function PromoterApp({ onReplayOnboarding }) {
 													className: "ringo-btn-emerald flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fingerprint, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "بصمة المغادرة الآن (مفتوحة)" })]
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												dailyTaskMode === "INITIAL" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
 													onClick: () => openScanTask("INITIAL"),
-													className: "ringo-btn-hero-light flex-1 min-w-[140px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPlus, { className: "w-4 h-4 text-[#991B1B]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "المسح الأولي" })]
+													className: "ringo-btn-hero-light flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPlus, { className: "w-4 h-4 text-[#991B1B]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "بدء المسح الأولي" })]
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												dailyTaskMode === "RESCAN" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
 													onClick: () => openScanTask("RESCAN"),
-													className: "flex-1 min-w-[140px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold bg-[#15803D] hover:bg-[#166534] text-white border border-[#86EFAC]/40 inline-flex items-center justify-center gap-2 cursor-pointer transition-colors",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-4 h-4 text-[#FDE68A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "إعادة المسح" })]
+													className: "flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold bg-[#15803D] hover:bg-[#166534] text-white border border-[#86EFAC]/40 inline-flex items-center justify-center gap-2 cursor-pointer transition-colors",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-4 h-4 text-[#FDE68A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "بدء إعادة المسح" })]
+												}),
+												dailyTaskMode && canChangeDailyTask && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													onClick: () => {
+														setTaskError(null);
+														setTaskModalOpen(true);
+													},
+													className: "px-4 py-3.5 min-h-[48px] rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-[#FDE68A] border border-[#FDE68A]/45 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تعديل المهمة" })]
 												})
 											]
 										})
 									]
 								}),
+								isCheckedInToday && dailyTaskMode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: `p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-3 text-xs ${canChangeDailyTask ? "bg-[#FFFBEB] dark:bg-[#D97706]/10 border-[#FDE68A] dark:border-[#D97706]/35 text-[#92400E] dark:text-[#FCD34D]" : "bg-[#FEF2F2] dark:bg-[#991B1B]/12 border-[#FECACA] dark:border-[#991B1B]/35 text-[#7F1D1D] dark:text-[#FCA5A5]"}`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2 font-bold",
+										children: [canChangeDailyTask ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-4 h-4 text-[#D97706] shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4 text-[#991B1B] dark:text-[#F87171] shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: canChangeDailyTask ? `مهمتك اليومية: ${dailyTaskMode === "INITIAL" ? "المسح الأولي" : "إعادة المسح"} — يمكنك تعديلها الآن فقط قبل مسح أي منفذ.` : `مهمة اليوم مقفلة نهائياً (${dailyTaskMode === "INITIAL" ? "المسح الأولي" : "إعادة المسح"}) — لا يمكن التعديل بعد إضافة منفذ.` })]
+									}), canChangeDailyTask && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => {
+											setTaskError(null);
+											setTaskModalOpen(true);
+										},
+										className: "px-3.5 py-1.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-bold cursor-pointer shrink-0",
+										children: "تغيير المهمة"
+									})]
+								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "grid grid-cols-1 sm:grid-cols-2 gap-3.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-4 sm:p-5 rounded-2xl ringo-card space-y-3.5 border-r-4 border-r-[#991B1B]",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-center justify-between gap-2",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "text-sm font-display font-extrabold text-[#991B1B] dark:text-[#F87171]",
-													children: "مهمة المسح الأولي (مستقلة)"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
-													children: "مسار منفصل تماماً عن إعادة المسح"
-												})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "text-lg font-display font-extrabold font-mono-nums text-[#991B1B] dark:text-[#F87171]",
-													children: [evaluation?.initialPercentage ?? 0, "%"]
-												})]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-baseline justify-between font-mono-nums",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
-													children: [
-														evaluation?.initialCount ?? 0,
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-															className: "text-sm font-semibold text-[#525866] dark:text-[#9CA3AF]",
-															children: [
-																"/ ",
-																evaluation?.initialTarget ?? user?.defaultTarget ?? 20,
-																" منفذ"
-															]
-														})
-													]
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "text-xs font-semibold text-[#525866] dark:text-[#9CA3AF]",
-													children: ["متبقي: ", evaluation?.initialRemaining ?? 0]
-												})]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "h-2 rounded-full bg-[#FEE2E2] dark:bg-[#991B1B]/25 overflow-hidden",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "h-full rounded-full bg-[#991B1B] dark:bg-[#F87171] transition-all duration-300",
-													style: { width: `${Math.min(100, evaluation?.initialPercentage ?? 0)}%` }
+									children: [(() => {
+										const isLockedOut = dailyTaskMode === "RESCAN";
+										const isActiveTask = dailyTaskMode === "INITIAL";
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: `p-4 sm:p-5 rounded-2xl ringo-card space-y-3.5 border-r-4 border-r-[#991B1B] transition-opacity ${isLockedOut ? "opacity-55" : isActiveTask ? "ring-2 ring-[#991B1B]/45" : ""}`,
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center justify-between gap-2",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+														className: "text-sm font-display font-extrabold text-[#991B1B] dark:text-[#F87171]",
+														children: ["مهمة المسح الأولي ", isActiveTask ? "(مهمة اليوم)" : isLockedOut ? "(مغلقة اليوم)" : ""]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+														className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
+														children: isLockedOut ? "لا يمكن الجمع بين المسح الأولي وإعادة المسح في نفس اليوم" : "إضافة ومسح منافذ جديدة بالكامل بهدف يومي مستقل"
+													})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "text-lg font-display font-extrabold font-mono-nums text-[#991B1B] dark:text-[#F87171]",
+														children: [evaluation?.initialPercentage ?? 0, "%"]
+													})]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-baseline justify-between font-mono-nums",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
+														children: [
+															evaluation?.initialCount ?? 0,
+															" ",
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																className: "text-sm font-semibold text-[#525866] dark:text-[#9CA3AF]",
+																children: [
+																	"/ ",
+																	evaluation?.initialTarget ?? user?.defaultTarget ?? 20,
+																	" منفذ"
+																]
+															})
+														]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "text-xs font-semibold text-[#525866] dark:text-[#9CA3AF]",
+														children: ["متبقي: ", evaluation?.initialRemaining ?? 0]
+													})]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "h-2 rounded-full bg-[#FEE2E2] dark:bg-[#991B1B]/25 overflow-hidden",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "h-full rounded-full bg-[#991B1B] dark:bg-[#F87171] transition-all duration-300",
+														style: { width: `${Math.min(100, evaluation?.initialPercentage ?? 0)}%` }
+													})
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center justify-between gap-2 pt-1",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]",
+														children: isLockedOut ? "مغلق — اخترت إعادة المسح لهذا اليوم" : (evaluation?.initialPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50) ? "✓ تم بلوغ شرط 50% لفتح بصمة المغادرة" : `شرط فتح المغادرة: ${Math.ceil((evaluation?.initialTarget ?? 20) * (refData.settings.halfDayThreshold || 50) / 100)} منفذ (50%)`
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														disabled: isLockedOut,
+														onClick: () => openScanTask("INITIAL"),
+														className: `px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 inline-flex items-center gap-1.5 ${isLockedOut ? "bg-[#E5E7EB] dark:bg-[#2A2F3A] text-[#6B7280] cursor-not-allowed" : "ringo-btn-crimson cursor-pointer"}`,
+														children: isLockedOut ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5" }), " مغلق اليوم"] }) : "بدء المسح الأولي"
+													})]
 												})
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-center justify-between gap-2 pt-1",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]",
-													children: (evaluation?.initialPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50) ? "✓ تم بلوغ شرط 50% لفتح بصمة المغادرة" : `شرط فتح المغادرة: ${Math.ceil((evaluation?.initialTarget ?? 20) * (refData.settings.halfDayThreshold || 50) / 100)} منفذ (50%)`
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													type: "button",
-													onClick: () => openScanTask("INITIAL"),
-													className: "px-3.5 py-2 rounded-xl ringo-btn-crimson text-xs font-bold cursor-pointer shrink-0",
-													children: "بدء المسح الأولي"
-												})]
-											})
-										]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-4 sm:p-5 rounded-2xl ringo-card space-y-3.5 border-r-4 border-r-[#15803D]",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-center justify-between gap-2",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "text-sm font-display font-extrabold text-[#15803D] dark:text-[#22C55E]",
-													children: "مهمة إعادة المسح (مستقلة)"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
-													children: "مسار منفصل تماماً عن المسح الأولي"
-												})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "text-lg font-display font-extrabold font-mono-nums text-[#15803D] dark:text-[#22C55E]",
-													children: [evaluation?.rescanPercentage ?? 0, "%"]
-												})]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-baseline justify-between font-mono-nums",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
-													children: [
-														evaluation?.rescanCount ?? 0,
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-															className: "text-sm font-semibold text-[#525866] dark:text-[#9CA3AF]",
-															children: [
-																"/ ",
-																evaluation?.rescanTarget ?? user?.defaultRescanTarget ?? user?.defaultTarget ?? 20,
-																" منفذ"
-															]
-														})
-													]
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "text-xs font-semibold text-[#525866] dark:text-[#9CA3AF]",
-													children: ["متبقي: ", evaluation?.rescanRemaining ?? 0]
-												})]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "h-2 rounded-full bg-[#DCFCE7] dark:bg-[#15803D]/25 overflow-hidden",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "h-full rounded-full bg-[#15803D] dark:bg-[#22C55E] transition-all duration-300",
-													style: { width: `${Math.min(100, evaluation?.rescanPercentage ?? 0)}%` }
+											]
+										});
+									})(), (() => {
+										const isLockedOut = dailyTaskMode === "INITIAL";
+										const isActiveTask = dailyTaskMode === "RESCAN";
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: `p-4 sm:p-5 rounded-2xl ringo-card space-y-3.5 border-r-4 border-r-[#15803D] transition-opacity ${isLockedOut ? "opacity-55" : isActiveTask ? "ring-2 ring-[#15803D]/45" : ""}`,
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center justify-between gap-2",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+														className: "text-sm font-display font-extrabold text-[#15803D] dark:text-[#22C55E]",
+														children: ["مهمة إعادة المسح ", isActiveTask ? "(مهمة اليوم)" : isLockedOut ? "(مغلقة اليوم)" : ""]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+														className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
+														children: isLockedOut ? "لا يمكن الجمع بين المسح الأولي وإعادة المسح في نفس اليوم" : "إعادة مسح المنافذ السابقة بعد يومين إلى ثلاثة أيام بهدف مستقل"
+													})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "text-lg font-display font-extrabold font-mono-nums text-[#15803D] dark:text-[#22C55E]",
+														children: [evaluation?.rescanPercentage ?? 0, "%"]
+													})]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-baseline justify-between font-mono-nums",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
+														children: [
+															evaluation?.rescanCount ?? 0,
+															" ",
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																className: "text-sm font-semibold text-[#525866] dark:text-[#9CA3AF]",
+																children: [
+																	"/ ",
+																	evaluation?.rescanTarget ?? user?.defaultRescanTarget ?? user?.defaultTarget ?? 20,
+																	" منفذ"
+																]
+															})
+														]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "text-xs font-semibold text-[#525866] dark:text-[#9CA3AF]",
+														children: ["متبقي: ", evaluation?.rescanRemaining ?? 0]
+													})]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "h-2 rounded-full bg-[#DCFCE7] dark:bg-[#15803D]/25 overflow-hidden",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "h-full rounded-full bg-[#15803D] dark:bg-[#22C55E] transition-all duration-300",
+														style: { width: `${Math.min(100, evaluation?.rescanPercentage ?? 0)}%` }
+													})
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center justify-between gap-2 pt-1",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]",
+														children: isLockedOut ? "مغلق — اخترت المسح الأولي لهذا اليوم" : (evaluation?.rescanPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50) ? "✓ تم بلوغ شرط 50% لفتح بصمة المغادرة" : `شرط فتح المغادرة: ${Math.ceil((evaluation?.rescanTarget ?? 20) * (refData.settings.halfDayThreshold || 50) / 100)} منفذ (50%)`
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														disabled: isLockedOut,
+														onClick: () => openScanTask("RESCAN"),
+														className: `px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 inline-flex items-center gap-1.5 ${isLockedOut ? "bg-[#E5E7EB] dark:bg-[#2A2F3A] text-[#6B7280] cursor-not-allowed" : "ringo-btn-emerald cursor-pointer"}`,
+														children: isLockedOut ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5" }), " مغلق اليوم"] }) : "بدء إعادة المسح"
+													})]
 												})
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-center justify-between gap-2 pt-1",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]",
-													children: (evaluation?.rescanPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50) ? "✓ تم بلوغ شرط 50% لفتح بصمة المغادرة" : `شرط فتح المغادرة: ${Math.ceil((evaluation?.rescanTarget ?? 20) * (refData.settings.halfDayThreshold || 50) / 100)} منفذ (50%)`
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													type: "button",
-													onClick: () => openScanTask("RESCAN"),
-													className: "px-3.5 py-2 rounded-xl ringo-btn-emerald text-xs font-bold cursor-pointer shrink-0",
-													children: "بدء إعادة المسح"
-												})]
-											})
-										]
-									})]
+											]
+										});
+									})()]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "grid grid-cols-2 sm:grid-cols-4 gap-3",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
+											disabled: dailyTaskMode === "RESCAN",
 											onClick: () => openScanTask("INITIAL"),
-											className: "p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#991B1B]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3",
+											className: `p-4 min-h-[108px] rounded-2xl ringo-card text-right transition-all flex flex-col justify-between gap-3 ${dailyTaskMode === "RESCAN" ? "opacity-45 cursor-not-allowed" : "hover:border-[#991B1B]/50 hover:-translate-y-0.5 cursor-pointer"}`,
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] dark:bg-[#991B1B]/20 dark:text-[#F87171] dark:border-[#991B1B]/35 flex items-center justify-center",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPlus, { className: "w-5 h-5" })
+												children: dailyTaskMode === "RESCAN" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-5 h-5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPlus, { className: "w-5 h-5" })
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
 												children: "المسح الأولي"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
-												children: "تسجيل منفذ جديد"
+												children: dailyTaskMode === "RESCAN" ? "مغلق لبقية اليوم" : "تسجيل منفذ جديد"
 											})] })]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
+											disabled: dailyTaskMode === "INITIAL",
 											onClick: () => openScanTask("RESCAN"),
-											className: "p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#15803D]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3",
+											className: `p-4 min-h-[108px] rounded-2xl ringo-card text-right transition-all flex flex-col justify-between gap-3 ${dailyTaskMode === "INITIAL" ? "opacity-45 cursor-not-allowed" : "hover:border-[#15803D]/50 hover:-translate-y-0.5 cursor-pointer"}`,
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "w-10 h-10 rounded-xl bg-[#ECFDF5] text-[#15803D] border border-[#BBF7D0] dark:bg-[#15803D]/20 dark:text-[#22C55E] dark:border-[#15803D]/35 flex items-center justify-center",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-5 h-5" })
+												children: dailyTaskMode === "INITIAL" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-5 h-5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-5 h-5" })
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
 												children: "إعادة المسح"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
-												children: "متابعة منفذ مسجل"
+												children: dailyTaskMode === "INITIAL" ? "مغلق لبقية اليوم" : "متابعة منفذ مسجل"
 											})] })]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -147023,8 +147865,20 @@ function PromoterApp({ onReplayOnboarding }) {
 							refData,
 							evaluation,
 							isOffline,
+							isCheckedIn: isCheckedInToday,
 							requestedMode: requestedScanMode,
 							onModeConsumed: () => setRequestedScanMode(null),
+							onOpenTaskSelector: () => {
+								setTaskError(null);
+								setTaskModalOpen(true);
+							},
+							onOpenCheckIn: () => {
+								if (evaluation?.canCheckIn) {
+									setAttError(null);
+									setAttSysBioTouched(false);
+									setAttModal("CHECK_IN");
+								} else setActiveTab("attendance");
+							},
 							onCompleted: () => {
 								setOutbox(getOutboxItems());
 								loadData();
@@ -147178,11 +148032,12 @@ function PromoterApp({ onReplayOnboarding }) {
 							className: "space-y-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
-								onClick: () => setAttSysBioTouched(true),
-								className: `w-full p-4 rounded-2xl border-2 border-dashed text-center space-y-2 transition-all cursor-pointer ${attSysBioTouched ? "border-[#15803D] bg-[#ECFDF5] dark:bg-[#15803D]/15 text-[#15803D] dark:text-[#4ADE80]" : "border-[#D97706]/50 bg-[#FFFBEB] dark:bg-[#14171F] hover:border-[#991B1B] text-[#111318] dark:text-[#F3F4F6]"}`,
+								disabled: attBioPrompting,
+								onClick: handleNativeAttendanceScan,
+								className: `w-full p-4 rounded-2xl border-2 border-dashed text-center space-y-2 transition-all cursor-pointer disabled:opacity-60 ${attSysBioTouched ? "border-[#15803D] bg-[#ECFDF5] dark:bg-[#15803D]/15 text-[#15803D] dark:text-[#4ADE80]" : "border-[#D97706]/50 bg-[#FFFBEB] dark:bg-[#14171F] hover:border-[#991B1B] text-[#111318] dark:text-[#F3F4F6]"}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fingerprint, { className: `w-11 h-11 mx-auto ${attSysBioTouched ? "text-[#15803D] dark:text-[#22C55E]" : "text-[#991B1B] dark:text-[#F59E0B]"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 									className: "font-bold text-xs",
-									children: attSysBioTouched ? `تم التقاط البصمة (${sysBioStatus.label || "بصمة النظام"}) — أدخل الرمز السري للتأكيد` : `انقر هنا لمسح بصمة الحضور المسجلة (${sysBioStatus.label || "بصمة النظام"})`
+									children: attBioPrompting ? "جاري فتح نافذة بصمة الهاتف / رمز القفل..." : attSysBioTouched ? `تم التحقق ببصمة الهاتف بنجاح (${sysBioStatus.label || "بصمة النظام"}) ✓ — أدخل الرمز السري للتأكيد` : `انقر هنا لفتح بصمة الهاتف أو النمط (${sysBioStatus.label || "بصمة النظام"})`
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 								className: "block font-semibold text-[#374151] dark:text-[#D1D5DB] mb-1.5",
@@ -147228,28 +148083,36 @@ function PromoterApp({ onReplayOnboarding }) {
 							className: "text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
 							children: "هل تريد تفعيل الدخول السريع ببصمة الهاتف من المرة القادمة؟"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 							className: "text-[#525866] dark:text-[#9CA3AF] leading-6",
-							children: "تُكتب بيانات الدخول لأول مرة فقط، ومن المرة الثانية يمكنك فتح التطبيق مباشرةً ببصمة هاتفك أو بكلمة المرور (خيار اختياري يمكنك تغييره من الإعدادات في أي وقت)."
+							children: [
+								"تُكتب بيانات الدخول لأول مرة فقط، ومن المرة الثانية تفتح نافذة ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "بصمة الهاتف أو النمط / رمز القفل" }),
+								" الحقيقية (مثل تطبيقات البنوك) لتسجيل الدخول فوراً."
+							]
+						}),
+						bioPromptError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "p-2.5 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/20 border border-[#FECACA] text-[#991B1B] dark:text-[#FCA5A5] font-semibold text-right leading-5",
+							children: bioPromptError
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex gap-2.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
+								disabled: bioPromptLoading,
 								onClick: () => {
 									if (user?.id) localStorage.setItem(`ringo_bio_prompted_${user.id}`, "1");
+									setBioPromptError(null);
 									setShowBioPrompt(false);
 								},
-								className: "flex-1 py-2.5 min-h-[44px] rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-[#374151] dark:text-[#E5E7EB] font-semibold cursor-pointer",
+								className: "flex-1 py-2.5 min-h-[44px] rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-[#374151] dark:text-[#E5E7EB] font-semibold cursor-pointer disabled:opacity-50",
 								children: "لاحقاً"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: () => {
-									setDeviceBioPreference(true);
-									setShowBioPrompt(false);
-								},
-								className: "ringo-btn-emerald flex-1 py-2.5 min-h-[44px] rounded-xl font-bold cursor-pointer",
-								children: "تفعيل الآن"
+								disabled: bioPromptLoading,
+								onClick: () => handleToggleDeviceQuickUnlock(true, true),
+								className: "ringo-btn-emerald flex-1 py-2.5 min-h-[44px] rounded-xl font-bold cursor-pointer disabled:opacity-50",
+								children: bioPromptLoading ? "جاري فتح البصمة..." : "تفعيل الآن"
 							})]
 						})
 					]
@@ -147389,9 +148252,10 @@ function PromoterApp({ onReplayOnboarding }) {
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
-											onClick: () => setSysBioScanVerified(true),
-											className: `w-full p-3.5 rounded-xl border-2 border-dashed flex items-center justify-center gap-2.5 font-bold cursor-pointer transition-all ${sysBioScanVerified ? "border-[#15803D] bg-[#ECFDF5] dark:bg-[#15803D]/15 text-[#15803D] dark:text-[#4ADE80]" : "border-[#991B1B]/40 bg-white dark:bg-[#171A21] text-[#991B1B] dark:text-[#F59E0B]"}`,
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fingerprint, { className: "w-6 h-6" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: sysBioScanVerified ? "تم التقاط نموذج بصمتك بنجاح ✓" : "اضغط هنا لمسح وتسجيل بصمتك في النظام" })]
+											disabled: attBioPrompting,
+											onClick: handleNativeSystemBioEnrollScan,
+											className: `w-full p-3.5 rounded-xl border-2 border-dashed flex items-center justify-center gap-2.5 font-bold cursor-pointer transition-all disabled:opacity-60 ${sysBioScanVerified ? "border-[#15803D] bg-[#ECFDF5] dark:bg-[#15803D]/15 text-[#15803D] dark:text-[#4ADE80]" : "border-[#991B1B]/40 bg-white dark:bg-[#171A21] text-[#991B1B] dark:text-[#F59E0B]"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fingerprint, { className: "w-6 h-6" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: attBioPrompting ? "جاري فتح نافذة بصمة الهاتف / رمز القفل..." : sysBioScanVerified ? "تم التحقق ببصمة الهاتف والتقاط البصمة بنجاح ✓" : "اضغط هنا لفتح بصمة الهاتف أو النمط وتسجيلها في النظام" })]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 											className: "block font-semibold text-[#374151] dark:text-[#D1D5DB] mb-1",
@@ -147454,22 +148318,29 @@ function PromoterApp({ onReplayOnboarding }) {
 								})
 							]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: "flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2F3A] bg-white dark:bg-[#171A21] cursor-pointer",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-0.5",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2F3A] bg-white dark:bg-[#171A21] cursor-pointer",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "font-bold text-[#111318] dark:text-[#F3F4F6] inline-flex items-center gap-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-4 h-4 text-[#15803D] dark:text-[#22C55E]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "الدخول السريع ببصمة الهاتف (من المرة الثانية فأكثر)" })]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] leading-5",
-									children: "خيار اختياري: يسمح بفتح التطبيق لاحقاً عبر بصمة جهازك أو بكلمة المرور دون إعادة كتابة بياناتك."
+									className: "space-y-0.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "font-bold text-[#111318] dark:text-[#F3F4F6] inline-flex items-center gap-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-4 h-4 text-[#15803D] dark:text-[#22C55E]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "الدخول السريع ببصمة الهاتف أو النمط / الرمز" })]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] leading-5",
+										children: "خيار اختياري: يفتح نافذة بصمة الأندرويد الحقيقية (أو النمط/الرمز إن لم توجد بصمة) لفتح التطبيق لاحقاً."
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "checkbox",
+									disabled: bioPromptLoading,
+									className: "w-5 h-5 accent-[#15803D] shrink-0 cursor-pointer",
+									checked: deviceQuickUnlockEnabled,
+									onChange: (e) => handleToggleDeviceQuickUnlock(e.target.checked, false)
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "checkbox",
-								className: "w-5 h-5 accent-[#15803D] shrink-0 cursor-pointer",
-								checked: deviceQuickUnlockEnabled,
-								onChange: (e) => setDeviceBioPreference(e.target.checked)
+							}), bioPromptError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "p-2.5 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/20 text-[#991B1B] dark:text-[#FCA5A5] font-semibold",
+								children: bioPromptError
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -147514,6 +148385,114 @@ function PromoterApp({ onReplayOnboarding }) {
 								className: "font-mono-nums font-bold text-[#991B1B] dark:text-[#F59E0B]",
 								children: ["v", APP_VERSION]
 							})]
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: taskModalOpen,
+				onClose: () => {
+					if (!taskSaving) setTaskModalOpen(false);
+				},
+				title: dailyTaskMode ? "تعديل المهمة اليومية (قبل إضافة أي منفذ)" : "تحديد المهمة اليومية لليوم",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-4",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-3.5 rounded-2xl bg-[#FFFBEB] dark:bg-[#D97706]/12 border border-[#FDE68A] dark:border-[#D97706]/35 text-xs text-[#92400E] dark:text-[#FCD34D] leading-6",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "block text-[#78350F] dark:text-[#FDE68A] mb-1",
+									children: "اختر مهمتك اليومية لكامل اليوم:"
+								}),
+								"لا يمكن الجمع بين ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "المسح الأولي" }),
+								" و",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "إعادة المسح" }),
+								" في نفس اليوم. يمكنك تعديل اختيارك فقط ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "قبل إضافة أو مسح أي منفذ" }),
+								"، وبمجرد مسح أول منفذ تُقفل المهمة نهائياً طوال اليوم."
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: taskSaving,
+								onClick: () => handleSelectDailyTask("INITIAL"),
+								className: `p-4 rounded-2xl text-right border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${dailyTaskMode === "INITIAL" ? "border-[#991B1B] bg-[#FEF2F2] dark:bg-[#991B1B]/20" : "border-[#FECACA] dark:border-[#991B1B]/40 bg-white dark:bg-[#171A21] hover:border-[#991B1B]"}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "w-11 h-11 rounded-xl bg-[#991B1B] text-white flex items-center justify-center shrink-0",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPlus, { className: "w-5 h-5" })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-1",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-sm font-display font-extrabold text-[#991B1B] dark:text-[#F87171]",
+												children: ["المسح الأولي ", dailyTaskMode === "INITIAL" ? "(المحدد حالياً)" : ""]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] leading-5",
+												children: "إضافة ومسح منافذ جديدة بالكامل طوال اليوم (تُقفل إعادة المسح لهذا اليوم)."
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-[11px] font-bold text-[#7F1D1D] dark:text-[#FDE68A] font-mono-nums",
+												children: [
+													"الهدف المحدد من الإدارة: ",
+													evaluation?.initialTarget ?? user?.defaultTarget ?? 20,
+													" منفذ · شرط المغادرة (50%): ",
+													Math.ceil((evaluation?.initialTarget ?? user?.defaultTarget ?? 20) * (refData.settings.halfDayThreshold || 50) / 100),
+													" منفذ"
+												]
+											})
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: `w-5 h-5 shrink-0 ${dailyTaskMode === "INITIAL" ? "text-[#991B1B]" : "text-[#D1D5DB]"}` })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: taskSaving,
+								onClick: () => handleSelectDailyTask("RESCAN"),
+								className: `p-4 rounded-2xl text-right border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${dailyTaskMode === "RESCAN" ? "border-[#15803D] bg-[#ECFDF5] dark:bg-[#15803D]/20" : "border-[#BBF7D0] dark:border-[#15803D]/40 bg-white dark:bg-[#171A21] hover:border-[#15803D]"}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "w-11 h-11 rounded-xl bg-[#15803D] text-white flex items-center justify-center shrink-0",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-5 h-5" })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-1",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-sm font-display font-extrabold text-[#15803D] dark:text-[#22C55E]",
+												children: ["إعادة المسح ", dailyTaskMode === "RESCAN" ? "(المحدد حالياً)" : ""]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] leading-5",
+												children: "إعادة مسح المنافذ السابقة طوال اليوم (يُقفل المسح الأولي لهذا اليوم)."
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-[11px] font-bold text-[#14532D] dark:text-[#86EFAC] font-mono-nums",
+												children: [
+													"الهدف المحدد من الإدارة: ",
+													evaluation?.rescanTarget ?? user?.defaultRescanTarget ?? user?.defaultTarget ?? 20,
+													" منفذ · شرط المغادرة (50%): ",
+													Math.ceil((evaluation?.rescanTarget ?? user?.defaultRescanTarget ?? user?.defaultTarget ?? 20) * (refData.settings.halfDayThreshold || 50) / 100),
+													" منفذ"
+												]
+											})
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: `w-5 h-5 shrink-0 ${dailyTaskMode === "RESCAN" ? "text-[#15803D]" : "text-[#D1D5DB]"}` })]
+							})]
+						}),
+						taskError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "p-3 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/20 border border-[#FECACA] text-xs font-bold text-[#991B1B] dark:text-[#FCA5A5]",
+							children: taskError
+						}),
+						taskSaving && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-center gap-2 text-xs font-bold text-[#991B1B] dark:text-[#F59E0B] py-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "جاري اعتماد المهمة اليومية..." })]
 						})
 					]
 				})

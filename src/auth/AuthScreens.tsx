@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext.tsx';
+import { authenticateWithPhoneBiometric } from '../lib/native-biometric.ts';
 import { RingoLogo, ThemeSwitcher } from '../components/CommonUI.tsx';
 
 const ONBOARDING_SLIDES = [
@@ -277,19 +278,15 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
     setBioUnlockLoading(true);
     setError(null);
     try {
-      // Attempt platform biometric check when WebAuthn is available on device
-      if (
-        typeof window !== 'undefined' &&
-        window.PublicKeyCredential &&
-        typeof window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function'
-      ) {
-        try {
-          await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-        } catch {
-          // Graceful fallback if restricted by iframe policy
-        }
+      const auth = await authenticateWithPhoneBiometric({
+        title: 'الدخول السريع — RINGO',
+        subtitle: 'استخدم بصمة الهاتف أو رمز القفل / النمط للدخول إلى حسابك',
+        description: deviceBioInfo?.fullName ? `الحساب: ${deviceBioInfo.fullName}` : undefined,
+      });
+      if (!auth.verified) {
+        setError(auth.error || 'لم يكتمل التحقق ببصمة الهاتف — يمكنك إعادة المحاولة أو الدخول بكلمة المرور');
+        return;
       }
-      await new Promise((r) => setTimeout(r, 420));
       await loginWithCredentials({
         identifier: saved.identifier,
         password: saved.password,

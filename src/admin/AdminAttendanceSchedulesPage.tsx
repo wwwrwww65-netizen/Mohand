@@ -23,6 +23,7 @@ interface AttendanceRow {
   checkOutAt: string | null;
   checkOutMethod: string | null;
   attendanceResult: string;
+  dailyTaskMode?: 'INITIAL' | 'RESCAN' | null;
   targetSnapshot: number;
   rescanTargetSnapshot?: number;
   initialCount: number;
@@ -166,9 +167,19 @@ export function AdminAttendancePage() {
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-[#9CA3AF] font-sans">أولي / إعادة</div>
+                      <div className="text-[10px] text-[#9CA3AF] font-sans">
+                        {r.dailyTaskMode === 'INITIAL'
+                          ? 'مهمة: مسح أولي'
+                          : r.dailyTaskMode === 'RESCAN'
+                            ? 'مهمة: إعادة مسح'
+                            : 'أولي / إعادة'}
+                      </div>
                       <div className="font-bold text-[#991B1B] dark:text-[#F59E0B] mt-0.5">
-                        {r.initialCount}/{r.targetSnapshot} · {r.rescanCount}/{r.rescanTargetSnapshot ?? r.targetSnapshot}
+                        {r.dailyTaskMode === 'INITIAL'
+                          ? `${r.initialCount}/${r.targetSnapshot}`
+                          : r.dailyTaskMode === 'RESCAN'
+                            ? `${r.rescanCount}/${r.rescanTargetSnapshot ?? r.targetSnapshot}`
+                            : `${r.initialCount}/${r.targetSnapshot} · ${r.rescanCount}/${r.rescanTargetSnapshot ?? r.targetSnapshot}`}
                       </div>
                     </div>
                     <div>
@@ -263,6 +274,17 @@ export function AdminAttendancePage() {
                       </td>
                       <td className="py-3 px-3 font-mono-nums">
                         <div className="flex flex-col gap-0.5 text-[11px]">
+                          {r.dailyTaskMode && (
+                            <span
+                              className={`font-sans font-bold text-[10px] ${
+                                r.dailyTaskMode === 'INITIAL'
+                                  ? 'text-[#991B1B] dark:text-[#F87171]'
+                                  : 'text-[#15803D] dark:text-[#4ADE80]'
+                              }`}
+                            >
+                              مهمة اليوم: {r.dailyTaskMode === 'INITIAL' ? 'مسح أولي فقط' : 'إعادة مسح فقط'}
+                            </span>
+                          )}
                           <span>
                             أولي: <strong className="text-[#991B1B] dark:text-[#F59E0B]">{r.initialCount}/{r.targetSnapshot}</strong>
                           </span>
