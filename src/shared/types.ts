@@ -32,7 +32,11 @@ export interface AuthUser {
   teamId: number | null;
   supervisorId: number | null;
   defaultTarget: number | null;
+  defaultRescanTarget?: number | null;
   areaName: string | null;
+  systemBiometricRegistered?: boolean;
+  systemBiometricLabel?: string | null;
+  systemBiometricRegisteredAt?: string | null;
   permissions: string[];
 }
 
@@ -72,9 +76,16 @@ export interface AttendanceEvaluation {
   checkOutBlockedReason: string | null;
   lateAbsenceLiteralMessage: string | null;
   expectedResult: AttendanceResult;
-  target: number;
+  // Separate primary daily targets (Initial Scan vs Rescan — NOT merged)
+  target: number; // Alias for initialTarget (backward-compatible)
+  initialTarget: number;
   initialCount: number;
+  initialPercentage: number;
+  initialRemaining: number;
+  rescanTarget: number;
   rescanCount: number;
+  rescanPercentage: number;
+  rescanRemaining: number;
   totalAchievement: number;
   percentage: number;
   remainingToTarget: number;
@@ -111,6 +122,9 @@ export interface ReportSummary {
   sizeLargeCount: number;
   companyDistributorCount: number;
   otherSourceCount: number;
+  topCompetitors?: Array<{ name: string; count: number }>;
+  executiveSummary?: string;
+  recommendations?: string[];
   byArea: Array<{ area: string; visits: number; uniqueOutlets: number }>;
   byPromoter: Array<{
     promoterId: number;
@@ -137,6 +151,9 @@ export interface ReportSummary {
     distributorName: string;
     supervisorName: string;
     areaText: string;
+    googleMapsUrl?: string | null;
+    latitude?: string | null;
+    longitude?: string | null;
     note: string;
     performedByName: string;
     originalOwnerName: string;

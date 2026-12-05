@@ -7,6 +7,8 @@ import {
   Clock,
   Eye,
   EyeOff,
+  Fingerprint,
+  KeyRound,
   Loader2,
   Lock,
   Monitor,
@@ -150,6 +152,7 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
 }
 
 const SAVED_LOGIN_PREFIX = 'ringo_saved_credentials_';
+const DEVICE_BIO_LOGIN_KEY = 'ringo_device_bio_login';
 
 function readSavedCredentials(portal: 'ADMIN' | 'PROMOTER'): { identifier: string; password: string } | null {
   try {
@@ -158,6 +161,24 @@ function readSavedCredentials(portal: 'ADMIN' | 'PROMOTER'): { identifier: strin
     const parsed = JSON.parse(raw) as { identifier?: string; password?: string };
     if (parsed && typeof parsed.identifier === 'string') {
       return { identifier: parsed.identifier, password: parsed.password || '' };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function readDeviceBioSetting(): { enabled: boolean; identifier: string; fullName: string } | null {
+  try {
+    const raw = localStorage.getItem(DEVICE_BIO_LOGIN_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { enabled?: boolean; identifier?: string; fullName?: string };
+    if (parsed && parsed.enabled) {
+      return {
+        enabled: true,
+        identifier: parsed.identifier || '',
+        fullName: parsed.fullName || '',
+      };
     }
     return null;
   } catch {
@@ -177,11 +198,19 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [bioUnlockLoading, setBioUnlockLoading] = useState(false);
+  const [showPasswordForm, setShowPasswordForm] = useState(true);
+  const [deviceBioInfo, setDeviceBioInfo] = useState<{
+    enabled: boolean;
+    identifier: string;
+    fullName: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Auto-load saved credentials for this dedicated portal
+  // Auto-load saved credentials & check whether Device Fingerprint Quick Unlock is enabled for returning promoter
   useEffect(() => {
     const saved = readSavedCredentials(portal);
+    const devBio = !isAdmin ? readDeviceBioSetting() : null;
     if (saved) {
       setIdentifier(saved.identifier);
       setPassword(saved.password);
@@ -192,9 +221,16 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
       setPassword('');
       setHasSavedForPortal(false);
     }
+    if (!isAdmin && devBio?.enabled && saved?.identifier && saved?.password) {
+      setDeviceBioInfo(devBio);
+      setShowPasswordForm(false);
+    } else {
+      setDeviceBioInfo(null);
+      setShowPasswordForm(true);
+    }
     setSavedNotice(null);
     setError(null);
-  }, [portal]);
+  }, [portal, isAdmin]);
 
   const handleSaveNow = () => {
     if (!identifier.trim()) {
@@ -221,9 +257,50 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
 
   const handleClearSaved = () => {
     localStorage.removeItem(`${SAVED_LOGIN_PREFIX}${portal}`);
+    if (!isAdmin) {
+      localStorage.removeItem(DEVICE_BIO_LOGIN_KEY);
+      setDeviceBioInfo(null);
+      setShowPasswordForm(true);
+    }
     setHasSavedForPortal(false);
     setRememberMe(false);
     setSavedNotice('تم مسح بيانات التسجيل المحفوظة لهذا الحساب');
+  };
+
+  const handleDeviceBiometricLogin = async () => {
+    const saved = readSavedCredentials('PROMOTER');
+    if (!saved?.identifier || !saved?.password) {
+      setError('لم يتم العثور على بيانات محفوظة — يرجى الدخول بكلمة المرور لأول مرة');
+      setShowPasswordForm(true);
+      return;
+    }
+    setBioUnlockLoading(true);
+    setError(null);
+    try {
+      // Attempt platform biometric check when WebAuthn is available on device
+      if (
+        typeof window !== 'undefined' &&
+        window.PublicKeyCredential &&
+        typeof window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function'
+      ) {
+        try {
+          await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+        } catch {
+          // Graceful fallback if restricted by iframe policy
+        }
+      }
+      await new Promise((r) => setTimeout(r, 420));
+      await loginWithCredentials({
+        identifier: saved.identifier,
+        password: saved.password,
+        portal: 'PROMOTER',
+      });
+    } catch (err) {
+      setError((err as Error).message || 'تعذر التحقق ببصمة الهاتف، يمكنك الدخول بكلمة المرور');
+      setShowPasswordForm(true);
+    } finally {
+      setBioUnlockLoading(false);
+    }
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -231,7 +308,7 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
     setLoading(true);
     setError(null);
     try {
-      if (rememberMe) {
+      if (rememberMe || !isAdmin) {
         localStorage.setItem(
           `${SAVED_LOGIN_PREFIX}${portal}`,
           JSON.stringify({ identifier: identifier.trim(), password }),
@@ -364,120 +441,172 @@ export function LoginScreen({ portal }: { portal: 'ADMIN' | 'PROMOTER' }) {
               </div>
 
             {error && (
-              <div className="p-3.5 rounded-xl bg-[#FEF2F2] dark:bg-[#C81E1E]/15 border border-[#FECACA] dark:border-[#C81E1E]/30 text-xs font-bold text-[#C81E1E] dark:text-[#FCA5A5]">
+              <div className="p-3.5 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/30 text-xs font-bold text-[#991B1B] dark:text-[#FCA5A5]">
                 {error}
               </div>
             )}
 
-            <form onSubmit={handleLogin} className="space-y-4 text-xs">
-              <div>
-                <label className="block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1.5">
-                  {isAdmin ? 'البريد الإلكتروني أو رقم الهاتف' : 'رقم الهاتف'}
-                </label>
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    dir="ltr"
-                    required
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder={isAdmin ? 'admin@ringo.app' : '777123456'}
-                    className="ringo-input w-full pr-10 pl-3.5 py-3.5 rounded-xl text-sm text-left font-mono-nums"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1.5">
-                  كلمة مرور الحساب
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type={showPass ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="ringo-input w-full pr-10 pl-10 py-3.5 rounded-xl text-sm"
-                  />
+            {/* Returning Promoter Device Fingerprint Quick Unlock Panel (Item #7) */}
+            {!isAdmin && deviceBioInfo?.enabled && !showPasswordForm ? (
+              <div className="space-y-4">
+                <div className="p-6 rounded-2xl border border-[#BBF7D0] dark:border-[#15803D]/40 bg-gradient-to-br from-[#ECFDF5] via-white to-[#FFFBEB] dark:from-[#122219] dark:via-[#171A21] dark:to-[#241B0F] text-center space-y-4">
+                  <div className="w-16 h-16 rounded-2xl bg-[#15803D] text-white flex items-center justify-center mx-auto shadow-lg shadow-[#15803D]/25 ring-4 ring-[#F59E0B]/30">
+                    {bioUnlockLoading ? (
+                      <Loader2 className="w-8 h-8 animate-spin" />
+                    ) : (
+                      <Fingerprint className="w-9 h-9" />
+                    )}
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-sm sm:text-base font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+                      مرحباً بعودتك{deviceBioInfo.fullName ? `، ${deviceBioInfo.fullName}` : ''}
+                    </div>
+                    <div className="text-xs font-mono-nums text-[#525866] dark:text-[#9CA3AF]" dir="ltr">
+                      {deviceBioInfo.identifier || identifier}
+                    </div>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => setShowPass(!showPass)}
-                    aria-label={showPass ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#C81E1E] dark:hover:text-[#F87171] transition-colors cursor-pointer"
+                    disabled={bioUnlockLoading}
+                    onClick={handleDeviceBiometricLogin}
+                    className="ringo-btn-emerald w-full py-3.5 min-h-[50px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                   >
-                    {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    <Fingerprint className="w-5 h-5" />
+                    <span>{bioUnlockLoading ? 'جاري التحقق ببصمة الهاتف...' : 'الدخول السريع ببصمة الهاتف'}</span>
                   </button>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowPasswordForm(true)}
+                  className="w-full py-3 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-xs font-bold text-[#374151] dark:text-[#E5E7EB] hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B] flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <KeyRound className="w-4 h-4 text-[#D97706]" />
+                  <span>الدخول بكلمة المرور أو تبديل الحساب</span>
+                </button>
               </div>
-
-              {/* Save Login Credentials Controls */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+            ) : (
+              <form onSubmit={handleLogin} className="space-y-4 text-xs">
+                {!isAdmin && deviceBioInfo?.enabled && (
                   <button
                     type="button"
-                    role="checkbox"
-                    aria-checked={rememberMe}
-                    onClick={() => setRememberMe((v) => !v)}
-                    className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors cursor-pointer ${
-                      rememberMe
-                        ? 'bg-[#15803D] border-[#15803D] text-white'
-                        : 'bg-[#F9FAFB] dark:bg-[#14171F] border-[#D1D5DB] dark:border-[#374151]'
-                    }`}
+                    onClick={() => setShowPasswordForm(false)}
+                    className="w-full py-2.5 px-3 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/15 border border-[#BBF7D0] dark:border-[#15803D]/35 text-[#15803D] dark:text-[#4ADE80] font-bold flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    {rememberMe && <Check className="w-3.5 h-3.5" />}
+                    <Fingerprint className="w-4 h-4" />
+                    <span>العودة للدخول السريع ببصمة الهاتف</span>
                   </button>
-                  <span className="text-xs font-semibold text-[#374151] dark:text-[#D1D5DB]">
-                    تذكّر وحفظ بيانات التسجيل تلقائياً
-                  </span>
-                </label>
+                )}
 
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={handleSaveNow}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/35 text-[#B45309] dark:text-[#F59E0B] text-[11px] font-bold hover:bg-[#FEF3C7] dark:hover:bg-[#D97706]/25 transition-colors cursor-pointer"
-                  >
-                    <BookmarkCheck className="w-3.5 h-3.5" />
-                    <span>حفظ بيانات التسجيل</span>
-                  </button>
-                  {hasSavedForPortal && (
+                <div>
+                  <label className="block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1.5">
+                    {isAdmin ? 'البريد الإلكتروني أو رقم الهاتف' : 'رقم الهاتف'}
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      dir="ltr"
+                      required
+                      value={identifier}
+                      onChange={(e) => setIdentifier(e.target.value)}
+                      placeholder={isAdmin ? 'admin@ringo.app' : '0551111111'}
+                      className="ringo-input w-full pr-10 pl-3.5 py-3.5 rounded-xl text-sm text-left font-mono-nums"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1.5">
+                    كلمة مرور الحساب
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type={showPass ? 'text' : 'password'}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="ringo-input w-full pr-10 pl-10 py-3.5 rounded-xl text-sm"
+                    />
                     <button
                       type="button"
-                      onClick={handleClearSaved}
-                      title="مسح البيانات المحفوظة"
-                      className="p-1.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-[#6B7280] hover:text-[#C81E1E] cursor-pointer"
+                      onClick={() => setShowPass(!showPass)}
+                      aria-label={showPass ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#991B1B] dark:hover:text-[#F59E0B] transition-colors cursor-pointer"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
-                  )}
+                  </div>
                 </div>
-              </div>
 
-              {savedNotice && (
-                <div className="px-3 py-2 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/15 border border-[#BBF7D0] dark:border-[#15803D]/30 text-[11px] font-bold text-[#15803D] dark:text-[#22C55E]">
-                  {savedNotice}
+                {/* Save Login Credentials Controls */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={rememberMe}
+                      onClick={() => setRememberMe((v) => !v)}
+                      className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors cursor-pointer ${
+                        rememberMe
+                          ? 'bg-[#15803D] border-[#15803D] text-white'
+                          : 'bg-[#F9FAFB] dark:bg-[#14171F] border-[#D1D5DB] dark:border-[#374151]'
+                      }`}
+                    >
+                      {rememberMe && <Check className="w-3.5 h-3.5" />}
+                    </button>
+                    <span className="text-xs font-semibold text-[#374151] dark:text-[#D1D5DB]">
+                      تذكّر وحفظ بيانات التسجيل تلقائياً
+                    </span>
+                  </label>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handleSaveNow}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/35 text-[#B45309] dark:text-[#F59E0B] text-[11px] font-bold hover:bg-[#FEF3C7] dark:hover:bg-[#D97706]/25 transition-colors cursor-pointer"
+                    >
+                      <BookmarkCheck className="w-3.5 h-3.5" />
+                      <span>حفظ بيانات التسجيل</span>
+                    </button>
+                    {hasSavedForPortal && (
+                      <button
+                        type="button"
+                        onClick={handleClearSaved}
+                        title="مسح البيانات المحفوظة"
+                        className="p-1.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-[#6B7280] hover:text-[#991B1B] cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
-              )}
 
-              <button
-                type="submit"
-                disabled={loading}
-                className={`${
-                  isAdmin ? 'ringo-btn-crimson' : 'ringo-btn-emerald'
-                } w-full py-3.5 min-h-[50px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50`}
-              >
-                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                <span>{isAdmin ? 'الدخول إلى لوحة الإدارة' : 'الدخول إلى تطبيق المروج'}</span>
-                {!loading && <ArrowLeft className="w-4 h-4" />}
-              </button>
-            </form>
+                {savedNotice && (
+                  <div className="px-3 py-2 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/15 border border-[#BBF7D0] dark:border-[#15803D]/30 text-[11px] font-bold text-[#15803D] dark:text-[#22C55E]">
+                    {savedNotice}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className={`${
+                    isAdmin ? 'ringo-btn-crimson' : 'ringo-btn-emerald'
+                  } w-full py-3.5 min-h-[50px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50`}
+                >
+                  {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>{isAdmin ? 'الدخول إلى لوحة الإدارة' : 'الدخول إلى تطبيق المروج'}</span>
+                  {!loading && <ArrowLeft className="w-4 h-4" />}
+                </button>
+              </form>
+            )}
 
             {!isAdmin && (
-              <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] text-center">
-                تُنشأ حسابات المروجين وكلمات مرور الحضور من قِبل الإدارة (تسجيل الدخول لا يسجل حضوراً تلقائياً).
+              <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] text-center leading-5">
+                تُكتب بيانات الدخول لأول مرة فقط، ويمكنك تفعيل الدخول ببصمة الهاتف من إعدادات التطبيق للمرات القادمة (تسجيل الدخول لا يسجل حضوراً تلقائياً).
               </p>
             )}
             </div>

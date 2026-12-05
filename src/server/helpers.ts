@@ -191,6 +191,7 @@ export async function getEffectiveScheduleAndTarget(promoterId: number, workDate
       checkInMethod: 'BIOMETRIC_OR_PASSWORD',
       checkOutMethod: 'BIOMETRIC_OR_PASSWORD',
       defaultTarget: 20,
+      defaultRescanTarget: 20,
       status: 'ACTIVE',
     };
   }
@@ -203,6 +204,11 @@ export async function getEffectiveScheduleAndTarget(promoterId: number, workDate
     .limit(1);
 
   let targetCount = dailyTarget?.targetCount ?? promoter.defaultTarget ?? schedule.defaultTarget ?? 20;
+  let rescanTargetCount =
+    dailyTarget?.rescanTargetCount ??
+    promoter.defaultRescanTarget ??
+    schedule.defaultRescanTarget ??
+    20;
 
   // Check schedule exceptions for this promoter or team on workDate
   const exceptions = await db
@@ -232,9 +238,16 @@ export async function getEffectiveScheduleAndTarget(promoterId: number, workDate
     if (typeof ov.checkOutAvailableTime === 'string')
       effectiveSchedule.checkOutAvailableTime = ov.checkOutAvailableTime;
     if (typeof ov.targetCount === 'number') targetCount = ov.targetCount;
+    if (typeof ov.rescanTargetCount === 'number') rescanTargetCount = ov.rescanTargetCount;
   }
 
-  return { promoter, schedule: effectiveSchedule, targetCount, exception: matchingEx ?? null };
+  return {
+    promoter,
+    schedule: effectiveSchedule,
+    targetCount,
+    rescanTargetCount,
+    exception: matchingEx ?? null,
+  };
 }
 
 export async function recalculateAndGetTodayAttendance(promoterId: number): Promise<{
@@ -252,7 +265,7 @@ export async function recalculateAndGetTodayAttendance(promoterId: number): Prom
 }> {
   const settings = await getSystemSettings();
   const { workDate, timeStr } = getOperationalDateAndTime(settings.timezone);
-  const { promoter, schedule, targetCount } = await getEffectiveScheduleAndTarget(
+  const { promoter, schedule, targetCount, rescanTargetCount } = await getEffectiveScheduleAndTarget(
     promoterId,
     workDate,
   );
@@ -287,6 +300,7 @@ export async function recalculateAndGetTodayAttendance(promoterId: number): Prom
     .limit(1);
 
   const effectiveTarget = record?.targetSnapshot ?? targetCount;
+  const effectiveRescanTarget = record?.rescanTargetSnapshot ?? rescanTargetCount;
 
   const evalBefore = evaluateAttendanceState({
     workDate,
@@ -294,6 +308,7 @@ export async function recalculateAndGetTodayAttendance(promoterId: number): Prom
     schedule,
     record: record ?? null,
     target: effectiveTarget,
+    rescanTarget: effectiveRescanTarget,
     initialCount,
     rescanCount,
     halfDayThreshold: settings.halfDayThreshold,
@@ -310,6 +325,7 @@ export async function recalculateAndGetTodayAttendance(promoterId: number): Prom
         checkInStatus: 'ABSENT_AUTO',
         attendanceResult: 'ABSENT',
         targetSnapshot: effectiveTarget,
+        rescanTargetSnapshot: effectiveRescanTarget,
         initialCountSnapshot: initialCount,
         rescanCountSnapshot: rescanCount,
         achievementCount: evalBefore.totalAchievement,
@@ -357,6 +373,7 @@ export async function recalculateAndGetTodayAttendance(promoterId: number): Prom
       record.targetSnapshot,
       settings.halfDayThreshold,
       settings.fullDayThreshold,
+      record.rescanTargetSnapshot ?? effectiveRescanTarget,
     );
     const shouldUpdateResult =
       record.checkOutAt &&
@@ -384,6 +401,7 @@ export async function recalculateAndGetTodayAttendance(promoterId: number): Prom
     schedule,
     record: record ?? null,
     target: record?.targetSnapshot ?? targetCount,
+    rescanTarget: record?.rescanTargetSnapshot ?? rescanTargetCount,
     initialCount,
     rescanCount,
     halfDayThreshold: settings.halfDayThreshold,

@@ -1,7 +1,11 @@
 import ExcelJS from 'exceljs';
 import html2canvas from 'html2canvas-pro';
 import { jsPDF } from 'jspdf';
-import { ARABIC_LABELS } from '../shared/business-rules.ts';
+import {
+  ARABIC_LABELS,
+  buildGoogleMapsLink,
+  generateReportInsights,
+} from '../shared/business-rules.ts';
 import type { ProductSize, ReportSummary } from '../shared/types.ts';
 
 const COLORS = {
@@ -91,13 +95,14 @@ export async function exportReportToExcel(report: ReportSummary): Promise<void> 
     'الموزع',
     'المشرف',
     'المنطقة',
+    'رابط الموقع (خرائط جوجل)',
     'المروج المنفذ',
     'المالك الأصلي',
     'الملاحظات',
   ];
 
   const colCount = headers.length;
-  const lastColLetter = 'R';
+  const lastColLetter = 'S';
 
   // Row 1: Executive Crimson Banner
   ws.mergeCells(`A1:${lastColLetter}1`);
@@ -153,7 +158,7 @@ export async function exportReportToExcel(report: ReportSummary): Promise<void> 
       fg: COLORS.charcoal,
     },
     {
-      range: 'P3:R3',
+      range: 'P3:S3',
       text: `المصدر — موزع الشركة: ${report.companyDistributorCount} · جهة أخرى: ${report.otherSourceCount}`,
       bg: COLORS.zebra,
       fg: COLORS.charcoal,
@@ -218,6 +223,7 @@ export async function exportReportToExcel(report: ReportSummary): Promise<void> 
         (ARABIC_LABELS.scanType[r.scanType] || r.scanType) +
         (r.isDelegated ? ` (تكليف ${r.delegationCode || ''})`.trim() : '');
 
+      const mapsUrl = buildGoogleMapsLink(r.googleMapsUrl, r.latitude, r.longitude) || '—';
       const values = [
         idx + 1,
         r.visitCode,
@@ -234,6 +240,7 @@ export async function exportReportToExcel(report: ReportSummary): Promise<void> 
         r.distributorName || '—',
         r.supervisorName || '—',
         r.areaText || '—',
+        mapsUrl,
         r.performedByName || '—',
         r.originalOwnerName || '—',
         r.note || '—',
@@ -314,9 +321,9 @@ export async function exportReportToExcel(report: ReportSummary): Promise<void> 
   }
 
   // Auto-size columns cleanly with balanced min/max widths
-  const minWidths = [6, 15, 16, 13, 14, 24, 18, 15, 13, 20, 16, 18, 18, 18, 22, 18, 18, 28];
+  const minWidths = [6, 15, 16, 13, 14, 24, 18, 15, 13, 20, 16, 18, 18, 18, 22, 30, 18, 18, 28];
   ws.columns = headers.map((_, idx) => ({
-    width: Math.min(36, Math.max(minWidths[idx] || 14, maxLengths[idx])),
+    width: Math.min(38, Math.max(minWidths[idx] || 14, maxLengths[idx])),
   }));
 
   // ================= SHEET 2: EXECUTIVE STATISTICAL SUMMARY =================
@@ -400,7 +407,43 @@ export async function exportReportToExcel(report: ReportSummary): Promise<void> 
     });
   });
 
-  wsSum.columns = [{ width: 38 }, { width: 16 }, { width: 32 }];
+  // Append Executive Summary & Recommendations to Sheet 2
+  const insights =
+    report.executiveSummary && report.recommendations
+      ? { executiveSummary: report.executiveSummary, recommendations: report.recommendations }
+      : generateReportInsights(report);
+
+  const summaryStartRow = 5 + summaryItems.length + 2;
+  wsSum.mergeCells(`A${summaryStartRow}:C${summaryStartRow}`);
+  const sumTitleCell = wsSum.getCell(`A${summaryStartRow}`);
+  sumTitleCell.value = 'ملخص التقرير والتوصيات والحلول المقترحة';
+  sumTitleCell.font = { name: 'Arial', size: 12, bold: true, color: { argb: COLORS.white } };
+  sumTitleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.crimsonDark } };
+  sumTitleCell.alignment = { vertical: 'middle', horizontal: 'right' };
+  wsSum.getRow(summaryStartRow).height = 28;
+
+  wsSum.mergeCells(`A${summaryStartRow + 1}:C${summaryStartRow + 1}`);
+  const execCell = wsSum.getCell(`A${summaryStartRow + 1}`);
+  execCell.value = insights.executiveSummary;
+  execCell.font = { name: 'Arial', size: 10, bold: false, color: { argb: COLORS.charcoal } };
+  execCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.goldSoft } };
+  execCell.alignment = { vertical: 'middle', horizontal: 'right', wrapText: true };
+  applyThinBorder(execCell, COLORS.borderStrong);
+  wsSum.getRow(summaryStartRow + 1).height = 46;
+
+  insights.recommendations.forEach((rec, i) => {
+    const rNum = summaryStartRow + 2 + i;
+    wsSum.mergeCells(`A${rNum}:C${rNum}`);
+    const rCell = wsSum.getCell(`A${rNum}`);
+    rCell.value = `${i + 1}. ${rec}`;
+    rCell.font = { name: 'Arial', size: 10, color: { argb: COLORS.charcoal } };
+    rCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: i % 2 === 0 ? COLORS.white : COLORS.zebra } };
+    rCell.alignment = { vertical: 'middle', horizontal: 'right', wrapText: true };
+    applyThinBorder(rCell, COLORS.border);
+    wsSum.getRow(rNum).height = 34;
+  });
+
+  wsSum.columns = [{ width: 42 }, { width: 18 }, { width: 38 }];
 
   const buffer = await wb.xlsx.writeBuffer();
   const blob = new Blob([buffer], {
@@ -426,9 +469,14 @@ export async function exportReportToPdf(report: ReportSummary): Promise<void> {
       ? Math.round((report.availableUniqueOutlets / report.uniqueOutletsCount) * 100)
       : 0;
 
-  // Paginate records cleanly so no row is ever clipped between pages
-  const FIRST_PAGE_ROWS = 9;
-  const NEXT_PAGE_ROWS = 14;
+  const insights =
+    report.executiveSummary && report.recommendations && report.recommendations.length > 0
+      ? { executiveSummary: report.executiveSummary, recommendations: report.recommendations }
+      : generateReportInsights(report);
+
+  // Paginate records cleanly so no row or summary ever overlaps or clips between pages
+  const FIRST_PAGE_ROWS = 5;
+  const NEXT_PAGE_ROWS = 11;
   const pages: Array<typeof report.records> = [];
 
   if (report.records.length === 0) {
@@ -449,7 +497,10 @@ export async function exportReportToPdf(report: ReportSummary): Promise<void> {
   host.style.width = '1122px';
   host.style.background = '#FFFFFF';
   host.style.direction = 'rtl';
-  host.style.fontFamily = "'IBM Plex Sans Arabic', 'Cairo', Arial, sans-serif";
+  host.style.fontFamily = "'IBM Plex Sans Arabic', 'Cairo', Tahoma, Arial, sans-serif";
+  host.style.letterSpacing = '0px';
+  host.style.wordSpacing = '0px';
+  host.style.lineHeight = '1.65';
   host.style.color = '#111318';
   host.style.zIndex = '-1';
   document.body.appendChild(host);
@@ -472,82 +523,99 @@ export async function exportReportToPdf(report: ReportSummary): Promise<void> {
 
       const rowsHtml =
         chunk.length === 0
-          ? `<tr><td colspan="10" style="padding:28px;text-align:center;color:#78716C;font-size:13px;">لا توجد عمليات مسح معتمدة ضمن الفترة والفلاتر المحددة</td></tr>`
+          ? `<tr><td colspan="10" style="padding:26px;text-align:center;color:#525866;font-size:13px;line-height:1.7;">لا توجد عمليات مسح معتمدة ضمن الفترة والفلاتر المحددة</td></tr>`
           : chunk
               .map((r, i) => {
                 globalRowIndex += 1;
                 const isAvail = r.availabilityStatus === 'AVAILABLE';
                 const sizesStr =
                   r.productSizes.length > 0
-                    ? r.productSizes.map((s) => ARABIC_LABELS.sizes[s as ProductSize] || s).join(' · ')
+                    ? r.productSizes.map((s) => ARABIC_LABELS.sizes[s as ProductSize] || s).join(' / ')
                     : '—';
                 const sourceStr = r.availabilitySource
                   ? ARABIC_LABELS.availabilitySource[r.availabilitySource] || r.availabilitySource
                   : '—';
                 const rowBg = i % 2 === 1 ? '#F9FAFB' : '#FFFFFF';
+                const cellBase =
+                  'padding:8px 6px;vertical-align:top;line-height:1.55;letter-spacing:0px;word-break:break-word;overflow-wrap:anywhere;';
                 return `
                   <tr style="background:${rowBg};border-bottom:1px solid #E5E7EB;">
-                    <td style="padding:8px 6px;text-align:center;font-weight:700;color:#6B7280;">${globalRowIndex}</td>
-                    <td style="padding:8px 7px;white-space:nowrap;">
-                      <div style="font-weight:700;color:#111318;font-family:'IBM Plex Mono',monospace;font-size:11px;">${escapeHtml(r.visitCode)}</div>
-                      <div style="font-size:10px;font-weight:700;color:${r.scanType === 'INITIAL' ? '#C81E1E' : '#15803D'};">
-                        ${escapeHtml(ARABIC_LABELS.scanType[r.scanType] || r.scanType)}${r.isDelegated ? ' · تكليف' : ''}
+                    <td style="${cellBase}text-align:center;font-weight:700;color:#6B7280;">${globalRowIndex}</td>
+                    <td style="${cellBase}">
+                      <div style="font-weight:700;color:#111318;font-size:10.5px;">${escapeHtml(r.visitCode)}</div>
+                      <div style="font-size:9.5px;font-weight:700;margin-top:2px;color:${r.scanType === 'INITIAL' ? '#991B1B' : '#15803D'};">
+                        ${escapeHtml(ARABIC_LABELS.scanType[r.scanType] || r.scanType)}${r.isDelegated ? ' (تكليف)' : ''}
                       </div>
                     </td>
-                    <td style="padding:8px 7px;">
-                      <div style="font-weight:700;color:#111318;">${escapeHtml(r.outletName)}</div>
-                      <div style="font-size:10px;color:#525866;">${escapeHtml(r.ownerName)} · <span dir="ltr">${escapeHtml(r.ownerPhone)}</span></div>
+                    <td style="${cellBase}">
+                      <div style="font-weight:700;color:#111318;font-size:11px;">${escapeHtml(r.outletName)}</div>
+                      <div style="font-size:9.5px;color:#525866;margin-top:2px;">${escapeHtml(r.ownerName)} — ${escapeHtml(r.ownerPhone)}</div>
                     </td>
-                    <td style="padding:8px 7px;text-align:center;">
-                      <span style="display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;background:${isAvail ? '#ECFDF5' : '#FEF2F2'};color:${isAvail ? '#15803D' : '#C81E1E'};border:1px solid ${isAvail ? '#BBF7D0' : '#FECACA'};">
+                    <td style="${cellBase}text-align:center;">
+                      <span style="display:inline-block;padding:2px 7px;border-radius:6px;font-size:9.5px;font-weight:700;background:${isAvail ? '#ECFDF5' : '#FEF2F2'};color:${isAvail ? '#15803D' : '#991B1B'};border:1px solid ${isAvail ? '#BBF7D0' : '#FECACA'};">
                         ${isAvail ? 'متوفر' : 'غير متوفر'}
                       </span>
                     </td>
-                    <td style="padding:8px 7px;font-size:11px;color:#374151;">${escapeHtml(sizesStr)}</td>
-                    <td style="padding:8px 7px;font-size:11px;">
+                    <td style="${cellBase}font-size:10px;color:#374151;">${escapeHtml(sizesStr)}</td>
+                    <td style="${cellBase}font-size:10px;">
                       <div style="color:#111318;font-weight:600;">${escapeHtml(sourceStr)}</div>
-                      <div style="font-size:10px;color:#525866;">${escapeHtml(r.competitorName)}</div>
+                      <div style="font-size:9.5px;color:#525866;margin-top:2px;">المنافس: ${escapeHtml(r.competitorName)}</div>
                     </td>
-                    <td style="padding:8px 7px;font-size:11px;">
+                    <td style="${cellBase}font-size:10px;">
                       <div style="color:#111318;font-weight:600;">${escapeHtml(r.distributorName)}</div>
-                      <div style="font-size:10px;color:#525866;">${escapeHtml(r.supervisorName)}</div>
+                      <div style="font-size:9.5px;color:#525866;margin-top:2px;">${escapeHtml(r.supervisorName)}</div>
                     </td>
-                    <td style="padding:8px 7px;font-size:11px;color:#374151;">${escapeHtml(r.areaText)}</td>
-                    <td style="padding:8px 7px;font-size:11px;">
+                    <td style="${cellBase}font-size:10px;color:#374151;">${escapeHtml(r.areaText)}</td>
+                    <td style="${cellBase}font-size:10px;">
                       <div style="font-weight:600;color:#111318;">${escapeHtml(r.performedByName)}</div>
-                      ${r.isDelegated ? `<div style="font-size:10px;color:#D97706;">الأصلي: ${escapeHtml(r.originalOwnerName)}</div>` : ''}
+                      ${r.isDelegated ? `<div style="font-size:9.5px;color:#B45309;margin-top:2px;">الأصلي: ${escapeHtml(r.originalOwnerName)}</div>` : ''}
                     </td>
-                    <td style="padding:8px 6px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#525866;white-space:nowrap;">${escapeHtml(r.workDate)}</td>
+                    <td style="${cellBase}text-align:center;font-size:10px;color:#525866;">${escapeHtml(r.workDate)}</td>
                   </tr>
                 `;
               })
               .join('');
 
+      const recsHtml = insights.recommendations
+        .slice(0, 4)
+        .map(
+          (rec, i) =>
+            `<div style="font-size:10.5px;color:#1F2937;line-height:1.6;margin-top:4px;letter-spacing:0px;">
+              <strong style="color:#15803D;">${i + 1}.</strong> ${escapeHtml(rec)}
+            </div>`,
+        )
+        .join('');
+
       const pageEl = document.createElement('div');
       pageEl.style.width = '1122px';
       pageEl.style.minHeight = '793px';
       pageEl.style.boxSizing = 'border-box';
-      pageEl.style.padding = '26px 30px 22px 30px';
+      pageEl.style.padding = '22px 26px 18px 26px';
       pageEl.style.background = '#FFFFFF';
       pageEl.style.display = 'flex';
       pageEl.style.flexDirection = 'column';
       pageEl.style.justifyContent = 'space-between';
+      pageEl.style.letterSpacing = '0px';
+      pageEl.style.lineHeight = '1.65';
 
       pageEl.innerHTML = `
         <div>
-          <!-- Top Brand Banner -->
-          <div style="background:#14171F;border-radius:14px;padding:${isFirst ? '18px 24px' : '12px 20px'};color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #C81E1E;">
-            <div>
-              <div style="font-family:'Cairo',sans-serif;font-size:${isFirst ? '21px' : '16px'};font-weight:800;letter-spacing:-0.01em;">
-                RINGO Field Management — ${escapeHtml(title)}
-              </div>
-              <div style="font-size:12px;color:#F59E0B;margin-top:4px;font-weight:600;">
-                الفترة: ${escapeHtml(report.dateFrom)} إلى ${escapeHtml(report.dateTo)}  ·  المروج: ${escapeHtml(report.promoterName || 'جميع المروجين')}
+          <!-- Top Brand Banner (Royal Deep Red + Gold) -->
+          <div style="background:linear-gradient(135deg,#8B0F1A 0%,#991B1B 60%,#7F1D1D 100%);border-radius:14px;padding:${isFirst ? '14px 20px' : '10px 18px'};color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;border-bottom:4px solid #F59E0B;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <img src="/joubah_icon.png" alt="RINGO" style="width:${isFirst ? '58px' : '44px'};height:${isFirst ? '44px' : '34px'};border-radius:10px;object-fit:contain;background:rgba(255,255,255,0.96);padding:3px 5px;border:2px solid #F59E0B;" />
+              <div>
+                <div style="font-family:'Cairo','IBM Plex Sans Arabic',sans-serif;font-size:${isFirst ? '18px' : '15px'};font-weight:800;letter-spacing:0px;line-height:1.4;">
+                  منظومة RINGO للمسح الميداني — ${escapeHtml(title)}
+                </div>
+                <div style="font-size:11.5px;color:#FDE68A;margin-top:3px;font-weight:600;letter-spacing:0px;line-height:1.4;">
+                  الفترة: ${escapeHtml(report.dateFrom)} إلى ${escapeHtml(report.dateTo)}  |  المروج: ${escapeHtml(report.promoterName || 'جميع المروجين')}
+                </div>
               </div>
             </div>
-            <div style="text-align:left;font-size:11px;color:#D1D5DB;">
+            <div style="text-align:left;font-size:10.5px;color:#FEE2E2;line-height:1.55;">
               <div style="font-weight:700;color:#FFFFFF;">تقرير ميداني معتمد</div>
-              <div style="margin-top:2px;">تاريخ الاستخراج: ${escapeHtml(generatedStr)}</div>
+              <div>تاريخ الاستخراج: ${escapeHtml(generatedStr)}</div>
             </div>
           </div>
 
@@ -555,47 +623,70 @@ export async function exportReportToPdf(report: ReportSummary): Promise<void> {
             isFirst
               ? `
           <!-- Executive KPI Cards -->
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px;">
-            <div style="padding:12px 14px;border-radius:12px;background:#F9FAFB;border:1px solid #E5E7EB;">
-              <div style="font-size:11px;color:#525866;font-weight:600;">المنافذ الفريدة (دون تكرار)</div>
-              <div style="font-family:'Cairo',sans-serif;font-size:24px;font-weight:800;color:#111318;margin-top:4px;">${report.uniqueOutletsCount}</div>
-              <div style="height:3px;width:36px;background:#D97706;border-radius:99px;margin-top:6px;"></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px;">
+            <div style="padding:10px 12px;border-radius:10px;background:#FFFBEB;border:1px solid #FDE68A;">
+              <div style="font-size:10.5px;color:#92400E;font-weight:700;line-height:1.5;">المنافذ الفريدة (دون تكرار)</div>
+              <div style="font-size:21px;font-weight:800;color:#111318;margin-top:2px;line-height:1.3;">${report.uniqueOutletsCount}</div>
+              <div style="font-size:10px;color:#525866;margin-top:2px;">منفذ تجاري معتمد</div>
             </div>
-            <div style="padding:12px 14px;border-radius:12px;background:#FEF2F2;border:1px solid #FECACA;">
-              <div style="font-size:11px;color:#A51717;font-weight:600;">إجمالي الزيارات المعتمدة</div>
-              <div style="font-family:'Cairo',sans-serif;font-size:24px;font-weight:800;color:#C81E1E;margin-top:4px;">${report.totalVisitsCount}</div>
-              <div style="font-size:11px;color:#525866;margin-top:4px;">أولي: ${report.initialScansCount} · إعادة: ${report.rescanVisitsCount}</div>
+            <div style="padding:10px 12px;border-radius:10px;background:#FEF2F2;border:1px solid #FECACA;">
+              <div style="font-size:10.5px;color:#991B1B;font-weight:700;line-height:1.5;">إجمالي الزيارات المعتمدة</div>
+              <div style="font-size:21px;font-weight:800;color:#991B1B;margin-top:2px;line-height:1.3;">${report.totalVisitsCount}</div>
+              <div style="font-size:10px;color:#525866;margin-top:2px;">أولي: ${report.initialScansCount} | إعادة مسح: ${report.rescanVisitsCount}</div>
             </div>
-            <div style="padding:12px 14px;border-radius:12px;background:#ECFDF5;border:1px solid #BBF7D0;">
-              <div style="font-size:11px;color:#15803D;font-weight:600;">نسبة التوفر (آخر حالة)</div>
-              <div style="font-family:'Cairo',sans-serif;font-size:24px;font-weight:800;color:#15803D;margin-top:4px;">${availPct}% <span style="font-size:13px;font-weight:600;color:#525866;">(${report.availableUniqueOutlets} / ${report.unavailableUniqueOutlets})</span></div>
-              <div style="font-size:11px;color:#525866;margin-top:4px;">متوفر مقابل غير متوفر</div>
+            <div style="padding:10px 12px;border-radius:10px;background:#ECFDF5;border:1px solid #BBF7D0;">
+              <div style="font-size:10.5px;color:#15803D;font-weight:700;line-height:1.5;">نسبة التوفر (آخر حالة)</div>
+              <div style="font-size:21px;font-weight:800;color:#15803D;margin-top:2px;line-height:1.3;">${availPct}%</div>
+              <div style="font-size:10px;color:#525866;margin-top:2px;">متوفر: ${report.availableUniqueOutlets} | غير متوفر: ${report.unavailableUniqueOutlets}</div>
             </div>
-            <div style="padding:12px 14px;border-radius:12px;background:#FFFBEB;border:1px solid #FDE68A;">
-              <div style="font-size:11px;color:#B45309;font-weight:600;">توزيع الأصناف والمصادر</div>
-              <div style="font-size:12px;font-weight:700;color:#111318;margin-top:6px;">صغير: ${report.sizeSmallCount} · وسط: ${report.sizeMediumCount} · كبير: ${report.sizeLargeCount}</div>
-              <div style="font-size:11px;color:#525866;margin-top:4px;">موزع الشركة: ${report.companyDistributorCount} · أخرى: ${report.otherSourceCount}</div>
+            <div style="padding:10px 12px;border-radius:10px;background:#F9FAFB;border:1px solid #E5E7EB;">
+              <div style="font-size:10.5px;color:#92400E;font-weight:700;line-height:1.5;">الأصناف ومصادر التوريد</div>
+              <div style="font-size:11px;font-weight:700;color:#111318;margin-top:4px;line-height:1.45;">صغير: ${report.sizeSmallCount} | وسط: ${report.sizeMediumCount} | كبير: ${report.sizeLargeCount}</div>
+              <div style="font-size:10px;color:#525866;margin-top:3px;line-height:1.45;">موزع الشركة: ${report.companyDistributorCount} | أخرى: ${report.otherSourceCount}</div>
+            </div>
+          </div>
+
+          <!-- Report Summary & Recommendations Box -->
+          <div style="margin-top:10px;padding:10px 14px;border-radius:10px;background:#FFFBEB;border:1px solid #F59E0B;">
+            <div style="font-size:11.5px;font-weight:800;color:#991B1B;line-height:1.5;">ملخص التقرير والتوصيات والحلول المقترحة:</div>
+            <div style="font-size:10.5px;color:#111318;line-height:1.65;margin-top:3px;letter-spacing:0px;">
+              ${escapeHtml(insights.executiveSummary)}
+            </div>
+            <div style="margin-top:5px;padding-top:5px;border-top:1px dashed #F59E0B;">
+              ${recsHtml}
             </div>
           </div>
           `
               : ''
           }
 
-          <!-- Structured Visits Table -->
-          <div style="margin-top:16px;border:1px solid #E5E7EB;border-radius:12px;overflow:hidden;">
-            <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:right;">
+          <!-- Structured Visits Table with Fixed Column Widths (Zero Overlap) -->
+          <div style="margin-top:12px;border:1px solid #E5E7EB;border-radius:10px;overflow:hidden;">
+            <table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:10.5px;text-align:right;letter-spacing:0px;">
+              <colgroup>
+                <col style="width:3.5%;" />
+                <col style="width:10.5%;" />
+                <col style="width:16.5%;" />
+                <col style="width:8%;" />
+                <col style="width:9.5%;" />
+                <col style="width:12.5%;" />
+                <col style="width:12.5%;" />
+                <col style="width:11%;" />
+                <col style="width:9%;" />
+                <col style="width:7%;" />
+              </colgroup>
               <thead>
-                <tr style="background:#14171F;color:#FFFFFF;border-bottom:2px solid #C81E1E;">
-                  <th style="padding:9px 6px;text-align:center;font-weight:700;width:30px;">#</th>
-                  <th style="padding:9px 7px;font-weight:700;">العملية</th>
-                  <th style="padding:9px 7px;font-weight:700;">المنفذ والمالك</th>
-                  <th style="padding:9px 7px;text-align:center;font-weight:700;">التوفر</th>
-                  <th style="padding:9px 7px;font-weight:700;">الأصناف</th>
-                  <th style="padding:9px 7px;font-weight:700;">المصدر والمنافس</th>
-                  <th style="padding:9px 7px;font-weight:700;">الموزع والمشرف</th>
-                  <th style="padding:9px 7px;font-weight:700;">المنطقة</th>
-                  <th style="padding:9px 7px;font-weight:700;">المروج المنفذ</th>
-                  <th style="padding:9px 6px;text-align:center;font-weight:700;">التاريخ</th>
+                <tr style="background:#8B0F1A;color:#FFFFFF;border-bottom:2px solid #F59E0B;">
+                  <th style="padding:8px 4px;text-align:center;font-weight:700;">#</th>
+                  <th style="padding:8px 6px;font-weight:700;">العملية</th>
+                  <th style="padding:8px 6px;font-weight:700;">المنفذ والمالك</th>
+                  <th style="padding:8px 6px;text-align:center;font-weight:700;">التوفر</th>
+                  <th style="padding:8px 6px;font-weight:700;">الأصناف</th>
+                  <th style="padding:8px 6px;font-weight:700;">المصدر والمنافس</th>
+                  <th style="padding:8px 6px;font-weight:700;">الموزع والمشرف</th>
+                  <th style="padding:8px 6px;font-weight:700;">المنطقة</th>
+                  <th style="padding:8px 6px;font-weight:700;">المروج</th>
+                  <th style="padding:8px 4px;text-align:center;font-weight:700;">التاريخ</th>
                 </tr>
               </thead>
               <tbody>
@@ -606,14 +697,17 @@ export async function exportReportToPdf(report: ReportSummary): Promise<void> {
         </div>
 
         <!-- Clean Page Footer -->
-        <div style="margin-top:14px;padding-top:10px;border-top:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#6B7280;">
+        <div style="margin-top:10px;padding-top:8px;border-top:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:#525866;">
           <span>منظومة RINGO لإدارة المروجين والمسح الميداني — تقرير رسمي مولّد آلياً دون تكرار</span>
-          <span style="font-weight:700;color:#C81E1E;">صفحة ${pageIdx + 1} من ${pages.length}</span>
+          <span style="font-weight:700;color:#991B1B;">صفحة ${pageIdx + 1} من ${pages.length}</span>
         </div>
       `;
 
       host.innerHTML = '';
       host.appendChild(pageEl);
+
+      // Give logo img a brief moment if not cached
+      await new Promise((r) => setTimeout(r, 60));
 
       const canvas = await html2canvas(pageEl, {
         scale: 2,

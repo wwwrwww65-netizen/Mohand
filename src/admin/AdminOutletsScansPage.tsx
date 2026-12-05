@@ -1,14 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Ban,
+  ExternalLink,
   Eye,
   Loader2,
+  MapPin,
   Plus,
   Search,
   UserCheck,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api.ts';
-import { ARABIC_LABELS } from '../shared/business-rules.ts';
+import { ARABIC_LABELS, buildGoogleMapsLink } from '../shared/business-rules.ts';
 import type { ProductSize } from '../shared/types.ts';
 import { Modal, ProtectedVisitPhoto, StatusText } from '../components/CommonUI.tsx';
 
@@ -29,6 +31,9 @@ interface OutletRow {
   currentNote: string;
   distributorName: string;
   supervisorName: string;
+  googleMapsUrl?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   lastScannedAt: string | null;
 }
 
@@ -150,53 +155,66 @@ export function AdminOutletsPage() {
             لا توجد منافذ مسجلة بعد
           </div>
         ) : (
-          outletsList.map((o) => (
-            <div key={o.id} className="p-4 rounded-2xl ringo-card space-y-3 text-xs">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate">
-                    {o.currentName}
+          outletsList.map((o) => {
+            const mapsHref = buildGoogleMapsLink(o.googleMapsUrl, o.latitude, o.longitude);
+            return (
+              <div key={o.id} className="p-4 rounded-2xl ringo-card space-y-3 text-xs">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate">
+                      {o.currentName}
+                    </div>
+                    <div className="text-[11px] font-mono-nums text-[#9CA3AF] mt-0.5">
+                      {o.outletCode} · {o.currentAreaText}
+                    </div>
                   </div>
-                  <div className="text-[11px] font-mono-nums text-[#9CA3AF] mt-0.5">
-                    {o.outletCode} · {o.currentAreaText}
+                  <StatusText
+                    tone={o.currentAvailabilityStatus === 'AVAILABLE' ? 'success' : 'danger'}
+                    label={o.currentAvailabilityStatus === 'AVAILABLE' ? 'متوفر' : 'غير متوفر'}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px]">
+                  <div>
+                    <span className="text-[#9CA3AF] block">المالك</span>
+                    <span className="font-semibold text-[#374151] dark:text-[#E5E7EB]">{o.currentOwnerName}</span>
+                  </div>
+                  <div>
+                    <span className="text-[#9CA3AF] block">المروج المالك الأصلي</span>
+                    <span className="font-bold text-[#991B1B] dark:text-[#F59E0B]">{o.ownerPromoterName}</span>
+                  </div>
+                  <div>
+                    <span className="text-[#9CA3AF] block">الموزع</span>
+                    <span className="text-[#525866] dark:text-[#D1D5DB]">{o.distributorName}</span>
+                  </div>
+                  <div>
+                    <span className="text-[#9CA3AF] block">المشرف</span>
+                    <span className="text-[#525866] dark:text-[#D1D5DB]">{o.supervisorName}</span>
                   </div>
                 </div>
-                <StatusText
-                  tone={o.currentAvailabilityStatus === 'AVAILABLE' ? 'success' : 'danger'}
-                  label={o.currentAvailabilityStatus === 'AVAILABLE' ? 'متوفر' : 'غير متوفر'}
-                />
-              </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px]">
-                <div>
-                  <span className="text-[#9CA3AF] block">المالك</span>
-                  <span className="font-semibold text-[#374151] dark:text-[#E5E7EB]">{o.currentOwnerName}</span>
-                </div>
-                <div>
-                  <span className="text-[#9CA3AF] block">المروج المالك الأصلي</span>
-                  <span className="font-bold text-[#A51717] dark:text-[#F59E0B]">{o.ownerPromoterName}</span>
-                </div>
-                <div>
-                  <span className="text-[#9CA3AF] block">الموزع</span>
-                  <span className="text-[#525866] dark:text-[#D1D5DB]">{o.distributorName}</span>
-                </div>
-                <div>
-                  <span className="text-[#9CA3AF] block">آخر مسح</span>
-                  <span className="font-mono-nums text-[#525866] dark:text-[#D1D5DB]">
-                    {o.lastScannedAt ? new Date(o.lastScannedAt).toLocaleDateString('ar-YE') : '—'}
-                  </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openDetail(o.id)}
+                    className="flex-1 min-h-[42px] rounded-xl border border-[#D97706]/35 dark:border-[#F59E0B]/30 bg-[#D97706]/[0.07] dark:bg-[#F59E0B]/[0.08] text-[#991B1B] dark:text-[#F59E0B] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Eye className="w-4 h-4" /> التفاصيل والتاريخ
+                  </button>
+                  {mapsHref && (
+                    <a
+                      href={mapsHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[42px] px-3.5 rounded-xl bg-[#15803D]/12 text-[#15803D] dark:text-[#4ADE80] border border-[#15803D]/25 font-bold inline-flex items-center justify-center gap-1.5 shrink-0"
+                    >
+                      <MapPin className="w-4 h-4" /> الخريطة
+                    </a>
+                  )}
                 </div>
               </div>
-
-              <button
-                type="button"
-                onClick={() => openDetail(o.id)}
-                className="w-full min-h-[42px] rounded-xl border border-[#D97706]/35 dark:border-[#F59E0B]/30 bg-[#D97706]/[0.07] dark:bg-[#F59E0B]/[0.08] text-[#A51717] dark:text-[#F59E0B] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <Eye className="w-4 h-4" /> عرض التفاصيل والتاريخ
-              </button>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
 
@@ -227,48 +245,66 @@ export function AdminOutletsPage() {
                   </td>
                 </tr>
               ) : (
-                outletsList.map((o) => (
-                  <tr key={o.id} className="hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors">
-                    <td className="py-3 px-4">
-                      <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">{o.currentName}</div>
-                      <div className="text-[11px] font-mono-nums text-[#9CA3AF]">{o.outletCode}</div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div>{o.currentOwnerName}</div>
-                      <div className="text-[11px] font-mono-nums text-[#525866]" dir="ltr">
-                        {o.currentOwnerPhone}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 font-bold text-[#A51717] dark:text-[#F59E0B]">
-                      {o.ownerPromoterName}
-                    </td>
-                    <td className="py-3 px-4">
-                      <div>{o.lastScannedByName}</div>
-                      <div className="text-[11px] font-mono-nums text-[#525866]">
-                        {o.lastScannedAt ? new Date(o.lastScannedAt).toLocaleDateString('ar-YE') : '—'}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <StatusText
-                        tone={o.currentAvailabilityStatus === 'AVAILABLE' ? 'success' : 'danger'}
-                        label={o.currentAvailabilityStatus === 'AVAILABLE' ? 'متوفر' : 'غير متوفر'}
-                      />
-                    </td>
-                    <td className="py-3 px-4">
-                      <div>{o.currentAreaText}</div>
-                      <div className="text-[11px] text-[#525866]">{o.distributorName}</div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <button
-                        type="button"
-                        onClick={() => openDetail(o.id)}
-                        className="inline-flex items-center gap-1 text-[#C81E1E] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer"
-                      >
-                        <Eye className="w-3.5 h-3.5" /> التفاصيل والتاريخ
-                      </button>
-                    </td>
-                  </tr>
-                ))
+                outletsList.map((o) => {
+                  const mapsHref = buildGoogleMapsLink(o.googleMapsUrl, o.latitude, o.longitude);
+                  return (
+                    <tr key={o.id} className="hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors">
+                      <td className="py-3 px-4">
+                        <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">{o.currentName}</div>
+                        <div className="text-[11px] font-mono-nums text-[#9CA3AF]">{o.outletCode}</div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div>{o.currentOwnerName}</div>
+                        <div className="text-[11px] font-mono-nums text-[#525866]" dir="ltr">
+                          {o.currentOwnerPhone}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 font-bold text-[#991B1B] dark:text-[#F59E0B]">
+                        {o.ownerPromoterName}
+                      </td>
+                      <td className="py-3 px-4">
+                        <div>{o.lastScannedByName}</div>
+                        <div className="text-[11px] font-mono-nums text-[#525866]">
+                          {o.lastScannedAt ? new Date(o.lastScannedAt).toLocaleDateString('ar-YE') : '—'}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <StatusText
+                          tone={o.currentAvailabilityStatus === 'AVAILABLE' ? 'success' : 'danger'}
+                          label={o.currentAvailabilityStatus === 'AVAILABLE' ? 'متوفر' : 'غير متوفر'}
+                        />
+                      </td>
+                      <td className="py-3 px-4">
+                        <div>{o.currentAreaText}</div>
+                        <div className="text-[11px] text-[#525866]">
+                          {o.distributorName} · {o.supervisorName}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => openDetail(o.id)}
+                            className="inline-flex items-center gap-1 text-[#991B1B] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5" /> التفاصيل
+                          </button>
+                          {mapsHref && (
+                            <a
+                              href={mapsHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="تحديد الموقع على خرائط جوجل"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#15803D]/10 text-[#15803D] dark:text-[#4ADE80] font-bold hover:bg-[#15803D]/20 transition-colors"
+                            >
+                              <MapPin className="w-3.5 h-3.5" /> الموقع
+                            </a>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -326,25 +362,60 @@ export function AdminOutletsPage() {
             </div>
 
             {detailTab === 'current' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
-                <div>اسم المنفذ: <strong>{outletObj.currentName}</strong></div>
-                <div>اسم المالك: <strong>{outletObj.currentOwnerName}</strong></div>
-                <div>رقم المالك: <strong dir="ltr">{outletObj.currentOwnerPhone}</strong></div>
-                <div>المنطقة: <strong>{outletObj.currentAreaText}</strong></div>
-                <div>الموزع: <strong>{outletObj.distributorName}</strong></div>
-                <div>المشرف: <strong>{outletObj.supervisorName}</strong></div>
-                <div>المنافس الأكثر كمية: <strong>{outletObj.currentCompetitorName}</strong></div>
-                <div>
-                  الأصناف:{' '}
-                  <strong>
-                    {outletObj.currentAvailabilityStatus === 'UNAVAILABLE'
-                      ? 'غير متوفر'
-                      : outletObj.currentProductSizes
-                          .map((s) => ARABIC_LABELS.sizes[s as ProductSize] || s)
-                          .join('، ')}
-                  </strong>
+              <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
+                  <div>اسم المنفذ: <strong>{outletObj.currentName}</strong></div>
+                  <div>اسم المالك: <strong>{outletObj.currentOwnerName}</strong></div>
+                  <div>رقم المالك: <strong dir="ltr">{outletObj.currentOwnerPhone}</strong></div>
+                  <div>المنطقة: <strong>{outletObj.currentAreaText}</strong></div>
+                  <div>الموزع: <strong>{outletObj.distributorName}</strong></div>
+                  <div>المشرف: <strong>{outletObj.supervisorName}</strong></div>
+                  <div>المنافس الأكثر كمية: <strong>{outletObj.currentCompetitorName}</strong></div>
+                  <div>
+                    الأصناف:{' '}
+                    <strong>
+                      {outletObj.currentAvailabilityStatus === 'UNAVAILABLE'
+                        ? 'غير متوفر'
+                        : outletObj.currentProductSizes
+                            .map((s) => ARABIC_LABELS.sizes[s as ProductSize] || s)
+                            .join('، ')}
+                    </strong>
+                  </div>
+                  <div className="sm:col-span-2">آخر ملاحظة: <strong>{outletObj.currentNote}</strong></div>
                 </div>
-                <div className="sm:col-span-2">آخر ملاحظة: <strong>{outletObj.currentNote}</strong></div>
+
+                {(() => {
+                  const mapsHref = buildGoogleMapsLink(
+                    outletObj.googleMapsUrl,
+                    outletObj.latitude,
+                    outletObj.longitude,
+                  );
+                  if (!mapsHref) return null;
+                  return (
+                    <div className="p-3.5 rounded-xl bg-[#15803D]/8 dark:bg-[#15803D]/15 border border-[#15803D]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="min-w-0">
+                        <div className="font-bold text-[#15803D] dark:text-[#4ADE80] flex items-center gap-1.5">
+                          <MapPin className="w-4 h-4 shrink-0" />
+                          موقع المنفذ على خرائط جوجل
+                        </div>
+                        {outletObj.googleMapsUrl && (
+                          <div className="text-[11px] text-[#525866] dark:text-[#D1D5DB] truncate mt-0.5" dir="ltr">
+                            {outletObj.googleMapsUrl}
+                          </div>
+                        )}
+                      </div>
+                      <a
+                        href={mapsHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ringo-btn-emerald inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl font-bold shrink-0"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        تحديد الموقع على الخريطة
+                      </a>
+                    </div>
+                  );
+                })()}
               </div>
             )}
 
@@ -354,13 +425,18 @@ export function AdminOutletsPage() {
                   .filter((h) => h.scanType === (detailTab === 'initial' ? 'INITIAL' : 'RESCAN'))
                   .map((v) => {
                     const snap = (v.snapshotJson || {}) as Record<string, unknown>;
+                    const visitMapsHref = buildGoogleMapsLink(
+                      (v.googleMapsUrl as string | null | undefined) || (snap.googleMapsUrl as string | null | undefined),
+                      v.latitude as number | null | undefined,
+                      v.longitude as number | null | undefined,
+                    );
                     return (
                       <div
                         key={String(v.id)}
                         className="p-4 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-mono-nums font-bold text-[#C81E1E] dark:text-[#F59E0B]">
+                          <span className="font-mono-nums font-bold text-[#991B1B] dark:text-[#F59E0B]">
                             {String(v.visitCode)} · {String(v.workDate)}
                           </span>
                           <span className="text-[#525866]">
@@ -373,8 +449,24 @@ export function AdminOutletsPage() {
                           <div>التوفر: <strong>{v.availabilityStatus === 'AVAILABLE' ? 'متوفر' : 'غير متوفر'}</strong></div>
                           <div>المنافس: <strong>{String(v.competitorName)}</strong></div>
                           <div>المنطقة: <strong>{String(v.areaText)}</strong></div>
+                          <div>الموزع: <strong>{String(v.distributorName || v.distributorNameText || '—')}</strong></div>
+                          <div>المشرف: <strong>{String(v.supervisorName || v.supervisorNameText || '—')}</strong></div>
                           <div className="sm:col-span-2">الملاحظة: <strong>{String(v.note)}</strong></div>
                         </div>
+                        {visitMapsHref && (
+                          <div className="pt-1">
+                            <a
+                              href={visitMapsHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#15803D] dark:text-[#4ADE80] hover:underline"
+                            >
+                              <MapPin className="w-3.5 h-3.5" />
+                              فتح موقع هذه الزيارة على خرائط جوجل
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
@@ -717,8 +809,32 @@ export function AdminScansPage() {
               <div>المالك الأصلي: <strong>{String(selected.originalOwnerName)}</strong></div>
               <div>التوفر: <strong>{selected.availabilityStatus === 'AVAILABLE' ? 'متوفر' : 'غير متوفر'}</strong></div>
               <div>المنافس: <strong>{String(selected.competitorName)}</strong></div>
+              <div>الموزع: <strong>{String(selected.distributorName || selected.distributorNameText || '—')}</strong></div>
+              <div>المشرف: <strong>{String(selected.supervisorName || selected.supervisorNameText || '—')}</strong></div>
               <div className="sm:col-span-2">الملاحظة: <strong>{String(selected.note)}</strong></div>
             </div>
+
+            {(() => {
+              const snap = (selected.snapshotJson || {}) as Record<string, unknown>;
+              const href = buildGoogleMapsLink(
+                (selected.googleMapsUrl as string | null | undefined) || (snap.googleMapsUrl as string | null | undefined),
+                selected.latitude as number | null | undefined,
+                selected.longitude as number | null | undefined,
+              );
+              if (!href) return null;
+              return (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full min-h-[42px] px-4 rounded-xl bg-[#15803D]/10 text-[#15803D] dark:text-[#4ADE80] border border-[#15803D]/25 font-bold inline-flex items-center justify-center gap-2"
+                >
+                  <MapPin className="w-4 h-4" />
+                  تحديد موقع المنفذ على خرائط جوجل
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              );
+            })()}
 
             <div className="space-y-2.5 pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A]">
               <input

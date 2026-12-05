@@ -90,6 +90,7 @@ export const workSchedules = pgTable('work_schedules', {
   checkInMethod: text('check_in_method').notNull().default('BIOMETRIC_OR_PASSWORD'),
   checkOutMethod: text('check_out_method').notNull().default('BIOMETRIC_OR_PASSWORD'),
   defaultTarget: integer('default_target').notNull().default(20),
+  defaultRescanTarget: integer('default_rescan_target').notNull().default(20),
   effectiveFrom: text('effective_from'),
   effectiveTo: text('effective_to'),
   status: text('status').notNull().default('ACTIVE'),
@@ -115,6 +116,7 @@ export const promoters = pgTable('promoters', {
   }),
   areaName: text('area_name').notNull().default('صنعاء — حدة والستين'),
   defaultTarget: integer('default_target').notNull().default(20),
+  defaultRescanTarget: integer('default_rescan_target').notNull().default(20),
   adminNotes: text('admin_notes'),
   status: text('status').notNull().default('ACTIVE'), // ACTIVE | DISABLED
   createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -129,6 +131,9 @@ export const attendanceCredentials = pgTable('attendance_credentials', {
     .notNull()
     .unique(),
   attendancePasswordHash: text('attendance_password_hash').notNull(),
+  systemBiometricCodeHash: text('system_biometric_code_hash'),
+  systemBiometricLabel: text('system_biometric_label'),
+  systemBiometricRegisteredAt: timestamp('system_biometric_registered_at'),
   failedAttempts: integer('failed_attempts').notNull().default(0),
   lockedUntil: timestamp('locked_until'),
   resetByUserId: integer('reset_by_user_id').references(() => users.id, {
@@ -164,6 +169,7 @@ export const dailyTargets = pgTable(
       .notNull(),
     workDate: text('work_date').notNull(), // YYYY-MM-DD
     targetCount: integer('target_count').notNull(),
+    rescanTargetCount: integer('rescan_target_count').notNull().default(20),
     policyVersion: text('policy_version').notNull().default('1.0'),
     createdByUserId: integer('created_by_user_id').references(() => users.id, {
       onDelete: 'set null',
@@ -189,6 +195,7 @@ export const attendanceRecords = pgTable(
     checkOutMethod: text('check_out_method'),
     attendanceResult: text('attendance_result').notNull().default('PENDING'), // PENDING | FULL_DAY | HALF_DAY | ABSENT | EXCUSED_LEAVE | FIELD_MISSION
     targetSnapshot: integer('target_snapshot').notNull().default(20),
+    rescanTargetSnapshot: integer('rescan_target_snapshot').notNull().default(20),
     initialCountSnapshot: integer('initial_count_snapshot').notNull().default(0),
     rescanCountSnapshot: integer('rescan_count_snapshot').notNull().default(0),
     achievementCount: integer('achievement_count').notNull().default(0),
@@ -221,6 +228,8 @@ export const outlets = pgTable('outlets', {
   currentSupervisorId: integer('current_supervisor_id').references(() => supervisors.id, {
     onDelete: 'set null',
   }),
+  currentDistributorName: text('current_distributor_name').notNull().default(''),
+  currentSupervisorName: text('current_supervisor_name').notNull().default(''),
   currentAreaText: text('current_area_text').notNull(),
   currentAvailabilityStatus: text('current_availability_status').notNull().default('AVAILABLE'), // AVAILABLE | UNAVAILABLE
   currentProductSizes: jsonb('current_product_sizes').$type<string[]>().notNull().default([]),
@@ -231,7 +240,8 @@ export const outlets = pgTable('outlets', {
   lastScannedByPromoterId: integer('last_scanned_by_promoter_id').references(() => promoters.id, {
     onDelete: 'set null',
   }),
-  // Future-ready GPS fields (nullable in V1, not required)
+  // Location & Google Maps link fields
+  googleMapsUrl: text('google_maps_url'),
   latitude: text('latitude'),
   longitude: text('longitude'),
   locationAccuracy: text('location_accuracy'),
@@ -314,6 +324,9 @@ export const outletScanVisits = pgTable('outlet_scan_visits', {
   supervisorId: integer('supervisor_id').references(() => supervisors.id, {
     onDelete: 'set null',
   }),
+  distributorNameText: text('distributor_name_text').notNull().default(''),
+  supervisorNameText: text('supervisor_name_text').notNull().default(''),
+  googleMapsUrl: text('google_maps_url'),
   areaText: text('area_text').notNull(),
   note: text('note').notNull(),
   photoId: integer('photo_id').references(() => visitPhotos.id, { onDelete: 'set null' }),

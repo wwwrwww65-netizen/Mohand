@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { and, eq, isNull, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '../db/index.ts';
-import { promoters, userSessions, users } from '../db/schema.ts';
+import { attendanceCredentials, promoters, userSessions, users } from '../db/schema.ts';
 import { generateSessionToken, hashPassword, verifyPassword } from '../lib/security.ts';
 import { requireAuth, type AuthRequest } from '../middleware/auth.ts';
 import { ROLE_PERMISSIONS } from '../shared/business-rules.ts';
@@ -256,6 +256,7 @@ authRouter.post('/login', async (req, res) => {
     });
 
     let promoterRow = null;
+    let credRow = null;
     if (userRow.role === 'PROMOTER') {
       const rows = await db
         .select()
@@ -263,6 +264,14 @@ authRouter.post('/login', async (req, res) => {
         .where(eq(promoters.userId, userRow.id))
         .limit(1);
       promoterRow = rows[0] ?? null;
+      if (promoterRow) {
+        const creds = await db
+          .select()
+          .from(attendanceCredentials)
+          .where(eq(attendanceCredentials.promoterId, promoterRow.id))
+          .limit(1);
+        credRow = creds[0] ?? null;
+      }
     }
 
     const role = userRow.role as UserRole;
@@ -280,7 +289,13 @@ authRouter.post('/login', async (req, res) => {
         teamId: promoterRow?.teamId ?? null,
         supervisorId: promoterRow?.supervisorId ?? null,
         defaultTarget: promoterRow?.defaultTarget ?? null,
+        defaultRescanTarget: promoterRow?.defaultRescanTarget ?? promoterRow?.defaultTarget ?? null,
         areaName: promoterRow?.areaName ?? null,
+        systemBiometricRegistered: Boolean(credRow?.systemBiometricCodeHash),
+        systemBiometricLabel: credRow?.systemBiometricLabel ?? null,
+        systemBiometricRegisteredAt: credRow?.systemBiometricRegisteredAt
+          ? credRow.systemBiometricRegisteredAt.toISOString()
+          : null,
         permissions: ROLE_PERMISSIONS[role] || [],
       },
     });

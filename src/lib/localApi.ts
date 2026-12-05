@@ -3,7 +3,9 @@ import {
   computeAchievementResult,
   DEFAULT_POLICY_SETTINGS,
   evaluateAttendanceState,
+  generateReportInsights,
   getOperationalDateAndTime,
+  parseGoogleMapsUrl,
   ROLE_PERMISSIONS,
   scanSubmissionSchema,
 } from '../shared/business-rules.ts';
@@ -80,6 +82,7 @@ interface LocalSchedule {
   checkInMethod: string;
   checkOutMethod: string;
   defaultTarget: number;
+  defaultRescanTarget?: number;
   status: string;
 }
 
@@ -93,7 +96,11 @@ interface LocalPromoter {
   scheduleId: number | null;
   areaName: string;
   defaultTarget: number;
+  defaultRescanTarget?: number;
   attendancePassword: string;
+  systemBiometricCode?: string | null;
+  systemBiometricLabel?: string | null;
+  systemBiometricRegisteredAt?: string | null;
   adminNotes: string | null;
   status: 'ACTIVE' | 'DISABLED';
   createdAt: string;
@@ -104,6 +111,7 @@ interface LocalDailyTarget {
   promoterId: number;
   workDate: string;
   targetCount: number;
+  rescanTargetCount?: number;
 }
 
 interface LocalAttendanceRecord {
@@ -117,6 +125,7 @@ interface LocalAttendanceRecord {
   checkOutMethod: string | null;
   attendanceResult: string;
   targetSnapshot: number;
+  rescanTargetSnapshot?: number;
   initialCountSnapshot: number;
   rescanCountSnapshot: number;
   achievementCount: number;
@@ -134,7 +143,10 @@ interface LocalOutlet {
   currentOwnerPhone: string;
   currentDistributorId: number | null;
   currentSupervisorId: number | null;
+  currentDistributorName?: string | null;
+  currentSupervisorName?: string | null;
   currentAreaText: string;
+  googleMapsUrl?: string | null;
   currentAvailabilityStatus: AvailabilityStatus;
   currentProductSizes: ProductSize[];
   currentAvailabilitySource: AvailabilitySource | null;
@@ -165,7 +177,10 @@ interface LocalVisit {
   competitorName: string;
   distributorId: number | null;
   supervisorId: number | null;
+  distributorNameText?: string | null;
+  supervisorNameText?: string | null;
   areaText: string;
+  googleMapsUrl?: string | null;
   note: string;
   photoId: number | null;
   approvalStatus: string;
@@ -642,7 +657,11 @@ function buildAuthUser(db: LocalDatabase, user: LocalUser): AuthUser {
     teamId: promoter?.teamId ?? null,
     supervisorId: promoter?.supervisorId ?? null,
     defaultTarget: promoter?.defaultTarget ?? null,
+    defaultRescanTarget: promoter?.defaultRescanTarget ?? promoter?.defaultTarget ?? null,
     areaName: promoter?.areaName ?? null,
+    systemBiometricRegistered: Boolean(promoter?.systemBiometricCode),
+    systemBiometricLabel: promoter?.systemBiometricLabel ?? null,
+    systemBiometricRegisteredAt: promoter?.systemBiometricRegisteredAt ?? null,
     permissions: ROLE_PERMISSIONS[user.role] || [],
   };
 }
@@ -703,11 +722,20 @@ function getScheduleForPromoter(db: LocalDatabase, promoter: LocalPromoter): Loc
   );
 }
 
-function getTargetForPromoterDate(db: LocalDatabase, promoter: LocalPromoter, workDate: string): number {
+function getTargetsForPromoterDate(
+  db: LocalDatabase,
+  promoter: LocalPromoter,
+  workDate: string,
+): { target: number; rescanTarget: number } {
   const custom = db.dailyTargets.find(
     (t) => t.promoterId === promoter.id && t.workDate === workDate,
   );
-  return custom ? custom.targetCount : promoter.defaultTarget || 20;
+  const baseInitial = promoter.defaultTarget || 20;
+  const baseRescan = promoter.defaultRescanTarget ?? baseInitial;
+  return {
+    target: custom ? custom.targetCount : baseInitial,
+    rescanTarget: custom?.rescanTargetCount ?? baseRescan,
+  };
 }
 
 function getPromoterDailyCounts(db: LocalDatabase, promoterId: number, workDate: string) {
@@ -725,21 +753,26 @@ function getPromoterDailyCounts(db: LocalDatabase, promoterId: number, workDate:
 function evaluatePromoterToday(db: LocalDatabase, promoter: LocalPromoter) {
   const schedule = getScheduleForPromoter(db, promoter);
   const { workDate, timeStr } = getOperationalDateAndTime(schedule.timezone || db.settings.timezone);
-  const target = getTargetForPromoterDate(db, promoter, workDate);
+  const { target, rescanTarget } = getTargetsForPromoterDate(db, promoter, workDate);
   const { initialCount, rescanCount } = getPromoterDailyCounts(db, promoter.id, workDate);
   const record =
     db.attendance.find((a) => a.promoterId === promoter.id && a.workDate === workDate) || null;
+
+  const effectiveTarget = record?.targetSnapshot ?? target;
+  const effectiveRescanTarget = record?.rescanTargetSnapshot ?? rescanTarget;
 
   if (record) {
     const ach = computeAchievementResult(
       initialCount,
       rescanCount,
-      record.targetSnapshot,
+      effectiveTarget,
       db.settings.halfDayThreshold,
       db.settings.fullDayThreshold,
+      effectiveRescanTarget,
     );
     record.initialCountSnapshot = initialCount;
     record.rescanCountSnapshot = rescanCount;
+    record.rescanTargetSnapshot = effectiveRescanTarget;
     record.achievementCount = ach.totalAchievement;
     record.achievementPercentage = Math.round(ach.percentage);
   }
@@ -749,7 +782,8 @@ function evaluatePromoterToday(db: LocalDatabase, promoter: LocalPromoter) {
     nowTimeStr: timeStr,
     schedule,
     record,
-    target: record?.targetSnapshot ?? target,
+    target: effectiveTarget,
+    rescanTarget: effectiveRescanTarget,
     initialCount,
     rescanCount,
     halfDayThreshold: db.settings.halfDayThreshold,
@@ -781,8 +815,9 @@ function enrichOutlet(db: LocalDatabase, outlet: LocalOutlet, viewer: AuthUser) 
     ...outlet,
     ownerPromoterName: owner?.fullName || '—',
     lastScannedByName: lastBy?.fullName || owner?.fullName || '—',
-    distributorName: dist?.name || '—',
-    supervisorName: sup?.name || '—',
+    distributorName: outlet.currentDistributorName || dist?.name || '—',
+    supervisorName: outlet.currentSupervisorName || sup?.name || '—',
+    googleMapsUrl: outlet.googleMapsUrl ?? null,
     isOwnedByMe: viewer.promoterId === outlet.ownerPromoterId,
     isDelegatedToMe: Boolean(activeDelegation),
     activeDelegation: activeDelegation
@@ -813,8 +848,11 @@ function enrichVisit(db: LocalDatabase, v: LocalVisit) {
     ownerPhone: String(snap.ownerPhone || outlet?.currentOwnerPhone || '—'),
     performedByName: perf?.fullName || '—',
     originalOwnerName: orig?.fullName || '—',
-    distributorName: dist?.name || '—',
-    supervisorName: sup?.name || '—',
+    distributorName: v.distributorNameText || String(snap.distributorName || '') || dist?.name || '—',
+    supervisorName: v.supervisorNameText || String(snap.supervisorName || '') || sup?.name || '—',
+    googleMapsUrl: v.googleMapsUrl || outlet?.googleMapsUrl || null,
+    latitude: outlet?.latitude ?? null,
+    longitude: outlet?.longitude ?? null,
     isDelegated: Boolean(v.delegationId),
     delegationCode: del?.delegationCode || null,
   };
@@ -1028,14 +1066,68 @@ export async function handleLocalApiRequest<T = unknown>(
     return { history } as T;
   }
 
+  if (pathname === '/api/attendance/system-biometric' && method === 'GET') {
+    const promoter = db.promoters.find((p) => p.id === actor.promoterId);
+    if (!promoter) throw new LocalApiError('ملف المروج غير موجود', 404);
+    return {
+      registered: Boolean(promoter.systemBiometricCode),
+      label: promoter.systemBiometricLabel ?? null,
+      registeredAt: promoter.systemBiometricRegisteredAt ?? null,
+    } as T;
+  }
+
+  if (pathname === '/api/attendance/system-biometric' && method === 'POST') {
+    const promoter = db.promoters.find((p) => p.id === actor.promoterId);
+    if (!promoter) throw new LocalApiError('ملف المروج غير موجود', 404);
+    const code = String(body.biometricCode || '').trim();
+    const label = String(body.label || 'بصمة الحضور بالنظام').trim();
+    if (code.length < 4) {
+      throw new LocalApiError('الرمز السري المرتبط ببصمة الحضور في النظام يجب أن لا يقل عن 4 أحرف/أرقام', 400);
+    }
+    const nowIso = new Date().toISOString();
+    promoter.systemBiometricCode = code;
+    promoter.systemBiometricLabel = label || 'بصمة الحضور بالنظام';
+    promoter.systemBiometricRegisteredAt = nowIso;
+    addAudit(db, actor, 'REGISTER_SYSTEM_ATTENDANCE_BIOMETRIC', 'PROMOTER', promoter.id);
+    saveDb(db);
+    return {
+      registered: true,
+      label: promoter.systemBiometricLabel,
+      registeredAt: nowIso,
+      message: 'تم إنشاء وحفظ بصمة الحضور في النظام بنجاح — يمكنك التحضير بها من أي هاتف آخر.',
+    } as T;
+  }
+
+  if (pathname === '/api/attendance/system-biometric' && method === 'DELETE') {
+    const promoter = db.promoters.find((p) => p.id === actor.promoterId);
+    if (!promoter) throw new LocalApiError('ملف المروج غير موجود', 404);
+    promoter.systemBiometricCode = null;
+    promoter.systemBiometricLabel = null;
+    promoter.systemBiometricRegisteredAt = null;
+    addAudit(db, actor, 'REMOVE_SYSTEM_ATTENDANCE_BIOMETRIC', 'PROMOTER', promoter.id);
+    saveDb(db);
+    return { registered: false, message: 'تم إلغاء بصمة الحضور المسجلة في النظام' } as T;
+  }
+
   if (pathname === '/api/attendance/check-in' && method === 'POST') {
     const promoter = db.promoters.find((p) => p.id === actor.promoterId);
     if (!promoter) throw new LocalApiError('ملف المروج غير موجود', 404);
-    const checkMethod = String(body.method || 'BIOMETRIC');
+    const checkMethod = String(body.method || 'SYSTEM_BIOMETRIC');
     if (checkMethod === 'ATTENDANCE_PASSWORD') {
       const attPass = String(body.attendancePassword || '');
       if (attPass !== promoter.attendancePassword) {
         throw new LocalApiError('كلمة مرور الحضور المستقلة غير صحيحة', 401);
+      }
+    } else if (checkMethod === 'SYSTEM_BIOMETRIC') {
+      if (!promoter.systemBiometricCode) {
+        throw new LocalApiError(
+          'لم تقم بإنشاء بصمة حضور مسجلة في النظام بعد. توجه إلى الإعدادات لإنشائها أولاً.',
+          400,
+        );
+      }
+      const code = String(body.systemBiometricCode || '').trim();
+      if (!code || code !== promoter.systemBiometricCode) {
+        throw new LocalApiError('تعذر مطابقة بصمة الحضور المسجلة في النظام — تأكد من الرمز السري للبصمة', 401);
       }
     }
     const { evaluation, workDate } = evaluatePromoterToday(db, promoter);
@@ -1057,7 +1149,8 @@ export async function handleLocalApiRequest<T = unknown>(
         checkOutAt: null,
         checkOutMethod: null,
         attendanceResult: 'PENDING',
-        targetSnapshot: evaluation.target,
+        targetSnapshot: evaluation.initialTarget,
+        rescanTargetSnapshot: evaluation.rescanTarget,
         initialCountSnapshot: evaluation.initialCount,
         rescanCountSnapshot: evaluation.rescanCount,
         achievementCount: evaluation.totalAchievement,
@@ -1070,6 +1163,7 @@ export async function handleLocalApiRequest<T = unknown>(
       rec.checkInAt = nowIso;
       rec.checkInMethod = checkMethod;
       rec.checkInStatus = status;
+      rec.rescanTargetSnapshot = evaluation.rescanTarget;
     }
 
     const updated = evaluatePromoterToday(db, promoter);
@@ -1085,11 +1179,22 @@ export async function handleLocalApiRequest<T = unknown>(
   if (pathname === '/api/attendance/check-out' && method === 'POST') {
     const promoter = db.promoters.find((p) => p.id === actor.promoterId);
     if (!promoter) throw new LocalApiError('ملف المروج غير موجود', 404);
-    const checkMethod = String(body.method || 'BIOMETRIC');
+    const checkMethod = String(body.method || 'SYSTEM_BIOMETRIC');
     if (checkMethod === 'ATTENDANCE_PASSWORD') {
       const attPass = String(body.attendancePassword || '');
       if (attPass !== promoter.attendancePassword) {
         throw new LocalApiError('كلمة مرور الحضور المستقلة غير صحيحة', 401);
+      }
+    } else if (checkMethod === 'SYSTEM_BIOMETRIC') {
+      if (!promoter.systemBiometricCode) {
+        throw new LocalApiError(
+          'لم تقم بإنشاء بصمة حضور مسجلة في النظام بعد. توجه إلى الإعدادات لإنشائها أولاً.',
+          400,
+        );
+      }
+      const code = String(body.systemBiometricCode || '').trim();
+      if (!code || code !== promoter.systemBiometricCode) {
+        throw new LocalApiError('تعذر مطابقة بصمة الحضور المسجلة في النظام — تأكد من الرمز السري للبصمة', 401);
       }
     }
     const { record, evaluation } = evaluatePromoterToday(db, promoter);
@@ -1119,13 +1224,16 @@ export async function handleLocalApiRequest<T = unknown>(
       const sched = getScheduleForPromoter(db, p);
       const rec = db.attendance.find((a) => a.promoterId === p.id && a.workDate === workDate);
       const { initialCount, rescanCount } = getPromoterDailyCounts(db, p.id, workDate);
-      const targetSnapshot = rec?.targetSnapshot ?? getTargetForPromoterDate(db, p, workDate);
+      const t = getTargetsForPromoterDate(db, p, workDate);
+      const targetSnapshot = rec?.targetSnapshot ?? t.target;
+      const rescanTargetSnapshot = rec?.rescanTargetSnapshot ?? t.rescanTarget;
       const ach = computeAchievementResult(
         initialCount,
         rescanCount,
         targetSnapshot,
         db.settings.halfDayThreshold,
         db.settings.fullDayThreshold,
+        rescanTargetSnapshot,
       );
       return {
         recordId: rec?.id ?? null,
@@ -1145,8 +1253,11 @@ export async function handleLocalApiRequest<T = unknown>(
         checkOutMethod: rec?.checkOutMethod ?? null,
         attendanceResult: rec?.attendanceResult ?? 'PENDING',
         targetSnapshot,
+        rescanTargetSnapshot,
         initialCount,
         rescanCount,
+        initialPercentage: Math.round(ach.initialPercentage),
+        rescanPercentage: Math.round(ach.rescanPercentage),
         achievementCount: ach.totalAchievement,
         achievementPercentage: Math.round(ach.percentage),
         offlineSubmitted: rec?.offlineSubmitted ?? false,
@@ -1201,6 +1312,8 @@ export async function handleLocalApiRequest<T = unknown>(
   }
 
   if (pathname === '/api/schedules' && method === 'POST') {
+    const defaultTarget = Number(body.defaultTarget ?? 20);
+    const defaultRescanTarget = Number(body.defaultRescanTarget ?? defaultTarget);
     const sched: LocalSchedule = {
       id: nextId(db),
       name: String(body.name || 'جدول دوام جديد'),
@@ -1212,7 +1325,8 @@ export async function handleLocalApiRequest<T = unknown>(
       workDays: Array.isArray(body.workDays) ? (body.workDays as number[]) : [0, 1, 2, 3, 4, 6],
       checkInMethod: String(body.checkInMethod || 'BIOMETRIC_OR_PASSWORD'),
       checkOutMethod: String(body.checkOutMethod || 'BIOMETRIC_OR_PASSWORD'),
-      defaultTarget: Number(body.defaultTarget ?? 20),
+      defaultTarget,
+      defaultRescanTarget,
       status: 'ACTIVE',
     };
     db.schedules.push(sched);
@@ -1227,6 +1341,8 @@ export async function handleLocalApiRequest<T = unknown>(
     const targets = db.promoters.map((p) => {
       const override = db.dailyTargets.find((t) => t.promoterId === p.id && t.workDate === workDate);
       const effectiveTarget = override ? override.targetCount : p.defaultTarget;
+      const baseRescan = p.defaultRescanTarget ?? p.defaultTarget;
+      const effectiveRescanTarget = override?.rescanTargetCount ?? baseRescan;
       const { initialCount, rescanCount } = getPromoterDailyCounts(db, p.id, workDate);
       const ach = computeAchievementResult(
         initialCount,
@@ -1234,16 +1350,22 @@ export async function handleLocalApiRequest<T = unknown>(
         effectiveTarget,
         db.settings.halfDayThreshold,
         db.settings.fullDayThreshold,
+        effectiveRescanTarget,
       );
       return {
         promoterId: p.id,
         promoterName: p.fullName,
         areaName: p.areaName,
         defaultTarget: p.defaultTarget,
+        defaultRescanTarget: baseRescan,
         effectiveTarget,
+        effectiveRescanTarget,
         targetCount: effectiveTarget,
+        rescanTargetCount: effectiveRescanTarget,
         initialCount,
         rescanCount,
+        initialPercentage: Math.round(ach.initialPercentage),
+        rescanPercentage: Math.round(ach.rescanPercentage),
         totalAchievement: ach.totalAchievement,
         percentage: Math.round(ach.percentage),
         expectedResult: ach.result,
@@ -1257,20 +1379,28 @@ export async function handleLocalApiRequest<T = unknown>(
     const promoterId = Number(body.promoterId);
     const workDate = String(body.workDate || getOperationalDateAndTime(db.settings.timezone).workDate);
     const targetCount = Math.max(1, Number(body.targetCount || 20));
+    const rescanTargetCount = Math.max(1, Number(body.rescanTargetCount ?? targetCount));
     const existing = db.dailyTargets.find(
       (t) => t.promoterId === promoterId && t.workDate === workDate,
     );
     if (existing) {
       existing.targetCount = targetCount;
+      existing.rescanTargetCount = rescanTargetCount;
     } else {
-      db.dailyTargets.push({ id: nextId(db), promoterId, workDate, targetCount });
+      db.dailyTargets.push({ id: nextId(db), promoterId, workDate, targetCount, rescanTargetCount });
     }
     if (body.updateDefault) {
       const p = db.promoters.find((x) => x.id === promoterId);
-      if (p) p.defaultTarget = targetCount;
+      if (p) {
+        p.defaultTarget = targetCount;
+        p.defaultRescanTarget = rescanTargetCount;
+      }
     }
     const att = db.attendance.find((a) => a.promoterId === promoterId && a.workDate === workDate);
-    if (att) att.targetSnapshot = targetCount;
+    if (att) {
+      att.targetSnapshot = targetCount;
+      att.rescanTargetSnapshot = rescanTargetCount;
+    }
     addAudit(db, actor, 'SET_DAILY_TARGET', 'TARGET', `${promoterId}:${workDate}`);
     saveDb(db);
     return { ok: true } as T;
@@ -1373,6 +1503,28 @@ export async function handleLocalApiRequest<T = unknown>(
       db.photos.push({ id: photoId, dataBase64: d.photoBase64 });
     }
 
+    const parsedMap = parseGoogleMapsUrl(d.googleMapsUrl);
+    const finalLat =
+      d.latitude !== undefined && d.latitude !== null && String(d.latitude).trim() !== ''
+        ? String(d.latitude)
+        : parsedMap.lat !== null
+          ? String(parsedMap.lat)
+          : null;
+    const finalLng =
+      d.longitude !== undefined && d.longitude !== null && String(d.longitude).trim() !== ''
+        ? String(d.longitude)
+        : parsedMap.lng !== null
+          ? String(parsedMap.lng)
+          : null;
+    const finalDistName =
+      d.distributorName?.trim() ||
+      db.distributors.find((x) => x.id === d.distributorId)?.name ||
+      null;
+    const finalSupName =
+      d.supervisorName?.trim() ||
+      db.supervisors.find((x) => x.id === d.supervisorId)?.name ||
+      null;
+
     const nowIso = new Date().toISOString();
     const { workDate } = getOperationalDateAndTime(db.settings.timezone);
     const outlet: LocalOutlet = {
@@ -1382,9 +1534,12 @@ export async function handleLocalApiRequest<T = unknown>(
       currentName: d.outletName,
       currentOwnerName: d.ownerName,
       currentOwnerPhone: d.ownerPhone,
-      currentDistributorId: d.distributorId,
-      currentSupervisorId: d.supervisorId,
+      currentDistributorId: d.distributorId ?? null,
+      currentSupervisorId: d.supervisorId ?? null,
+      currentDistributorName: finalDistName,
+      currentSupervisorName: finalSupName,
       currentAreaText: d.areaText,
+      googleMapsUrl: parsedMap.normalizedUrl,
       currentAvailabilityStatus: d.availabilityStatus,
       currentProductSizes: d.productSizes,
       currentAvailabilitySource: d.availabilitySource,
@@ -1392,8 +1547,8 @@ export async function handleLocalApiRequest<T = unknown>(
       currentNote: d.note,
       lastScannedAt: nowIso,
       lastScannedByPromoterId: promoter.id,
-      latitude: d.latitude !== undefined && d.latitude !== null ? String(d.latitude) : null,
-      longitude: d.longitude !== undefined && d.longitude !== null ? String(d.longitude) : null,
+      latitude: finalLat,
+      longitude: finalLng,
       createdAt: nowIso,
     };
     db.outlets.push(outlet);
@@ -1414,9 +1569,12 @@ export async function handleLocalApiRequest<T = unknown>(
       productSizes: d.productSizes,
       availabilitySource: d.availabilitySource,
       competitorName: d.competitorName,
-      distributorId: d.distributorId,
-      supervisorId: d.supervisorId,
+      distributorId: d.distributorId ?? null,
+      supervisorId: d.supervisorId ?? null,
+      distributorNameText: finalDistName,
+      supervisorNameText: finalSupName,
       areaText: d.areaText,
+      googleMapsUrl: parsedMap.normalizedUrl,
       note: d.note,
       photoId,
       approvalStatus: 'APPROVED',
@@ -1426,6 +1584,9 @@ export async function handleLocalApiRequest<T = unknown>(
         ownerName: d.ownerName,
         ownerPhone: d.ownerPhone,
         areaText: d.areaText,
+        distributorName: finalDistName,
+        supervisorName: finalSupName,
+        googleMapsUrl: parsedMap.normalizedUrl,
       },
       idempotencyKey: d.idempotencyKey,
       offlineSubmitted: Boolean(d.offlineSubmitted),
@@ -1477,15 +1638,30 @@ export async function handleLocalApiRequest<T = unknown>(
       db.photos.push({ id: photoId, dataBase64: d.photoBase64 });
     }
 
+    const parsedMap = parseGoogleMapsUrl(d.googleMapsUrl);
+    const finalDistName =
+      d.distributorName?.trim() ||
+      db.distributors.find((x) => x.id === d.distributorId)?.name ||
+      outlet.currentDistributorName ||
+      null;
+    const finalSupName =
+      d.supervisorName?.trim() ||
+      db.supervisors.find((x) => x.id === d.supervisorId)?.name ||
+      outlet.currentSupervisorName ||
+      null;
+
     const nowIso = new Date().toISOString();
     const { workDate } = getOperationalDateAndTime(db.settings.timezone);
 
     outlet.currentName = d.outletName;
     outlet.currentOwnerName = d.ownerName;
     outlet.currentOwnerPhone = d.ownerPhone;
-    outlet.currentDistributorId = d.distributorId;
-    outlet.currentSupervisorId = d.supervisorId;
+    outlet.currentDistributorId = d.distributorId ?? null;
+    outlet.currentSupervisorId = d.supervisorId ?? null;
+    outlet.currentDistributorName = finalDistName;
+    outlet.currentSupervisorName = finalSupName;
     outlet.currentAreaText = d.areaText;
+    if (parsedMap.normalizedUrl) outlet.googleMapsUrl = parsedMap.normalizedUrl;
     outlet.currentAvailabilityStatus = d.availabilityStatus;
     outlet.currentProductSizes = d.productSizes;
     outlet.currentAvailabilitySource = d.availabilitySource;
@@ -1493,8 +1669,16 @@ export async function handleLocalApiRequest<T = unknown>(
     outlet.currentNote = d.note;
     outlet.lastScannedAt = nowIso;
     outlet.lastScannedByPromoterId = promoter.id;
-    if (d.latitude !== undefined && d.latitude !== null) outlet.latitude = String(d.latitude);
-    if (d.longitude !== undefined && d.longitude !== null) outlet.longitude = String(d.longitude);
+    if (d.latitude !== undefined && d.latitude !== null && String(d.latitude).trim() !== '') {
+      outlet.latitude = String(d.latitude);
+    } else if (parsedMap.lat !== null) {
+      outlet.latitude = String(parsedMap.lat);
+    }
+    if (d.longitude !== undefined && d.longitude !== null && String(d.longitude).trim() !== '') {
+      outlet.longitude = String(d.longitude);
+    } else if (parsedMap.lng !== null) {
+      outlet.longitude = String(parsedMap.lng);
+    }
 
     const visit: LocalVisit = {
       id: nextId(db),
@@ -1512,9 +1696,12 @@ export async function handleLocalApiRequest<T = unknown>(
       productSizes: d.productSizes,
       availabilitySource: d.availabilitySource,
       competitorName: d.competitorName,
-      distributorId: d.distributorId,
-      supervisorId: d.supervisorId,
+      distributorId: d.distributorId ?? null,
+      supervisorId: d.supervisorId ?? null,
+      distributorNameText: finalDistName,
+      supervisorNameText: finalSupName,
       areaText: d.areaText,
+      googleMapsUrl: parsedMap.normalizedUrl || outlet.googleMapsUrl || null,
       note: d.note,
       photoId,
       approvalStatus: 'APPROVED',
@@ -1524,6 +1711,9 @@ export async function handleLocalApiRequest<T = unknown>(
         ownerName: d.ownerName,
         ownerPhone: d.ownerPhone,
         areaText: d.areaText,
+        distributorName: finalDistName,
+        supervisorName: finalSupName,
+        googleMapsUrl: parsedMap.normalizedUrl || outlet.googleMapsUrl || null,
       },
       idempotencyKey: d.idempotencyKey,
       offlineSubmitted: Boolean(d.offlineSubmitted),
@@ -1639,6 +1829,7 @@ export async function handleLocalApiRequest<T = unknown>(
         supervisorName: sup?.name || '—',
         scheduleName: sched?.name || '—',
         defaultTarget: p.defaultTarget,
+        defaultRescanTarget: p.defaultRescanTarget ?? p.defaultTarget,
         status: p.status,
         accountStatus: u?.accountStatus || p.status,
         todayStatus: record?.checkInStatus || 'NOT_STARTED',
@@ -1679,6 +1870,8 @@ export async function handleLocalApiRequest<T = unknown>(
       lastLoginAt: null,
       createdAt: nowIso,
     });
+    const defInit = Number(body.defaultTarget || 20);
+    const defRescan = Number(body.defaultRescanTarget ?? defInit);
     const promoter: LocalPromoter = {
       id: nextId(db),
       userId,
@@ -1688,7 +1881,8 @@ export async function handleLocalApiRequest<T = unknown>(
       supervisorId: body.supervisorId ? Number(body.supervisorId) : db.supervisors[0]?.id ?? null,
       scheduleId: body.scheduleId ? Number(body.scheduleId) : db.schedules[0]?.id ?? null,
       areaName: String(body.areaName || 'صنعاء — حدة والستين'),
-      defaultTarget: Number(body.defaultTarget || 20),
+      defaultTarget: defInit,
+      defaultRescanTarget: defRescan,
       attendancePassword,
       adminNotes: body.adminNotes ? String(body.adminNotes) : null,
       status: body.status === 'DISABLED' ? 'DISABLED' : 'ACTIVE',
@@ -1909,11 +2103,26 @@ export async function handleLocalApiRequest<T = unknown>(
 
     const promoterAchievements = scopedPromoters.map((p) => {
       const pVisits = approvedVisits.filter((v) => v.performedByPromoterId === p.id);
-      const target = getTargetForPromoterDate(db, p, today);
-      const totalAchievement = pVisits.length;
-      const percentage = Math.round((totalAchievement / Math.max(1, target)) * 100);
+      const { target, rescanTarget } = getTargetsForPromoterDate(db, p, today);
+      const initCnt = pVisits.filter((v) => v.scanType === 'INITIAL').length;
+      const rescanCnt = pVisits.filter((v) => v.scanType === 'RESCAN').length;
+      const ach = computeAchievementResult(
+        initCnt,
+        rescanCnt,
+        target,
+        db.settings.halfDayThreshold,
+        db.settings.fullDayThreshold,
+        rescanTarget,
+      );
       const teamName = db.teams.find((t) => t.id === p.teamId)?.name || '—';
-      return { promoterId: p.id, fullName: p.fullName, teamName, percentage, totalAchievement, target };
+      return {
+        promoterId: p.id,
+        fullName: p.fullName,
+        teamName,
+        percentage: Math.round(ach.percentage),
+        totalAchievement: ach.totalAchievement,
+        target,
+      };
     });
 
     const uniqueOutletIds = new Set(approvedVisits.map((v) => v.outletId));
@@ -2116,6 +2325,40 @@ export async function handleLocalApiRequest<T = unknown>(
     const reportType = String(body.reportType || 'CUSTOM');
     const dateRangeLabel = dateFrom === dateTo ? dateFrom : `${dateFrom} إلى ${dateTo}`;
 
+    const competitorCounts = new Map<string, number>();
+    for (const latest of latestPerOutlet.values()) {
+      const cname = (latest.competitorName || '').trim();
+      if (cname && cname !== 'لا يوجد' && cname !== '—') {
+        competitorCounts.set(cname, (competitorCounts.get(cname) || 0) + 1);
+      }
+    }
+    const topCompetitors = Array.from(competitorCounts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
+    const byAreaArr = Array.from(areaMap.values()).map((a) => ({
+      area: a.area,
+      visits: a.visits,
+      uniqueOutlets: a.outletIds.size,
+    }));
+
+    const insights = generateReportInsights({
+      uniqueOutletsCount: latestPerOutlet.size,
+      initialScansCount,
+      rescanVisitsCount,
+      totalVisitsCount: matched.length,
+      availableUniqueOutlets,
+      unavailableUniqueOutlets,
+      sizeSmallCount,
+      sizeMediumCount,
+      sizeLargeCount,
+      companyDistributorCount,
+      otherSourceCount,
+      topCompetitors,
+      byArea: byAreaArr,
+    });
+
     const report: ReportSummary = {
       reportType,
       dateFrom,
@@ -2135,11 +2378,10 @@ export async function handleLocalApiRequest<T = unknown>(
       sizeLargeCount,
       companyDistributorCount,
       otherSourceCount,
-      byArea: Array.from(areaMap.values()).map((a) => ({
-        area: a.area,
-        visits: a.visits,
-        uniqueOutlets: a.outletIds.size,
-      })),
+      topCompetitors,
+      executiveSummary: insights.executiveSummary,
+      recommendations: insights.recommendations,
+      byArea: byAreaArr,
       byPromoter: Array.from(promoterMap.values()).map((pm) => ({
         promoterId: pm.promoterId,
         promoterName: pm.promoterName,
@@ -2167,6 +2409,9 @@ export async function handleLocalApiRequest<T = unknown>(
           distributorName: ev.distributorName,
           supervisorName: ev.supervisorName,
           areaText: ev.areaText,
+          googleMapsUrl: ev.googleMapsUrl,
+          latitude: ev.latitude,
+          longitude: ev.longitude,
           note: ev.note,
           performedByName: ev.performedByName,
           originalOwnerName: ev.originalOwnerName,
@@ -2191,6 +2436,9 @@ export async function handleLocalApiRequest<T = unknown>(
         sizeLargeCount,
         companyDistributorCount,
         otherSourceCount,
+        topCompetitors,
+        executiveSummary: insights.executiveSummary,
+        recommendations: insights.recommendations,
       }),
     };
 

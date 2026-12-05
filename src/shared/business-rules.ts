@@ -163,20 +163,41 @@ export function getOperationalDateAndTime(
 export function computeAchievementResult(
   initialCount: number,
   rescanCount: number,
-  target: number,
+  initialTarget: number,
   halfDayThreshold: number = 50,
   fullDayThreshold: number = 100,
+  rescanTarget?: number,
 ): {
+  initialTarget: number;
+  initialPercentage: number;
+  initialRemaining: number;
+  rescanTarget: number;
+  rescanPercentage: number;
+  rescanRemaining: number;
   totalAchievement: number;
   percentage: number;
   remainingToTarget: number;
   result: AttendanceResult;
   meetsCheckoutMinimum: boolean;
 } {
-  const totalAchievement = Math.max(0, initialCount) + Math.max(0, rescanCount);
-  const safeTarget = Math.max(1, target);
-  const percentage = Math.round((totalAchievement / safeTarget) * 1000) / 10;
-  const remainingToTarget = Math.max(0, safeTarget - totalAchievement);
+  const safeInitCount = Math.max(0, initialCount);
+  const safeRescanCount = Math.max(0, rescanCount);
+  const safeInitTarget = Math.max(1, initialTarget);
+  const safeRescanTarget = Math.max(1, rescanTarget ?? initialTarget);
+
+  // Separate primary daily targets — Initial Scan and Rescan are NOT merged!
+  const initialPercentage = Math.round((safeInitCount / safeInitTarget) * 1000) / 10;
+  const rescanPercentage = Math.round((safeRescanCount / safeRescanTarget) * 1000) / 10;
+  const initialRemaining = Math.max(0, safeInitTarget - safeInitCount);
+  const rescanRemaining = Math.max(0, safeRescanTarget - safeRescanCount);
+
+  // Day's effective progress follows whichever primary mission is further along (Initial day OR Rescan day)
+  const percentage = Math.max(initialPercentage, rescanPercentage);
+  const totalAchievement = safeInitCount + safeRescanCount;
+  const remainingToTarget =
+    safeRescanCount > 0 && rescanPercentage > initialPercentage
+      ? rescanRemaining
+      : initialRemaining;
 
   let result: AttendanceResult = 'ABSENT';
   let meetsCheckoutMinimum = false;
@@ -192,6 +213,12 @@ export function computeAchievementResult(
   }
 
   return {
+    initialTarget: safeInitTarget,
+    initialPercentage,
+    initialRemaining,
+    rescanTarget: safeRescanTarget,
+    rescanPercentage,
+    rescanRemaining,
     totalAchievement,
     percentage,
     remainingToTarget,
@@ -216,6 +243,7 @@ export function evaluateAttendanceState(params: {
     attendanceResult: string;
   } | null;
   target: number;
+  rescanTarget?: number;
   initialCount: number;
   rescanCount: number;
   halfDayThreshold?: number;
@@ -227,6 +255,7 @@ export function evaluateAttendanceState(params: {
     schedule,
     record,
     target,
+    rescanTarget,
     initialCount,
     rescanCount,
     halfDayThreshold = 50,
@@ -246,7 +275,30 @@ export function evaluateAttendanceState(params: {
     target,
     halfDayThreshold,
     fullDayThreshold,
+    rescanTarget ?? target,
   );
+
+  const baseMetrics = {
+    workDate,
+    nowTimeStr,
+    checkInOpenTime: schedule.checkInOpenTime,
+    shiftStartTime: schedule.shiftStartTime,
+    graceMinutes: schedule.graceMinutes,
+    lastAllowedTime,
+    checkOutAvailableTime: schedule.checkOutAvailableTime,
+    target: ach.initialTarget,
+    initialTarget: ach.initialTarget,
+    initialCount,
+    initialPercentage: ach.initialPercentage,
+    initialRemaining: ach.initialRemaining,
+    rescanTarget: ach.rescanTarget,
+    rescanCount,
+    rescanPercentage: ach.rescanPercentage,
+    rescanRemaining: ach.rescanRemaining,
+    totalAchievement: ach.totalAchievement,
+    percentage: ach.percentage,
+    remainingToTarget: ach.remainingToTarget,
+  };
 
   // Admin excused states
   if (
@@ -254,13 +306,7 @@ export function evaluateAttendanceState(params: {
     (record.attendanceResult === 'EXCUSED_LEAVE' || record.attendanceResult === 'FIELD_MISSION')
   ) {
     return {
-      workDate,
-      nowTimeStr,
-      checkInOpenTime: schedule.checkInOpenTime,
-      shiftStartTime: schedule.shiftStartTime,
-      graceMinutes: schedule.graceMinutes,
-      lastAllowedTime,
-      checkOutAvailableTime: schedule.checkOutAvailableTime,
+      ...baseMetrics,
       windowState: 'EXCUSED',
       canCheckIn: false,
       canCheckOut: false,
@@ -268,25 +314,13 @@ export function evaluateAttendanceState(params: {
       checkOutBlockedReason: 'تم اعتماد حالة إدارية خاصة لهذا اليوم',
       lateAbsenceLiteralMessage: null,
       expectedResult: record.attendanceResult as AttendanceResult,
-      target,
-      initialCount,
-      rescanCount,
-      totalAchievement: ach.totalAchievement,
-      percentage: ach.percentage,
-      remainingToTarget: ach.remainingToTarget,
     };
   }
 
   // Already checked out
   if (record?.checkOutAt) {
     return {
-      workDate,
-      nowTimeStr,
-      checkInOpenTime: schedule.checkInOpenTime,
-      shiftStartTime: schedule.shiftStartTime,
-      graceMinutes: schedule.graceMinutes,
-      lastAllowedTime,
-      checkOutAvailableTime: schedule.checkOutAvailableTime,
+      ...baseMetrics,
       windowState: 'CHECKED_OUT',
       canCheckIn: false,
       canCheckOut: false,
@@ -294,25 +328,13 @@ export function evaluateAttendanceState(params: {
       checkOutBlockedReason: 'تم تسجيل المغادرة مسبقاً',
       lateAbsenceLiteralMessage: null,
       expectedResult: (record.attendanceResult as AttendanceResult) || ach.result,
-      target,
-      initialCount,
-      rescanCount,
-      totalAchievement: ach.totalAchievement,
-      percentage: ach.percentage,
-      remainingToTarget: ach.remainingToTarget,
     };
   }
 
   // Already marked absent automatically or manually
   if (record?.checkInStatus === 'ABSENT_AUTO' || record?.attendanceResult === 'ABSENT') {
     return {
-      workDate,
-      nowTimeStr,
-      checkInOpenTime: schedule.checkInOpenTime,
-      shiftStartTime: schedule.shiftStartTime,
-      graceMinutes: schedule.graceMinutes,
-      lastAllowedTime,
-      checkOutAvailableTime: schedule.checkOutAvailableTime,
+      ...baseMetrics,
       windowState: 'ABSENT',
       canCheckIn: false,
       canCheckOut: false,
@@ -321,12 +343,6 @@ export function evaluateAttendanceState(params: {
       lateAbsenceLiteralMessage:
         record.checkInStatus === 'ABSENT_AUTO' ? LITERAL_LATE_ABSENCE_MESSAGE : null,
       expectedResult: 'ABSENT',
-      target,
-      initialCount,
-      rescanCount,
-      totalAchievement: ach.totalAchievement,
-      percentage: ach.percentage,
-      remainingToTarget: ach.remainingToTarget,
     };
   }
 
@@ -339,17 +355,11 @@ export function evaluateAttendanceState(params: {
     if (!isAfterCheckoutTime) {
       checkOutBlockedReason = `تُتاح المغادرة ابتداءً من الساعة ${schedule.checkOutAvailableTime}`;
     } else if (!ach.meetsCheckoutMinimum) {
-      checkOutBlockedReason = `لم تبلغ الحد الأدنى للإنجاز (${halfDayThreshold}%) — نسبتك الحالية ${ach.percentage}% (غياب بسبب عدم بلوغ الحد الأدنى)`;
+      checkOutBlockedReason = `لم تبلغ الحد الأدنى للإنجاز (${halfDayThreshold}%) في المسح الأولي أو إعادة المسح — أعلى نسبة حالية ${ach.percentage}%`;
     }
 
     return {
-      workDate,
-      nowTimeStr,
-      checkInOpenTime: schedule.checkInOpenTime,
-      shiftStartTime: schedule.shiftStartTime,
-      graceMinutes: schedule.graceMinutes,
-      lastAllowedTime,
-      checkOutAvailableTime: schedule.checkOutAvailableTime,
+      ...baseMetrics,
       windowState: canCheckOut ? 'READY_CHECKOUT' : 'CHECKED_IN',
       canCheckIn: false,
       canCheckOut,
@@ -357,25 +367,13 @@ export function evaluateAttendanceState(params: {
       checkOutBlockedReason,
       lateAbsenceLiteralMessage: null,
       expectedResult: ach.result,
-      target,
-      initialCount,
-      rescanCount,
-      totalAchievement: ach.totalAchievement,
-      percentage: ach.percentage,
-      remainingToTarget: ach.remainingToTarget,
     };
   }
 
   // Not checked in yet -> check check-in window
   if (nowMin < openMin) {
     return {
-      workDate,
-      nowTimeStr,
-      checkInOpenTime: schedule.checkInOpenTime,
-      shiftStartTime: schedule.shiftStartTime,
-      graceMinutes: schedule.graceMinutes,
-      lastAllowedTime,
-      checkOutAvailableTime: schedule.checkOutAvailableTime,
+      ...baseMetrics,
       windowState: 'NOT_OPEN',
       canCheckIn: false,
       canCheckOut: false,
@@ -383,24 +381,12 @@ export function evaluateAttendanceState(params: {
       checkOutBlockedReason: 'يجب تسجيل الحضور أولاً',
       lateAbsenceLiteralMessage: null,
       expectedResult: 'PENDING',
-      target,
-      initialCount,
-      rescanCount,
-      totalAchievement: ach.totalAchievement,
-      percentage: ach.percentage,
-      remainingToTarget: ach.remainingToTarget,
     };
   }
 
   if (nowMin <= lastAllowedMin) {
     return {
-      workDate,
-      nowTimeStr,
-      checkInOpenTime: schedule.checkInOpenTime,
-      shiftStartTime: schedule.shiftStartTime,
-      graceMinutes: schedule.graceMinutes,
-      lastAllowedTime,
-      checkOutAvailableTime: schedule.checkOutAvailableTime,
+      ...baseMetrics,
       windowState: nowMin <= startMin ? 'OPEN_ON_TIME' : 'OPEN_LATE_GRACE',
       canCheckIn: true,
       canCheckOut: false,
@@ -408,24 +394,12 @@ export function evaluateAttendanceState(params: {
       checkOutBlockedReason: 'يجب تسجيل الحضور أولاً',
       lateAbsenceLiteralMessage: null,
       expectedResult: 'PENDING',
-      target,
-      initialCount,
-      rescanCount,
-      totalAchievement: ach.totalAchievement,
-      percentage: ach.percentage,
-      remainingToTarget: ach.remainingToTarget,
     };
   }
 
   // Past grace period without check-in -> automatic absence!
   return {
-    workDate,
-    nowTimeStr,
-    checkInOpenTime: schedule.checkInOpenTime,
-    shiftStartTime: schedule.shiftStartTime,
-    graceMinutes: schedule.graceMinutes,
-    lastAllowedTime,
-    checkOutAvailableTime: schedule.checkOutAvailableTime,
+    ...baseMetrics,
     windowState: 'MISSED_GRACE',
     canCheckIn: false,
     canCheckOut: false,
@@ -433,13 +407,90 @@ export function evaluateAttendanceState(params: {
     checkOutBlockedReason: 'انتهت مهلة الحضور وتم تسجيل الغياب تلقائياً',
     lateAbsenceLiteralMessage: LITERAL_LATE_ABSENCE_MESSAGE,
     expectedResult: 'ABSENT',
-    target,
-    initialCount,
-    rescanCount,
-    totalAchievement: ach.totalAchievement,
-    percentage: ach.percentage,
-    remainingToTarget: ach.remainingToTarget,
   };
+}
+
+/**
+ * Parse and validate a Google Maps URL pasted by the promoter.
+ * Extracts lat/lng when present (supports @lat,lng, ?q=lat,lng, ll=lat,lng, !3dlat!4dlng)
+ * and accepts short maps.app.goo.gl / goo.gl/maps links directly.
+ */
+export function parseGoogleMapsUrl(raw: string | null | undefined): {
+  valid: boolean;
+  normalizedUrl: string | null;
+  lat: number | null;
+  lng: number | null;
+} {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) {
+    return { valid: true, normalizedUrl: null, lat: null, lng: null };
+  }
+  const urlMatch = trimmed.match(/https?:\/\/[^\s]+/i);
+  const candidate = urlMatch ? urlMatch[0] : trimmed;
+
+  const isMapsDomain =
+    /^https?:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(
+      candidate,
+    );
+
+  // Extract coordinates from common Google Maps URL formats
+  let lat: number | null = null;
+  let lng: number | null = null;
+  const patterns = [
+    /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+    /[?&](?:q|ll|query|center)=(-?\d+\.\d+),(-?\d+\.\d+)/,
+    /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
+    /^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/,
+  ];
+  for (const re of patterns) {
+    const m = candidate.match(re);
+    if (m) {
+      const parsedLat = Number(m[1]);
+      const parsedLng = Number(m[2]);
+      if (
+        Number.isFinite(parsedLat) &&
+        Number.isFinite(parsedLng) &&
+        parsedLat >= -90 &&
+        parsedLat <= 90 &&
+        parsedLng >= -180 &&
+        parsedLng <= 180
+      ) {
+        lat = parsedLat;
+        lng = parsedLng;
+        break;
+      }
+    }
+  }
+
+  if (lat !== null && lng !== null && !isMapsDomain) {
+    return {
+      valid: true,
+      normalizedUrl: `https://www.google.com/maps?q=${lat},${lng}`,
+      lat,
+      lng,
+    };
+  }
+
+  if (!isMapsDomain) {
+    return { valid: false, normalizedUrl: null, lat: null, lng: null };
+  }
+
+  return { valid: true, normalizedUrl: candidate, lat, lng };
+}
+
+export function buildGoogleMapsLink(
+  googleMapsUrl?: string | null,
+  latitude?: string | number | null,
+  longitude?: string | number | null,
+): string | null {
+  const cleaned = String(googleMapsUrl || '').trim();
+  if (cleaned) return cleaned;
+  const lat = latitude !== null && latitude !== undefined ? Number(latitude) : NaN;
+  const lng = longitude !== null && longitude !== undefined ? Number(longitude) : NaN;
+  if (Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0)) {
+    return `https://www.google.com/maps?q=${lat},${lng}`;
+  }
+  return null;
 }
 
 // Zod validation schemas shared across frontend and backend
@@ -461,9 +512,12 @@ export const scanSubmissionSchema = z
     productSizes: z.array(z.enum(['SMALL', 'MEDIUM', 'LARGE'])),
     availabilitySource: z.enum(['COMPANY_DISTRIBUTOR', 'OTHER_SOURCE']).nullable(),
     competitorName: z.string().trim().min(1, 'اسم المنافس الأكثر تواجداً إلزامي'),
-    distributorId: z.number().int().positive('اختيار الموزع إلزامي'),
-    supervisorId: z.number().int().positive('اختيار المشرف إلزامي'),
+    distributorId: z.number().int().positive().nullable().optional(),
+    supervisorId: z.number().int().positive().nullable().optional(),
+    distributorName: z.string().trim().min(2, 'كتابة اسم الموزع إلزامية').optional(),
+    supervisorName: z.string().trim().min(2, 'كتابة اسم المشرف إلزامية').optional(),
     areaText: z.string().trim().min(2, 'إدخال المنطقة إلزامي'),
+    googleMapsUrl: z.string().trim().max(1000, 'رابط الموقع طويل جداً').nullable().optional(),
     note: z.string().trim().min(1, 'حقل الملاحظات إلزامي ولا يجوز تركه فارغاً'),
     photoBase64: z
       .string()
@@ -476,6 +530,30 @@ export const scanSubmissionSchema = z
     offlineSubmitted: z.boolean().optional(),
   })
   .superRefine((data, ctx) => {
+    if (!data.distributorName && !data.distributorId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'كتابة اسم الموزع إلزامية',
+        path: ['distributorName'],
+      });
+    }
+    if (!data.supervisorName && !data.supervisorId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'كتابة اسم المشرف إلزامية',
+        path: ['supervisorName'],
+      });
+    }
+    if (data.googleMapsUrl && data.googleMapsUrl.trim()) {
+      const parsed = parseGoogleMapsUrl(data.googleMapsUrl);
+      if (!parsed.valid) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'يرجى لصق رابط موقع صحيح من خرائط جوجل (Google Maps)',
+          path: ['googleMapsUrl'],
+        });
+      }
+    }
     if (data.availabilityStatus === 'UNAVAILABLE') {
       if (data.productSizes.length > 0) {
         ctx.addIssue({
@@ -509,6 +587,122 @@ export const scanSubmissionSchema = z
     }
   });
 
+export function generateReportInsights(params: {
+  uniqueOutletsCount: number;
+  initialScansCount: number;
+  rescanVisitsCount: number;
+  totalVisitsCount: number;
+  availableUniqueOutlets: number;
+  unavailableUniqueOutlets: number;
+  sizeSmallCount: number;
+  sizeMediumCount: number;
+  sizeLargeCount: number;
+  companyDistributorCount: number;
+  otherSourceCount: number;
+  topCompetitors?: Array<{ name: string; count: number }>;
+  byArea?: Array<{ area: string; visits: number; uniqueOutlets: number }>;
+}): { executiveSummary: string; recommendations: string[] } {
+  const {
+    uniqueOutletsCount,
+    initialScansCount,
+    rescanVisitsCount,
+    availableUniqueOutlets,
+    unavailableUniqueOutlets,
+    sizeSmallCount,
+    sizeMediumCount,
+    sizeLargeCount,
+    companyDistributorCount,
+    otherSourceCount,
+    topCompetitors = [],
+    byArea = [],
+  } = params;
+
+  if (uniqueOutletsCount === 0) {
+    return {
+      executiveSummary: 'لم تُسجّل عمليات مسح معتمدة خلال الفترة المحددة في هذا التقرير.',
+      recommendations: [
+        'التحقق من نطاق التاريخ المختار أو متابعة التزام المروجين بتنفيذ خطة المسح اليومية.',
+      ],
+    };
+  }
+
+  const availPct = Math.round((availableUniqueOutlets / uniqueOutletsCount) * 100);
+  const unavailPct = 100 - availPct;
+  const topArea = byArea.length > 0 ? [...byArea].sort((a, b) => b.uniqueOutlets - a.uniqueOutlets)[0] : null;
+  const topComp = topCompetitors.length > 0 ? topCompetitors[0] : null;
+
+  const summaryParts: string[] = [
+    `غطّى التقرير ${uniqueOutletsCount} منفذاً تجارياً فريداً (${initialScansCount} مسح أولي و${rescanVisitsCount} إعادة مسح)، حيث بلغت نسبة توفر منتجات RINGO في المنافذ ${availPct}% (${availableUniqueOutlets} منفذ متوفر مقابل ${unavailableUniqueOutlets} منفذ غير متوفر بنسبة ${unavailPct}%).`,
+  ];
+
+  if (availableUniqueOutlets > 0) {
+    summaryParts.push(
+      `توزيع الأصناف المتوفرة: الصغير (${sizeSmallCount})، الوسط (${sizeMediumCount})، الكبير (${sizeLargeCount})؛ بينما بلغت نسبة التوريد المباشر عبر موزع الشركة ${companyDistributorCount} منفذاً مقابل ${otherSourceCount} منفذاً عبر جهات أخرى.`,
+    );
+  }
+  if (topArea) {
+    summaryParts.push(`أعلى كثافة ميدانية سُجلت في منطقة «${topArea.area}» بواقع ${topArea.uniqueOutlets} منفذ فريد.`);
+  }
+  if (topComp) {
+    summaryParts.push(`المنافس الأكثر ظهوراً في نطاق هذا التقرير هو «${topComp.name}» (${topComp.count} منفذ).`);
+  }
+
+  const recommendations: string[] = [];
+
+  if (unavailableUniqueOutlets > 0) {
+    if (availPct < 55) {
+      recommendations.push(
+        `أولوية عاجلة لتغطية الفجوة البيعية: يوجد ${unavailableUniqueOutlets} منفذاً غير متوفر (${unavailPct}%) — يُوصى بتوجيه خط سير الموزع المباشر فوراً لإعادة تزويد هذه المنافذ وتفعيل زيارات إعادة المسح خلال 48 ساعة.`,
+      );
+    } else {
+      recommendations.push(
+        `استكمال التغطية الميدانية: متابعة ${unavailableUniqueOutlets} منفذاً غير متوفر وإدراجها في جدول الزيارات القادمة لرفع نسبة التوفر إلى فوق 90%.`,
+      );
+    }
+  } else {
+    recommendations.push(
+      `أداء توفر ممتاز (100%): المحافظة على وتيرة التوريد المنتظمة وتثبيت عرض الأصناف في الواجهة الأمامية للمنافذ.`,
+    );
+  }
+
+  if (otherSourceCount > 0) {
+    recommendations.push(
+      `تحويل التوريد للموزع الرسمي: تم رصد ${otherSourceCount} منفذاً يحصل على المنتج عبر جهات أخرى — يُوصى بربط أصحاب هذه المنافذ مباشرةً بموزع الشركة لضمان السعر الرسمي واستمرارية التوفر.`,
+    );
+  }
+
+  if (availableUniqueOutlets > 0) {
+    const sizes = [
+      { label: 'الصغير', count: sizeSmallCount },
+      { label: 'الوسط', count: sizeMediumCount },
+      { label: 'الكبير', count: sizeLargeCount },
+    ].sort((a, b) => a.count - b.count);
+    const weakest = sizes[0];
+    if (weakest.count < Math.ceil(availableUniqueOutlets * 0.5)) {
+      recommendations.push(
+        `تعزيز تواجد الصنف «${weakest.label}»: تواجده منخفض (${weakest.count} من أصل ${availableUniqueOutlets} منفذ متوفر) — يُقترح عمل عروض ترويجية مركّزة لزيادة انتشار هذا الحجم.`,
+      );
+    }
+  }
+
+  if (topComp) {
+    recommendations.push(
+      `مواجهة المنافسة («${topComp.name}»): رصد نقاط قوة المنافس في المناطق الممسوحة وتحسين سرعة الاستجابة والزيارات الدورية للمحافظة على الحصة السوقية لـ RINGO.`,
+    );
+  }
+
+  if (rescanVisitsCount === 0 && initialScansCount > 0) {
+    recommendations.push(
+      `تفعيل دورة إعادة المسح: جدولة زيارات إعادة مسح مستقلة للمنافذ التي شملها المسح الأولي لقياس تحسن التوفر وتنفيذ توصيات التوزيع.`,
+    );
+  }
+
+  return {
+    executiveSummary: summaryParts.join(' '),
+    recommendations,
+  };
+}
+
 export function buildCopyReadyReportText(params: {
   title: string;
   dateRangeLabel: string;
@@ -524,26 +718,58 @@ export function buildCopyReadyReportText(params: {
   sizeLargeCount: number;
   companyDistributorCount: number;
   otherSourceCount: number;
+  executiveSummary?: string;
+  recommendations?: string[];
+  topCompetitors?: Array<{ name: string; count: number }>;
 }): string {
   const headerLine = params.promoterName
     ? `${params.title} – المروج: ${params.promoterName}`
     : `${params.title} – فريق RINGO`;
+  const availPct =
+    params.uniqueOutletsCount > 0
+      ? Math.round((params.availableUniqueOutlets / params.uniqueOutletsCount) * 100)
+      : 0;
 
-  return [
-    headerLine,
-    `الفترة: ${params.dateRangeLabel}`,
+  const insights =
+    params.executiveSummary && params.recommendations
+      ? { executiveSummary: params.executiveSummary, recommendations: params.recommendations }
+      : generateReportInsights(params);
+
+  const lines: string[] = [
+    `📊 ${headerLine}`,
+    `📅 الفترة: ${params.dateRangeLabel}`,
     ``,
-    `• المنافذ الفريدة: ${params.uniqueOutletsCount}`,
+    `📌 الأرقام الرئيسية للتقرير:`,
+    `• المنافذ الفريدة (دون تكرار): ${params.uniqueOutletsCount}`,
     `• عمليات المسح الأولي: ${params.initialScansCount}`,
     `• عمليات إعادة المسح: ${params.rescanVisitsCount}`,
     `• إجمالي الزيارات المعتمدة: ${params.totalVisitsCount}`,
-    `• متوفر: ${params.availableUniqueOutlets} منفذ (وفق آخر حالة مسجلة)`,
-    `• غير متوفر: ${params.unavailableUniqueOutlets} منفذ`,
-    `• صغير: ${params.sizeSmallCount} | وسط: ${params.sizeMediumCount} | كبير: ${params.sizeLargeCount}`,
-    `• التوفر عبر موزع الشركة: ${params.companyDistributorCount} | عبر جهة أخرى: ${params.otherSourceCount}`,
-    ``,
-    `تم إرفاق التقرير التفصيلي للمنافذ وبيانات الزيارات.`,
-  ].join('\n');
+    `• المنافذ المتوفرة: ${params.availableUniqueOutlets} منفذ (${availPct}%)`,
+    `• المنافذ غير المتوفرة: ${params.unavailableUniqueOutlets} منفذ`,
+    `• توزيع الأصناف: صغير (${params.sizeSmallCount}) | وسط (${params.sizeMediumCount}) | كبير (${params.sizeLargeCount})`,
+    `• مصادر التوريد: موزع الشركة (${params.companyDistributorCount}) | جهة أخرى (${params.otherSourceCount})`,
+  ];
+
+  if (params.topCompetitors && params.topCompetitors.length > 0) {
+    lines.push(
+      `• أبرز المنافسين: ${params.topCompetitors
+        .slice(0, 3)
+        .map((c) => `${c.name} (${c.count})`)
+        .join('، ')}`,
+    );
+  }
+
+  lines.push(``, `📝 ملخص التقرير:`, insights.executiveSummary);
+
+  if (insights.recommendations.length > 0) {
+    lines.push(``, `💡 التوصيات والحلول المقترحة:`);
+    insights.recommendations.forEach((rec, i) => {
+      lines.push(`${i + 1}. ${rec}`);
+    });
+  }
+
+  lines.push(``, `تم إعداد التقرير عبر منظومة RINGO للمسح الميداني.`);
+  return lines.join('\n');
 }
 
 export const ARABIC_LABELS = {

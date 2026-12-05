@@ -12,7 +12,7 @@ import {
   supervisors,
   visitPhotos,
 } from '../db/schema.ts';
-import { generateShortCode, verifyPassword } from '../lib/security.ts';
+import { generateShortCode, hashPassword, verifyPassword } from '../lib/security.ts';
 import {
   requireAuth,
   requirePermission,
@@ -22,8 +22,10 @@ import {
 import {
   buildCopyReadyReportText,
   computeAchievementResult,
+  generateReportInsights,
   getOperationalDateAndTime,
   LITERAL_LATE_ABSENCE_MESSAGE,
+  parseGoogleMapsUrl,
   scanSubmissionSchema,
   timeToMinutes,
 } from '../shared/business-rules.ts';
@@ -45,10 +47,50 @@ async function verifyAttendanceMethod(
   promoterId: number,
   method: string,
   attendancePassword?: string,
+  systemBiometricCode?: string,
 ): Promise<{ ok: true } | { ok: false; status: number; error: string }> {
+  if (method === 'SYSTEM_BIOMETRIC') {
+    const [cred] = await db
+      .select()
+      .from(attendanceCredentials)
+      .where(eq(attendanceCredentials.promoterId, promoterId))
+      .limit(1);
+    if (!cred?.systemBiometricCodeHash) {
+      return {
+        ok: false,
+        status: 400,
+        error: 'لم تقم بإنشاء بصمة حضور مسجلة في النظام بعد — يمكنك إنشاؤها من إعدادات حسابك',
+      };
+    }
+    if (cred.lockedUntil && cred.lockedUntil.getTime() > Date.now()) {
+      const mins = Math.ceil((cred.lockedUntil.getTime() - Date.now()) / 60000);
+      return {
+        ok: false,
+        status: 429,
+        error: `تم قفل محاولات التحقق مؤقتاً لمدة ${mins} دقيقة`,
+      };
+    }
+    if (!systemBiometricCode || !verifyPassword(systemBiometricCode, cred.systemBiometricCodeHash)) {
+      const fails = cred.failedAttempts + 1;
+      const shouldLock = fails >= MAX_ATTENDANCE_FAILS;
+      await db
+        .update(attendanceCredentials)
+        .set({
+          failedAttempts: shouldLock ? 0 : fails,
+          lockedUntil: shouldLock ? new Date(Date.now() + ATT_LOCK_MS) : null,
+        })
+        .where(eq(attendanceCredentials.id, cred.id));
+      return { ok: false, status: 401, error: 'رمز تأكيد بصمة الحضور المسجلة في النظام غير صحيح' };
+    }
+    if (cred.failedAttempts > 0) {
+      await db
+        .update(attendanceCredentials)
+        .set({ failedAttempts: 0, lockedUntil: null })
+        .where(eq(attendanceCredentials.id, cred.id));
+    }
+    return { ok: true };
+  }
   if (method === 'BIOMETRIC') {
-    // Device-level Android BiometricPrompt / WebAuthn local verification succeeded on trusted device
-    // (Never Face ID, never stores or transmits biometric templates)
     return { ok: true };
   }
   if (method === 'ATTENDANCE_PASSWORD') {
@@ -95,6 +137,128 @@ async function verifyAttendanceMethod(
   return { ok: false, status: 400, error: 'وسيلة تأكيد الحضور غير معتمدة' };
 }
 
+// ======================== SYSTEM ATTENDANCE BIOMETRIC (ACCOUNT-BOUND, PHONE-INDEPENDENT) ========================
+fieldRouter.get('/attendance/system-biometric', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const promoterId = req.authUser!.promoterId;
+    if (!promoterId) {
+      return res.status(403).json({ error: 'هذه الخدمة مخصصة لحسابات المروجين فقط' });
+    }
+    const [cred] = await db
+      .select()
+      .from(attendanceCredentials)
+      .where(eq(attendanceCredentials.promoterId, promoterId))
+      .limit(1);
+    return res.json({
+      registered: Boolean(cred?.systemBiometricCodeHash),
+      label: cred?.systemBiometricLabel ?? null,
+      registeredAt: cred?.systemBiometricRegisteredAt
+        ? cred.systemBiometricRegisteredAt.toISOString()
+        : null,
+    });
+  } catch (error) {
+    console.error('Get system biometric status error:', error);
+    return res.status(500).json({ error: 'تعذر فحص حالة بصمة الحضور المسجلة في النظام' });
+  }
+});
+
+fieldRouter.post('/attendance/system-biometric', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const promoterId = req.authUser!.promoterId;
+    if (!promoterId) {
+      return res.status(403).json({ error: 'هذه الخدمة مخصصة لحسابات المروجين فقط' });
+    }
+    const biometricCode = String(req.body.biometricCode || '').trim();
+    const label = String(req.body.label || 'بصمة الحضور السحابية بالنظام').trim();
+    if (biometricCode.length < 4 || biometricCode.length > 32) {
+      return res.status(400).json({
+        error: 'رمز تأكيد بصمة الحضور في النظام يجب أن يتكون من 4 إلى 32 حرفاً أو رقماً',
+      });
+    }
+
+    const now = new Date();
+    const codeHash = hashPassword(biometricCode);
+    const [existing] = await db
+      .select()
+      .from(attendanceCredentials)
+      .where(eq(attendanceCredentials.promoterId, promoterId))
+      .limit(1);
+
+    if (existing) {
+      await db
+        .update(attendanceCredentials)
+        .set({
+          systemBiometricCodeHash: codeHash,
+          systemBiometricLabel: label,
+          systemBiometricRegisteredAt: now,
+          failedAttempts: 0,
+          lockedUntil: null,
+          updatedAt: now,
+        })
+        .where(eq(attendanceCredentials.id, existing.id));
+    } else {
+      await db.insert(attendanceCredentials).values({
+        promoterId,
+        attendancePasswordHash: codeHash,
+        systemBiometricCodeHash: codeHash,
+        systemBiometricLabel: label,
+        systemBiometricRegisteredAt: now,
+        updatedAt: now,
+      });
+    }
+
+    await recordAuditLog({
+      actor: req.authUser!,
+      action: 'REGISTER_SYSTEM_ATTENDANCE_BIOMETRIC',
+      entityType: 'promoter',
+      entityId: promoterId,
+      newValues: { label, registeredAt: now.toISOString() },
+      reason: 'إنشاء وتوثيق بصمة حضور مستقلة في النظام تعمل على أي هاتف',
+    });
+
+    return res.json({
+      registered: true,
+      label,
+      registeredAt: now.toISOString(),
+      message: 'تم إنشاء وتوثيق بصمة الحضور في النظام بنجاح — يمكنك استخدامها الآن من أي هاتف.',
+    });
+  } catch (error) {
+    console.error('Register system biometric error:', error);
+    return res.status(500).json({ error: 'تعذر حفظ بصمة الحضور في النظام' });
+  }
+});
+
+fieldRouter.delete('/attendance/system-biometric', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const promoterId = req.authUser!.promoterId;
+    if (!promoterId) {
+      return res.status(403).json({ error: 'هذه الخدمة مخصصة لحسابات المروجين فقط' });
+    }
+    await db
+      .update(attendanceCredentials)
+      .set({
+        systemBiometricCodeHash: null,
+        systemBiometricLabel: null,
+        systemBiometricRegisteredAt: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(attendanceCredentials.promoterId, promoterId));
+
+    await recordAuditLog({
+      actor: req.authUser!,
+      action: 'REMOVE_SYSTEM_ATTENDANCE_BIOMETRIC',
+      entityType: 'promoter',
+      entityId: promoterId,
+      reason: 'إلغاء بصمة الحضور المسجلة في النظام من الإعدادات',
+    });
+
+    return res.json({ registered: false, label: null, registeredAt: null });
+  } catch (error) {
+    console.error('Remove system biometric error:', error);
+    return res.status(500).json({ error: 'تعذر إلغاء بصمة الحضور من النظام' });
+  }
+});
+
 // ======================== PROMOTER ATTENDANCE ========================
 fieldRouter.get('/attendance/me/today', requireAuth, async (req: AuthRequest, res) => {
   try {
@@ -136,8 +300,14 @@ fieldRouter.post('/attendance/check-in', requireAuth, async (req: AuthRequest, r
       return res.status(403).json({ error: 'تسجيل الحضور متاح للمروجين فقط' });
     }
 
-    const { method, attendancePassword, offlineSubmitted, deviceRecordedAt } = req.body;
-    const verification = await verifyAttendanceMethod(promoterId, method, attendancePassword);
+    const { method, attendancePassword, systemBiometricCode, offlineSubmitted, deviceRecordedAt } =
+      req.body;
+    const verification = await verifyAttendanceMethod(
+      promoterId,
+      method,
+      attendancePassword,
+      systemBiometricCode,
+    );
     if (!verification.ok) {
       return res.status(verification.status).json({ error: verification.error });
     }
@@ -163,7 +333,8 @@ fieldRouter.post('/attendance/check-in', requireAuth, async (req: AuthRequest, r
           checkInMethod: method,
           checkInStatus: 'PENDING_VERIFICATION',
           attendanceResult: 'PENDING',
-          targetSnapshot: evaluation.target,
+          targetSnapshot: evaluation.initialTarget,
+          rescanTargetSnapshot: evaluation.rescanTarget,
           initialCountSnapshot: evaluation.initialCount,
           rescanCountSnapshot: evaluation.rescanCount,
           achievementCount: evaluation.totalAchievement,
@@ -210,7 +381,8 @@ fieldRouter.post('/attendance/check-in', requireAuth, async (req: AuthRequest, r
         checkInMethod: method,
         checkInStatus: status,
         attendanceResult: 'PENDING',
-        targetSnapshot: evaluation.target,
+        targetSnapshot: evaluation.initialTarget,
+        rescanTargetSnapshot: evaluation.rescanTarget,
         initialCountSnapshot: evaluation.initialCount,
         rescanCountSnapshot: evaluation.rescanCount,
         achievementCount: evaluation.totalAchievement,
@@ -255,8 +427,13 @@ fieldRouter.post('/attendance/check-out', requireAuth, async (req: AuthRequest, 
       return res.status(403).json({ error: 'تسجيل المغادرة متاح للمروجين فقط' });
     }
 
-    const { method, attendancePassword } = req.body;
-    const verification = await verifyAttendanceMethod(promoterId, method, attendancePassword);
+    const { method, attendancePassword, systemBiometricCode } = req.body;
+    const verification = await verifyAttendanceMethod(
+      promoterId,
+      method,
+      attendancePassword,
+      systemBiometricCode,
+    );
     if (!verification.ok) {
       return res.status(verification.status).json({ error: verification.error });
     }
@@ -278,6 +455,7 @@ fieldRouter.post('/attendance/check-out', requireAuth, async (req: AuthRequest, 
       record.targetSnapshot,
       settings.halfDayThreshold,
       settings.fullDayThreshold,
+      record.rescanTargetSnapshot ?? evaluation.rescanTarget,
     );
 
     await db
@@ -371,8 +549,12 @@ fieldRouter.get('/outlets', requireAuth, async (req: AuthRequest, res) => {
         lastScannedByName: o.lastScannedByPromoterId
           ? promoterMap.get(o.lastScannedByPromoterId) || '—'
           : '—',
-        distributorName: o.currentDistributorId ? distMap.get(o.currentDistributorId) || '—' : '—',
-        supervisorName: o.currentSupervisorId ? supMap.get(o.currentSupervisorId) || '—' : '—',
+        distributorName:
+          o.currentDistributorName ||
+          (o.currentDistributorId ? distMap.get(o.currentDistributorId) || '—' : '—'),
+        supervisorName:
+          o.currentSupervisorName ||
+          (o.currentSupervisorId ? supMap.get(o.currentSupervisorId) || '—' : '—'),
         isOwnedByMe,
         isDelegatedToMe,
         activeDelegation: del
@@ -471,16 +653,22 @@ fieldRouter.get('/outlets/:id', requireAuth, async (req: AuthRequest, res) => {
       outlet: {
         ...outlet,
         ownerPromoterName: pMap.get(outlet.ownerPromoterId) || '—',
-        distributorName: outlet.currentDistributorId ? dMap.get(outlet.currentDistributorId) || '—' : '—',
-        supervisorName: outlet.currentSupervisorId ? sMap.get(outlet.currentSupervisorId) || '—' : '—',
+        distributorName:
+          outlet.currentDistributorName ||
+          (outlet.currentDistributorId ? dMap.get(outlet.currentDistributorId) || '—' : '—'),
+        supervisorName:
+          outlet.currentSupervisorName ||
+          (outlet.currentSupervisorId ? sMap.get(outlet.currentSupervisorId) || '—' : '—'),
         activeDelegation,
       },
       history: visits.map((v) => ({
         ...v,
         performedByName: pMap.get(v.performedByPromoterId) || '—',
         originalOwnerName: pMap.get(v.originalOwnerPromoterId) || '—',
-        distributorName: v.distributorId ? dMap.get(v.distributorId) || '—' : '—',
-        supervisorName: v.supervisorId ? sMap.get(v.supervisorId) || '—' : '—',
+        distributorName:
+          v.distributorNameText || (v.distributorId ? dMap.get(v.distributorId) || '—' : '—'),
+        supervisorName:
+          v.supervisorNameText || (v.supervisorId ? sMap.get(v.supervisorId) || '—' : '—'),
       })),
       delegations: delegations.map((d) => ({
         ...d,
@@ -582,15 +770,36 @@ fieldRouter.post('/scans/initial', requireAuth, async (req: AuthRequest, res) =>
     const settings = await getSystemSettings();
     const { workDate } = getOperationalDateAndTime(settings.timezone);
 
-    // Fetch reference names for immutable snapshot
-    const [[dist], [sup], [promoter]] = await Promise.all([
-      db.select().from(distributors).where(eq(distributors.id, data.distributorId)).limit(1),
-      db.select().from(supervisors).where(eq(supervisors.id, data.supervisorId)).limit(1),
+    // Resolve manual Distributor & Supervisor names (and link IDs if matching existing records)
+    const [allDist, allSup, [promoter]] = await Promise.all([
+      db.select().from(distributors),
+      db.select().from(supervisors),
       db.select().from(promoters).where(eq(promoters.id, promoterId)).limit(1),
     ]);
 
-    if (!dist || !sup || !promoter) {
-      return res.status(400).json({ error: 'الموزع أو المشرف المختار غير صالح' });
+    if (!promoter) {
+      return res.status(400).json({ error: 'لم يتم العثور على ملف المروج' });
+    }
+
+    const matchedDist = data.distributorId
+      ? allDist.find((d) => d.id === data.distributorId)
+      : allDist.find((d) => d.name.trim().toLowerCase() === (data.distributorName || '').trim().toLowerCase());
+    const matchedSup = data.supervisorId
+      ? allSup.find((s) => s.id === data.supervisorId)
+      : allSup.find((s) => s.name.trim().toLowerCase() === (data.supervisorName || '').trim().toLowerCase());
+
+    const resolvedDistId = matchedDist?.id ?? null;
+    const resolvedSupId = matchedSup?.id ?? null;
+    const resolvedDistName = (data.distributorName || matchedDist?.name || '').trim();
+    const resolvedSupName = (data.supervisorName || matchedSup?.name || '').trim();
+
+    if (!resolvedDistName || !resolvedSupName) {
+      return res.status(400).json({ error: 'كتابة اسم الموزع واسم المشرف إلزامية' });
+    }
+
+    const parsedMaps = parseGoogleMapsUrl(data.googleMapsUrl);
+    if (!parsedMaps.valid) {
+      return res.status(400).json({ error: 'يرجى لصق رابط موقع صحيح من خرائط جوجل (Google Maps)' });
     }
 
     const outletCode = generateShortCode('OUT');
@@ -615,12 +824,20 @@ fieldRouter.post('/scans/initial', requireAuth, async (req: AuthRequest, res) =>
         photoId = photo.id;
       }
 
-      const latStr = data.latitude !== undefined && data.latitude !== null && String(data.latitude).trim() !== ''
-        ? String(data.latitude).trim()
-        : null;
-      const lngStr = data.longitude !== undefined && data.longitude !== null && String(data.longitude).trim() !== ''
-        ? String(data.longitude).trim()
-        : null;
+      const rawLat =
+        data.latitude !== undefined && data.latitude !== null && String(data.latitude).trim() !== ''
+          ? String(data.latitude).trim()
+          : parsedMaps.lat !== null
+            ? String(parsedMaps.lat)
+            : null;
+      const rawLng =
+        data.longitude !== undefined && data.longitude !== null && String(data.longitude).trim() !== ''
+          ? String(data.longitude).trim()
+          : parsedMaps.lng !== null
+            ? String(parsedMaps.lng)
+            : null;
+      const googleMapsUrl =
+        parsedMaps.normalizedUrl || (rawLat && rawLng ? `https://www.google.com/maps?q=${rawLat},${rawLng}` : null);
 
       // 2. Create Outlet permanently owned by creating promoter
       const [newOutlet] = await tx
@@ -631,17 +848,20 @@ fieldRouter.post('/scans/initial', requireAuth, async (req: AuthRequest, res) =>
           currentName: data.outletName,
           currentOwnerName: data.ownerName,
           currentOwnerPhone: data.ownerPhone,
-          currentDistributorId: data.distributorId,
-          currentSupervisorId: data.supervisorId,
+          currentDistributorId: resolvedDistId,
+          currentSupervisorId: resolvedSupId,
+          currentDistributorName: resolvedDistName,
+          currentSupervisorName: resolvedSupName,
           currentAreaText: data.areaText,
           currentAvailabilityStatus: data.availabilityStatus,
           currentProductSizes: data.productSizes,
           currentAvailabilitySource: data.availabilitySource,
           currentCompetitorName: data.competitorName,
           currentNote: data.note,
-          latitude: latStr,
-          longitude: lngStr,
-          locationCapturedAt: latStr && lngStr ? new Date() : null,
+          googleMapsUrl,
+          latitude: rawLat,
+          longitude: rawLng,
+          locationCapturedAt: rawLat && rawLng ? new Date() : null,
           lastScannedAt: new Date(),
           lastScannedByPromoterId: promoterId,
         })
@@ -657,13 +877,14 @@ fieldRouter.post('/scans/initial', requireAuth, async (req: AuthRequest, res) =>
         productSizes: data.productSizes,
         availabilitySource: data.availabilitySource,
         competitorName: data.competitorName,
-        distributorId: data.distributorId,
-        distributorName: dist.name,
-        supervisorId: data.supervisorId,
-        supervisorName: sup.name,
+        distributorId: resolvedDistId,
+        distributorName: resolvedDistName,
+        supervisorId: resolvedSupId,
+        supervisorName: resolvedSupName,
         areaText: data.areaText,
-        latitude: latStr,
-        longitude: lngStr,
+        googleMapsUrl,
+        latitude: rawLat,
+        longitude: rawLng,
         note: data.note,
         performedByPromoterName: promoter.fullName,
         originalOwnerPromoterName: promoter.fullName,
@@ -686,8 +907,11 @@ fieldRouter.post('/scans/initial', requireAuth, async (req: AuthRequest, res) =>
           productSizes: data.productSizes,
           availabilitySource: data.availabilitySource,
           competitorName: data.competitorName,
-          distributorId: data.distributorId,
-          supervisorId: data.supervisorId,
+          distributorId: resolvedDistId,
+          supervisorId: resolvedSupId,
+          distributorNameText: resolvedDistName,
+          supervisorNameText: resolvedSupName,
+          googleMapsUrl,
           areaText: data.areaText,
           note: data.note,
           photoId,
@@ -704,22 +928,22 @@ fieldRouter.post('/scans/initial', requireAuth, async (req: AuthRequest, res) =>
 
     // Update promoter's today achievement & notify thresholds (50% / 100%)
     const attAfter = await recalculateAndGetTodayAttendance(promoterId);
-    if (attAfter.evaluation.percentage >= 100) {
+    if (attAfter.evaluation.initialPercentage >= 100) {
       await createNotification({
         userId: req.authUser!.id,
-        title: 'تم تحقيق هدف اليوم 100%',
-        body: `أحسنت! وصلت إلى ${attAfter.evaluation.totalAchievement} من ${attAfter.evaluation.target} عملية مسح معتمدة.`,
+        title: 'تم تحقيق هدف المسح الأولي 100%',
+        body: `أحسنت! وصلت إلى ${attAfter.evaluation.initialCount} من ${attAfter.evaluation.initialTarget} عملية مسح أولي معتمدة.`,
         type: 'SUCCESS',
       });
     } else if (
-      attAfter.evaluation.percentage >= settings.halfDayThreshold &&
-      attAfter.evaluation.totalAchievement ===
-        Math.ceil((attAfter.evaluation.target * settings.halfDayThreshold) / 100)
+      attAfter.evaluation.initialPercentage >= settings.halfDayThreshold &&
+      attAfter.evaluation.initialCount ===
+        Math.ceil((attAfter.evaluation.initialTarget * settings.halfDayThreshold) / 100)
     ) {
       await createNotification({
         userId: req.authUser!.id,
-        title: `بلوغ الحد الأدنى ${settings.halfDayThreshold}%`,
-        body: `أنجزت ${attAfter.evaluation.totalAchievement} من ${attAfter.evaluation.target} (نسبة ${attAfter.evaluation.percentage}%).`,
+        title: `بلوغ ${settings.halfDayThreshold}% من هدف المسح الأولي`,
+        body: `أنجزت ${attAfter.evaluation.initialCount} من ${attAfter.evaluation.initialTarget} (نسبة ${attAfter.evaluation.initialPercentage}%).`,
         type: 'INFO',
       });
     }
@@ -810,15 +1034,46 @@ fieldRouter.post('/scans/rescan', requireAuth, async (req: AuthRequest, res) => 
     const settings = await getSystemSettings();
     const { workDate } = getOperationalDateAndTime(settings.timezone);
 
-    const [[dist], [sup], [performer], [originalOwner]] = await Promise.all([
-      db.select().from(distributors).where(eq(distributors.id, data.distributorId)).limit(1),
-      db.select().from(supervisors).where(eq(supervisors.id, data.supervisorId)).limit(1),
+    const [allDist, allSup, [performer], [originalOwner]] = await Promise.all([
+      db.select().from(distributors),
+      db.select().from(supervisors),
       db.select().from(promoters).where(eq(promoters.id, promoterId)).limit(1),
       db.select().from(promoters).where(eq(promoters.id, outlet.ownerPromoterId)).limit(1),
     ]);
 
-    if (!dist || !sup || !performer) {
-      return res.status(400).json({ error: 'الموزع أو المشرف المختار غير صالح' });
+    if (!performer) {
+      return res.status(400).json({ error: 'لم يتم العثور على ملف المروج' });
+    }
+
+    const matchedDist = data.distributorId
+      ? allDist.find((d) => d.id === data.distributorId)
+      : allDist.find((d) => d.name.trim().toLowerCase() === (data.distributorName || '').trim().toLowerCase());
+    const matchedSup = data.supervisorId
+      ? allSup.find((s) => s.id === data.supervisorId)
+      : allSup.find((s) => s.name.trim().toLowerCase() === (data.supervisorName || '').trim().toLowerCase());
+
+    const resolvedDistId = matchedDist?.id ?? null;
+    const resolvedSupId = matchedSup?.id ?? null;
+    const resolvedDistName = (
+      data.distributorName ||
+      matchedDist?.name ||
+      outlet.currentDistributorName ||
+      ''
+    ).trim();
+    const resolvedSupName = (
+      data.supervisorName ||
+      matchedSup?.name ||
+      outlet.currentSupervisorName ||
+      ''
+    ).trim();
+
+    if (!resolvedDistName || !resolvedSupName) {
+      return res.status(400).json({ error: 'كتابة اسم الموزع واسم المشرف إلزامية' });
+    }
+
+    const parsedMaps = parseGoogleMapsUrl(data.googleMapsUrl);
+    if (!parsedMaps.valid) {
+      return res.status(400).json({ error: 'يرجى لصق رابط موقع صحيح من خرائط جوجل (Google Maps)' });
     }
 
     const visitCode = generateShortCode('RSC');
@@ -841,12 +1096,21 @@ fieldRouter.post('/scans/rescan', requireAuth, async (req: AuthRequest, res) => 
         photoId = photo.id;
       }
 
-      const latStr = data.latitude !== undefined && data.latitude !== null && String(data.latitude).trim() !== ''
-        ? String(data.latitude).trim()
-        : null;
-      const lngStr = data.longitude !== undefined && data.longitude !== null && String(data.longitude).trim() !== ''
-        ? String(data.longitude).trim()
-        : null;
+      const rawLat =
+        data.latitude !== undefined && data.latitude !== null && String(data.latitude).trim() !== ''
+          ? String(data.latitude).trim()
+          : parsedMaps.lat !== null
+            ? String(parsedMaps.lat)
+            : null;
+      const rawLng =
+        data.longitude !== undefined && data.longitude !== null && String(data.longitude).trim() !== ''
+          ? String(data.longitude).trim()
+          : parsedMaps.lng !== null
+            ? String(parsedMaps.lng)
+            : null;
+      const googleMapsUrl =
+        parsedMaps.normalizedUrl ||
+        (rawLat && rawLng ? `https://www.google.com/maps?q=${rawLat},${rawLng}` : outlet.googleMapsUrl);
 
       const snapshotJson = {
         outletCode: outlet.outletCode,
@@ -857,13 +1121,14 @@ fieldRouter.post('/scans/rescan', requireAuth, async (req: AuthRequest, res) => 
         productSizes: data.productSizes,
         availabilitySource: data.availabilitySource,
         competitorName: data.competitorName,
-        distributorId: data.distributorId,
-        distributorName: dist.name,
-        supervisorId: data.supervisorId,
-        supervisorName: sup.name,
+        distributorId: resolvedDistId,
+        distributorName: resolvedDistName,
+        supervisorId: resolvedSupId,
+        supervisorName: resolvedSupName,
         areaText: data.areaText,
-        latitude: latStr,
-        longitude: lngStr,
+        googleMapsUrl,
+        latitude: rawLat,
+        longitude: rawLng,
         note: data.note,
         performedByPromoterName: performer.fullName,
         originalOwnerPromoterName: originalOwner?.fullName || '—',
@@ -887,8 +1152,11 @@ fieldRouter.post('/scans/rescan', requireAuth, async (req: AuthRequest, res) => 
           productSizes: data.productSizes,
           availabilitySource: data.availabilitySource,
           competitorName: data.competitorName,
-          distributorId: data.distributorId,
-          supervisorId: data.supervisorId,
+          distributorId: resolvedDistId,
+          supervisorId: resolvedSupId,
+          distributorNameText: resolvedDistName,
+          supervisorNameText: resolvedSupName,
+          googleMapsUrl,
           areaText: data.areaText,
           note: data.note,
           photoId,
@@ -909,16 +1177,19 @@ fieldRouter.post('/scans/rescan', requireAuth, async (req: AuthRequest, res) => 
             currentName: data.outletName,
             currentOwnerName: data.ownerName,
             currentOwnerPhone: data.ownerPhone,
-            currentDistributorId: data.distributorId,
-            currentSupervisorId: data.supervisorId,
+            currentDistributorId: resolvedDistId,
+            currentSupervisorId: resolvedSupId,
+            currentDistributorName: resolvedDistName,
+            currentSupervisorName: resolvedSupName,
             currentAreaText: data.areaText,
             currentAvailabilityStatus: data.availabilityStatus,
             currentProductSizes: data.productSizes,
             currentAvailabilitySource: data.availabilitySource,
             currentCompetitorName: data.competitorName,
             currentNote: data.note,
-            ...(latStr && lngStr
-              ? { latitude: latStr, longitude: lngStr, locationCapturedAt: new Date() }
+            ...(googleMapsUrl ? { googleMapsUrl } : {}),
+            ...(rawLat && rawLng
+              ? { latitude: rawLat, longitude: rawLng, locationCapturedAt: new Date() }
               : {}),
             lastScannedAt: new Date(),
             lastScannedByPromoterId: promoterId,
@@ -941,6 +1212,14 @@ fieldRouter.post('/scans/rescan', requireAuth, async (req: AuthRequest, res) => 
     }
 
     const attAfter = await recalculateAndGetTodayAttendance(promoterId);
+    if (attAfter.evaluation.rescanPercentage >= 100) {
+      await createNotification({
+        userId: req.authUser!.id,
+        title: 'تم تحقيق هدف إعادة المسح 100%',
+        body: `أحسنت! وصلت إلى ${attAfter.evaluation.rescanCount} من ${attAfter.evaluation.rescanTarget} عملية إعادة مسح معتمدة.`,
+        type: 'SUCCESS',
+      });
+    }
     return res.status(201).json({
       visit,
       attendance: attAfter.evaluation,
@@ -1001,8 +1280,10 @@ fieldRouter.get('/scans', requireAuth, async (req: AuthRequest, res) => {
       ...v,
       performedByName: pMap.get(v.performedByPromoterId) || '—',
       originalOwnerName: pMap.get(v.originalOwnerPromoterId) || '—',
-      distributorName: v.distributorId ? dMap.get(v.distributorId) || '—' : '—',
-      supervisorName: v.supervisorId ? sMap.get(v.supervisorId) || '—' : '—',
+      distributorName:
+        v.distributorNameText || (v.distributorId ? dMap.get(v.distributorId) || '—' : '—'),
+      supervisorName:
+        v.supervisorNameText || (v.supervisorId ? sMap.get(v.supervisorId) || '—' : '—'),
       delegationCode: v.delegationId ? delMap.get(v.delegationId) || null : null,
       isDelegated: Boolean(v.delegationId),
     }));
@@ -1440,6 +1721,19 @@ fieldRouter.post('/reports/preview', requireAuth, async (req: AuthRequest, res) 
       uniqueOutlets: val.outletIds.size,
     }));
 
+    // Top competitors aggregation on unique outlets
+    const compMap = new Map<string, number>();
+    for (const u of uniqueOutletVisits) {
+      const cname = String(u.competitorName || '').trim();
+      if (cname && cname !== '—' && cname !== 'لا يوجد') {
+        compMap.set(cname, (compMap.get(cname) || 0) + 1);
+      }
+    }
+    const topCompetitors = Array.from(compMap.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
     const records = visits.map((v) => {
       const snap = (v.snapshotJson || {}) as Record<string, unknown>;
       const outlet = oMap.get(v.outletId);
@@ -1458,12 +1752,27 @@ fieldRouter.post('/reports/preview', requireAuth, async (req: AuthRequest, res) 
         availabilitySource: v.availabilitySource,
         competitorName: v.competitorName,
         distributorName: String(
-          snap.distributorName || (v.distributorId ? dMap.get(v.distributorId) : '—') || '—',
+          v.distributorNameText ||
+            snap.distributorName ||
+            (v.distributorId ? dMap.get(v.distributorId) : '—') ||
+            '—',
         ),
         supervisorName: String(
-          snap.supervisorName || (v.supervisorId ? sMap.get(v.supervisorId) : '—') || '—',
+          v.supervisorNameText ||
+            snap.supervisorName ||
+            (v.supervisorId ? sMap.get(v.supervisorId) : '—') ||
+            '—',
         ),
         areaText: v.areaText,
+        googleMapsUrl:
+          v.googleMapsUrl ||
+          (typeof snap.googleMapsUrl === 'string' ? snap.googleMapsUrl : null) ||
+          outlet?.googleMapsUrl ||
+          null,
+        latitude:
+          (typeof snap.latitude === 'string' ? snap.latitude : null) || outlet?.latitude || null,
+        longitude:
+          (typeof snap.longitude === 'string' ? snap.longitude : null) || outlet?.longitude || null,
         note: v.note,
         performedByName: pMap.get(v.performedByPromoterId) || '—',
         originalOwnerName: pMap.get(v.originalOwnerPromoterId) || '—',
@@ -1482,6 +1791,22 @@ fieldRouter.post('/reports/preview', requireAuth, async (req: AuthRequest, res) 
     };
     const dateRangeLabel = dateFrom === dateTo ? dateFrom : `${dateFrom} إلى ${dateTo}`;
 
+    const { executiveSummary, recommendations } = generateReportInsights({
+      uniqueOutletsCount,
+      initialScansCount,
+      rescanVisitsCount,
+      totalVisitsCount,
+      availableUniqueOutlets,
+      unavailableUniqueOutlets,
+      sizeSmallCount,
+      sizeMediumCount,
+      sizeLargeCount,
+      companyDistributorCount,
+      otherSourceCount,
+      topCompetitors,
+      byArea,
+    });
+
     const copyText = buildCopyReadyReportText({
       title: reportTitleMap[reportType] || 'التقرير الميداني',
       dateRangeLabel,
@@ -1497,6 +1822,9 @@ fieldRouter.post('/reports/preview', requireAuth, async (req: AuthRequest, res) 
       sizeLargeCount,
       companyDistributorCount,
       otherSourceCount,
+      executiveSummary,
+      recommendations,
+      topCompetitors,
     });
 
     return res.json({
@@ -1526,6 +1854,9 @@ fieldRouter.post('/reports/preview', requireAuth, async (req: AuthRequest, res) 
         sizeLargeCount,
         companyDistributorCount,
         otherSourceCount,
+        topCompetitors,
+        executiveSummary,
+        recommendations,
         byArea,
         byPromoter,
         records,

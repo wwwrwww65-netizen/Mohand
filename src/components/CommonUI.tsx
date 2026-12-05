@@ -5,13 +5,17 @@ import {
   ChevronUp,
   Copy,
   Download,
+  ExternalLink,
   FileSpreadsheet,
   FileText,
   ImageOff,
+  Lightbulb,
   Loader2,
+  MapPin,
   Monitor,
   Moon,
   Search,
+  Sparkles,
   Sun,
   X,
 } from 'lucide-react';
@@ -23,7 +27,11 @@ import {
   exportReportToExcel,
   exportReportToPdf,
 } from '../lib/export-utils.ts';
-import { ARABIC_LABELS } from '../shared/business-rules.ts';
+import {
+  ARABIC_LABELS,
+  buildGoogleMapsLink,
+  generateReportInsights,
+} from '../shared/business-rules.ts';
 import type { ProductSize, ReportSummary } from '../shared/types.ts';
 
 export function RingoLogo({
@@ -34,25 +42,23 @@ export function RingoLogo({
   inverted?: boolean;
 }) {
   const dim =
-    size === 'sm' ? 'w-8 h-8 rounded-xl' : size === 'lg' ? 'w-11 h-11 rounded-2xl' : 'w-9 h-9 rounded-xl';
+    size === 'sm' ? 'w-12 h-9' : size === 'lg' ? 'w-20 h-15' : 'w-14 h-11';
   const textSize = size === 'sm' ? 'text-base' : size === 'lg' ? 'text-2xl' : 'text-lg';
   return (
-    <div className="inline-flex items-center gap-2.5 shrink-0 select-none">
+    <div className="inline-flex items-center gap-2 shrink-0 select-none">
       <div
-        className={`${dim} relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-1 ring-[#F59E0B]/50 shadow-sm shadow-[#991B1B]/30`}
+        className={`${dim} relative flex items-center justify-center shrink-0 ${
+          inverted ? 'rounded-xl bg-white/95 p-1 shadow-md ring-2 ring-[#F59E0B]/70' : ''
+        }`}
       >
-        <svg viewBox="0 0 36 36" className="w-5 h-5" fill="none" aria-hidden="true">
-          <circle cx="18" cy="18" r="10.5" stroke="#FFFFFF" strokeWidth="2.5" strokeOpacity="0.94" />
-          <path
-            d="M18 7.5A10.5 10.5 0 0 1 28.5 18"
-            stroke="#22C55E"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-          />
-          <circle cx="18" cy="18" r="3.4" fill="#F59E0B" />
-        </svg>
+        <img
+          src="/joubah_icon.png"
+          alt="شعار بطاطس رنجو RINGO"
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-contain drop-shadow-sm"
+        />
       </div>
-      <div className="flex items-baseline gap-1 whitespace-nowrap">
+      <div className="flex flex-col leading-none whitespace-nowrap">
         <span
           className={`${textSize} font-display font-extrabold tracking-tight ${
             inverted ? 'text-white' : 'text-[#111318] dark:text-[#F3F4F6]'
@@ -60,6 +66,15 @@ export function RingoLogo({
         >
           RINGO
         </span>
+        {size === 'lg' && (
+          <span
+            className={`text-[10px] font-bold mt-1 ${
+              inverted ? 'text-[#FDE68A]' : 'text-[#B45309] dark:text-[#F59E0B]'
+            }`}
+          >
+            جودة · تميّز · انتشار
+          </span>
+        )}
       </div>
     </div>
   );
@@ -228,16 +243,62 @@ export function Modal({
 
 export function ReportResultView({ report }: { report: ReportSummary }) {
   const [copied, setCopied] = useState(false);
+  const [copiedSummaryOnly, setCopiedSummaryOnly] = useState(false);
   const [excelLoading, setExcelLoading] = useState(false);
   const [excelDone, setExcelDone] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [pdfDone, setPdfDone] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
-  const [showCopyPreview, setShowCopyPreview] = useState(false);
+  const [showCopyPreview, setShowCopyPreview] = useState(true);
+  const [customRecommendation, setCustomRecommendation] = useState('');
 
   // Interactive table filters
   const [tableSearch, setTableSearch] = useState('');
   const [availFilter, setAvailFilter] = useState<'ALL' | 'AVAILABLE' | 'UNAVAILABLE'>('ALL');
+
+  const computedInsights = useMemo(() => {
+    if (report.executiveSummary && report.recommendations && report.recommendations.length > 0) {
+      return {
+        executiveSummary: report.executiveSummary,
+        recommendations: report.recommendations,
+      };
+    }
+    return generateReportInsights({
+      uniqueOutletsCount: report.uniqueOutletsCount,
+      initialScansCount: report.initialScansCount,
+      rescanVisitsCount: report.rescanVisitsCount,
+      totalVisitsCount: report.totalVisitsCount,
+      availableUniqueOutlets: report.availableUniqueOutlets,
+      unavailableUniqueOutlets: report.unavailableUniqueOutlets,
+      sizeSmallCount: report.sizeSmallCount,
+      sizeMediumCount: report.sizeMediumCount,
+      sizeLargeCount: report.sizeLargeCount,
+      companyDistributorCount: report.companyDistributorCount,
+      otherSourceCount: report.otherSourceCount,
+      topCompetitors: report.topCompetitors,
+      byArea: report.byArea,
+    });
+  }, [report]);
+
+  const fullCopyText = useMemo(() => {
+    const extra = customRecommendation.trim();
+    if (!extra) return report.copyText;
+    return `${report.copyText}\n\n✍️ توصية / ملاحظة إضافية من المروج:\n${extra}`;
+  }, [report.copyText, customRecommendation]);
+
+  const summaryOnlyCopyText = useMemo(() => {
+    const lines = [
+      `📝 ملخص التقرير (${report.dateFrom} إلى ${report.dateTo}):`,
+      computedInsights.executiveSummary,
+      '',
+      `💡 التوصيات والحلول المقترحة:`,
+      ...computedInsights.recommendations.map((rec, i) => `${i + 1}. ${rec}`),
+    ];
+    if (customRecommendation.trim()) {
+      lines.push(`${computedInsights.recommendations.length + 1}. ${customRecommendation.trim()}`);
+    }
+    return lines.join('\n');
+  }, [report.dateFrom, report.dateTo, computedInsights, customRecommendation]);
 
   const filteredRecords = useMemo(() => {
     const q = tableSearch.trim().toLowerCase();
@@ -251,24 +312,46 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
         r.visitCode.toLowerCase().includes(q) ||
         r.areaText.toLowerCase().includes(q) ||
         r.performedByName.toLowerCase().includes(q) ||
-        r.competitorName.toLowerCase().includes(q)
+        r.competitorName.toLowerCase().includes(q) ||
+        r.distributorName.toLowerCase().includes(q) ||
+        r.supervisorName.toLowerCase().includes(q)
       );
     });
   }, [report.records, tableSearch, availFilter]);
 
-  const handleCopy = async () => {
-    const ok = await copyTextToClipboard(report.copyText);
+  const handleCopyFull = async () => {
+    const ok = await copyTextToClipboard(fullCopyText);
     if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     }
   };
 
+  const handleCopySummary = async () => {
+    const ok = await copyTextToClipboard(summaryOnlyCopyText);
+    if (ok) {
+      setCopiedSummaryOnly(true);
+      setTimeout(() => setCopiedSummaryOnly(false), 2200);
+    }
+  };
+
+  const reportWithCustomRec: ReportSummary = useMemo(() => {
+    const extra = customRecommendation.trim();
+    return {
+      ...report,
+      executiveSummary: computedInsights.executiveSummary,
+      recommendations: extra
+        ? [...computedInsights.recommendations, extra]
+        : computedInsights.recommendations,
+      copyText: fullCopyText,
+    };
+  }, [report, computedInsights, customRecommendation, fullCopyText]);
+
   const handleExportExcel = async () => {
     setExcelLoading(true);
     setExportError(null);
     try {
-      await exportReportToExcel(report);
+      await exportReportToExcel(reportWithCustomRec);
       setExcelDone(true);
       setTimeout(() => setExcelDone(false), 2400);
     } catch (err) {
@@ -282,7 +365,7 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
     setPdfLoading(true);
     setExportError(null);
     try {
-      await exportReportToPdf(report);
+      await exportReportToPdf(reportWithCustomRec);
       setPdfDone(true);
       setTimeout(() => setPdfDone(false), 2400);
     } catch (err) {
@@ -301,19 +384,19 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
   const companyPct = Math.round((report.companyDistributorCount / totalSources) * 100);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 leading-relaxed">
       {/* Executive Header & Real Export Controls */}
       <div className="p-4 sm:p-5 rounded-2xl ringo-card space-y-4 no-print">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="min-w-0">
-            <h3 className="text-base sm:text-lg font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+          <div className="min-w-0 space-y-1">
+            <h3 className="text-base sm:text-lg font-display font-extrabold text-[#111318] dark:text-[#F3F4F6] break-words">
               {report.reportType === 'INITIAL'
                 ? 'تقرير المسح الأولي'
                 : report.reportType === 'RESCAN'
                   ? 'تقرير إعادة المسح'
                   : 'التقرير الميداني الشامل'}
             </h3>
-            <p className="text-xs text-[#525866] dark:text-[#9CA3AF] mt-1 tabular-nums">
+            <p className="text-xs text-[#525866] dark:text-[#9CA3AF] tabular-nums leading-6 break-words">
               الفترة: {report.dateFrom} إلى {report.dateTo}
               {report.promoterName ? ` · المروج: ${report.promoterName}` : ' · جميع المروجين'}
             </p>
@@ -354,7 +437,7 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
 
             <button
               type="button"
-              onClick={handleCopy}
+              onClick={handleCopyFull}
               className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold border border-[#FDE68A] dark:border-[#D97706]/35 bg-[#FFFBEB] dark:bg-[#D97706]/15 text-[#B45309] dark:text-[#F59E0B] hover:bg-[#FEF3C7] dark:hover:bg-[#D97706]/25 transition-colors cursor-pointer whitespace-nowrap"
             >
               {copied ? (
@@ -362,55 +445,56 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
               ) : (
                 <Copy className="w-4 h-4" />
               )}
-              <span>{copied ? 'تم نسخ الملخص' : 'نسخ النص الجاهز'}</span>
+              <span>{copied ? 'تم نسخ التقرير والملخص' : 'نسخ التقرير كاملاً'}</span>
             </button>
           </div>
         </div>
 
         {exportError && (
-          <div className="p-3 rounded-xl bg-[#FEF2F2] dark:bg-[#C81E1E]/15 border border-[#FECACA] dark:border-[#C81E1E]/30 text-xs font-semibold text-[#C81E1E] dark:text-[#FCA5A5]">
+          <div className="p-3 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/30 text-xs font-semibold text-[#991B1B] dark:text-[#FCA5A5] leading-6">
             {exportError}
           </div>
         )}
       </div>
 
       {/* Executive KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 rounded-2xl ringo-card">
-          <p className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="p-4 rounded-2xl ringo-card flex flex-col justify-between gap-2">
+          <p className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF] leading-5">
             المنافذ الفريدة (دون تكرار)
           </p>
-          <p className="text-2xl sm:text-3xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6] mt-1.5 tabular-nums">
+          <p className="text-2xl sm:text-3xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6] tabular-nums leading-none py-1">
             {report.uniqueOutletsCount}
           </p>
-          <div className="h-1 w-10 mt-3 rounded-full bg-[#D97706]" />
+          <div className="h-1.5 w-12 rounded-full bg-[#D97706]" />
         </div>
 
-        <div className="p-4 rounded-2xl ringo-card">
-          <p className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]">
+        <div className="p-4 rounded-2xl ringo-card flex flex-col justify-between gap-2">
+          <p className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF] leading-5">
             إجمالي الزيارات المعتمدة
           </p>
-          <p className="text-2xl sm:text-3xl font-display font-extrabold text-[#C81E1E] dark:text-[#F87171] mt-1.5 tabular-nums">
+          <p className="text-2xl sm:text-3xl font-display font-extrabold text-[#991B1B] dark:text-[#F87171] tabular-nums leading-none py-1">
             {report.totalVisitsCount}
           </p>
-          <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-1.5 tabular-nums">
-            أولي: {report.initialScansCount} · إعادة: {report.rescanVisitsCount}
+          <p className="text-xs text-[#525866] dark:text-[#9CA3AF] tabular-nums leading-5">
+            أولي: <strong className="text-[#111318] dark:text-[#F3F4F6]">{report.initialScansCount}</strong> · إعادة:{' '}
+            <strong className="text-[#111318] dark:text-[#F3F4F6]">{report.rescanVisitsCount}</strong>
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl ringo-card">
-          <p className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]">
-            نسبة التوفر (آخر حالة)
+        <div className="p-4 rounded-2xl ringo-card flex flex-col justify-between gap-2">
+          <p className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF] leading-5">
+            التوفر (متوفر مقابل غير متوفر)
           </p>
-          <div className="flex items-baseline gap-2 mt-1.5 tabular-nums">
-            <span className="text-2xl sm:text-3xl font-display font-extrabold text-[#15803D] dark:text-[#22C55E]">
+          <div className="flex flex-wrap items-baseline gap-2 tabular-nums py-1">
+            <span className="text-2xl sm:text-3xl font-display font-extrabold text-[#15803D] dark:text-[#22C55E] leading-none">
               {availPct}%
             </span>
             <span className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF]">
-              ({report.availableUniqueOutlets} / {report.unavailableUniqueOutlets})
+              ({report.availableUniqueOutlets} متوفر / {report.unavailableUniqueOutlets} غير متوفر)
             </span>
           </div>
-          <div className="mt-2.5 h-1.5 w-full rounded-full bg-[#FEE2E2] dark:bg-[#C81E1E]/25 overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-[#FEE2E2] dark:bg-[#991B1B]/25 overflow-hidden">
             <div
               className="h-full rounded-full bg-[#15803D] dark:bg-[#22C55E] transition-all duration-300"
               style={{ width: `${availPct}%` }}
@@ -418,11 +502,11 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl ringo-card">
-          <p className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]">
+        <div className="p-4 rounded-2xl ringo-card flex flex-col justify-between gap-2">
+          <p className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF] leading-5">
             مصادر التوريد
           </p>
-          <div className="flex items-baseline justify-between mt-2 text-xs tabular-nums">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums leading-5">
             <span className="font-bold text-[#15803D] dark:text-[#22C55E]">
               موزع الشركة: {report.companyDistributorCount}
             </span>
@@ -430,13 +514,15 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
               أخرى: {report.otherSourceCount}
             </span>
           </div>
-          <div className="mt-2.5 h-1.5 w-full rounded-full bg-[#FEF3C7] dark:bg-[#D97706]/25 overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-[#FEF3C7] dark:bg-[#D97706]/25 overflow-hidden">
             <div
               className="h-full rounded-full bg-[#15803D] dark:bg-[#22C55E]"
-              style={{ width: `${report.companyDistributorCount + report.otherSourceCount > 0 ? companyPct : 0}%` }}
+              style={{
+                width: `${report.companyDistributorCount + report.otherSourceCount > 0 ? companyPct : 0}%`,
+              }}
             />
           </div>
-          <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-1.5 tabular-nums">
+          <p className="text-xs text-[#525866] dark:text-[#9CA3AF] tabular-nums leading-5">
             بتكليف إداري: {report.delegatedVisitsCount} زيارة
           </p>
         </div>
@@ -444,11 +530,11 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
 
       {/* Product Sizes Visual Breakdown */}
       <div className="p-4 sm:p-5 rounded-2xl ringo-card space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
           <h4 className="text-xs sm:text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
             توزيع الأصناف المتوفرة في المنافذ الفريدة
           </h4>
-          <span className="text-[11px] text-[#525866] dark:text-[#9CA3AF]">
+          <span className="text-[11px] text-[#525866] dark:text-[#9CA3AF] leading-5">
             يُحتسب وفق آخر عملية مسح معتمدة لكل منفذ دون تكرار
           </span>
         </div>
@@ -456,13 +542,13 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
           {[
             { label: 'الصنف الصغير', count: report.sizeSmallCount, bar: 'bg-[#15803D] dark:bg-[#22C55E]' },
             { label: 'الصنف الوسط', count: report.sizeMediumCount, bar: 'bg-[#D97706] dark:bg-[#F59E0B]' },
-            { label: 'الصنف الكبير', count: report.sizeLargeCount, bar: 'bg-[#C81E1E] dark:bg-[#F87171]' },
+            { label: 'الصنف الكبير', count: report.sizeLargeCount, bar: 'bg-[#991B1B] dark:bg-[#F87171]' },
           ].map((item) => (
             <div
               key={item.label}
-              className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2"
+              className="p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#1B1D24] border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2.5"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-[#374151] dark:text-[#E5E7EB]">{item.label}</span>
                 <span className="font-mono-nums font-bold text-[#111318] dark:text-[#F3F4F6]">
                   {item.count}
@@ -479,7 +565,92 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
         </div>
       </div>
 
-      {/* Collapsible Copy-Ready Summary Text */}
+      {/* Prominent Report-Specific Executive Summary, Recommendations & Solutions Panel */}
+      <div className="p-4 sm:p-5 rounded-2xl border border-[#FDE68A] dark:border-[#D97706]/35 bg-gradient-to-br from-[#FFFBEB] via-white to-[#FEF2F2]/60 dark:from-[#261A0E] dark:via-[#171A21] dark:to-[#241315] shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#FDE68A]/70 dark:border-[#D97706]/25">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-[#991B1B] text-[#FDE68A] flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4" />
+            </div>
+            <div>
+              <h4 className="text-sm font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+                ملخص التقرير والتوصيات والحلول المقترحة
+              </h4>
+              <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] leading-5">
+                تحليل تلقائي مخصص لبيانات هذا التقرير فقط — جاهز للنسخ والمشاركة وتصدير PDF و Excel
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleCopySummary}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-bold bg-[#991B1B] text-white hover:bg-[#7F1D1D] transition-colors cursor-pointer shrink-0"
+          >
+            {copiedSummaryOnly ? <Check className="w-4 h-4 text-[#86EFAC]" /> : <Copy className="w-4 h-4" />}
+            <span>{copiedSummaryOnly ? 'تم نسخ الملخص والتوصيات' : 'نسخ الملخص والتوصيات'}</span>
+          </button>
+        </div>
+
+        {/* Executive Summary Paragraph */}
+        <div className="p-3.5 sm:p-4 rounded-xl bg-white/90 dark:bg-[#171A21]/90 border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-1.5">
+          <div className="text-xs font-bold text-[#991B1B] dark:text-[#F59E0B]">الملخص التنفيذي للتقرير:</div>
+          <p className="text-xs sm:text-sm text-[#1F2937] dark:text-[#E5E7EB] leading-7 break-words">
+            {computedInsights.executiveSummary}
+          </p>
+        </div>
+
+        {/* Top Competitors (if present) */}
+        {report.topCompetitors && report.topCompetitors.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-bold text-[#525866] dark:text-[#9CA3AF]">أبرز المنافسين في التقرير:</span>
+            {report.topCompetitors.map((c) => (
+              <span
+                key={c.name}
+                className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#1E222B] border border-[#E5E7EB] dark:border-[#2A2F3A] font-semibold text-[#111318] dark:text-[#F3F4F6]"
+              >
+                {c.name} ({c.count})
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* Actionable Recommendations & Solutions */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#15803D] dark:text-[#22C55E]">
+            <Lightbulb className="w-4 h-4" />
+            <span>التوصيات والحلول العملية المقترحة:</span>
+          </div>
+          <ol className="space-y-2">
+            {computedInsights.recommendations.map((rec, idx) => (
+              <li
+                key={idx}
+                className="flex items-start gap-2.5 p-3 rounded-xl bg-white/85 dark:bg-[#171A21]/85 border border-[#E5E7EB] dark:border-[#2A2F3A] text-xs text-[#1F2937] dark:text-[#E5E7EB] leading-6 break-words"
+              >
+                <span className="w-5 h-5 rounded-md bg-[#15803D] text-white font-mono-nums font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                  {idx + 1}
+                </span>
+                <span className="min-w-0 flex-1">{rec}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {/* Optional Custom Recommendation to append when copying/exporting */}
+        <div className="space-y-1.5 no-print">
+          <label className="text-[11px] font-bold text-[#525866] dark:text-[#9CA3AF] block">
+            إضافة توصية أو حل ميداني إضافي خاص بك (يُضاف تلقائياً للنسخ وملفات PDF و Excel):
+          </label>
+          <textarea
+            rows={2}
+            value={customRecommendation}
+            onChange={(e) => setCustomRecommendation(e.target.value)}
+            placeholder="مثال: يُقترح زيادة زيارة الموزع في شارع حدة يوم الإثنين بسبب نفاد الصنف الوسط..."
+            className="ringo-input w-full px-3.5 py-2.5 rounded-xl text-xs leading-6"
+          />
+        </div>
+      </div>
+
+      {/* Collapsible Full Copy-Ready Report Text */}
       <div className="rounded-2xl ringo-card overflow-hidden">
         <button
           type="button"
@@ -488,15 +659,25 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
         >
           <span className="inline-flex items-center gap-2">
             <FileText className="w-4 h-4" />
-            <span>الملخص النصي الجاهز للمشاركة والنسخ</span>
+            <span>النص الكامل الجاهز للنسخ والمشاركة (واتساب / تيليجرام / بريد)</span>
           </span>
           {showCopyPreview ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </button>
         {showCopyPreview && (
-          <div className="px-4 sm:px-5 pb-4 pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] bg-[#F9FAFB] dark:bg-[#14171F]">
-            <pre className="text-xs leading-6 text-[#374151] dark:text-[#E5E7EB] whitespace-pre-wrap font-sans">
-              {report.copyText}
+          <div className="px-4 sm:px-5 pb-4 pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A] bg-[#F9FAFB] dark:bg-[#14171F] space-y-3">
+            <pre className="text-xs leading-7 text-[#1F2937] dark:text-[#E5E7EB] whitespace-pre-wrap break-words font-sans">
+              {fullCopyText}
             </pre>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={handleCopyFull}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#D97706] text-white hover:bg-[#B45309] transition-colors cursor-pointer"
+              >
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copied ? 'تم النسخ بنجاح' : 'نسخ النص الكامل'}</span>
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -510,7 +691,7 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
               type="text"
               value={tableSearch}
               onChange={(e) => setTableSearch(e.target.value)}
-              placeholder="ابحث داخل الجدول (المنفذ، المالك، المنطقة، المنافس، الكود)..."
+              placeholder="ابحث داخل الجدول (المنفذ، المالك، المنطقة، الموزع، المشرف)..."
               className="ringo-input w-full pr-10 pl-3.5 py-2.5 min-h-[42px] rounded-xl text-xs"
             />
           </div>
@@ -530,7 +711,7 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
                   onClick={() => setAvailFilter(id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     availFilter === id
-                      ? 'bg-white dark:bg-[#1E222B] text-[#C81E1E] dark:text-[#F87171] shadow-xs'
+                      ? 'bg-white dark:bg-[#1E222B] text-[#991B1B] dark:text-[#F59E0B] shadow-xs'
                       : 'text-[#525866] dark:text-[#9CA3AF]'
                   }`}
                 >
@@ -551,90 +732,107 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
               لا توجد عمليات مسح مطابقة ضمن الفلاتر المختارة
             </div>
           ) : (
-            filteredRecords.map((r, idx) => (
-              <div key={r.id} className="p-4 rounded-2xl ringo-card space-y-3 text-xs">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="font-display font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate">
-                      {idx + 1}. {r.outletName}
+            filteredRecords.map((r, idx) => {
+              const mapsHref = buildGoogleMapsLink(r.googleMapsUrl, r.latitude, r.longitude);
+              return (
+                <div key={r.id} className="p-4 rounded-2xl ringo-card space-y-3 text-xs leading-6">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-display font-bold text-sm text-[#111318] dark:text-[#F3F4F6] break-words">
+                        {idx + 1}. {r.outletName}
+                      </div>
+                      <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5 break-words">
+                        {r.ownerName} · <span dir="ltr" className="font-mono-nums">{r.ownerPhone}</span>
+                      </div>
                     </div>
-                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
-                      {r.ownerName} · <span dir="ltr" className="font-mono-nums">{r.ownerPhone}</span>
-                    </div>
+                    <StatusText
+                      tone={r.availabilityStatus === 'AVAILABLE' ? 'success' : 'danger'}
+                      label={r.availabilityStatus === 'AVAILABLE' ? 'متوفر' : 'غير متوفر'}
+                    />
                   </div>
-                  <StatusText
-                    tone={r.availabilityStatus === 'AVAILABLE' ? 'success' : 'danger'}
-                    label={r.availabilityStatus === 'AVAILABLE' ? 'متوفر' : 'غير متوفر'}
-                  />
-                </div>
 
-                <div className="grid grid-cols-2 gap-x-3 gap-y-2 pt-2.5 border-t border-[#F3F4F6] dark:border-[#2A2F3A] text-[11px]">
-                  <div>
-                    <span className="text-[#9CA3AF]">العملية: </span>
-                    <span className="font-mono-nums font-semibold text-[#111318] dark:text-[#E5E7EB]">
-                      {r.visitCode}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-[#9CA3AF]">النوع: </span>
-                    <span className="font-semibold text-[#C81E1E] dark:text-[#F87171]">
-                      {ARABIC_LABELS.scanType[r.scanType]}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-[#9CA3AF]">الأصناف: </span>
-                    <span className="font-medium text-[#374151] dark:text-[#E5E7EB]">
-                      {r.productSizes.length > 0
-                        ? r.productSizes.map((s) => ARABIC_LABELS.sizes[s as ProductSize] || s).join(' · ')
-                        : '—'}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-[#9CA3AF]">المصدر: </span>
-                    <span className="font-medium text-[#374151] dark:text-[#E5E7EB]">
-                      {r.availabilitySource
-                        ? ARABIC_LABELS.availabilitySource[r.availabilitySource]
-                        : '—'}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-[#9CA3AF]">المنافس: </span>
-                    <span className="font-medium text-[#374151] dark:text-[#E5E7EB]">
-                      {r.competitorName}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-[#9CA3AF]">التاريخ: </span>
-                    <span className="font-mono-nums text-[#525866] dark:text-[#9CA3AF]">
-                      {r.workDate}
-                    </span>
-                  </div>
-                  <div className="col-span-2">
-                    <span className="text-[#9CA3AF]">المنطقة: </span>
-                    <span className="font-medium text-[#374151] dark:text-[#E5E7EB]">{r.areaText}</span>
-                  </div>
-                  <div className="col-span-2 text-[#525866] dark:text-[#9CA3AF]">
-                    الموزع: {r.distributorName} · المشرف: {r.supervisorName} · المروج: {r.performedByName}
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 pt-2.5 border-t border-[#F3F4F6] dark:border-[#2A2F3A] text-[11px] leading-5">
+                    <div className="break-words">
+                      <span className="text-[#9CA3AF]">العملية: </span>
+                      <span className="font-mono-nums font-semibold text-[#111318] dark:text-[#E5E7EB]">
+                        {r.visitCode}
+                      </span>
+                    </div>
+                    <div className="break-words">
+                      <span className="text-[#9CA3AF]">النوع: </span>
+                      <span className="font-semibold text-[#991B1B] dark:text-[#F59E0B]">
+                        {ARABIC_LABELS.scanType[r.scanType]}
+                      </span>
+                    </div>
+                    <div className="break-words">
+                      <span className="text-[#9CA3AF]">الأصناف: </span>
+                      <span className="font-medium text-[#374151] dark:text-[#E5E7EB]">
+                        {r.productSizes.length > 0
+                          ? r.productSizes.map((s) => ARABIC_LABELS.sizes[s as ProductSize] || s).join(' · ')
+                          : '—'}
+                      </span>
+                    </div>
+                    <div className="break-words">
+                      <span className="text-[#9CA3AF]">المصدر: </span>
+                      <span className="font-medium text-[#374151] dark:text-[#E5E7EB]">
+                        {r.availabilitySource
+                          ? ARABIC_LABELS.availabilitySource[r.availabilitySource]
+                          : '—'}
+                      </span>
+                    </div>
+                    <div className="break-words">
+                      <span className="text-[#9CA3AF]">المنافس: </span>
+                      <span className="font-medium text-[#374151] dark:text-[#E5E7EB]">
+                        {r.competitorName}
+                      </span>
+                    </div>
+                    <div className="break-words">
+                      <span className="text-[#9CA3AF]">التاريخ: </span>
+                      <span className="font-mono-nums text-[#525866] dark:text-[#9CA3AF]">
+                        {r.workDate}
+                      </span>
+                    </div>
+                    <div className="col-span-2 break-words">
+                      <span className="text-[#9CA3AF]">المنطقة: </span>
+                      <span className="font-medium text-[#374151] dark:text-[#E5E7EB]">{r.areaText}</span>
+                    </div>
+                    <div className="col-span-2 text-[#525866] dark:text-[#9CA3AF] break-words">
+                      الموزع: {r.distributorName} · المشرف: {r.supervisorName} · المروج: {r.performedByName}
+                    </div>
+                    {mapsHref && (
+                      <div className="col-span-2 pt-1">
+                        <a
+                          href={mapsHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#15803D] dark:text-[#22C55E] hover:underline"
+                        >
+                          <MapPin className="w-3.5 h-3.5" />
+                          <span>فتح الموقع في خرائط جوجل</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    )}
                   </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
 
         {/* Desktop High-Density Table (md+) */}
         <div className="hidden md:block overflow-x-auto rounded-2xl ringo-card">
-          <table className="w-full text-right text-xs">
-            <thead className="bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#9CA3AF] border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
+          <table className="w-full text-right text-xs border-collapse">
+            <thead className="bg-[#F9FAFB] dark:bg-[#1B1D24] text-[#525866] dark:text-[#9CA3AF] border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
               <tr>
                 <th className="py-3.5 px-3 font-bold text-center w-10">#</th>
                 <th className="py-3.5 px-3.5 font-bold whitespace-nowrap">العملية</th>
-                <th className="py-3.5 px-3.5 font-bold whitespace-nowrap">المنفذ والمالك</th>
-                <th className="py-3.5 px-3.5 font-bold whitespace-nowrap">التوفر والأصناف</th>
-                <th className="py-3.5 px-3.5 font-bold whitespace-nowrap">المصدر والمنافس</th>
-                <th className="py-3.5 px-3.5 font-bold whitespace-nowrap">الموزع والمشرف</th>
-                <th className="py-3.5 px-3.5 font-bold whitespace-nowrap">المنطقة</th>
-                <th className="py-3.5 px-3.5 font-bold whitespace-nowrap">المروج المنفذ</th>
+                <th className="py-3.5 px-3.5 font-bold">المنفذ والمالك</th>
+                <th className="py-3.5 px-3.5 font-bold">التوفر والأصناف</th>
+                <th className="py-3.5 px-3.5 font-bold">المصدر والمنافس</th>
+                <th className="py-3.5 px-3.5 font-bold">الموزع والمشرف</th>
+                <th className="py-3.5 px-3.5 font-bold">المنطقة والموقع</th>
+                <th className="py-3.5 px-3.5 font-bold">المروج المنفذ</th>
                 <th className="py-3.5 px-3.5 font-bold whitespace-nowrap">التاريخ</th>
               </tr>
             </thead>
@@ -646,72 +844,94 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
                   </td>
                 </tr>
               ) : (
-                filteredRecords.map((r, idx) => (
-                  <tr
-                    key={r.id}
-                    className="hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors"
-                  >
-                    <td className="py-3 px-3 text-center font-mono-nums text-[#9CA3AF]">
-                      {idx + 1}
-                    </td>
-                    <td className="py-3 px-3.5 whitespace-nowrap">
-                      <div className="font-mono-nums font-bold text-[#111318] dark:text-[#F3F4F6]">
-                        {r.visitCode}
-                      </div>
-                      <div className="text-[11px] font-semibold text-[#C81E1E] dark:text-[#F87171]">
-                        {ARABIC_LABELS.scanType[r.scanType]}
-                        {r.isDelegated ? ' · بتكليف إداري' : ''}
-                      </div>
-                    </td>
-                    <td className="py-3 px-3.5">
-                      <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">{r.outletName}</div>
-                      <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF]">
-                        {r.ownerName} · <span dir="ltr" className="font-mono-nums">{r.ownerPhone}</span>
-                      </div>
-                    </td>
-                    <td className="py-3 px-3.5">
-                      <StatusText
-                        tone={r.availabilityStatus === 'AVAILABLE' ? 'success' : 'danger'}
-                        label={r.availabilityStatus === 'AVAILABLE' ? 'متوفر' : 'غير متوفر'}
-                      />
-                      {r.productSizes.length > 0 && (
-                        <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
-                          {r.productSizes
-                            .map((s) => ARABIC_LABELS.sizes[s as ProductSize] || s)
-                            .join(' · ')}
+                filteredRecords.map((r, idx) => {
+                  const mapsHref = buildGoogleMapsLink(r.googleMapsUrl, r.latitude, r.longitude);
+                  return (
+                    <tr
+                      key={r.id}
+                      className="hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors align-top"
+                    >
+                      <td className="py-3.5 px-3 text-center font-mono-nums text-[#9CA3AF]">
+                        {idx + 1}
+                      </td>
+                      <td className="py-3.5 px-3.5 whitespace-nowrap">
+                        <div className="font-mono-nums font-bold text-[#111318] dark:text-[#F3F4F6]">
+                          {r.visitCode}
                         </div>
-                      )}
-                    </td>
-                    <td className="py-3 px-3.5">
-                      <div className="font-medium text-[#111318] dark:text-[#E5E7EB]">
-                        {r.availabilitySource
-                          ? ARABIC_LABELS.availabilitySource[r.availabilitySource]
-                          : '—'}
-                      </div>
-                      <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF]">
-                        المنافس: {r.competitorName}
-                      </div>
-                    </td>
-                    <td className="py-3 px-3.5">
-                      <div className="font-medium text-[#111318] dark:text-[#E5E7EB]">{r.distributorName}</div>
-                      <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF]">
-                        {r.supervisorName}
-                      </div>
-                    </td>
-                    <td className="py-3 px-3.5 text-[#374151] dark:text-[#D1D5DB]">{r.areaText}</td>
-                    <td className="py-3 px-3.5">
-                      <div className="font-medium text-[#111318] dark:text-[#E5E7EB]">{r.performedByName}</div>
-                      {r.isDelegated && (
-                        <div className="text-[11px] text-[#B45309] dark:text-[#F59E0B]">
-                          المالك الأصلي: {r.originalOwnerName}
+                        <div className="text-[11px] font-semibold text-[#991B1B] dark:text-[#F59E0B] mt-0.5">
+                          {ARABIC_LABELS.scanType[r.scanType]}
+                          {r.isDelegated ? ' · بتكليف' : ''}
                         </div>
-                      )}
-                    </td>
-                    <td className="py-3 px-3.5 whitespace-nowrap font-mono-nums text-[#525866] dark:text-[#9CA3AF]">
-                      {r.workDate}
-                    </td>
-                  </tr>
-                ))
+                      </td>
+                      <td className="py-3.5 px-3.5 min-w-[160px] break-words">
+                        <div className="font-bold text-[#111318] dark:text-[#F3F4F6] leading-5">
+                          {r.outletName}
+                        </div>
+                        <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5 leading-5">
+                          {r.ownerName} · <span dir="ltr" className="font-mono-nums">{r.ownerPhone}</span>
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-3.5 min-w-[130px] break-words">
+                        <StatusText
+                          tone={r.availabilityStatus === 'AVAILABLE' ? 'success' : 'danger'}
+                          label={r.availabilityStatus === 'AVAILABLE' ? 'متوفر' : 'غير متوفر'}
+                        />
+                        {r.productSizes.length > 0 && (
+                          <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-1 leading-5">
+                            {r.productSizes
+                              .map((s) => ARABIC_LABELS.sizes[s as ProductSize] || s)
+                              .join(' · ')}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-3.5 min-w-[140px] break-words">
+                        <div className="font-medium text-[#111318] dark:text-[#E5E7EB] leading-5">
+                          {r.availabilitySource
+                            ? ARABIC_LABELS.availabilitySource[r.availabilitySource]
+                            : '—'}
+                        </div>
+                        <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5 leading-5">
+                          المنافس: {r.competitorName}
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-3.5 min-w-[140px] break-words">
+                        <div className="font-medium text-[#111318] dark:text-[#E5E7EB] leading-5">
+                          {r.distributorName}
+                        </div>
+                        <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5 leading-5">
+                          {r.supervisorName}
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-3.5 min-w-[140px] break-words text-[#374151] dark:text-[#D1D5DB] leading-5">
+                        <div>{r.areaText}</div>
+                        {mapsHref && (
+                          <a
+                            href={mapsHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-[#15803D] dark:text-[#22C55E] hover:underline"
+                          >
+                            <MapPin className="w-3 h-3" />
+                            <span>خرائط جوجل</span>
+                          </a>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-3.5 min-w-[120px] break-words">
+                        <div className="font-medium text-[#111318] dark:text-[#E5E7EB] leading-5">
+                          {r.performedByName}
+                        </div>
+                        {r.isDelegated && (
+                          <div className="text-[11px] text-[#B45309] dark:text-[#F59E0B] mt-0.5">
+                            المالك الأصلي: {r.originalOwnerName}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-3.5 whitespace-nowrap font-mono-nums text-[#525866] dark:text-[#9CA3AF]">
+                        {r.workDate}
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

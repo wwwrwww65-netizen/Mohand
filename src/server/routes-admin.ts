@@ -370,6 +370,7 @@ const createPromoterSchema = z.object({
   scheduleId: z.number().int().nullable().optional(),
   areaName: z.string().trim().min(2, 'المنطقة مطلوبة'),
   defaultTarget: z.number().int().min(1).max(500).default(20),
+  defaultRescanTarget: z.number().int().min(1).max(500).default(20),
   status: z.enum(['ACTIVE', 'DISABLED']).default('ACTIVE'),
   adminNotes: z.string().optional(),
 });
@@ -418,6 +419,7 @@ adminRouter.post(
             scheduleId: data.scheduleId ?? null,
             areaName: data.areaName,
             defaultTarget: data.defaultTarget,
+            defaultRescanTarget: data.defaultRescanTarget,
             adminNotes: data.adminNotes ?? null,
             status: data.status,
           })
@@ -561,6 +563,7 @@ adminRouter.patch(
         scheduleId,
         areaName,
         defaultTarget,
+        defaultRescanTarget,
         adminNotes,
         reason,
       } = req.body;
@@ -575,6 +578,10 @@ adminRouter.patch(
           scheduleId: scheduleId !== undefined ? scheduleId : existing.scheduleId,
           areaName: areaName ?? existing.areaName,
           defaultTarget: defaultTarget !== undefined ? Number(defaultTarget) : existing.defaultTarget,
+          defaultRescanTarget:
+            defaultRescanTarget !== undefined
+              ? Number(defaultRescanTarget)
+              : existing.defaultRescanTarget,
           adminNotes: adminNotes !== undefined ? adminNotes : existing.adminNotes,
           updatedAt: new Date(),
         })
@@ -837,6 +844,7 @@ adminRouter.get(
           checkOutMethod: rec?.checkOutMethod || null,
           attendanceResult: rec?.attendanceResult || 'PENDING',
           targetSnapshot: rec?.targetSnapshot ?? p.defaultTarget,
+          rescanTargetSnapshot: rec?.rescanTargetSnapshot ?? p.defaultRescanTarget ?? p.defaultTarget,
           initialCount: rec?.initialCountSnapshot ?? 0,
           rescanCount: rec?.rescanCountSnapshot ?? 0,
           achievementCount: rec?.achievementCount ?? 0,
@@ -980,6 +988,7 @@ adminRouter.post(
         checkInMethod,
         checkOutMethod,
         defaultTarget,
+        defaultRescanTarget,
       } = req.body;
 
       if (!name || String(name).trim().length < 2) {
@@ -999,6 +1008,7 @@ adminRouter.post(
           checkInMethod: checkInMethod || 'BIOMETRIC_OR_PASSWORD',
           checkOutMethod: checkOutMethod || 'BIOMETRIC_OR_PASSWORD',
           defaultTarget: Number(defaultTarget ?? 20),
+          defaultRescanTarget: Number(defaultRescanTarget ?? defaultTarget ?? 20),
           status: 'ACTIVE',
         })
         .returning();
@@ -1149,7 +1159,9 @@ adminRouter.get(
     const overrideMap = new Map(targetOverrides.map((t) => [t.promoterId, t]));
 
     const rows = promoterRows.map((p) => {
-      const target = overrideMap.get(p.id)?.targetCount ?? p.defaultTarget;
+      const override = overrideMap.get(p.id);
+      const target = override?.targetCount ?? p.defaultTarget;
+      const rescanTarget = override?.rescanTargetCount ?? p.defaultRescanTarget ?? p.defaultTarget;
       const pv = visits.filter((v) => v.performedByPromoterId === p.id);
       const initialCount = pv.filter((v) => v.scanType === 'INITIAL').length;
       const rescanCount = pv.filter((v) => v.scanType === 'RESCAN').length;
@@ -1159,15 +1171,20 @@ adminRouter.get(
         target,
         settings.halfDayThreshold,
         settings.fullDayThreshold,
+        rescanTarget,
       );
       return {
         promoterId: p.id,
         promoterName: p.fullName,
         defaultTarget: p.defaultTarget,
+        defaultRescanTarget: p.defaultRescanTarget ?? p.defaultTarget,
         effectiveTarget: target,
+        effectiveRescanTarget: rescanTarget,
         hasDayOverride: overrideMap.has(p.id),
         initialCount,
+        initialPercentage: calc.initialPercentage,
         rescanCount,
+        rescanPercentage: calc.rescanPercentage,
         totalAchievement: calc.totalAchievement,
         percentage: calc.percentage,
         expectedResult: calc.result,
@@ -1187,18 +1204,19 @@ adminRouter.post(
   requirePermission('targets:manage'),
   async (req: AuthRequest, res) => {
     try {
-      const { promoterId, workDate, targetCount, updateDefault } = req.body;
+      const { promoterId, workDate, targetCount, rescanTargetCount, updateDefault } = req.body;
       const pid = Number(promoterId);
       const count = Number(targetCount);
-      if (!pid || !count || count < 1) {
-        return res.status(400).json({ error: 'يرجى تحديد المروج وهدف يومي صحيح' });
+      const rescanCount = Number(rescanTargetCount ?? targetCount);
+      if (!pid || !count || count < 1 || !rescanCount || rescanCount < 1) {
+        return res.status(400).json({ error: 'يرجى تحديد المروج وهدفي المسح الأولي وإعادة المسح بشكل صحيح' });
       }
       const settings = await getSystemSettings();
 
       if (updateDefault) {
         await db
           .update(promoters)
-          .set({ defaultTarget: count, updatedAt: new Date() })
+          .set({ defaultTarget: count, defaultRescanTarget: rescanCount, updatedAt: new Date() })
           .where(eq(promoters.id, pid));
       }
 
@@ -1209,12 +1227,17 @@ adminRouter.post(
             promoterId: pid,
             workDate,
             targetCount: count,
+            rescanTargetCount: rescanCount,
             policyVersion: settings.policyVersion,
             createdByUserId: req.authUser!.id,
           })
           .onConflictDoUpdate({
             target: [dailyTargets.promoterId, dailyTargets.workDate],
-            set: { targetCount: count, createdByUserId: req.authUser!.id },
+            set: {
+              targetCount: count,
+              rescanTargetCount: rescanCount,
+              createdByUserId: req.authUser!.id,
+            },
           });
       }
 
@@ -1223,13 +1246,18 @@ adminRouter.post(
         action: 'UPDATE_TARGET',
         entityType: 'promoter',
         entityId: pid,
-        newValues: { workDate: workDate || 'default', targetCount: count, updateDefault },
+        newValues: {
+          workDate: workDate || 'default',
+          targetCount: count,
+          rescanTargetCount: rescanCount,
+          updateDefault,
+        },
       });
 
       return res.json({ success: true });
     } catch (error) {
       console.error('Set target error:', error);
-      return res.status(500).json({ error: 'تعذر تحديث الهدف اليومي' });
+      return res.status(500).json({ error: 'تعذر تحديث الأهداف اليومية' });
     }
   },
 );

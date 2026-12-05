@@ -5,7 +5,10 @@ import {
   Camera,
   Check,
   CheckCircle2,
+  ClipboardPaste,
   ClipboardPlus,
+  ExternalLink,
+  Link2,
   Loader2,
   MapPin,
   PackageCheck,
@@ -19,7 +22,7 @@ import {
 import { useAuth } from '../context/AuthContext.tsx';
 import { apiRequest } from '../lib/api.ts';
 import { enqueueOutboxItem } from '../lib/offline-outbox.ts';
-import { ARABIC_LABELS } from '../shared/business-rules.ts';
+import { ARABIC_LABELS, parseGoogleMapsUrl } from '../shared/business-rules.ts';
 import type {
   AttendanceEvaluation,
   AvailabilitySource,
@@ -55,6 +58,7 @@ interface AllowedOutlet {
   distributorName: string;
   supervisorName: string;
   lastScannedAt: string | null;
+  googleMapsUrl?: string | null;
   latitude?: string | null;
   longitude?: string | null;
   isOwnedByMe: boolean;
@@ -69,9 +73,10 @@ type FieldKey =
   | 'availability'
   | 'availabilitySource'
   | 'competitorName'
-  | 'distributorId'
-  | 'supervisorId'
+  | 'distributorName'
+  | 'supervisorName'
   | 'areaText'
+  | 'googleMapsUrl'
   | 'note'
   | 'photo';
 
@@ -120,22 +125,16 @@ export function PromoterScanFlow({
   );
 
   const lastDefaultsRef = useRef({
-    distributorId: activeDistributors[0]?.id || 0,
-    supervisorId: user?.supervisorId || activeSupervisors[0]?.id || 0,
+    distributorName: '',
+    supervisorName: '',
     areaText: user?.areaName || '',
   });
 
   useEffect(() => {
-    if (!lastDefaultsRef.current.distributorId && activeDistributors[0]?.id) {
-      lastDefaultsRef.current.distributorId = activeDistributors[0].id;
-    }
-    if (!lastDefaultsRef.current.supervisorId) {
-      lastDefaultsRef.current.supervisorId = user?.supervisorId || activeSupervisors[0]?.id || 0;
-    }
     if (!lastDefaultsRef.current.areaText && user?.areaName) {
       lastDefaultsRef.current.areaText = user.areaName;
     }
-  }, [activeDistributors, activeSupervisors, user?.areaName, user?.supervisorId]);
+  }, [user?.areaName]);
 
   const secOutletRef = useRef<HTMLDivElement | null>(null);
   const secAvailRef = useRef<HTMLDivElement | null>(null);
@@ -150,13 +149,34 @@ export function PromoterScanFlow({
   const [productSizes, setProductSizes] = useState<ProductSize[]>([]);
   const [availabilitySource, setAvailabilitySource] = useState<AvailabilitySource | null>(null);
   const [competitorName, setCompetitorName] = useState('');
-  const [distributorId, setDistributorId] = useState<number>(lastDefaultsRef.current.distributorId);
-  const [supervisorId, setSupervisorId] = useState<number>(lastDefaultsRef.current.supervisorId);
+  const [distributorName, setDistributorName] = useState(lastDefaultsRef.current.distributorName);
+  const [supervisorName, setSupervisorName] = useState(lastDefaultsRef.current.supervisorName);
   const [areaText, setAreaText] = useState(lastDefaultsRef.current.areaText);
+  const [googleMapsUrl, setGoogleMapsUrl] = useState('');
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [mapPickerOpen, setMapPickerOpen] = useState(false);
   const [note, setNote] = useState('');
   const [photoBase64, setPhotoBase64] = useState<string | null>(null);
+
+  const parsedMapPreview = useMemo(() => parseGoogleMapsUrl(googleMapsUrl), [googleMapsUrl]);
+
+  const handleMapsUrlChange = (val: string) => {
+    setGoogleMapsUrl(val);
+    clearFieldError('googleMapsUrl');
+    const parsed = parseGoogleMapsUrl(val);
+    if (parsed.valid && parsed.lat !== null && parsed.lng !== null) {
+      setCoords({ lat: parsed.lat, lng: parsed.lng });
+    }
+  };
+
+  const handlePasteMapsUrl = async () => {
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (txt) handleMapsUrlChange(txt.trim());
+    } catch {
+      // ignore if clipboard permission blocked
+    }
+  };
 
   const clearFieldError = (key: FieldKey) => {
     if (fieldErrors[key]) {
@@ -176,17 +196,16 @@ export function PromoterScanFlow({
     setProductSizes([]);
     setAvailabilitySource(null);
     setCompetitorName('');
-    setDistributorId(lastDefaultsRef.current.distributorId || activeDistributors[0]?.id || 0);
-    setSupervisorId(
-      lastDefaultsRef.current.supervisorId || user?.supervisorId || activeSupervisors[0]?.id || 0,
-    );
+    setDistributorName(lastDefaultsRef.current.distributorName || '');
+    setSupervisorName(lastDefaultsRef.current.supervisorName || '');
     setAreaText(lastDefaultsRef.current.areaText || user?.areaName || '');
+    setGoogleMapsUrl('');
     setCoords(null);
     setNote('');
     setPhotoBase64(null);
     setError(null);
     setFieldErrors({});
-  }, [activeDistributors, activeSupervisors, user?.areaName, user?.supervisorId]);
+  }, [user?.areaName]);
 
   const loadAllowedOutlets = useCallback(async () => {
     setLoadingOutlets(true);
@@ -236,9 +255,10 @@ export function PromoterScanFlow({
     setProductSizes(Array.isArray(outlet.currentProductSizes) ? outlet.currentProductSizes : []);
     setAvailabilitySource(outlet.currentAvailabilitySource);
     setCompetitorName(outlet.currentCompetitorName || '');
-    setDistributorId(outlet.currentDistributorId || activeDistributors[0]?.id || 0);
-    setSupervisorId(outlet.currentSupervisorId || user?.supervisorId || activeSupervisors[0]?.id || 0);
+    setDistributorName(outlet.distributorName && outlet.distributorName !== '—' ? outlet.distributorName : '');
+    setSupervisorName(outlet.supervisorName && outlet.supervisorName !== '—' ? outlet.supervisorName : '');
     setAreaText(outlet.currentAreaText || '');
+    setGoogleMapsUrl(outlet.googleMapsUrl || '');
     const parsedLat = outlet.latitude ? Number(outlet.latitude) : NaN;
     const parsedLng = outlet.longitude ? Number(outlet.longitude) : NaN;
     setCoords(
@@ -288,9 +308,10 @@ export function PromoterScanFlow({
       (productSizes.length > 0 && Boolean(availabilitySource));
     const s3 =
       competitorName.trim().length >= 1 &&
-      Boolean(distributorId) &&
-      Boolean(supervisorId) &&
-      areaText.trim().length >= 2;
+      distributorName.trim().length >= 2 &&
+      supervisorName.trim().length >= 2 &&
+      areaText.trim().length >= 2 &&
+      (!googleMapsUrl.trim() || parsedMapPreview.valid);
     const s4 = note.trim().length >= 1;
     const doneCount = [s1, s2, s3, s4].filter(Boolean).length;
     return { s1, s2, s3, s4, doneCount, total: 4, allDone: doneCount === 4 };
@@ -299,13 +320,15 @@ export function PromoterScanFlow({
     availabilitySource,
     availabilityStatus,
     competitorName,
-    distributorId,
+    distributorName,
+    googleMapsUrl,
     note,
     outletName,
     ownerName,
     ownerPhone,
+    parsedMapPreview.valid,
     productSizes.length,
-    supervisorId,
+    supervisorName,
   ]);
 
   const validateAll = (): {
@@ -339,9 +362,12 @@ export function PromoterScanFlow({
     if (competitorName.trim().length < 1) {
       add('competitorName', 'اكتب اسم المنافس الأكثر كمية في المنفذ', secCompRef);
     }
-    if (!distributorId) add('distributorId', 'اختر الموزع', secDistRef);
-    if (!supervisorId) add('supervisorId', 'اختر المشرف', secDistRef);
+    if (distributorName.trim().length < 2) add('distributorName', 'اكتب اسم الموزع يدوياً', secDistRef);
+    if (supervisorName.trim().length < 2) add('supervisorName', 'اكتب اسم المشرف يدوياً', secDistRef);
     if (areaText.trim().length < 2) add('areaText', 'أدخل اسم المنطقة أو حددها من خرائط جوجل', secDistRef);
+    if (googleMapsUrl.trim() && !parsedMapPreview.valid) {
+      add('googleMapsUrl', 'الرابط غير صالح — يرجى لصق رابط صحيح من خرائط جوجل', secDistRef);
+    }
 
     if (note.trim().length < 1) add('note', 'أدخل الملاحظات أو اضغط «لا توجد ملاحظات»', secPhotoRef);
 
@@ -363,10 +389,22 @@ export function PromoterScanFlow({
     setFieldErrors({});
 
     lastDefaultsRef.current = {
-      distributorId,
-      supervisorId,
+      distributorName: distributorName.trim(),
+      supervisorName: supervisorName.trim(),
       areaText: areaText.trim(),
     };
+
+    const matchedDist = activeDistributors.find(
+      (d) => d.name.trim().toLowerCase() === distributorName.trim().toLowerCase(),
+    );
+    const matchedSup = activeSupervisors.find(
+      (s) => s.name.trim().toLowerCase() === supervisorName.trim().toLowerCase(),
+    );
+    const effectiveCoords =
+      coords ||
+      (parsedMapPreview.lat !== null && parsedMapPreview.lng !== null
+        ? { lat: parsedMapPreview.lat, lng: parsedMapPreview.lng }
+        : null);
 
     const uuid = crypto.randomUUID ? crypto.randomUUID() : `scan-${Date.now()}-${Math.random()}`;
     const isRescan = mode === 'RESCAN_FORM' && Boolean(selectedOutlet);
@@ -381,11 +419,14 @@ export function PromoterScanFlow({
       productSizes: availabilityStatus === 'UNAVAILABLE' ? [] : productSizes,
       availabilitySource: availabilityStatus === 'UNAVAILABLE' ? null : availabilitySource,
       competitorName: competitorName.trim(),
-      distributorId,
-      supervisorId,
+      distributorId: matchedDist?.id ?? null,
+      supervisorId: matchedSup?.id ?? null,
+      distributorName: distributorName.trim(),
+      supervisorName: supervisorName.trim(),
       areaText: areaText.trim(),
-      latitude: coords ? coords.lat.toFixed(6) : null,
-      longitude: coords ? coords.lng.toFixed(6) : null,
+      googleMapsUrl: parsedMapPreview.normalizedUrl || (effectiveCoords ? `https://www.google.com/maps?q=${effectiveCoords.lat.toFixed(6)},${effectiveCoords.lng.toFixed(6)}` : null),
+      latitude: effectiveCoords ? effectiveCoords.lat.toFixed(6) : null,
+      longitude: effectiveCoords ? effectiveCoords.lng.toFixed(6) : null,
       note: note.trim(),
       photoBase64: photoBase64 || null,
       visitedAtDevice: new Date().toISOString(),
@@ -544,29 +585,42 @@ export function PromoterScanFlow({
         </div>
 
         {evaluation && (
-          <div className="p-5 rounded-2xl ringo-card grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-            <div>
-              <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF]">المسح الأولي اليوم</div>
-              <div className="text-xl font-display font-bold text-[#991B1B] dark:text-[#F87171] font-mono-nums mt-0.5">
-                {evaluation.initialCount}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="p-4 rounded-2xl ringo-card flex items-center justify-between gap-3 border-r-4 border-r-[#991B1B]">
+              <div>
+                <div className="text-xs font-display font-bold text-[#991B1B] dark:text-[#F87171]">
+                  هدف المسح الأولي اليوم (مستقل)
+                </div>
+                <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
+                  المتبقي: {evaluation.initialRemaining} منفذ
+                </div>
+              </div>
+              <div className="text-left font-mono-nums">
+                <div className="text-xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+                  {evaluation.initialCount} / {evaluation.initialTarget}
+                </div>
+                <div className="text-xs font-bold text-[#991B1B] dark:text-[#F87171]">
+                  {evaluation.initialPercentage}%
+                </div>
               </div>
             </div>
-            <div>
-              <div className="text-[11px] text-[#525866]">إعادة المسح اليوم</div>
-              <div className="text-xl font-display font-bold text-[#D97706] dark:text-[#F59E0B] font-mono-nums mt-0.5">
-                {evaluation.rescanCount}
+
+            <div className="p-4 rounded-2xl ringo-card flex items-center justify-between gap-3 border-r-4 border-r-[#15803D]">
+              <div>
+                <div className="text-xs font-display font-bold text-[#15803D] dark:text-[#22C55E]">
+                  هدف إعادة المسح اليوم (مستقل)
+                </div>
+                <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
+                  المتبقي: {evaluation.rescanRemaining} منفذ
+                </div>
               </div>
-            </div>
-            <div>
-              <div className="text-[11px] text-[#525866]">إجمالي الإنجاز</div>
-              <div className="text-xl font-display font-bold text-[#111318] dark:text-[#F3F4F6] font-mono-nums mt-0.5">
-                {evaluation.totalAchievement} / {evaluation.target}
-              </div>
-            </div>
-            <div>
-              <div className="text-[11px] text-[#525866]">المتبقي للهدف</div>
-              <div className="text-xl font-display font-bold text-[#15803D] dark:text-[#22C55E] font-mono-nums mt-0.5">
-                {evaluation.remainingToTarget}
+              <div className="text-left font-mono-nums">
+                <div className="text-xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+                  {evaluation.rescanCount} / {evaluation.rescanTarget}
+                </div>
+                <div className="text-xs font-bold text-[#15803D] dark:text-[#22C55E]">
+                  {evaluation.rescanPercentage}%
+                </div>
               </div>
             </div>
           </div>
@@ -1032,49 +1086,55 @@ export function PromoterScanFlow({
         >
           <div>
             <label className="block font-semibold text-[#374151] dark:text-[#D1D5DB] mb-1">
-              الموزع *
+              اسم الموزع (كتابة يدوية) *
             </label>
-            <select
-              value={distributorId}
+            <input
+              type="text"
+              list="ringo-distributors-datalist"
+              value={distributorName}
               onChange={(e) => {
-                setDistributorId(Number(e.target.value));
-                clearFieldError('distributorId');
+                setDistributorName(e.target.value);
+                clearFieldError('distributorName');
               }}
-              className="ringo-input w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm"
-            >
-              <option value={0}>اختر الموزع...</option>
+              placeholder="اكتب اسم الموزع يدوياً..."
+              className={`ringo-input w-full px-3.5 py-2.5 rounded-xl text-sm ${
+                fieldErrors.distributorName ? '!border-[#991B1B]' : ''
+              }`}
+            />
+            <datalist id="ringo-distributors-datalist">
               {activeDistributors.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
+                <option key={d.id} value={d.name} />
               ))}
-            </select>
-            {fieldErrors.distributorId && (
-              <p className="text-[11px] text-[#C81E1E] dark:text-[#F87171] mt-1">{fieldErrors.distributorId}</p>
+            </datalist>
+            {fieldErrors.distributorName && (
+              <p className="text-[11px] text-[#991B1B] dark:text-[#F87171] mt-1">{fieldErrors.distributorName}</p>
             )}
           </div>
 
           <div>
             <label className="block font-semibold text-[#374151] dark:text-[#D1D5DB] mb-1">
-              المشرف *
+              اسم المشرف (كتابة يدوية) *
             </label>
-            <select
-              value={supervisorId}
+            <input
+              type="text"
+              list="ringo-supervisors-datalist"
+              value={supervisorName}
               onChange={(e) => {
-                setSupervisorId(Number(e.target.value));
-                clearFieldError('supervisorId');
+                setSupervisorName(e.target.value);
+                clearFieldError('supervisorName');
               }}
-              className="ringo-input w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm"
-            >
-              <option value={0}>اختر المشرف...</option>
+              placeholder="اكتب اسم المشرف يدوياً..."
+              className={`ringo-input w-full px-3.5 py-2.5 rounded-xl text-sm ${
+                fieldErrors.supervisorName ? '!border-[#991B1B]' : ''
+              }`}
+            />
+            <datalist id="ringo-supervisors-datalist">
               {activeSupervisors.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
+                <option key={s.id} value={s.name} />
               ))}
-            </select>
-            {fieldErrors.supervisorId && (
-              <p className="text-[11px] text-[#C81E1E] dark:text-[#F87171] mt-1">{fieldErrors.supervisorId}</p>
+            </datalist>
+            {fieldErrors.supervisorName && (
+              <p className="text-[11px] text-[#991B1B] dark:text-[#F87171] mt-1">{fieldErrors.supervisorName}</p>
             )}
           </div>
 
@@ -1103,7 +1163,7 @@ export function PromoterScanFlow({
                 }}
                 placeholder="مثال: صنعاء — حدة — شارع الستين"
                 className={`ringo-input flex-1 px-3.5 py-2.5 rounded-xl text-sm ${
-                  fieldErrors.areaText ? '!border-[#C81E1E]' : ''
+                  fieldErrors.areaText ? '!border-[#991B1B]' : ''
                 }`}
               />
               <button
@@ -1112,11 +1172,68 @@ export function PromoterScanFlow({
                 className="ringo-btn-gold inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-extrabold whitespace-nowrap cursor-pointer"
               >
                 <MapPin className="w-4 h-4" />
-                <span>تحديد من خرائط جوجل</span>
+                <span>تحديد من الخريطة</span>
               </button>
             </div>
             {fieldErrors.areaText && (
-              <p className="text-[11px] text-[#C81E1E] dark:text-[#F87171] mt-1">{fieldErrors.areaText}</p>
+              <p className="text-[11px] text-[#991B1B] dark:text-[#F87171] mt-1">{fieldErrors.areaText}</p>
+            )}
+          </div>
+
+          {/* Google Maps URL Paste Input for Admin Panel Location Lookup (Item #4) */}
+          <div className="sm:col-span-2 space-y-2 pt-2 border-t border-[#F3F4F6] dark:border-[#2A2F3A]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="inline-flex items-center gap-1.5 font-semibold text-[#374151] dark:text-[#D1D5DB]">
+                <Link2 className="w-3.5 h-3.5 text-[#15803D] dark:text-[#22C55E]" />
+                <span>رابط موقع المنفذ من خرائط جوجل (انسخ من خرائط جوجل والصقه هنا)</span>
+              </label>
+              {parsedMapPreview.valid && parsedMapPreview.normalizedUrl && (
+                <a
+                  href={parsedMapPreview.normalizedUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#15803D] dark:text-[#22C55E] hover:underline"
+                >
+                  <span>معاينة الرابط</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="url"
+                dir="ltr"
+                value={googleMapsUrl}
+                onChange={(e) => handleMapsUrlChange(e.target.value)}
+                placeholder="https://maps.app.goo.gl/... أو https://www.google.com/maps?q=15.3318,44.1910"
+                className={`ringo-input flex-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-left font-mono-nums ${
+                  fieldErrors.googleMapsUrl ? '!border-[#991B1B]' : ''
+                }`}
+              />
+              <button
+                type="button"
+                onClick={handlePasteMapsUrl}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-[#15803D]/40 bg-[#ECFDF5] dark:bg-[#15803D]/15 text-[#15803D] dark:text-[#4ADE80] text-xs font-bold whitespace-nowrap cursor-pointer hover:bg-[#DCFCE7] transition-colors"
+              >
+                <ClipboardPaste className="w-4 h-4" />
+                <span>لصق الرابط</span>
+              </button>
+            </div>
+            {googleMapsUrl.trim() && (
+              parsedMapPreview.valid ? (
+                <p className="text-[11px] text-[#15803D] dark:text-[#22C55E] font-semibold">
+                  {parsedMapPreview.lat !== null && parsedMapPreview.lng !== null
+                    ? `✓ تم التحقق من الرابط واستخراج الإحداثيات (${parsedMapPreview.lat.toFixed(5)}, ${parsedMapPreview.lng.toFixed(5)}) — سيظهر مباشرة في لوحة الإدارة.`
+                    : '✓ رابط خرائط جوجل صالح وسيتم ربطه بالمنفذ لتحديد الموقع من لوحة الإدارة.'}
+                </p>
+              ) : (
+                <p className="text-[11px] text-[#991B1B] dark:text-[#F87171] font-semibold">
+                  يرجى التأكد من لصق رابط صحيح من خرائط جوجل (maps.app.goo.gl أو google.com/maps)
+                </p>
+              )
+            )}
+            {fieldErrors.googleMapsUrl && (
+              <p className="text-[11px] text-[#991B1B] dark:text-[#F87171]">{fieldErrors.googleMapsUrl}</p>
             )}
           </div>
         </div>
@@ -1243,7 +1360,11 @@ export function PromoterScanFlow({
         onConfirm={({ areaText: pickedArea, lat, lng }) => {
           setAreaText(pickedArea);
           setCoords({ lat, lng });
+          if (!googleMapsUrl.trim()) {
+            setGoogleMapsUrl(`https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`);
+          }
           clearFieldError('areaText');
+          clearFieldError('googleMapsUrl');
           setMapPickerOpen(false);
         }}
       />

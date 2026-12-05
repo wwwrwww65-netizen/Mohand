@@ -27,6 +27,7 @@ interface PromoterRow {
   supervisorName: string;
   scheduleName: string;
   defaultTarget: number;
+  defaultRescanTarget?: number;
   status: string;
   accountStatus: string;
   todayStatus: string;
@@ -68,6 +69,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
     scheduleId: '',
     areaName: 'صنعاء — حدة والستين',
     defaultTarget: 20,
+    defaultRescanTarget: 20,
     status: 'ACTIVE',
     adminNotes: '',
   });
@@ -117,6 +119,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
           supervisorId: form.supervisorId ? Number(form.supervisorId) : null,
           scheduleId: form.scheduleId ? Number(form.scheduleId) : refData.schedules[0]?.id ?? null,
           defaultTarget: Number(form.defaultTarget) || 20,
+          defaultRescanTarget: Number(form.defaultRescanTarget) || 20,
         },
       });
       setActionMsg(`تم إنشاء حساب المروج «${form.fullName}» بنجاح`);
@@ -130,6 +133,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
         scheduleId: '',
         areaName: 'صنعاء — حدة والستين',
         defaultTarget: 20,
+        defaultRescanTarget: 20,
         status: 'ACTIVE',
         adminNotes: '',
       });
@@ -336,7 +340,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                         label={ARABIC_LABELS.checkInStatus[p.todayStatus] || p.todayStatus}
                       />
                       <div className="text-[11px] font-mono-nums text-[#525866]">
-                        الإنجاز: <strong className="text-[#111318] dark:text-white">{p.todayPercentage}%</strong> ({p.todayAchievementCount}/{p.defaultTarget})
+                        الإنجاز: <strong className="text-[#111318] dark:text-white">{p.todayPercentage}%</strong> · هدف أولي: {p.defaultTarget} · إعادة: {p.defaultRescanTarget ?? p.defaultTarget}
                       </div>
                     </div>
                     <button
@@ -409,12 +413,12 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                         />
                       </td>
                       <td className="py-3 px-4 font-mono-nums">
-                        <span className="font-bold text-[#111318] dark:text-[#F3F4F6]">
+                        <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">
                           {p.todayPercentage}%
-                        </span>
-                        <span className="text-[#9CA3AF] mr-1.5">
-                          ({p.todayAchievementCount}/{p.defaultTarget})
-                        </span>
+                        </div>
+                        <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF]">
+                          أولي: {p.defaultTarget} · إعادة: {p.defaultRescanTarget ?? p.defaultTarget}
+                        </div>
                       </td>
                       <td className="py-3 px-4 font-mono-nums text-[#525866] dark:text-[#9CA3AF] whitespace-nowrap">
                         {p.lastLoginAt ? new Date(p.lastLoginAt).toLocaleDateString('ar-YE') : 'لم يسجل بعد'}
@@ -542,7 +546,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
             </div>
             <div>
               <label className="block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1">
-                الهدف اليومي الافتراضي *
+                هدف المسح الأولي الافتراضي *
               </label>
               <input
                 type="number"
@@ -550,6 +554,19 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                 max={200}
                 value={form.defaultTarget}
                 onChange={(e) => setForm({ ...form, defaultTarget: Number(e.target.value) })}
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
+              />
+            </div>
+            <div>
+              <label className="block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1">
+                هدف إعادة المسح الافتراضي *
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={200}
+                value={form.defaultRescanTarget}
+                onChange={(e) => setForm({ ...form, defaultRescanTarget: Number(e.target.value) })}
                 className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
               />
             </div>
@@ -701,7 +718,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
             </div>
 
             {profileTab === 'overview' && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
                   <div className="text-[#525866]">المنافذ المملوكة</div>
                   <div className="text-xl font-bold mt-1 tabular-nums">
@@ -710,19 +727,25 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                 </div>
                 <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
                   <div className="text-[#525866]">عمليات المسح الأولي</div>
-                  <div className="text-xl font-bold mt-1 tabular-nums text-[#C81E1E]">
+                  <div className="text-xl font-bold mt-1 tabular-nums text-[#991B1B] dark:text-[#F59E0B]">
                     {(profile.initialScans as unknown[]).length}
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
                   <div className="text-[#525866]">عمليات إعادة المسح</div>
-                  <div className="text-xl font-bold mt-1 tabular-nums">
+                  <div className="text-xl font-bold mt-1 tabular-nums text-[#15803D] dark:text-[#4ADE80]">
                     {(profile.rescanVisits as unknown[]).length}
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
-                  <div className="text-[#525866]">الهدف اليومي الافتراضي</div>
+                  <div className="text-[#525866]">هدف المسح الأولي</div>
                   <div className="text-xl font-bold mt-1 tabular-nums">{pDetail.defaultTarget}</div>
+                </div>
+                <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
+                  <div className="text-[#525866]">هدف إعادة المسح</div>
+                  <div className="text-xl font-bold mt-1 tabular-nums text-[#D97706]">
+                    {pDetail.defaultRescanTarget ?? pDetail.defaultTarget}
+                  </div>
                 </div>
               </div>
             )}
@@ -735,6 +758,8 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                 <div><span className="text-[#525866]">المشرف:</span> {pDetail.supervisorName}</div>
                 <div><span className="text-[#525866]">جدول الدوام:</span> {pDetail.scheduleName}</div>
                 <div><span className="text-[#525866]">المنطقة:</span> {pDetail.areaName}</div>
+                <div><span className="text-[#525866]">هدف المسح الأولي:</span> <strong className="font-mono-nums">{pDetail.defaultTarget}</strong></div>
+                <div><span className="text-[#525866]">هدف إعادة المسح:</span> <strong className="font-mono-nums">{pDetail.defaultRescanTarget ?? pDetail.defaultTarget}</strong></div>
                 <div className="col-span-2"><span className="text-[#525866]">ملاحظات إدارية:</span> {pDetail.adminNotes || '—'}</div>
               </div>
             )}

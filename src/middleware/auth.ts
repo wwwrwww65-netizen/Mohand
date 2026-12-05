@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import { db } from '../db/index.ts';
-import { promoters, userSessions, users } from '../db/schema.ts';
+import { attendanceCredentials, promoters, userSessions, users } from '../db/schema.ts';
 import { hashToken } from '../lib/security.ts';
 import { hasPermission, ROLE_PERMISSIONS } from '../shared/business-rules.ts';
 import type { AuthUser, UserRole } from '../shared/types.ts';
@@ -14,6 +14,7 @@ export interface AuthRequest extends Request {
 
 async function hydrateAuthUser(userRow: typeof users.$inferSelect): Promise<AuthUser> {
   let promoterRow: typeof promoters.$inferSelect | undefined;
+  let attCred: typeof attendanceCredentials.$inferSelect | undefined;
   if (userRow.role === 'PROMOTER') {
     const rows = await db
       .select()
@@ -21,6 +22,14 @@ async function hydrateAuthUser(userRow: typeof users.$inferSelect): Promise<Auth
       .where(eq(promoters.userId, userRow.id))
       .limit(1);
     promoterRow = rows[0];
+    if (promoterRow) {
+      const creds = await db
+        .select()
+        .from(attendanceCredentials)
+        .where(eq(attendanceCredentials.promoterId, promoterRow.id))
+        .limit(1);
+      attCred = creds[0];
+    }
   }
   const role = userRow.role as UserRole;
   return {
@@ -35,7 +44,13 @@ async function hydrateAuthUser(userRow: typeof users.$inferSelect): Promise<Auth
     teamId: promoterRow?.teamId ?? null,
     supervisorId: promoterRow?.supervisorId ?? null,
     defaultTarget: promoterRow?.defaultTarget ?? null,
+    defaultRescanTarget: promoterRow?.defaultRescanTarget ?? promoterRow?.defaultTarget ?? null,
     areaName: promoterRow?.areaName ?? null,
+    systemBiometricRegistered: Boolean(attCred?.systemBiometricCodeHash),
+    systemBiometricLabel: attCred?.systemBiometricLabel ?? null,
+    systemBiometricRegisteredAt: attCred?.systemBiometricRegisteredAt
+      ? attCred.systemBiometricRegisteredAt.toISOString()
+      : null,
     permissions: ROLE_PERMISSIONS[role] || [],
   };
 }

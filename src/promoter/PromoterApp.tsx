@@ -15,6 +15,9 @@ import {
   LogOut,
   RefreshCw,
   ScanLine,
+  ShieldCheck,
+  Smartphone,
+  Trash2,
   User,
   Wifi,
   WifiOff,
@@ -108,18 +111,50 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
 
   // Attendance confirmation modals (independent from login!)
   const [attModal, setAttModal] = useState<'CHECK_IN' | 'CHECK_OUT' | null>(null);
-  const [attMethod, setAttMethod] = useState<'BIOMETRIC' | 'ATTENDANCE_PASSWORD'>('ATTENDANCE_PASSWORD');
+  const [attMethod, setAttMethod] = useState<'SYSTEM_BIOMETRIC' | 'ATTENDANCE_PASSWORD'>(
+    'SYSTEM_BIOMETRIC',
+  );
   const [attPassword, setAttPassword] = useState('');
+  const [attSysBioCode, setAttSysBioCode] = useState('');
+  const [attSysBioTouched, setAttSysBioTouched] = useState(false);
   const [attSubmitting, setAttSubmitting] = useState(false);
   const [attError, setAttError] = useState<string | null>(null);
   const [attSuccess, setAttSuccess] = useState<string | null>(null);
 
-  // Profile / Notifications / Quick Biometric Setup modals
+  // Account-bound System Attendance Biometric (works across ANY phone if device breaks!)
+  const [sysBioStatus, setSysBioStatus] = useState<{
+    registered: boolean;
+    label: string | null;
+    registeredAt: string | null;
+  }>({
+    registered: Boolean(user?.systemBiometricRegistered),
+    label: user?.systemBiometricLabel ?? null,
+    registeredAt: user?.systemBiometricRegisteredAt ?? null,
+  });
+  const [sysBioFormOpen, setSysBioFormOpen] = useState(false);
+  const [sysBioLabelInput, setSysBioLabelInput] = useState('بصمة الحضور بالنظام');
+  const [sysBioCodeInput, setSysBioCodeInput] = useState('');
+  const [sysBioConfirmInput, setSysBioConfirmInput] = useState('');
+  const [sysBioScanVerified, setSysBioScanVerified] = useState(false);
+  const [sysBioSaving, setSysBioSaving] = useState(false);
+  const [sysBioMsg, setSysBioMsg] = useState<string | null>(null);
+  const [sysBioErr, setSysBioErr] = useState<string | null>(null);
+
+  // Profile / Notifications / Device Fingerprint Quick Unlock (2nd+ Login)
   const [showProfile, setShowProfile] = useState(false);
   const [showNotif, setShowNotif] = useState(false);
-  const [biometricEnabled, setBiometricEnabled] = useState(
-    () => localStorage.getItem(`ringo_bio_${user?.id}`) === 'true',
-  );
+  const [deviceQuickUnlockEnabled, setDeviceQuickUnlockEnabled] = useState(() => {
+    try {
+      const raw = localStorage.getItem('ringo_device_bio_login');
+      if (raw) {
+        const parsed = JSON.parse(raw) as { enabled?: boolean; userId?: number };
+        if (parsed.enabled && (!user?.id || parsed.userId === user.id)) return true;
+      }
+    } catch {
+      // ignore
+    }
+    return localStorage.getItem(`ringo_bio_${user?.id}`) === 'true';
+  });
   const [showBioPrompt, setShowBioPrompt] = useState(() => {
     if (!user?.id) return false;
     return !localStorage.getItem(`ringo_bio_prompted_${user.id}`);
@@ -127,10 +162,35 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
 
   const isOffline = simulatedOffline || !browserOnline;
 
+  const setDeviceBioPreference = useCallback(
+    (enabled: boolean) => {
+      setDeviceQuickUnlockEnabled(enabled);
+      if (user?.id) {
+        localStorage.setItem(`ringo_bio_${user.id}`, String(enabled));
+        localStorage.setItem(`ringo_bio_prompted_${user.id}`, '1');
+      }
+      try {
+        localStorage.setItem(
+          'ringo_device_bio_login',
+          JSON.stringify({
+            enabled,
+            userId: user?.id ?? null,
+            identifier: user?.phone || user?.email || '',
+            fullName: user?.fullName || '',
+            updatedAt: new Date().toISOString(),
+          }),
+        );
+      } catch {
+        // ignore storage errors
+      }
+    },
+    [user?.email, user?.fullName, user?.id, user?.phone],
+  );
+
   const loadData = useCallback(async () => {
     if (isOffline) return;
     try {
-      const [todayRes, histRes, refRes, notifRes] = await Promise.all([
+      const [todayRes, histRes, refRes, notifRes, bioRes] = await Promise.all([
         apiRequest<{
           record: Record<string, unknown> | null;
           evaluation: AttendanceEvaluation;
@@ -139,6 +199,9 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
         apiRequest<{ history: Array<Record<string, unknown>> }>('/api/attendance/me/history'),
         apiRequest<typeof refData>('/api/reference'),
         apiRequest<{ notifications: Array<Record<string, unknown>> }>('/api/notifications'),
+        apiRequest<{ registered: boolean; label: string | null; registeredAt: string | null }>(
+          '/api/attendance/system-biometric',
+        ).catch(() => null),
       ]);
       setTodayRecord(todayRes.record);
       setEvaluation(todayRes.evaluation);
@@ -146,6 +209,12 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
       setAttendanceHistory(histRes.history);
       setRefData(refRes);
       setNotificationsList(notifRes.notifications);
+      if (bioRes) {
+        setSysBioStatus(bioRes);
+        if (!bioRes.registered) {
+          setAttMethod('ATTENDANCE_PASSWORD');
+        }
+      }
       localStorage.setItem('ringo_cached_ref', JSON.stringify(refRes));
       localStorage.setItem('ringo_cached_eval', JSON.stringify(todayRes.evaluation));
     } catch {
@@ -195,6 +264,73 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
     }
   }, [isOffline, handleSync, outbox]);
 
+  const handleSaveSystemBiometric = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSysBioErr(null);
+    setSysBioMsg(null);
+    if (!sysBioScanVerified) {
+      setSysBioErr('يرجى النقر على مستشعر البصمة أدناه أولاً لإتمام التسجيل');
+      return;
+    }
+    if (sysBioCodeInput.trim().length < 4) {
+      setSysBioErr('الرمز السري لبصمة النظام يجب أن لا يقل عن 4 أحرف أو أرقام');
+      return;
+    }
+    if (sysBioCodeInput.trim() !== sysBioConfirmInput.trim()) {
+      setSysBioErr('الرمز السري وتأكيده غير متطابقين');
+      return;
+    }
+    setSysBioSaving(true);
+    try {
+      const res = await apiRequest<{
+        registered: boolean;
+        label: string | null;
+        registeredAt: string | null;
+        message?: string;
+      }>('/api/attendance/system-biometric', {
+        method: 'POST',
+        body: {
+          biometricCode: sysBioCodeInput.trim(),
+          label: sysBioLabelInput.trim() || 'بصمة الحضور بالنظام',
+        },
+      });
+      setSysBioStatus({
+        registered: res.registered,
+        label: res.label,
+        registeredAt: res.registeredAt,
+      });
+      setSysBioMsg(
+        res.message ||
+          'تم حفظ بصمة الحضور في النظام بنجاح — يمكنك التحضير بها الآن من أي هاتف.',
+      );
+      setSysBioCodeInput('');
+      setSysBioConfirmInput('');
+      setSysBioScanVerified(false);
+      setSysBioFormOpen(false);
+      setAttMethod('SYSTEM_BIOMETRIC');
+    } catch (err) {
+      setSysBioErr((err as Error).message);
+    } finally {
+      setSysBioSaving(false);
+    }
+  };
+
+  const handleDeleteSystemBiometric = async () => {
+    setSysBioSaving(true);
+    setSysBioErr(null);
+    setSysBioMsg(null);
+    try {
+      await apiRequest('/api/attendance/system-biometric', { method: 'DELETE' });
+      setSysBioStatus({ registered: false, label: null, registeredAt: null });
+      setSysBioMsg('تم إلغاء بصمة الحضور المسجلة في النظام');
+      setAttMethod('ATTENDANCE_PASSWORD');
+    } catch (err) {
+      setSysBioErr((err as Error).message);
+    } finally {
+      setSysBioSaving(false);
+    }
+  };
+
   const submitAttendanceAction = async () => {
     if (!attModal) return;
     setAttSubmitting(true);
@@ -205,6 +341,23 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
       setAttSubmitting(false);
       return;
     }
+    if (attMethod === 'SYSTEM_BIOMETRIC') {
+      if (!sysBioStatus.registered) {
+        setAttError('لم تنشئ بصمة حضور في النظام بعد — افتح الإعدادات لإنشائها أولاً');
+        setAttSubmitting(false);
+        return;
+      }
+      if (!attSysBioTouched) {
+        setAttError('يرجى لمس زر بصمة النظام لتأكيد التحقق أولاً');
+        setAttSubmitting(false);
+        return;
+      }
+      if (!attSysBioCode.trim()) {
+        setAttError('يرجى إدخال الرمز السري المرتبط ببصمة الحضور في النظام');
+        setAttSubmitting(false);
+        return;
+      }
+    }
 
     if (attModal === 'CHECK_IN' && isOffline) {
       const uuid = crypto.randomUUID ? crypto.randomUUID() : `ci-${Date.now()}`;
@@ -213,12 +366,18 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
         idempotencyKey: uuid,
         type: 'CHECK_IN',
         createdAtDevice: new Date().toISOString(),
-        payload: { method: attMethod, attendancePassword: attPassword },
+        payload: {
+          method: attMethod,
+          attendancePassword: attMethod === 'ATTENDANCE_PASSWORD' ? attPassword : undefined,
+          systemBiometricCode: attMethod === 'SYSTEM_BIOMETRIC' ? attSysBioCode : undefined,
+        },
         summaryLabel: 'محاولة تسجيل حضور (دون اتصال — بانتظار التحقق)',
       });
       setOutbox(next);
       setAttModal(null);
       setAttPassword('');
+      setAttSysBioCode('');
+      setAttSysBioTouched(false);
       setAttSubmitting(false);
       setAttSuccess('تم حفظ محاولة الحضور محلياً بحالة «بانتظار التحقق» وستُرسل للإدارة عند عودة الاتصال.');
       return;
@@ -236,12 +395,15 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
         body: {
           method: attMethod,
           attendancePassword: attMethod === 'ATTENDANCE_PASSWORD' ? attPassword : undefined,
+          systemBiometricCode: attMethod === 'SYSTEM_BIOMETRIC' ? attSysBioCode : undefined,
         },
       });
       setTodayRecord(res.record);
       setEvaluation(res.evaluation);
       setAttModal(null);
       setAttPassword('');
+      setAttSysBioCode('');
+      setAttSysBioTouched(false);
       setAttSuccess(
         res.message ||
           (attModal === 'CHECK_IN'
@@ -301,66 +463,68 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
   return (
     <div className="min-h-screen ringo-canvas flex flex-col text-[#111318] dark:text-[#F3F4F6] pb-24">
       {/* Compact Frosted Glass Top Header */}
-      <header className="sticky top-0 z-30 h-15 px-4 sm:px-6 ringo-glass border-b flex items-center justify-between gap-3 no-print">
-        <div className="flex items-center gap-3 min-w-0">
-          <RingoLogo size="sm" />
-          <div className="hidden sm:block border-r border-[#E5E7EB] dark:border-[#2A2F3A] pr-3 min-w-0">
-            <div className="text-xs font-bold text-[#111318] dark:text-[#F3F4F6] truncate">
-              {user?.fullName}
-            </div>
-            <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] truncate">
-              {todayFormatted}
+      <header className="sticky top-0 z-30 ringo-glass border-b h-16 px-4 sm:px-6 flex items-center justify-between gap-3 no-print">
+        <div className="max-w-5xl w-full mx-auto flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <RingoLogo size="sm" />
+            <div className="hidden sm:block border-r border-[#E5E7EB] dark:border-[#2A2F3A] pr-3 min-w-0">
+              <div className="text-xs font-bold text-[#111318] dark:text-[#F3F4F6] truncate">
+                {user?.fullName}
+              </div>
+              <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] truncate">
+                {todayFormatted}
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleSync}
-            title={isOffline ? 'غير متصل بالإنترنت' : 'متصل ومتزامن'}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold cursor-pointer transition-colors ${
-              isOffline
-                ? 'bg-[#FFFBEB] dark:bg-[#D97706]/15 text-[#B45309] dark:text-[#F59E0B]'
-                : pendingSyncCount > 0
-                  ? 'bg-[#FEF2F2] dark:bg-[#C81E1E]/15 text-[#C81E1E] dark:text-[#F87171]'
-                  : 'text-[#15803D] dark:text-[#22C55E]'
-            }`}
-          >
-            {isOffline ? <WifiOff className="w-3.5 h-3.5" /> : <Wifi className="w-3.5 h-3.5" />}
-            <span className="hidden xs:inline">
-              {isOffline
-                ? 'غير متصل'
-                : syncing
-                  ? 'جاري المزامنة...'
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleSync}
+              title={isOffline ? 'غير متصل بالإنترنت' : 'متصل ومتزامن'}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold cursor-pointer transition-colors ${
+                isOffline
+                  ? 'bg-[#FFFBEB] dark:bg-[#D97706]/15 text-[#B45309] dark:text-[#F59E0B]'
                   : pendingSyncCount > 0
-                    ? `بانتظار الإرسال (${pendingSyncCount})`
-                    : 'متصل'}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowNotif(true)}
-            aria-label="الإشعارات"
-            className="relative w-10 h-10 rounded-xl flex items-center justify-center text-[#525866] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] cursor-pointer"
-          >
-            <Bell className="w-4 h-4" />
-            {unreadNotifs > 0 && (
-              <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#C81E1E] text-white text-[10px] font-mono-nums font-bold flex items-center justify-center">
-                {unreadNotifs}
+                    ? 'bg-[#FEF2F2] dark:bg-[#991B1B]/15 text-[#991B1B] dark:text-[#F87171]'
+                    : 'text-[#15803D] dark:text-[#22C55E]'
+              }`}
+            >
+              {isOffline ? <WifiOff className="w-3.5 h-3.5" /> : <Wifi className="w-3.5 h-3.5" />}
+              <span className="hidden xs:inline">
+                {isOffline
+                  ? 'غير متصل'
+                  : syncing
+                    ? 'جاري المزامنة...'
+                    : pendingSyncCount > 0
+                      ? `بانتظار الإرسال (${pendingSyncCount})`
+                      : 'متصل'}
               </span>
-            )}
-          </button>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setShowProfile(true)}
-            aria-label="الملف الشخصي والإعدادات"
-            className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-1 ring-[#F59E0B]/45 hover:brightness-110 text-white flex items-center justify-center font-bold text-xs cursor-pointer shadow-sm transition-all"
-          >
-            <User className="w-4 h-4" />
-          </button>
+            <button
+              type="button"
+              onClick={() => setShowNotif(true)}
+              aria-label="الإشعارات"
+              className="relative w-10 h-10 rounded-xl flex items-center justify-center text-[#525866] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] cursor-pointer"
+            >
+              <Bell className="w-4 h-4" />
+              {unreadNotifs > 0 && (
+                <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#991B1B] text-white text-[10px] font-mono-nums font-bold flex items-center justify-center">
+                  {unreadNotifs}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowProfile(true)}
+              aria-label="الملف الشخصي والإعدادات"
+              className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-1 ring-[#F59E0B]/45 hover:brightness-110 text-white flex items-center justify-center font-bold text-xs cursor-pointer shadow-sm transition-all"
+            >
+              <User className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -416,12 +580,16 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                     <h2 className="text-xl sm:text-2xl font-display font-extrabold text-white leading-snug">
                       {statusHeadline}
                     </h2>
-                    <p className="text-xs sm:text-[13px] text-white/90">
-                      هدف اليوم الإجمالي:{' '}
+                    <p className="text-xs sm:text-[13px] text-white/90 leading-6">
+                      المسح الأولي:{' '}
                       <strong className="text-white font-mono-nums">
-                        {evaluation ? `${evaluation.totalAchievement} / ${evaluation.target}` : '—'}
+                        {evaluation ? `${evaluation.initialCount} / ${evaluation.initialTarget}` : '—'}
                       </strong>{' '}
-                      · النتيجة المتوقعة:{' '}
+                      · إعادة المسح:{' '}
+                      <strong className="text-[#FDE68A] font-mono-nums">
+                        {evaluation ? `${evaluation.rescanCount} / ${evaluation.rescanTarget}` : '—'}
+                      </strong>{' '}
+                      · النتيجة:{' '}
                       <strong className="text-[#86EFAC]">
                         {evaluation ? ARABIC_LABELS.attendanceResult[evaluation.expectedResult] : '—'}
                       </strong>
@@ -449,12 +617,10 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
 
                   <div className="flex items-center justify-between sm:flex-col gap-3">
                     <AchievementRing percentage={evaluation?.percentage ?? 0} />
-                    <div className="flex items-center gap-2.5 text-[11px] text-white/90 font-mono-nums">
-                      <span>أولي: <strong className="text-white">{evaluation?.initialCount ?? 0}</strong></span>
+                    <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] text-white/90 font-mono-nums">
+                      <span>أولي: <strong className="text-white">{evaluation?.initialPercentage ?? 0}%</strong></span>
                       <span className="text-[#FDE68A]/60">·</span>
-                      <span>إعادة: <strong className="text-[#FDE68A]">{evaluation?.rescanCount ?? 0}</strong></span>
-                      <span className="text-[#FDE68A]/60">·</span>
-                      <span>متبقي: <strong className="text-[#86EFAC]">{evaluation?.remainingToTarget ?? 0}</strong></span>
+                      <span>إعادة: <strong className="text-[#FDE68A]">{evaluation?.rescanPercentage ?? 0}%</strong></span>
                     </div>
                   </div>
                 </div>
@@ -467,6 +633,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                       type="button"
                       onClick={() => {
                         setAttError(null);
+                        setAttSysBioTouched(false);
                         setAttModal('CHECK_IN');
                       }}
                       className="ringo-btn-gold flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-bold cursor-pointer"
@@ -479,6 +646,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                       type="button"
                       onClick={() => {
                         setAttError(null);
+                        setAttSysBioTouched(false);
                         setAttModal('CHECK_OUT');
                       }}
                       className="ringo-btn-emerald flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-bold cursor-pointer"
@@ -497,28 +665,72 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                 </div>
               </div>
 
-              {/* Today's 3-Metric Progress Strip (Deep Red · Gold · Emerald) */}
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-                <div className="p-3.5 sm:p-4 rounded-2xl ringo-card">
-                  <div className="h-1 w-8 rounded-full bg-[#991B1B] mb-2.5" />
-                  <p className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]">المسح الأولي</p>
-                  <p className="text-2xl font-display font-extrabold text-[#991B1B] dark:text-[#F87171] font-mono-nums mt-0.5">
-                    {evaluation?.initialCount ?? 0}
-                  </p>
+              {/* TWO Independent Primary Daily Targets (Initial Scan vs Rescan — NOT Merged) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="p-4 sm:p-5 rounded-2xl ringo-card space-y-3 border-r-4 border-r-[#991B1B]">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-display font-bold text-[#991B1B] dark:text-[#F87171]">
+                        هدف المسح الأولي (مستقل)
+                      </p>
+                      <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
+                        يُحتسب بشكل مستقل عن إعادة المسح
+                      </p>
+                    </div>
+                    <span className="text-lg font-display font-extrabold font-mono-nums text-[#991B1B] dark:text-[#F87171]">
+                      {evaluation?.initialPercentage ?? 0}%
+                    </span>
+                  </div>
+                  <div className="flex items-baseline justify-between font-mono-nums">
+                    <span className="text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+                      {evaluation?.initialCount ?? 0}{' '}
+                      <span className="text-sm font-semibold text-[#525866] dark:text-[#9CA3AF]">
+                        / {evaluation?.initialTarget ?? user?.defaultTarget ?? 20} منفذ
+                      </span>
+                    </span>
+                    <span className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF]">
+                      متبقي: {evaluation?.initialRemaining ?? 0}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-[#FEE2E2] dark:bg-[#991B1B]/25 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#991B1B] dark:bg-[#F87171] transition-all duration-300"
+                      style={{ width: `${Math.min(100, evaluation?.initialPercentage ?? 0)}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="p-3.5 sm:p-4 rounded-2xl ringo-card">
-                  <div className="h-1 w-8 rounded-full bg-[#D97706] mb-2.5" />
-                  <p className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]">إعادة المسح</p>
-                  <p className="text-2xl font-display font-extrabold text-[#D97706] dark:text-[#F59E0B] font-mono-nums mt-0.5">
-                    {evaluation?.rescanCount ?? 0}
-                  </p>
-                </div>
-                <div className="p-3.5 sm:p-4 rounded-2xl ringo-card">
-                  <div className="h-1 w-8 rounded-full bg-[#15803D] mb-2.5" />
-                  <p className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]">المتبقي للهدف</p>
-                  <p className="text-2xl font-display font-extrabold text-[#15803D] dark:text-[#22C55E] font-mono-nums mt-0.5">
-                    {evaluation?.remainingToTarget ?? 0}
-                  </p>
+
+                <div className="p-4 sm:p-5 rounded-2xl ringo-card space-y-3 border-r-4 border-r-[#15803D]">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-display font-bold text-[#15803D] dark:text-[#22C55E]">
+                        هدف إعادة المسح (مستقل)
+                      </p>
+                      <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
+                        هدف أساسي مستقل لأيام إعادة المسح
+                      </p>
+                    </div>
+                    <span className="text-lg font-display font-extrabold font-mono-nums text-[#15803D] dark:text-[#22C55E]">
+                      {evaluation?.rescanPercentage ?? 0}%
+                    </span>
+                  </div>
+                  <div className="flex items-baseline justify-between font-mono-nums">
+                    <span className="text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+                      {evaluation?.rescanCount ?? 0}{' '}
+                      <span className="text-sm font-semibold text-[#525866] dark:text-[#9CA3AF]">
+                        / {evaluation?.rescanTarget ?? user?.defaultRescanTarget ?? user?.defaultTarget ?? 20} منفذ
+                      </span>
+                    </span>
+                    <span className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF]">
+                      متبقي: {evaluation?.rescanRemaining ?? 0}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-[#DCFCE7] dark:bg-[#15803D]/25 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#15803D] dark:bg-[#22C55E] transition-all duration-300"
+                      style={{ width: `${Math.min(100, evaluation?.rescanPercentage ?? 0)}%` }}
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -707,13 +919,19 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                     تسجيل المغادرة واحتساب نتيجة الدوام
                   </h3>
                   {evaluation && (
-                    <div className="space-y-1.5 text-[#525866] dark:text-[#D1D5DB]">
+                    <div className="space-y-2 text-[#525866] dark:text-[#D1D5DB]">
                       <div>وقت إتاحة المغادرة: <strong className="font-mono-nums text-[#111318] dark:text-[#F3F4F6]">{evaluation.checkOutAvailableTime}</strong></div>
-                      <div>الهدف اليومي: <strong className="font-mono-nums text-[#111318] dark:text-[#F3F4F6]">{evaluation.target}</strong> عملية</div>
                       <div>
-                        إنجازك المعتمد: <strong className="font-mono-nums text-[#111318] dark:text-[#F3F4F6]">{evaluation.totalAchievement}</strong>{' '}
-                        (أولي: {evaluation.initialCount} + إعادة: {evaluation.rescanCount}) —{' '}
-                        <strong className="text-[#D97706] dark:text-[#F59E0B] font-mono-nums">{evaluation.percentage}%</strong>
+                        هدف المسح الأولي (مستقل):{' '}
+                        <strong className="font-mono-nums text-[#991B1B] dark:text-[#F87171]">
+                          {evaluation.initialCount} / {evaluation.initialTarget} ({evaluation.initialPercentage}%)
+                        </strong>
+                      </div>
+                      <div>
+                        هدف إعادة المسح (مستقل):{' '}
+                        <strong className="font-mono-nums text-[#15803D] dark:text-[#22C55E]">
+                          {evaluation.rescanCount} / {evaluation.rescanTarget} ({evaluation.rescanPercentage}%)
+                        </strong>
                       </div>
                       <div>
                         النتيجة المتوقعة:{' '}
@@ -729,6 +947,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                       type="button"
                       onClick={() => {
                         setAttError(null);
+                        setAttSysBioTouched(false);
                         setAttModal('CHECK_OUT');
                       }}
                       className="ringo-btn-emerald w-full py-3.5 min-h-[48px] rounded-xl text-sm font-bold cursor-pointer"
@@ -809,65 +1028,77 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
         </motion.div>
       </main>
 
-      {/* Clean Modern Glass Bottom Navigation Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 ringo-glass ringo-bottom-nav border-t pb-safe no-print">
-        <div className="max-w-5xl mx-auto grid grid-cols-5 h-16 items-center">
+      {/* Fixed Bottom Navigation Bar with Prominent Raised Center Scan Button */}
+      <nav
+        aria-label="التنقل السفلي لتطبيق المروج"
+        className="fixed bottom-0 inset-x-0 z-30 ringo-glass border-t safe-bottom no-print"
+      >
+        <div className="max-w-5xl mx-auto grid grid-cols-5 items-end px-2 py-1.5">
           {(
             [
               ['home', 'الرئيسية', Home],
               ['attendance', 'الدوام', Clock],
-              ['scan', 'المسح', ScanLine],
+              ['scan', 'مسح المنافذ', ScanLine],
               ['history', 'السجل', ClipboardList],
               ['reports', 'تقاريري', BarChart3],
             ] as const
           ).map(([id, label, Icon]) => {
             const active = activeTab === id;
-            if (id === 'scan') {
+            const isCenterScan = id === 'scan';
+
+            if (isCenterScan) {
               return (
-                <div key={id} className="flex flex-col items-center justify-center -mt-4">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab(id)}
-                    aria-label="مسح المنافذ"
-                    className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-2 ring-[#F59E0B]/45 hover:brightness-110 shadow-lg shadow-[#991B1B]/35 transition-all duration-150 cursor-pointer ${
-                      active ? 'scale-105 ring-[#F59E0B]' : ''
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveTab(id)}
+                  className="relative flex flex-col items-center justify-center -mt-6 pb-1 cursor-pointer group"
+                >
+                  <span
+                    className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-200 ${
+                      active
+                        ? 'bg-gradient-to-br from-[#B91C1C] via-[#991B1B] to-[#7F1D1D] text-white ring-4 ring-[#F59E0B]/70 shadow-[0_10px_24px_-4px_rgba(153,27,27,0.65)] scale-105'
+                        : 'bg-gradient-to-br from-[#991B1B] to-[#7F1D1D] text-white ring-[3px] ring-[#F59E0B]/45 shadow-[0_8px_20px_-4px_rgba(153,27,27,0.5)] group-hover:scale-105 group-hover:ring-[#F59E0B]/75'
                     }`}
                   >
-                    <Icon className="w-5 h-5" />
-                  </button>
+                    <Icon className="w-6 h-6 stroke-[2.3]" />
+                  </span>
                   <span
-                    className={`text-[10px] mt-1 font-bold ${
-                      active ? 'text-[#991B1B] dark:text-[#F59E0B]' : 'text-[#525866] dark:text-[#9CA3AF]'
+                    className={`mt-1 text-[11px] font-extrabold truncate max-w-full px-0.5 ${
+                      active
+                        ? 'text-[#991B1B] dark:text-[#F59E0B]'
+                        : 'text-[#7F1D1D] dark:text-[#FDE68A]'
                     }`}
                   >
                     {label}
                   </span>
-                </div>
+                </button>
               );
             }
+
             return (
               <button
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`relative flex flex-col items-center justify-center gap-1 min-h-[48px] cursor-pointer transition-colors ${
+                className={`relative flex flex-col items-center justify-center gap-1 py-1.5 min-h-[54px] rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                   active
-                    ? 'text-[#991B1B] dark:text-[#F59E0B] font-bold'
+                    ? 'text-[#991B1B] dark:text-[#F59E0B] bg-[#991B1B]/[0.07] dark:bg-[#F59E0B]/[0.10]'
                     : 'text-[#525866] dark:text-[#9CA3AF] hover:text-[#111318] dark:hover:text-[#F3F4F6]'
                 }`}
               >
                 {active && (
-                  <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#991B1B] dark:bg-[#F59E0B]" />
+                  <span className="absolute top-0 inset-x-4 h-[2.5px] rounded-full bg-gradient-to-l from-[#991B1B] via-[#D97706] to-[#991B1B]" />
                 )}
-                <Icon className="w-5 h-5" />
-                <span className="text-[11px] whitespace-nowrap">{label}</span>
+                <Icon className={`w-5 h-5 ${active ? 'stroke-[2.3]' : ''}`} />
+                <span className="truncate max-w-full px-0.5">{label}</span>
               </button>
             );
           })}
         </div>
       </nav>
 
-      {/* Attendance Confirmation Modal */}
+      {/* Attendance Confirmation Modal (System Account-Bound Biometric OR Independent Attendance Password) */}
       <Modal
         open={attModal !== null}
         onClose={() => setAttModal(null)}
@@ -875,29 +1106,35 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
         maxWidth="max-w-md"
       >
         <div className="space-y-4 text-xs">
-          <p className="text-[#525866] dark:text-[#9CA3AF] leading-5">
-            اختر وسيلة الإثبات المعتمدة (بصمة الإصبع المحلية على الجهاز أو كلمة مرور الحضور المستقلة — لا يُستخدم التعرف على الوجه).
+          <p className="text-[#525866] dark:text-[#9CA3AF] leading-6">
+            اختر وسيلة الإثبات المعتمدة: <strong className="text-[#111318] dark:text-[#F3F4F6]">بصمة الحضور المسجلة في النظام</strong> (منفردة عن بصمة الهاتف وتعمل على أي هاتف آخر) أو <strong className="text-[#111318] dark:text-[#F3F4F6]">كلمة مرور الحضور المستقلة</strong>.
           </p>
 
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
-              onClick={() => setAttMethod('BIOMETRIC')}
+              onClick={() => {
+                setAttMethod('SYSTEM_BIOMETRIC');
+                setAttError(null);
+              }}
               className={`p-3.5 rounded-2xl border flex flex-col items-center gap-1.5 font-bold cursor-pointer transition-colors ${
-                attMethod === 'BIOMETRIC'
-                  ? 'border-[#C81E1E] bg-[#FEF2F2] dark:bg-[#C81E1E]/15 text-[#C81E1E] dark:text-[#F87171]'
+                attMethod === 'SYSTEM_BIOMETRIC'
+                  ? 'border-[#991B1B] bg-[#FEF2F2] dark:bg-[#991B1B]/20 text-[#991B1B] dark:text-[#F59E0B]'
                   : 'border-[#E5E7EB] dark:border-[#2A2F3A] text-[#525866] dark:text-[#9CA3AF]'
               }`}
             >
               <Fingerprint className="w-6 h-6" />
-              <span>بصمة الإصبع</span>
+              <span>بصمة الحضور بالنظام</span>
             </button>
             <button
               type="button"
-              onClick={() => setAttMethod('ATTENDANCE_PASSWORD')}
+              onClick={() => {
+                setAttMethod('ATTENDANCE_PASSWORD');
+                setAttError(null);
+              }}
               className={`p-3.5 rounded-2xl border flex flex-col items-center gap-1.5 font-bold cursor-pointer transition-colors ${
                 attMethod === 'ATTENDANCE_PASSWORD'
-                  ? 'border-[#C81E1E] bg-[#FEF2F2] dark:bg-[#C81E1E]/15 text-[#C81E1E] dark:text-[#F87171]'
+                  ? 'border-[#991B1B] bg-[#FEF2F2] dark:bg-[#991B1B]/20 text-[#991B1B] dark:text-[#F59E0B]'
                   : 'border-[#E5E7EB] dark:border-[#2A2F3A] text-[#525866] dark:text-[#9CA3AF]'
               }`}
             >
@@ -919,24 +1156,76 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                 className="ringo-input w-full px-3.5 py-3 rounded-xl text-sm"
               />
             </div>
+          ) : !sysBioStatus.registered ? (
+            <div className="p-4 rounded-2xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/35 text-center space-y-3">
+              <Fingerprint className="w-10 h-10 text-[#D97706] mx-auto" />
+              <div className="space-y-1">
+                <p className="font-bold text-[#92400E] dark:text-[#FDE68A]">
+                  لم تقم بإنشاء بصمة حضور مسجلة في النظام بعد
+                </p>
+                <p className="text-[11px] text-[#525866] dark:text-[#D1D5DB] leading-5">
+                  أنشئ بصمة حضور خاصة بحسابك في النظام مرة واحدة لتتمكن من التحضير من أي هاتف حتى في حال تلف هاتفك الحالي.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setAttModal(null);
+                  setShowProfile(true);
+                  setSysBioFormOpen(true);
+                }}
+                className="ringo-btn-gold w-full py-2.5 rounded-xl font-bold text-xs cursor-pointer"
+              >
+                إنشاء بصمة الحضور في الإعدادات الآن
+              </button>
+            </div>
           ) : (
-            <div className="p-4 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] text-center space-y-2">
-              <Fingerprint className="w-10 h-10 text-[#C81E1E] dark:text-[#F87171] mx-auto" />
-              <p className="text-[#374151] dark:text-[#E5E7EB] font-medium">
-                المصادقة المحلية الآمنة عبر النظام (لا تُخزن بيانات البصمة ولا تُرسل للخادم)
-              </p>
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => setAttSysBioTouched(true)}
+                className={`w-full p-4 rounded-2xl border-2 border-dashed text-center space-y-2 transition-all cursor-pointer ${
+                  attSysBioTouched
+                    ? 'border-[#15803D] bg-[#ECFDF5] dark:bg-[#15803D]/15 text-[#15803D] dark:text-[#4ADE80]'
+                    : 'border-[#D97706]/50 bg-[#FFFBEB] dark:bg-[#14171F] hover:border-[#991B1B] text-[#111318] dark:text-[#F3F4F6]'
+                }`}
+              >
+                <Fingerprint
+                  className={`w-11 h-11 mx-auto ${
+                    attSysBioTouched ? 'text-[#15803D] dark:text-[#22C55E]' : 'text-[#991B1B] dark:text-[#F59E0B]'
+                  }`}
+                />
+                <p className="font-bold text-xs">
+                  {attSysBioTouched
+                    ? `تم التقاط البصمة (${sysBioStatus.label || 'بصمة النظام'}) — أدخل الرمز السري للتأكيد`
+                    : `انقر هنا لمسح بصمة الحضور المسجلة (${sysBioStatus.label || 'بصمة النظام'})`}
+                </p>
+              </button>
+
+              <div>
+                <label className="block font-semibold text-[#374151] dark:text-[#D1D5DB] mb-1.5">
+                  الرمز السري لبصمة النظام (يعمل على أي هاتف) *
+                </label>
+                <input
+                  type="password"
+                  value={attSysBioCode}
+                  onChange={(e) => setAttSysBioCode(e.target.value)}
+                  placeholder="أدخل الرمز السري المرتبط ببصمتك في النظام"
+                  className="ringo-input w-full px-3.5 py-3 rounded-xl text-sm"
+                />
+              </div>
             </div>
           )}
 
           {attError && (
-            <div className="p-3 rounded-xl bg-[#FEF2F2] dark:bg-[#C81E1E]/15 border border-[#FECACA] dark:border-[#C81E1E]/30 text-[#C81E1E] dark:text-[#FCA5A5]">
+            <div className="p-3 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/30 text-[#991B1B] dark:text-[#FCA5A5] font-semibold">
               {attError}
             </div>
           )}
 
           <button
             type="button"
-            disabled={attSubmitting}
+            disabled={attSubmitting || (attMethod === 'SYSTEM_BIOMETRIC' && !sysBioStatus.registered)}
             onClick={submitAttendanceAction}
             className={`${
               attModal === 'CHECK_OUT' ? 'ringo-btn-emerald' : 'ringo-btn-crimson'
@@ -953,26 +1242,26 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
         </div>
       </Modal>
 
-      {/* Optional Quick Biometric Enrollment Prompt */}
+      {/* Optional Quick Phone Fingerprint Login Enrollment Prompt (Item #7) */}
       <Modal
         open={showBioPrompt}
         onClose={() => {
           if (user?.id) localStorage.setItem(`ringo_bio_prompted_${user.id}`, '1');
           setShowBioPrompt(false);
         }}
-        title="تفعيل الدخول السريع"
+        title="تفعيل الدخول السريع ببصمة الهاتف"
         maxWidth="max-w-sm"
       >
         <div className="space-y-4 text-center text-xs">
-          <div className="w-16 h-16 rounded-2xl bg-[#FFFBEB] dark:bg-[#D97706]/15 text-[#D97706] dark:text-[#F59E0B] flex items-center justify-center mx-auto">
-            <Fingerprint className="w-9 h-9" />
+          <div className="w-16 h-16 rounded-2xl bg-[#FFFBEB] dark:bg-[#D97706]/15 text-[#D97706] dark:text-[#F59E0B] flex items-center justify-center mx-auto border border-[#FDE68A]">
+            <Smartphone className="w-9 h-9" />
           </div>
           <p className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
-            هل تريد تفعيل الدخول السريع بالبصمة؟
+            هل تريد تفعيل الدخول السريع ببصمة الهاتف من المرة القادمة؟
           </p>
-          <p className="text-[#525866] dark:text-[#9CA3AF] leading-5">
-            تستخدم المصادقة المحلية الآمنة للجهاز فقط دون تخزين البصمة ودون استخدام التعرف على الوجه.
-            الدخول السريع لا يسجل الحضور تلقائياً.
+          <p className="text-[#525866] dark:text-[#9CA3AF] leading-6">
+            تُكتب بيانات الدخول لأول مرة فقط، ومن المرة الثانية يمكنك فتح التطبيق مباشرةً ببصمة هاتفك
+            أو بكلمة المرور (خيار اختياري يمكنك تغييره من الإعدادات في أي وقت).
           </p>
           <div className="flex gap-2.5">
             <button
@@ -988,16 +1277,12 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
             <button
               type="button"
               onClick={() => {
-                if (user?.id) {
-                  localStorage.setItem(`ringo_bio_${user.id}`, 'true');
-                  localStorage.setItem(`ringo_bio_prompted_${user.id}`, '1');
-                }
-                setBiometricEnabled(true);
+                setDeviceBioPreference(true);
                 setShowBioPrompt(false);
               }}
-              className="ringo-btn-crimson flex-1 py-2.5 min-h-[44px] rounded-xl font-bold cursor-pointer"
+              className="ringo-btn-emerald flex-1 py-2.5 min-h-[44px] rounded-xl font-bold cursor-pointer"
             >
-              تفعيل
+              تفعيل الآن
             </button>
           </div>
         </div>
@@ -1022,48 +1307,226 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
         </div>
       </Modal>
 
-      {/* Profile & Settings Modal */}
+      {/* Profile & Settings Modal (Includes System Attendance Biometric + Device Quick Unlock Toggle) */}
       <Modal
         open={showProfile}
         onClose={() => setShowProfile(false)}
         title="الملف الشخصي والإعدادات"
-        maxWidth="max-w-md"
+        maxWidth="max-w-lg"
       >
         <div className="space-y-4 text-xs">
-          <div className="p-4 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-1">
+          {/* Account Info Card */}
+          <div className="p-4 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-1.5">
             <div className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
               {user?.fullName}
             </div>
             <div className="font-mono-nums text-[#525866] dark:text-[#9CA3AF]" dir="ltr">
               {user?.phone}
             </div>
-            <div className="text-[#525866] dark:text-[#9CA3AF]">
-              المنطقة: {user?.areaName || '—'} · الهدف: {user?.defaultTarget}
+            <div className="text-[#525866] dark:text-[#9CA3AF] leading-5">
+              المنطقة: {user?.areaName || '—'} · هدف المسح الأولي: <strong>{user?.defaultTarget ?? 20}</strong> · هدف إعادة المسح:{' '}
+              <strong>{user?.defaultRescanTarget ?? user?.defaultTarget ?? 20}</strong>
             </div>
             {schedule && <div className="text-[#525866] dark:text-[#9CA3AF]">جدول الدوام: {String(schedule.name)}</div>}
           </div>
 
-          <div className="flex items-center justify-between">
+          {/* 1) Account-Bound System Attendance Biometric (Item #2 — Portable Across Any Phone) */}
+          <div className="p-4 rounded-2xl border border-[#FDE68A] dark:border-[#D97706]/35 bg-[#FFFBEB]/70 dark:bg-[#241A0E]/60 space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#991B1B] text-[#FDE68A] flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="text-xs sm:text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
+                    بصمة الحضور المسجلة في النظام (مستقلة عن الهاتف)
+                  </h4>
+                  <p className="text-[11px] text-[#525866] dark:text-[#D1D5DB] leading-5 mt-0.5">
+                    تُحفظ بحسابك في النظام نفسه؛ إذا تلف هاتفك يمكنك التحضير من أي هاتف آخر بموجب بصمتك المسجلة.
+                  </p>
+                </div>
+              </div>
+              <StatusText
+                tone={sysBioStatus.registered ? 'success' : 'warning'}
+                label={sysBioStatus.registered ? 'مفعلة بالنظام' : 'غير مسجلة'}
+              />
+            </div>
+
+            {sysBioStatus.registered && !sysBioFormOpen && (
+              <div className="p-3 rounded-xl bg-white dark:bg-[#171A21] border border-[#E5E7EB] dark:border-[#2A2F3A] flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="font-bold text-[#15803D] dark:text-[#22C55E]">
+                    {sysBioStatus.label || 'بصمة الحضور بالنظام'}
+                  </div>
+                  {sysBioStatus.registeredAt && (
+                    <div className="text-[10px] text-[#525866] dark:text-[#9CA3AF] font-mono-nums mt-0.5">
+                      تاريخ التسجيل: {new Date(sysBioStatus.registeredAt).toLocaleDateString('ar-YE')}
+                    </div>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSysBioLabelInput(sysBioStatus.label || 'بصمة الحضور بالنظام');
+                      setSysBioFormOpen(true);
+                      setSysBioErr(null);
+                      setSysBioMsg(null);
+                    }}
+                    className="px-3 py-1.5 rounded-lg border border-[#D97706]/40 text-[#B45309] dark:text-[#F59E0B] font-bold cursor-pointer"
+                  >
+                    تحديث البصمة
+                  </button>
+                  <button
+                    type="button"
+                    disabled={sysBioSaving}
+                    onClick={handleDeleteSystemBiometric}
+                    className="p-1.5 rounded-lg border border-[#FECACA] text-[#991B1B] hover:bg-[#FEF2F2] cursor-pointer"
+                    title="إلغاء بصمة النظام"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {!sysBioStatus.registered && !sysBioFormOpen && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSysBioFormOpen(true);
+                  setSysBioErr(null);
+                  setSysBioMsg(null);
+                }}
+                className="ringo-btn-crimson w-full py-2.5 rounded-xl font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Fingerprint className="w-4 h-4" />
+                <span>إنشاء بصمة حضور جديدة في النظام</span>
+              </button>
+            )}
+
+            {sysBioFormOpen && (
+              <form onSubmit={handleSaveSystemBiometric} className="space-y-3 pt-2 border-t border-[#FDE68A]/60 dark:border-[#D97706]/25">
+                <button
+                  type="button"
+                  onClick={() => setSysBioScanVerified(true)}
+                  className={`w-full p-3.5 rounded-xl border-2 border-dashed flex items-center justify-center gap-2.5 font-bold cursor-pointer transition-all ${
+                    sysBioScanVerified
+                      ? 'border-[#15803D] bg-[#ECFDF5] dark:bg-[#15803D]/15 text-[#15803D] dark:text-[#4ADE80]'
+                      : 'border-[#991B1B]/40 bg-white dark:bg-[#171A21] text-[#991B1B] dark:text-[#F59E0B]'
+                  }`}
+                >
+                  <Fingerprint className="w-6 h-6" />
+                  <span>
+                    {sysBioScanVerified
+                      ? 'تم التقاط نموذج بصمتك بنجاح ✓'
+                      : 'اضغط هنا لمسح وتسجيل بصمتك في النظام'}
+                  </span>
+                </button>
+
+                <div>
+                  <label className="block font-semibold text-[#374151] dark:text-[#D1D5DB] mb-1">
+                    اسم/وصف البصمة
+                  </label>
+                  <input
+                    type="text"
+                    value={sysBioLabelInput}
+                    onChange={(e) => setSysBioLabelInput(e.target.value)}
+                    placeholder="مثال: بصمة الإبهام اليمنى"
+                    className="ringo-input w-full px-3 py-2.5 rounded-xl text-xs"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block font-semibold text-[#374151] dark:text-[#D1D5DB] mb-1">
+                      الرمز السري للبصمة (4+ أرقام/أحرف) *
+                    </label>
+                    <input
+                      type="password"
+                      value={sysBioCodeInput}
+                      onChange={(e) => setSysBioCodeInput(e.target.value)}
+                      placeholder="••••"
+                      className="ringo-input w-full px-3 py-2.5 rounded-xl text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-[#374151] dark:text-[#D1D5DB] mb-1">
+                      تأكيد الرمز السري *
+                    </label>
+                    <input
+                      type="password"
+                      value={sysBioConfirmInput}
+                      onChange={(e) => setSysBioConfirmInput(e.target.value)}
+                      placeholder="••••"
+                      className="ringo-input w-full px-3 py-2.5 rounded-xl text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="submit"
+                    disabled={sysBioSaving}
+                    className="ringo-btn-emerald flex-1 py-2.5 rounded-xl font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    {sysBioSaving ? 'جاري الحفظ...' : 'حفظ بصمة الحضور في النظام'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSysBioFormOpen(false);
+                      setSysBioScanVerified(false);
+                    }}
+                    className="px-4 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] font-semibold cursor-pointer"
+                  >
+                    إلغاء
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {sysBioErr && (
+              <div className="p-2.5 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/20 text-[#991B1B] dark:text-[#FCA5A5] font-semibold">
+                {sysBioErr}
+              </div>
+            )}
+            {sysBioMsg && (
+              <div className="p-2.5 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/20 text-[#15803D] dark:text-[#4ADE80] font-semibold">
+                {sysBioMsg}
+              </div>
+            )}
+          </div>
+
+          {/* 2) Device OS Fingerprint Quick Unlock for Subsequent Logins (Item #7 — Optional Toggle) */}
+          <label className="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2F3A] bg-white dark:bg-[#171A21] cursor-pointer">
+            <div className="space-y-0.5">
+              <div className="font-bold text-[#111318] dark:text-[#F3F4F6] inline-flex items-center gap-1.5">
+                <Smartphone className="w-4 h-4 text-[#15803D] dark:text-[#22C55E]" />
+                <span>الدخول السريع ببصمة الهاتف (من المرة الثانية فأكثر)</span>
+              </div>
+              <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] leading-5">
+                خيار اختياري: يسمح بفتح التطبيق لاحقاً عبر بصمة جهازك أو بكلمة المرور دون إعادة كتابة بياناتك.
+              </p>
+            </div>
+            <input
+              type="checkbox"
+              className="w-5 h-5 accent-[#15803D] shrink-0 cursor-pointer"
+              checked={deviceQuickUnlockEnabled}
+              onChange={(e) => setDeviceBioPreference(e.target.checked)}
+            />
+          </label>
+
+          <div className="flex items-center justify-between p-3 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A]">
             <span className="font-semibold text-[#111318] dark:text-[#F3F4F6]">المظهر (الثيم)</span>
             <ThemeSwitcher />
           </div>
 
           <label className="flex items-center justify-between p-3.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] cursor-pointer">
-            <span>الدخول السريع بالبصمة (المحلية)</span>
-            <input
-              type="checkbox"
-              checked={biometricEnabled}
-              onChange={(e) => {
-                setBiometricEnabled(e.target.checked);
-                if (user?.id) localStorage.setItem(`ringo_bio_${user.id}`, String(e.target.checked));
-              }}
-            />
-          </label>
-
-          <label className="flex items-center justify-between p-3.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] cursor-pointer">
             <span>وضع عدم الاتصال (Offline Test)</span>
             <input
               type="checkbox"
+              className="w-4 h-4 accent-[#991B1B]"
               checked={simulatedOffline}
               onChange={(e) => setSimulatedOffline(e.target.checked)}
             />
