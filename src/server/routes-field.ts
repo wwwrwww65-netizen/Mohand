@@ -536,8 +536,8 @@ fieldRouter.post('/attendance/task-mode', requireAuth, async (req: AuthRequest, 
       ...refreshed,
       message:
         taskMode === 'INITIAL'
-          ? `تم تحديد مهمتك اليومية: المسح الأولي (الهدف ${refreshed.evaluation.initialTarget} منفذ)`
-          : `تم تحديد مهمتك اليومية: إعادة المسح (الهدف ${refreshed.evaluation.rescanTarget} منفذ)`,
+          ? `تم تحديد مهمتك اليومية: المسح الأولي (المطلوب ${refreshed.evaluation.target} منفذ)`
+          : `تم تحديد مهمتك اليومية: إعادة المسح (المطلوب ${refreshed.evaluation.target} منفذ)`,
     });
   } catch (error) {
     console.error('Set daily task mode error:', error);
@@ -1023,22 +1023,22 @@ fieldRouter.post('/scans/initial', requireAuth, async (req: AuthRequest, res) =>
 
     // Update promoter's today achievement & notify thresholds (50% / 100%)
     const attAfter = await recalculateAndGetTodayAttendance(promoterId);
-    if (attAfter.evaluation.initialPercentage >= 100) {
+    if (attAfter.evaluation.percentage >= 100) {
       await createNotification({
         userId: req.authUser!.id,
-        title: 'تم تحقيق هدف المسح الأولي 100%',
-        body: `أحسنت! وصلت إلى ${attAfter.evaluation.initialCount} من ${attAfter.evaluation.initialTarget} عملية مسح أولي معتمدة.`,
+        title: 'تم تحقيق الهدف اليومي 100%',
+        body: `أحسنت! أنجزت ${attAfter.evaluation.activeTaskCount} من ${attAfter.evaluation.target} منفذ مطلوب لليوم.`,
         type: 'SUCCESS',
       });
     } else if (
-      attAfter.evaluation.initialPercentage >= settings.halfDayThreshold &&
-      attAfter.evaluation.initialCount ===
-        Math.ceil((attAfter.evaluation.initialTarget * settings.halfDayThreshold) / 100)
+      attAfter.evaluation.percentage >= settings.halfDayThreshold &&
+      attAfter.evaluation.activeTaskCount ===
+        Math.ceil((attAfter.evaluation.target * settings.halfDayThreshold) / 100)
     ) {
       await createNotification({
         userId: req.authUser!.id,
-        title: `بلوغ ${settings.halfDayThreshold}% من هدف المسح الأولي`,
-        body: `أنجزت ${attAfter.evaluation.initialCount} من ${attAfter.evaluation.initialTarget} (نسبة ${attAfter.evaluation.initialPercentage}%).`,
+        title: `بلوغ ${settings.halfDayThreshold}% من الهدف اليومي`,
+        body: `أنجزت ${attAfter.evaluation.activeTaskCount} من ${attAfter.evaluation.target} منفذ (نسبة ${attAfter.evaluation.percentage}%).`,
         type: 'INFO',
       });
     }
@@ -1327,12 +1327,23 @@ fieldRouter.post('/scans/rescan', requireAuth, async (req: AuthRequest, res) => 
     }
 
     const attAfter = await recalculateAndGetTodayAttendance(promoterId);
-    if (attAfter.evaluation.rescanPercentage >= 100) {
+    if (attAfter.evaluation.percentage >= 100) {
       await createNotification({
         userId: req.authUser!.id,
-        title: 'تم تحقيق هدف إعادة المسح 100%',
-        body: `أحسنت! وصلت إلى ${attAfter.evaluation.rescanCount} من ${attAfter.evaluation.rescanTarget} عملية إعادة مسح معتمدة.`,
+        title: 'تم تحقيق الهدف اليومي 100%',
+        body: `أحسنت! أنجزت ${attAfter.evaluation.activeTaskCount} من ${attAfter.evaluation.target} منفذ مطلوب لليوم.`,
         type: 'SUCCESS',
+      });
+    } else if (
+      attAfter.evaluation.percentage >= settings.halfDayThreshold &&
+      attAfter.evaluation.activeTaskCount ===
+        Math.ceil((attAfter.evaluation.target * settings.halfDayThreshold) / 100)
+    ) {
+      await createNotification({
+        userId: req.authUser!.id,
+        title: `بلوغ ${settings.halfDayThreshold}% من الهدف اليومي`,
+        body: `أنجزت ${attAfter.evaluation.activeTaskCount} من ${attAfter.evaluation.target} منفذ (نسبة ${attAfter.evaluation.percentage}%).`,
+        type: 'INFO',
       });
     }
     return res.status(201).json({

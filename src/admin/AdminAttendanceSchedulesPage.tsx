@@ -169,17 +169,13 @@ export function AdminAttendancePage() {
                     <div>
                       <div className="text-[10px] text-[#9CA3AF] font-sans">
                         {r.dailyTaskMode === 'INITIAL'
-                          ? 'مهمة: مسح أولي'
+                          ? 'المسح الأولي'
                           : r.dailyTaskMode === 'RESCAN'
-                            ? 'مهمة: إعادة مسح'
-                            : 'أولي / إعادة'}
+                            ? 'إعادة المسح'
+                            : 'الإنجاز اليومي'}
                       </div>
                       <div className="font-bold text-[#991B1B] dark:text-[#F59E0B] mt-0.5">
-                        {r.dailyTaskMode === 'INITIAL'
-                          ? `${r.initialCount}/${r.targetSnapshot}`
-                          : r.dailyTaskMode === 'RESCAN'
-                            ? `${r.rescanCount}/${r.rescanTargetSnapshot ?? r.targetSnapshot}`
-                            : `${r.initialCount}/${r.targetSnapshot} · ${r.rescanCount}/${r.rescanTargetSnapshot ?? r.targetSnapshot}`}
+                        {r.achievementCount}/{r.targetSnapshot} منفذ
                       </div>
                     </div>
                     <div>
@@ -227,7 +223,7 @@ export function AdminAttendancePage() {
                   <th className="py-3.5 px-3 font-bold">المروج</th>
                   <th className="py-3.5 px-3 font-bold">الحضور الفعلي</th>
                   <th className="py-3.5 px-3 font-bold">حالة الحضور</th>
-                  <th className="py-3.5 px-3 font-bold">المسح الأولي / إعادة المسح (مستقلان)</th>
+                  <th className="py-3.5 px-3 font-bold">المهمة وإنجاز المنافذ</th>
                   <th className="py-3.5 px-3 font-bold">النسبة</th>
                   <th className="py-3.5 px-3 font-bold">المغادرة</th>
                   <th className="py-3.5 px-3 font-bold">النتيجة</th>
@@ -282,14 +278,11 @@ export function AdminAttendancePage() {
                                   : 'text-[#15803D] dark:text-[#4ADE80]'
                               }`}
                             >
-                              مهمة اليوم: {r.dailyTaskMode === 'INITIAL' ? 'مسح أولي فقط' : 'إعادة مسح فقط'}
+                              مهمة اليوم: {r.dailyTaskMode === 'INITIAL' ? 'المسح الأولي' : 'إعادة المسح'}
                             </span>
                           )}
                           <span>
-                            أولي: <strong className="text-[#991B1B] dark:text-[#F59E0B]">{r.initialCount}/{r.targetSnapshot}</strong>
-                          </span>
-                          <span>
-                            إعادة: <strong className="text-[#15803D] dark:text-[#4ADE80]">{r.rescanCount}/{r.rescanTargetSnapshot ?? r.targetSnapshot}</strong>
+                            الإنجاز: <strong className="text-[#111318] dark:text-white">{r.achievementCount} / {r.targetSnapshot}</strong> منفذ
                           </span>
                         </div>
                       </td>
@@ -351,15 +344,15 @@ export function AdminAttendancePage() {
               <div>الحضور: <strong className="font-mono-nums">{selected.checkInAt ? new Date(selected.checkInAt).toLocaleTimeString('ar-YE') : 'لم يسجل'}</strong></div>
               <div>الوسيلة: <strong>{selected.checkInMethod || '—'}</strong></div>
               <div>
-                المسح الأولي:{' '}
+                إنجاز المنافذ اليومي:{' '}
                 <strong className="font-mono-nums text-[#991B1B] dark:text-[#F59E0B]">
-                  {selected.initialCount} / {selected.targetSnapshot}
+                  {selected.achievementCount} / {selected.targetSnapshot} منفذ
                 </strong>
               </div>
               <div>
-                إعادة المسح:{' '}
-                <strong className="font-mono-nums text-[#15803D] dark:text-[#4ADE80]">
-                  {selected.rescanCount} / {selected.rescanTargetSnapshot ?? selected.targetSnapshot}
+                التفصيل:{' '}
+                <strong className="font-mono-nums text-[#111318] dark:text-[#F3F4F6]">
+                  أولي: {selected.initialCount} · إعادة: {selected.rescanCount}
                 </strong>
               </div>
               <div>نسبة الأداء المعتمدة: <strong className="font-mono-nums">{selected.achievementPercentage}%</strong></div>
@@ -457,7 +450,6 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
     checkOutAvailableTime: '15:00',
     checkOutCloseTime: '16:00',
     defaultTarget: 20,
-    defaultRescanTarget: 20,
     checkInMethod: 'BIOMETRIC_OR_PASSWORD',
     checkOutMethod: 'BIOMETRIC_OR_PASSWORD',
   };
@@ -495,7 +487,6 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
         s.checkOutCloseTime || (s.checkOutAvailableTime === '00:00' ? '23:59' : '16:00'),
       ),
       defaultTarget: Number(s.defaultTarget ?? 20),
-      defaultRescanTarget: Number(s.defaultRescanTarget ?? s.defaultTarget ?? 20),
       checkInMethod: String(s.checkInMethod || 'BIOMETRIC_OR_PASSWORD'),
       checkOutMethod: String(s.checkOutMethod || 'BIOMETRIC_OR_PASSWORD'),
     });
@@ -508,7 +499,7 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
     try {
       if (editingId) {
         await apiRequest(`/api/schedules/${editingId}`, { method: 'PATCH', body: form });
-        setFeedback('تم تحديث جدول الدوام وأوقات بصمة المغادرة وأهداف المنافذ بنجاح');
+        setFeedback('تم تحديث جدول الدوام وأوقات بصمة المغادرة وعدد المنافذ المطلوبة بنجاح');
       } else {
         await apiRequest('/api/schedules', { method: 'POST', body: form });
         setFeedback('تم إنشاء جدول الدوام الجديد بنجاح');
@@ -556,7 +547,7 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-[#525866] dark:text-[#9CA3AF] leading-5">
-          إدارة جداول الدوام، وأوقات فتح وإغلاق بصمة المغادرة (مع شرط 50%)، وعدد المنافذ المطلوب لكل وظيفة (المسح الأولي وإعادة المسح) كلاً على حدة
+          إدارة جداول الدوام، وأوقات فتح وإغلاق بصمة المغادرة (مع شرط 50%)، وعدد المنافذ المطلوبة يومياً (بخانة موحدة للمسح الأولي أو إعادة المسح)
         </p>
         <button
           type="button"
@@ -601,11 +592,9 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
                     {String(s.checkOutCloseTime || (s.checkOutAvailableTime === '00:00' ? '23:59' : '16:00'))}
                   </strong>
                 </div>
-                <div className="p-2 rounded-xl bg-[#991B1B]/[0.06] dark:bg-[#991B1B]/15 border border-[#991B1B]/20 text-[#991B1B] dark:text-[#FCA5A5]">
-                  منافذ المسح الأولي: <strong>{String(s.defaultTarget)} منفذ</strong>
-                </div>
-                <div className="p-2 rounded-xl bg-[#15803D]/[0.06] dark:bg-[#15803D]/15 border border-[#15803D]/20 text-[#15803D] dark:text-[#4ADE80]">
-                  منافذ إعادة المسح: <strong>{String(s.defaultRescanTarget ?? s.defaultTarget)} منفذ</strong>
+                <div className="col-span-2 p-2.5 rounded-xl bg-[#991B1B]/[0.06] dark:bg-[#991B1B]/15 border border-[#991B1B]/20 text-[#991B1B] dark:text-[#FCA5A5]">
+                  عدد المنافذ المطلوبة يومياً: <strong>{String(s.defaultTarget)} منفذ</strong>{' '}
+                  <span className="font-sans text-[11px] opacity-85">(للمسح الأولي أو إعادة المسح)</span>
                 </div>
               </div>
               <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] flex flex-wrap items-center justify-end gap-2">
@@ -739,28 +728,16 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
                 className="w-full px-3 py-2 rounded-lg border border-[#FECACA] dark:border-[#991B1B]/40 bg-white dark:bg-neutral-950"
               />
             </div>
-            <div>
+            <div className="col-span-2">
               <label className="block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]">
-                عدد منافذ المسح الأولي (مستقل) *
+                عدد المنافذ المطلوبة يومياً (للمسح الأولي أو إعادة المسح) *
               </label>
               <input
                 type="number"
                 min={1}
                 value={form.defaultTarget}
                 onChange={(e) => setForm({ ...form, defaultTarget: Number(e.target.value) })}
-                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
-              />
-            </div>
-            <div>
-              <label className="block mb-1 font-bold text-[#15803D] dark:text-[#4ADE80]">
-                عدد منافذ إعادة المسح (مستقل) *
-              </label>
-              <input
-                type="number"
-                min={1}
-                value={form.defaultRescanTarget}
-                onChange={(e) => setForm({ ...form, defaultRescanTarget: Number(e.target.value) })}
-                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
               />
             </div>
           </div>
@@ -801,7 +778,6 @@ export function AdminTargetsPage() {
     promoterId: number;
     name: string;
     target: number;
-    rescanTarget: number;
   } | null>(null);
   const [updateDefault, setUpdateDefault] = useState(true);
 
@@ -830,8 +806,7 @@ export function AdminTargetsPage() {
       body: {
         promoterId: editing.promoterId,
         workDate,
-        targetCount: editing.target,
-        rescanTargetCount: editing.rescanTarget,
+        targetCount: Math.max(1, Number(editing.target) || 1),
         updateDefault,
       },
     });
@@ -843,7 +818,7 @@ export function AdminTargetsPage() {
     <div className="space-y-4">
       <div className="p-3.5 sm:p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="text-xs text-[#525866] dark:text-[#D1D5DB] leading-5">
-          لكل مروج هدفان يوميان مستقلان تماماً (دون دمج): <strong>هدف المسح الأولي</strong> و<strong>هدف إعادة المسح</strong>، بحيث يغطي كل مسار يومه الميداني كهدف رئيسي منفرد.
+          تحديد <strong>عدد المنافذ المطلوبة يومياً</strong> لكل مروج في خانة واحدة موحدة — سواء قام المروج بالمسح الأولي أو بإعادة المسح يُحتسب كل منفذ ضمن العدد المطلوب لليوم.
         </div>
         <input
           type="date"
@@ -860,64 +835,50 @@ export function AdminTargetsPage() {
       ) : (
         <>
           <div className="md:hidden space-y-3">
-            {rows.map((r) => {
-              const effRescan = Number(r.effectiveRescanTarget ?? r.effectiveTarget);
-              return (
-                <div key={String(r.promoterId)} className="p-4 rounded-2xl ringo-card space-y-3 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-display font-bold text-sm text-[#111318] dark:text-[#F3F4F6]">
-                      {String(r.promoterName)}
-                    </span>
-                    <span className="font-mono-nums font-extrabold text-[#991B1B] dark:text-[#F59E0B]">
-                      {String(r.percentage)}%
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 text-center font-mono-nums text-[11px]">
-                    <div className="p-2.5 rounded-xl bg-[#991B1B]/[0.06] dark:bg-[#991B1B]/15 border border-[#991B1B]/20">
-                      <div className="text-[10px] text-[#991B1B] dark:text-[#FCA5A5] font-sans font-bold">
-                        المسح الأولي
-                      </div>
-                      <div className="font-extrabold mt-0.5 text-sm text-[#111318] dark:text-white">
-                        {String(r.initialCount)} / {String(r.effectiveTarget)}
-                      </div>
-                      <div className="text-[10px] text-[#525866] dark:text-[#D1D5DB]">
-                        ({String(r.initialPercentage ?? 0)}%)
-                      </div>
+            {rows.map((r) => (
+              <div key={String(r.promoterId)} className="p-4 rounded-2xl ringo-card space-y-3 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-display font-bold text-sm text-[#111318] dark:text-[#F3F4F6]">
+                    {String(r.promoterName)}
+                  </span>
+                  <span className="font-mono-nums font-extrabold text-[#991B1B] dark:text-[#F59E0B]">
+                    {String(r.percentage)}%
+                  </span>
+                </div>
+                <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] flex items-center justify-between font-mono-nums">
+                  <div>
+                    <div className="text-[10px] text-[#525866] dark:text-[#9CA3AF] font-sans">
+                      الإنجاز / المطلوب يومياً
                     </div>
-                    <div className="p-2.5 rounded-xl bg-[#15803D]/[0.06] dark:bg-[#15803D]/15 border border-[#15803D]/20">
-                      <div className="text-[10px] text-[#15803D] dark:text-[#4ADE80] font-sans font-bold">
-                        إعادة المسح
-                      </div>
-                      <div className="font-extrabold mt-0.5 text-sm text-[#111318] dark:text-white">
-                        {String(r.rescanCount)} / {effRescan}
-                      </div>
-                      <div className="text-[10px] text-[#525866] dark:text-[#D1D5DB]">
-                        ({String(r.rescanPercentage ?? 0)}%)
-                      </div>
+                    <div className="text-base font-extrabold text-[#111318] dark:text-white mt-0.5">
+                      {String(r.totalAchievement)} / {String(r.effectiveTarget)} منفذ
                     </div>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[#525866]">
-                      {ARABIC_LABELS.attendanceResult[String(r.expectedResult)] || String(r.expectedResult)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setEditing({
-                          promoterId: Number(r.promoterId),
-                          name: String(r.promoterName),
-                          target: Number(r.effectiveTarget),
-                          rescanTarget: effRescan,
-                        })
-                      }
-                      className="px-3.5 py-2 min-h-[38px] rounded-xl bg-[#991B1B]/10 dark:bg-[#F59E0B]/15 text-[#991B1B] dark:text-[#F59E0B] font-bold cursor-pointer"
-                    >
-                      ضبط الأهداف
-                    </button>
+                  <div className="text-[11px] text-left text-[#525866] dark:text-[#D1D5DB]">
+                    <div>مسح أولي: <strong>{String(r.initialCount)}</strong></div>
+                    <div>إعادة مسح: <strong>{String(r.rescanCount)}</strong></div>
                   </div>
                 </div>
-              );
-            })}
+                <div className="flex items-center justify-between">
+                  <span className="text-[#525866]">
+                    {ARABIC_LABELS.attendanceResult[String(r.expectedResult)] || String(r.expectedResult)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditing({
+                        promoterId: Number(r.promoterId),
+                        name: String(r.promoterName),
+                        target: Number(r.effectiveTarget),
+                      })
+                    }
+                    className="px-3.5 py-2 min-h-[38px] rounded-xl bg-[#991B1B]/10 dark:bg-[#F59E0B]/15 text-[#991B1B] dark:text-[#F59E0B] font-bold cursor-pointer"
+                  >
+                    تعديل عدد المنافذ
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
 
           <div className="hidden md:block overflow-x-auto rounded-2xl ringo-card">
@@ -925,62 +886,48 @@ export function AdminTargetsPage() {
               <thead className="bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
                 <tr>
                   <th className="py-3.5 px-4 font-bold">المروج</th>
-                  <th className="py-3.5 px-4 font-bold">هدف المسح الأولي</th>
-                  <th className="py-3.5 px-4 font-bold">إنجاز المسح الأولي</th>
-                  <th className="py-3.5 px-4 font-bold">هدف إعادة المسح</th>
-                  <th className="py-3.5 px-4 font-bold">إنجاز إعادة المسح</th>
-                  <th className="py-3.5 px-4 font-bold">النسبة المعتمدة</th>
-                  <th className="py-3.5 px-4 font-bold">النتيجة المتوقعة</th>
+                  <th className="py-3.5 px-4 font-bold">المنافذ المطلوبة</th>
+                  <th className="py-3.5 px-4 font-bold">مسح أولي</th>
+                  <th className="py-3.5 px-4 font-bold">إعادة مسح</th>
+                  <th className="py-3.5 px-4 font-bold">إجمالي الإنجاز</th>
+                  <th className="py-3.5 px-4 font-bold">النسبة</th>
                   <th className="py-3.5 px-4 font-bold">تعديل</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
-                {rows.map((r) => {
-                  const effRescan = Number(r.effectiveRescanTarget ?? r.effectiveTarget);
-                  return (
-                    <tr key={String(r.promoterId)} className="hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60">
-                      <td className="py-3 px-4 font-bold text-[#111318] dark:text-[#F3F4F6]">
-                        {String(r.promoterName)}
-                      </td>
-                      <td className="py-3 px-4 font-mono-nums font-bold text-[#991B1B] dark:text-[#FCA5A5]">
-                        {String(r.effectiveTarget)}
-                      </td>
-                      <td className="py-3 px-4 font-mono-nums">
-                        <strong>{String(r.initialCount)}</strong>{' '}
-                        <span className="text-[#525866] dark:text-[#9CA3AF]">({String(r.initialPercentage ?? 0)}%)</span>
-                      </td>
-                      <td className="py-3 px-4 font-mono-nums font-bold text-[#15803D] dark:text-[#4ADE80]">
-                        {effRescan}
-                      </td>
-                      <td className="py-3 px-4 font-mono-nums">
-                        <strong>{String(r.rescanCount)}</strong>{' '}
-                        <span className="text-[#525866] dark:text-[#9CA3AF]">({String(r.rescanPercentage ?? 0)}%)</span>
-                      </td>
-                      <td className="py-3 px-4 font-mono-nums font-bold text-[#D97706] dark:text-[#F59E0B]">
-                        {String(r.percentage)}%
-                      </td>
-                      <td className="py-3 px-4">
-                        {ARABIC_LABELS.attendanceResult[String(r.expectedResult)] || String(r.expectedResult)}
-                      </td>
-                      <td className="py-3 px-4">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setEditing({
-                              promoterId: Number(r.promoterId),
-                              name: String(r.promoterName),
-                              target: Number(r.effectiveTarget),
-                              rescanTarget: effRescan,
-                            })
-                          }
-                          className="text-[#991B1B] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer"
-                        >
-                          ضبط الأهداف
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
+                {rows.map((r) => (
+                  <tr key={String(r.promoterId)} className="hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60">
+                    <td className="py-3 px-4 font-bold text-[#111318] dark:text-[#F3F4F6]">
+                      {String(r.promoterName)}
+                    </td>
+                    <td className="py-3 px-4 font-mono-nums font-bold text-[#991B1B] dark:text-[#FCA5A5]">
+                      {String(r.effectiveTarget)} منفذ
+                    </td>
+                    <td className="py-3 px-4 font-mono-nums">{String(r.initialCount)}</td>
+                    <td className="py-3 px-4 font-mono-nums">{String(r.rescanCount)}</td>
+                    <td className="py-3 px-4 font-mono-nums font-bold text-[#111318] dark:text-white">
+                      {String(r.totalAchievement)} / {String(r.effectiveTarget)}
+                    </td>
+                    <td className="py-3 px-4 font-mono-nums font-bold text-[#D97706] dark:text-[#F59E0B]">
+                      {String(r.percentage)}%
+                    </td>
+                    <td className="py-3 px-4">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditing({
+                            promoterId: Number(r.promoterId),
+                            name: String(r.promoterName),
+                            target: Number(r.effectiveTarget),
+                          })
+                        }
+                        className="text-[#991B1B] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer"
+                      >
+                        تعديل عدد المنافذ
+                      </button>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -990,35 +937,21 @@ export function AdminTargetsPage() {
       <Modal
         open={editing !== null}
         onClose={() => setEditing(null)}
-        title={editing ? `تعديل الأهداف اليومية المستقلة — ${editing.name}` : ''}
+        title={editing ? `تحديد عدد المنافذ المطلوبة — ${editing.name}` : ''}
       >
         {editing && (
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]">
-                  هدف المسح الأولي (مستقل)
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  value={editing.target}
-                  onChange={(e) => setEditing({ ...editing, target: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
-                />
-              </div>
-              <div>
-                <label className="block mb-1 font-bold text-[#15803D] dark:text-[#4ADE80]">
-                  هدف إعادة المسح (مستقل)
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  value={editing.rescanTarget}
-                  onChange={(e) => setEditing({ ...editing, rescanTarget: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
-                />
-              </div>
+            <div>
+              <label className="block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]">
+                عدد المنافذ المطلوبة يومياً (للمسح الأولي أو إعادة المسح)
+              </label>
+              <input
+                type="number"
+                min={1}
+                value={editing.target}
+                onChange={(e) => setEditing({ ...editing, target: Number(e.target.value) })}
+                className="w-full px-3 py-2.5 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
+              />
             </div>
             <label className="flex items-center gap-2 cursor-pointer">
               <input
@@ -1026,7 +959,7 @@ export function AdminTargetsPage() {
                 checked={updateDefault}
                 onChange={(e) => setUpdateDefault(e.target.checked)}
               />
-              <span>تحديث الأهداف الافتراضية الدائمة للمروج أيضاً (دون التأثير على سجلات الأيام السابقة)</span>
+              <span>تحديث العدد الافتراضي الدائم للمروج أيضاً (دون التأثير على سجلات الأيام السابقة)</span>
             </label>
             <div className="flex justify-end gap-2">
               <button
@@ -1041,7 +974,7 @@ export function AdminTargetsPage() {
                 onClick={saveTarget}
                 className="px-4 py-2 rounded-lg ringo-btn-crimson font-semibold cursor-pointer"
               >
-                حفظ الأهداف
+                حفظ عدد المنافذ
               </button>
             </div>
           </div>

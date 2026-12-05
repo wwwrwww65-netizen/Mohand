@@ -751,26 +751,18 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                         <>
                           مهمة اليوم:{' '}
                           <strong className="text-[#FDE68A]">
-                            {dailyTaskMode === 'INITIAL' ? 'المسح الأولي فقط' : 'إعادة المسح فقط'}
+                            {dailyTaskMode === 'INITIAL' ? 'المسح الأولي' : 'إعادة المسح'}
                           </strong>{' '}
                           · الإنجاز:{' '}
                           <strong className="text-white font-mono-nums">
-                            {evaluation ? `${evaluation.activeTaskCount} / ${evaluation.activeTaskTarget} منفذ` : '—'}
-                          </strong>{' '}
-                          · النتيجة:{' '}
-                          <strong className="text-[#86EFAC]">
-                            {evaluation ? ARABIC_LABELS.attendanceResult[evaluation.expectedResult] : '—'}
+                            {evaluation ? `${evaluation.activeTaskCount} / ${evaluation.target} منفذ` : '—'}
                           </strong>
                         </>
                       ) : (
                         <>
-                          المسح الأولي:{' '}
+                          عدد المنافذ المطلوبة لليوم:{' '}
                           <strong className="text-white font-mono-nums">
-                            {evaluation ? `${evaluation.initialTarget} منفذ` : '—'}
-                          </strong>{' '}
-                          · إعادة المسح:{' '}
-                          <strong className="text-[#FDE68A] font-mono-nums">
-                            {evaluation ? `${evaluation.rescanTarget} منفذ` : '—'}
+                            {evaluation ? `${evaluation.target} منفذ` : '—'}
                           </strong>{' '}
                           ·{' '}
                           <strong className="text-[#86EFAC]">
@@ -955,7 +947,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                           <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
                             {isLockedOut
                               ? 'لا يمكن الجمع بين المسح الأولي وإعادة المسح في نفس اليوم'
-                              : 'إضافة ومسح منافذ جديدة بالكامل بهدف يومي مستقل'}
+                              : 'إضافة ومسح منافذ جديدة بالكامل ضمن العدد المطلوب لليوم'}
                           </p>
                         </div>
                         <span className="text-lg font-display font-extrabold font-mono-nums text-[#991B1B] dark:text-[#F87171]">
@@ -966,7 +958,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                         <span className="text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
                           {evaluation?.initialCount ?? 0}{' '}
                           <span className="text-sm font-semibold text-[#525866] dark:text-[#9CA3AF]">
-                            / {evaluation?.initialTarget ?? user?.defaultTarget ?? 20} منفذ
+                            / {evaluation?.target ?? user?.defaultTarget ?? 20} منفذ
                           </span>
                         </span>
                         <span className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF]">
@@ -985,7 +977,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                             ? 'مغلق — اخترت إعادة المسح لهذا اليوم'
                             : (evaluation?.initialPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50)
                               ? '✓ تم بلوغ شرط 50% لفتح بصمة المغادرة'
-                              : `شرط فتح المغادرة: ${Math.ceil(((evaluation?.initialTarget ?? 20) * (refData.settings.halfDayThreshold || 50)) / 100)} منفذ (50%)`}
+                              : `شرط فتح المغادرة: ${Math.ceil(((evaluation?.target ?? user?.defaultTarget ?? 20) * (refData.settings.halfDayThreshold || 50)) / 100)} منفذ (50%)`}
                         </span>
                         <button
                           type="button"
@@ -1027,7 +1019,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                           <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
                             {isLockedOut
                               ? 'لا يمكن الجمع بين المسح الأولي وإعادة المسح في نفس اليوم'
-                              : 'إعادة مسح المنافذ السابقة بعد يومين إلى ثلاثة أيام بهدف مستقل'}
+                              : 'إعادة مسح المنافذ السابقة بعد يومين إلى ثلاثة أيام ضمن العدد المطلوب لليوم'}
                           </p>
                         </div>
                         <span className="text-lg font-display font-extrabold font-mono-nums text-[#15803D] dark:text-[#22C55E]">
@@ -1038,7 +1030,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                         <span className="text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
                           {evaluation?.rescanCount ?? 0}{' '}
                           <span className="text-sm font-semibold text-[#525866] dark:text-[#9CA3AF]">
-                            / {evaluation?.rescanTarget ?? user?.defaultRescanTarget ?? user?.defaultTarget ?? 20} منفذ
+                            / {evaluation?.target ?? user?.defaultTarget ?? 20} منفذ
                           </span>
                         </span>
                         <span className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF]">
@@ -1057,7 +1049,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                             ? 'مغلق — اخترت المسح الأولي لهذا اليوم'
                             : (evaluation?.rescanPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50)
                               ? '✓ تم بلوغ شرط 50% لفتح بصمة المغادرة'
-                              : `شرط فتح المغادرة: ${Math.ceil(((evaluation?.rescanTarget ?? 20) * (refData.settings.halfDayThreshold || 50)) / 100)} منفذ (50%)`}
+                              : `شرط فتح المغادرة: ${Math.ceil(((evaluation?.target ?? user?.defaultTarget ?? 20) * (refData.settings.halfDayThreshold || 50)) / 100)} منفذ (50%)`}
                         </span>
                         <button
                           type="button"
@@ -1336,23 +1328,29 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                         </span>
                       </div>
                       <div>
-                        هدف المسح الأولي (مستقل):{' '}
-                        <strong className="font-mono-nums text-[#991B1B] dark:text-[#F87171]">
-                          {evaluation.initialCount} / {evaluation.initialTarget} ({evaluation.initialPercentage}%)
+                        إنجاز اليوم من المنافذ المطلوبة:{' '}
+                        <strong className="font-mono-nums text-[#991B1B] dark:text-[#F59E0B]">
+                          {evaluation.activeTaskCount} / {evaluation.target} منفذ ({evaluation.percentage}%)
                         </strong>
                       </div>
                       <div>
-                        هدف إعادة المسح (مستقل):{' '}
-                        <strong className="font-mono-nums text-[#15803D] dark:text-[#22C55E]">
-                          {evaluation.rescanCount} / {evaluation.rescanTarget} ({evaluation.rescanPercentage}%)
+                        مهمة اليوم:{' '}
+                        <strong className="text-[#111318] dark:text-[#F3F4F6]">
+                          {dailyTaskMode === 'INITIAL'
+                            ? 'المسح الأولي'
+                            : dailyTaskMode === 'RESCAN'
+                              ? 'إعادة المسح'
+                              : 'لم تُحدد بعد'}
                         </strong>
                       </div>
-                      <div>
-                        النتيجة المتوقعة:{' '}
-                        <strong className="text-[#15803D] dark:text-[#22C55E]">
-                          {ARABIC_LABELS.attendanceResult[evaluation.expectedResult]}
-                        </strong>
-                      </div>
+                      {(todayRecord?.checkOutAt || evaluation.expectedResult !== 'ABSENT') && (
+                        <div>
+                          النتيجة:{' '}
+                          <strong className="text-[#15803D] dark:text-[#22C55E]">
+                            {ARABIC_LABELS.attendanceResult[evaluation.expectedResult]}
+                          </strong>
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -1772,8 +1770,8 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
               {user?.phone}
             </div>
             <div className="text-[#525866] dark:text-[#9CA3AF] leading-5">
-              المنطقة: {user?.areaName || '—'} · هدف المسح الأولي: <strong>{user?.defaultTarget ?? 20}</strong> · هدف إعادة المسح:{' '}
-              <strong>{user?.defaultRescanTarget ?? user?.defaultTarget ?? 20}</strong>
+              المنطقة: {user?.areaName || '—'} · عدد المنافذ المطلوبة يومياً:{' '}
+              <strong className="font-mono-nums">{user?.defaultTarget ?? 20} منفذ</strong>
             </div>
             {schedule && <div className="text-[#525866] dark:text-[#9CA3AF]">جدول الدوام: {String(schedule.name)}</div>}
           </div>
@@ -2058,7 +2056,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                     إضافة ومسح منافذ جديدة بالكامل طوال اليوم (تُقفل إعادة المسح لهذا اليوم).
                   </p>
                   <div className="text-[11px] font-bold text-[#7F1D1D] dark:text-[#FDE68A] font-mono-nums">
-                    الهدف المحدد من الإدارة: {evaluation?.initialTarget ?? user?.defaultTarget ?? 20} منفذ · شرط المغادرة (50%): {Math.ceil(((evaluation?.initialTarget ?? user?.defaultTarget ?? 20) * (refData.settings.halfDayThreshold || 50)) / 100)} منفذ
+                    المطلوب لليوم: {evaluation?.target ?? user?.defaultTarget ?? 20} منفذ · شرط المغادرة (50%): {Math.ceil(((evaluation?.target ?? user?.defaultTarget ?? 20) * (refData.settings.halfDayThreshold || 50)) / 100)} منفذ
                   </div>
                 </div>
               </div>
@@ -2091,7 +2089,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                     إعادة مسح المنافذ السابقة طوال اليوم (يُقفل المسح الأولي لهذا اليوم).
                   </p>
                   <div className="text-[11px] font-bold text-[#14532D] dark:text-[#86EFAC] font-mono-nums">
-                    الهدف المحدد من الإدارة: {evaluation?.rescanTarget ?? user?.defaultRescanTarget ?? user?.defaultTarget ?? 20} منفذ · شرط المغادرة (50%): {Math.ceil(((evaluation?.rescanTarget ?? user?.defaultRescanTarget ?? user?.defaultTarget ?? 20) * (refData.settings.halfDayThreshold || 50)) / 100)} منفذ
+                    المطلوب لليوم: {evaluation?.target ?? user?.defaultTarget ?? 20} منفذ · شرط المغادرة (50%): {Math.ceil(((evaluation?.target ?? user?.defaultTarget ?? 20) * (refData.settings.halfDayThreshold || 50)) / 100)} منفذ
                   </div>
                 </div>
               </div>

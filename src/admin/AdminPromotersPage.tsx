@@ -69,7 +69,6 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
     scheduleId: '',
     areaName: 'صنعاء — حدة والستين',
     defaultTarget: 20,
-    defaultRescanTarget: 20,
     status: 'ACTIVE',
     adminNotes: '',
   });
@@ -78,8 +77,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
   // Reset password modal inside profile
   const [resetModal, setResetModal] = useState<'account' | 'attendance' | null>(null);
   const [newSecret, setNewSecret] = useState('');
-  const [editInitialTarget, setEditInitialTarget] = useState<number>(20);
-  const [editRescanTarget, setEditRescanTarget] = useState<number>(20);
+  const [editTarget, setEditTarget] = useState<number>(20);
   const [savingTargets, setSavingTargets] = useState(false);
 
   const loadPromoters = useCallback(async () => {
@@ -107,8 +105,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
       setProfile(res);
       const pd = res.promoter as PromoterRow | undefined;
       if (pd) {
-        setEditInitialTarget(Number(pd.defaultTarget ?? 20));
-        setEditRescanTarget(Number(pd.defaultRescanTarget ?? pd.defaultTarget ?? 20));
+        setEditTarget(Number(pd.defaultTarget ?? 20));
       }
     } catch (e) {
       setErrorMsg((e as Error).message);
@@ -119,15 +116,15 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
     setSavingTargets(true);
     setErrorMsg(null);
     try {
+      const unified = Math.max(1, Number(editTarget) || 1);
       await apiRequest(`/api/promoters/${promoterId}`, {
         method: 'PATCH',
         body: {
-          defaultTarget: Math.max(1, Number(editInitialTarget) || 1),
-          defaultRescanTarget: Math.max(1, Number(editRescanTarget) || 1),
-          reason: 'تحديد عدد المنافذ المستقل للمسح الأولي وإعادة المسح من ملف المروج',
+          defaultTarget: unified,
+          reason: 'تحديد عدد المنافذ المطلوبة يومياً من ملف المروج',
         },
       });
-      setActionMsg('تم تحديث عدد منافذ المسح الأولي وإعادة المسح للمروج بنجاح');
+      setActionMsg('تم تحديث عدد المنافذ المطلوبة يومياً للمروج بنجاح');
       await Promise.all([loadPromoters(), loadProfile(promoterId)]);
     } catch (e) {
       setErrorMsg((e as Error).message);
@@ -140,6 +137,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
     setSubmitting(true);
     setErrorMsg(null);
     try {
+      const unifiedTarget = Math.max(1, Number(form.defaultTarget) || 20);
       await apiRequest('/api/promoters', {
         method: 'POST',
         body: {
@@ -147,8 +145,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
           teamId: form.teamId ? Number(form.teamId) : null,
           supervisorId: form.supervisorId ? Number(form.supervisorId) : null,
           scheduleId: form.scheduleId ? Number(form.scheduleId) : refData.schedules[0]?.id ?? null,
-          defaultTarget: Number(form.defaultTarget) || 20,
-          defaultRescanTarget: Number(form.defaultRescanTarget) || 20,
+          defaultTarget: unifiedTarget,
         },
       });
       setActionMsg(`تم إنشاء حساب المروج «${form.fullName}» بنجاح`);
@@ -162,7 +159,6 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
         scheduleId: '',
         areaName: 'صنعاء — حدة والستين',
         defaultTarget: 20,
-        defaultRescanTarget: 20,
         status: 'ACTIVE',
         adminNotes: '',
       });
@@ -369,7 +365,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                         label={ARABIC_LABELS.checkInStatus[p.todayStatus] || p.todayStatus}
                       />
                       <div className="text-[11px] font-mono-nums text-[#525866]">
-                        الإنجاز: <strong className="text-[#111318] dark:text-white">{p.todayPercentage}%</strong> · هدف أولي: {p.defaultTarget} · إعادة: {p.defaultRescanTarget ?? p.defaultTarget}
+                        الإنجاز: <strong className="text-[#111318] dark:text-white">{p.todayPercentage}%</strong> · المطلوب: {p.defaultTarget} منفذ
                       </div>
                     </div>
                     <button
@@ -446,7 +442,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                           {p.todayPercentage}%
                         </div>
                         <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF]">
-                          أولي: {p.defaultTarget} · إعادة: {p.defaultRescanTarget ?? p.defaultTarget}
+                          المطلوب يومياً: {p.defaultTarget} منفذ
                         </div>
                       </td>
                       <td className="py-3 px-4 font-mono-nums text-[#525866] dark:text-[#9CA3AF] whitespace-nowrap">
@@ -575,7 +571,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
             </div>
             <div>
               <label className="block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1">
-                هدف المسح الأولي الافتراضي *
+                عدد المنافذ المطلوبة يومياً *
               </label>
               <input
                 type="number"
@@ -583,19 +579,6 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                 max={200}
                 value={form.defaultTarget}
                 onChange={(e) => setForm({ ...form, defaultTarget: Number(e.target.value) })}
-                className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
-              />
-            </div>
-            <div>
-              <label className="block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1">
-                هدف إعادة المسح الافتراضي *
-              </label>
-              <input
-                type="number"
-                min={1}
-                max={200}
-                value={form.defaultRescanTarget}
-                onChange={(e) => setForm({ ...form, defaultRescanTarget: Number(e.target.value) })}
                 className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
               />
             </div>
@@ -768,48 +751,29 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                     </div>
                   </div>
                   <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
-                    <div className="text-[#525866]">منافذ المسح الأولي</div>
+                    <div className="text-[#525866]">المنافذ المطلوبة يومياً</div>
                     <div className="text-xl font-bold mt-1 tabular-nums text-[#991B1B] dark:text-[#FCA5A5]">
-                      {pDetail.defaultTarget}
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
-                    <div className="text-[#525866]">منافذ إعادة المسح</div>
-                    <div className="text-xl font-bold mt-1 tabular-nums text-[#15803D] dark:text-[#4ADE80]">
-                      {pDetail.defaultRescanTarget ?? pDetail.defaultTarget}
+                      {pDetail.defaultTarget} منفذ
                     </div>
                   </div>
                 </div>
 
-                {/* Quick Independent Outlet Count Editor per Function */}
+                {/* Quick Unified Daily Outlet Target Editor */}
                 <div className="p-4 rounded-xl bg-[#FFFBEB]/70 dark:bg-[#14171F] border border-[#FDE68A] dark:border-[#D97706]/30 space-y-3">
                   <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">
-                    تحديد عدد المنافذ المطلوبة لكل وظيفة على حدة (المسح الأولي وإعادة المسح)
+                    تحديد عدد المنافذ المطلوبة يومياً (للمسح الأولي أو إعادة المسح)
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                    <div>
+                    <div className="sm:col-span-2">
                       <label className="block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]">
-                        عدد منافذ المسح الأولي
+                        عدد المنافذ المطلوبة في اليوم
                       </label>
                       <input
                         type="number"
                         min={1}
                         max={500}
-                        value={editInitialTarget}
-                        onChange={(e) => setEditInitialTarget(Number(e.target.value))}
-                        className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
-                      />
-                    </div>
-                    <div>
-                      <label className="block mb-1 font-bold text-[#15803D] dark:text-[#4ADE80]">
-                        عدد منافذ إعادة المسح
-                      </label>
-                      <input
-                        type="number"
-                        min={1}
-                        max={500}
-                        value={editRescanTarget}
-                        onChange={(e) => setEditRescanTarget(Number(e.target.value))}
+                        value={editTarget}
+                        onChange={(e) => setEditTarget(Number(e.target.value))}
                         className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
                       />
                     </div>
@@ -834,8 +798,7 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
                 <div><span className="text-[#525866]">المشرف:</span> {pDetail.supervisorName}</div>
                 <div><span className="text-[#525866]">جدول الدوام:</span> {pDetail.scheduleName}</div>
                 <div><span className="text-[#525866]">المنطقة:</span> {pDetail.areaName}</div>
-                <div><span className="text-[#525866]">هدف المسح الأولي:</span> <strong className="font-mono-nums">{pDetail.defaultTarget}</strong></div>
-                <div><span className="text-[#525866]">هدف إعادة المسح:</span> <strong className="font-mono-nums">{pDetail.defaultRescanTarget ?? pDetail.defaultTarget}</strong></div>
+                <div className="col-span-2"><span className="text-[#525866]">عدد المنافذ المطلوبة يومياً:</span> <strong className="font-mono-nums">{pDetail.defaultTarget} منفذ</strong></div>
                 <div className="col-span-2"><span className="text-[#525866]">ملاحظات إدارية:</span> {pDetail.adminNotes || '—'}</div>
               </div>
             )}

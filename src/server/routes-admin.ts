@@ -419,7 +419,7 @@ adminRouter.post(
             scheduleId: data.scheduleId ?? null,
             areaName: data.areaName,
             defaultTarget: data.defaultTarget,
-            defaultRescanTarget: data.defaultRescanTarget,
+            defaultRescanTarget: data.defaultTarget,
             adminNotes: data.adminNotes ?? null,
             status: data.status,
           })
@@ -568,6 +568,9 @@ adminRouter.patch(
         reason,
       } = req.body;
 
+      const nextTarget =
+        defaultTarget !== undefined ? Math.max(1, Number(defaultTarget)) : existing.defaultTarget;
+
       const [updated] = await db
         .update(promoters)
         .set({
@@ -577,11 +580,8 @@ adminRouter.patch(
           supervisorId: supervisorId !== undefined ? supervisorId : existing.supervisorId,
           scheduleId: scheduleId !== undefined ? scheduleId : existing.scheduleId,
           areaName: areaName ?? existing.areaName,
-          defaultTarget: defaultTarget !== undefined ? Number(defaultTarget) : existing.defaultTarget,
-          defaultRescanTarget:
-            defaultRescanTarget !== undefined
-              ? Number(defaultRescanTarget)
-              : existing.defaultRescanTarget,
+          defaultTarget: nextTarget,
+          defaultRescanTarget: nextTarget,
           adminNotes: adminNotes !== undefined ? adminNotes : existing.adminNotes,
           updatedAt: new Date(),
         })
@@ -998,6 +998,7 @@ adminRouter.post(
         return res.status(400).json({ error: 'اسم جدول الدوام مطلوب' });
       }
 
+      const unifiedScheduleTarget = Math.max(1, Number(defaultTarget ?? 20));
       const [created] = await db
         .insert(workSchedules)
         .values({
@@ -1011,8 +1012,8 @@ adminRouter.post(
           workDays: Array.isArray(workDays) ? workDays : [0, 1, 2, 3, 4, 6],
           checkInMethod: checkInMethod || 'BIOMETRIC_OR_PASSWORD',
           checkOutMethod: checkOutMethod || 'BIOMETRIC_OR_PASSWORD',
-          defaultTarget: Number(defaultTarget ?? 20),
-          defaultRescanTarget: Number(defaultRescanTarget ?? defaultTarget ?? 20),
+          defaultTarget: unifiedScheduleTarget,
+          defaultRescanTarget: unifiedScheduleTarget,
           status: 'ACTIVE',
         })
         .returning();
@@ -1054,6 +1055,11 @@ adminRouter.patch(
         .limit(1);
       if (!existing) return res.status(404).json({ error: 'الجدول غير موجود' });
 
+      const nextScheduleTarget =
+        req.body.defaultTarget !== undefined
+          ? Math.max(1, Number(req.body.defaultTarget))
+          : existing.defaultTarget;
+
       const [updated] = await db
         .update(workSchedules)
         .set({
@@ -1069,14 +1075,8 @@ adminRouter.patch(
           workDays: Array.isArray(req.body.workDays) ? req.body.workDays : existing.workDays,
           checkInMethod: req.body.checkInMethod ?? existing.checkInMethod,
           checkOutMethod: req.body.checkOutMethod ?? existing.checkOutMethod,
-          defaultTarget:
-            req.body.defaultTarget !== undefined
-              ? Number(req.body.defaultTarget)
-              : existing.defaultTarget,
-          defaultRescanTarget:
-            req.body.defaultRescanTarget !== undefined
-              ? Number(req.body.defaultRescanTarget)
-              : existing.defaultRescanTarget,
+          defaultTarget: nextScheduleTarget,
+          defaultRescanTarget: nextScheduleTarget,
           status: req.body.status ?? existing.status,
         })
         .where(eq(workSchedules.id, id))
@@ -1236,7 +1236,6 @@ adminRouter.get(
     const rows = promoterRows.map((p) => {
       const override = overrideMap.get(p.id);
       const target = override?.targetCount ?? p.defaultTarget;
-      const rescanTarget = override?.rescanTargetCount ?? p.defaultRescanTarget ?? p.defaultTarget;
       const pv = visits.filter((v) => v.performedByPromoterId === p.id);
       const initialCount = pv.filter((v) => v.scanType === 'INITIAL').length;
       const rescanCount = pv.filter((v) => v.scanType === 'RESCAN').length;
@@ -1246,15 +1245,15 @@ adminRouter.get(
         target,
         settings.halfDayThreshold,
         settings.fullDayThreshold,
-        rescanTarget,
+        target,
       );
       return {
         promoterId: p.id,
         promoterName: p.fullName,
         defaultTarget: p.defaultTarget,
-        defaultRescanTarget: p.defaultRescanTarget ?? p.defaultTarget,
+        defaultRescanTarget: p.defaultTarget,
         effectiveTarget: target,
-        effectiveRescanTarget: rescanTarget,
+        effectiveRescanTarget: target,
         hasDayOverride: overrideMap.has(p.id),
         initialCount,
         initialPercentage: calc.initialPercentage,
@@ -1279,19 +1278,18 @@ adminRouter.post(
   requirePermission('targets:manage'),
   async (req: AuthRequest, res) => {
     try {
-      const { promoterId, workDate, targetCount, rescanTargetCount, updateDefault } = req.body;
+      const { promoterId, workDate, targetCount, updateDefault } = req.body;
       const pid = Number(promoterId);
       const count = Number(targetCount);
-      const rescanCount = Number(rescanTargetCount ?? targetCount);
-      if (!pid || !count || count < 1 || !rescanCount || rescanCount < 1) {
-        return res.status(400).json({ error: 'يرجى تحديد المروج وهدفي المسح الأولي وإعادة المسح بشكل صحيح' });
+      if (!pid || !count || count < 1) {
+        return res.status(400).json({ error: 'يرجى تحديد المروج وعدد المنافذ المطلوبة بشكل صحيح' });
       }
       const settings = await getSystemSettings();
 
       if (updateDefault) {
         await db
           .update(promoters)
-          .set({ defaultTarget: count, defaultRescanTarget: rescanCount, updatedAt: new Date() })
+          .set({ defaultTarget: count, defaultRescanTarget: count, updatedAt: new Date() })
           .where(eq(promoters.id, pid));
       }
 
@@ -1302,7 +1300,7 @@ adminRouter.post(
             promoterId: pid,
             workDate,
             targetCount: count,
-            rescanTargetCount: rescanCount,
+            rescanTargetCount: count,
             policyVersion: settings.policyVersion,
             createdByUserId: req.authUser!.id,
           })
@@ -1310,10 +1308,25 @@ adminRouter.post(
             target: [dailyTargets.promoterId, dailyTargets.workDate],
             set: {
               targetCount: count,
-              rescanTargetCount: rescanCount,
+              rescanTargetCount: count,
               createdByUserId: req.authUser!.id,
             },
           });
+
+        // Also update today's attendance snapshot if already created so the promoter sees the new target immediately
+        await db
+          .update(attendanceRecords)
+          .set({
+            targetSnapshot: count,
+            rescanTargetSnapshot: count,
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              eq(attendanceRecords.promoterId, pid),
+              eq(attendanceRecords.workDate, workDate),
+            ),
+          );
       }
 
       await recordAuditLog({
@@ -1324,7 +1337,6 @@ adminRouter.post(
         newValues: {
           workDate: workDate || 'default',
           targetCount: count,
-          rescanTargetCount: rescanCount,
           updateDefault,
         },
       });
@@ -1332,7 +1344,7 @@ adminRouter.post(
       return res.json({ success: true });
     } catch (error) {
       console.error('Set target error:', error);
-      return res.status(500).json({ error: 'تعذر تحديث الأهداف اليومية' });
+      return res.status(500).json({ error: 'تعذر تحديث عدد المنافذ المطلوبة' });
     }
   },
 );

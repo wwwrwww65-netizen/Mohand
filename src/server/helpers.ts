@@ -205,11 +205,6 @@ export async function getEffectiveScheduleAndTarget(promoterId: number, workDate
     .limit(1);
 
   let targetCount = dailyTarget?.targetCount ?? promoter.defaultTarget ?? schedule.defaultTarget ?? 20;
-  let rescanTargetCount =
-    dailyTarget?.rescanTargetCount ??
-    promoter.defaultRescanTarget ??
-    schedule.defaultRescanTarget ??
-    20;
 
   // Check schedule exceptions for this promoter or team on workDate
   const exceptions = await db
@@ -244,14 +239,13 @@ export async function getEffectiveScheduleAndTarget(promoterId: number, workDate
     if (typeof ov.checkOutCloseTime === 'string')
       effectiveSchedule.checkOutCloseTime = ov.checkOutCloseTime;
     if (typeof ov.targetCount === 'number') targetCount = ov.targetCount;
-    if (typeof ov.rescanTargetCount === 'number') rescanTargetCount = ov.rescanTargetCount;
   }
 
   return {
     promoter,
     schedule: effectiveSchedule,
     targetCount,
-    rescanTargetCount,
+    rescanTargetCount: targetCount,
     exception: matchingEx ?? null,
   };
 }
@@ -307,7 +301,7 @@ export async function recalculateAndGetTodayAttendance(promoterId: number): Prom
     .limit(1);
 
   const effectiveTarget = record?.targetSnapshot ?? targetCount;
-  const effectiveRescanTarget = record?.rescanTargetSnapshot ?? rescanTargetCount;
+  const effectiveRescanTarget = effectiveTarget;
 
   const evalBefore = evaluateAttendanceState({
     workDate,
@@ -441,13 +435,14 @@ export async function recalculateAndGetTodayAttendance(promoterId: number): Prom
     }
   }
 
+  const unifiedTarget = record?.targetSnapshot ?? targetCount;
   const evaluation = evaluateAttendanceState({
     workDate,
     nowTimeStr: timeStr,
     schedule,
     record: record ?? null,
-    target: record?.targetSnapshot ?? targetCount,
-    rescanTarget: record?.rescanTargetSnapshot ?? rescanTargetCount,
+    target: unifiedTarget,
+    rescanTarget: unifiedTarget,
     initialCount,
     rescanCount,
     halfDayThreshold: settings.halfDayThreshold,

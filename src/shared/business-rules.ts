@@ -166,7 +166,7 @@ export function computeAchievementResult(
   initialTarget: number,
   halfDayThreshold: number = 50,
   fullDayThreshold: number = 100,
-  rescanTarget?: number,
+  _rescanTarget?: number,
   dailyTaskMode?: 'INITIAL' | 'RESCAN' | null,
 ): {
   initialTarget: number;
@@ -185,39 +185,27 @@ export function computeAchievementResult(
 } {
   const safeInitCount = Math.max(0, initialCount);
   const safeRescanCount = Math.max(0, rescanCount);
-  const safeInitTarget = Math.max(1, initialTarget);
-  const safeRescanTarget = Math.max(1, rescanTarget ?? initialTarget);
+  // Unified daily outlet target — every scanned or rescanned outlet counts as 1 completed outlet toward the same target.
+  const safeTarget = Math.max(1, initialTarget);
+  const totalAchievement = safeInitCount + safeRescanCount;
 
-  // Separate primary daily targets — Initial Scan and Rescan are NOT merged!
-  const initialPercentage = Math.round((safeInitCount / safeInitTarget) * 1000) / 10;
-  const rescanPercentage = Math.round((safeRescanCount / safeRescanTarget) * 1000) / 10;
-  const initialRemaining = Math.max(0, safeInitTarget - safeInitCount);
-  const rescanRemaining = Math.max(0, safeRescanTarget - safeRescanCount);
+  const initialPercentage = Math.round((safeInitCount / safeTarget) * 1000) / 10;
+  const rescanPercentage = Math.round((safeRescanCount / safeTarget) * 1000) / 10;
+  const initialRemaining = Math.max(0, safeTarget - safeInitCount);
+  const rescanRemaining = Math.max(0, safeTarget - safeRescanCount);
 
-  let percentage: number;
-  let remainingToTarget: number;
-  let activeTaskTarget: number;
   let activeTaskCount: number;
-
   if (dailyTaskMode === 'INITIAL') {
-    percentage = initialPercentage;
-    remainingToTarget = initialRemaining;
-    activeTaskTarget = safeInitTarget;
     activeTaskCount = safeInitCount;
   } else if (dailyTaskMode === 'RESCAN') {
-    percentage = rescanPercentage;
-    remainingToTarget = rescanRemaining;
-    activeTaskTarget = safeRescanTarget;
     activeTaskCount = safeRescanCount;
   } else {
-    percentage = Math.max(initialPercentage, rescanPercentage);
-    const useRescan = safeRescanCount > 0 && rescanPercentage > initialPercentage;
-    remainingToTarget = useRescan ? rescanRemaining : initialRemaining;
-    activeTaskTarget = useRescan ? safeRescanTarget : safeInitTarget;
-    activeTaskCount = useRescan ? safeRescanCount : safeInitCount;
+    activeTaskCount = totalAchievement;
   }
 
-  const totalAchievement = safeInitCount + safeRescanCount;
+  const activeTaskTarget = safeTarget;
+  const percentage = Math.round((activeTaskCount / safeTarget) * 1000) / 10;
+  const remainingToTarget = Math.max(0, safeTarget - activeTaskCount);
 
   let result: AttendanceResult = 'ABSENT';
   let meetsCheckoutMinimum = false;
@@ -233,10 +221,10 @@ export function computeAchievementResult(
   }
 
   return {
-    initialTarget: safeInitTarget,
+    initialTarget: safeTarget,
     initialPercentage,
     initialRemaining,
-    rescanTarget: safeRescanTarget,
+    rescanTarget: safeTarget,
     rescanPercentage,
     rescanRemaining,
     activeTaskTarget,

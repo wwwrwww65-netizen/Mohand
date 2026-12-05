@@ -18783,37 +18783,22 @@ function getOperationalDateAndTime(timezone = "Asia/Aden", date = /* @__PURE__ *
 		};
 	}
 }
-function computeAchievementResult(initialCount, rescanCount, initialTarget, halfDayThreshold = 50, fullDayThreshold = 100, rescanTarget, dailyTaskMode) {
+function computeAchievementResult(initialCount, rescanCount, initialTarget, halfDayThreshold = 50, fullDayThreshold = 100, _rescanTarget, dailyTaskMode) {
 	const safeInitCount = Math.max(0, initialCount);
 	const safeRescanCount = Math.max(0, rescanCount);
-	const safeInitTarget = Math.max(1, initialTarget);
-	const safeRescanTarget = Math.max(1, rescanTarget ?? initialTarget);
-	const initialPercentage = Math.round(safeInitCount / safeInitTarget * 1e3) / 10;
-	const rescanPercentage = Math.round(safeRescanCount / safeRescanTarget * 1e3) / 10;
-	const initialRemaining = Math.max(0, safeInitTarget - safeInitCount);
-	const rescanRemaining = Math.max(0, safeRescanTarget - safeRescanCount);
-	let percentage;
-	let remainingToTarget;
-	let activeTaskTarget;
-	let activeTaskCount;
-	if (dailyTaskMode === "INITIAL") {
-		percentage = initialPercentage;
-		remainingToTarget = initialRemaining;
-		activeTaskTarget = safeInitTarget;
-		activeTaskCount = safeInitCount;
-	} else if (dailyTaskMode === "RESCAN") {
-		percentage = rescanPercentage;
-		remainingToTarget = rescanRemaining;
-		activeTaskTarget = safeRescanTarget;
-		activeTaskCount = safeRescanCount;
-	} else {
-		percentage = Math.max(initialPercentage, rescanPercentage);
-		const useRescan = safeRescanCount > 0 && rescanPercentage > initialPercentage;
-		remainingToTarget = useRescan ? rescanRemaining : initialRemaining;
-		activeTaskTarget = useRescan ? safeRescanTarget : safeInitTarget;
-		activeTaskCount = useRescan ? safeRescanCount : safeInitCount;
-	}
+	const safeTarget = Math.max(1, initialTarget);
 	const totalAchievement = safeInitCount + safeRescanCount;
+	const initialPercentage = Math.round(safeInitCount / safeTarget * 1e3) / 10;
+	const rescanPercentage = Math.round(safeRescanCount / safeTarget * 1e3) / 10;
+	const initialRemaining = Math.max(0, safeTarget - safeInitCount);
+	const rescanRemaining = Math.max(0, safeTarget - safeRescanCount);
+	let activeTaskCount;
+	if (dailyTaskMode === "INITIAL") activeTaskCount = safeInitCount;
+	else if (dailyTaskMode === "RESCAN") activeTaskCount = safeRescanCount;
+	else activeTaskCount = totalAchievement;
+	const activeTaskTarget = safeTarget;
+	const percentage = Math.round(activeTaskCount / safeTarget * 1e3) / 10;
+	const remainingToTarget = Math.max(0, safeTarget - activeTaskCount);
 	let result = "ABSENT";
 	let meetsCheckoutMinimum = false;
 	if (percentage >= fullDayThreshold) {
@@ -18827,10 +18812,10 @@ function computeAchievementResult(initialCount, rescanCount, initialTarget, half
 		meetsCheckoutMinimum = false;
 	}
 	return {
-		initialTarget: safeInitTarget,
+		initialTarget: safeTarget,
 		initialPercentage,
 		initialRemaining,
-		rescanTarget: safeRescanTarget,
+		rescanTarget: safeTarget,
 		rescanPercentage,
 		rescanRemaining,
 		activeTaskTarget,
@@ -19899,11 +19884,10 @@ function getScheduleForPromoter(db, promoter) {
 }
 function getTargetsForPromoterDate(db, promoter, workDate) {
 	const custom = db.dailyTargets.find((t) => t.promoterId === promoter.id && t.workDate === workDate);
-	const baseInitial = promoter.defaultTarget || 20;
-	const baseRescan = promoter.defaultRescanTarget ?? baseInitial;
+	const unified = custom ? custom.targetCount : promoter.defaultTarget || 20;
 	return {
-		target: custom ? custom.targetCount : baseInitial,
-		rescanTarget: custom?.rescanTargetCount ?? baseRescan
+		target: unified,
+		rescanTarget: unified
 	};
 }
 function getPromoterDailyCounts(db, promoterId, workDate) {
@@ -20386,8 +20370,7 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 	}
 	if (pathname === "/api/schedules" && method === "GET") return { schedules: db.schedules };
 	if (pathname === "/api/schedules" && method === "POST") {
-		const defaultTarget = Number(body.defaultTarget ?? 20);
-		const defaultRescanTarget = Number(body.defaultRescanTarget ?? defaultTarget);
+		const defaultTarget = Math.max(1, Number(body.defaultTarget ?? 20));
 		const sched = {
 			id: nextId(db),
 			name: String(body.name || "جدول دوام جديد"),
@@ -20408,7 +20391,7 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 			checkInMethod: String(body.checkInMethod || "BIOMETRIC_OR_PASSWORD"),
 			checkOutMethod: String(body.checkOutMethod || "BIOMETRIC_OR_PASSWORD"),
 			defaultTarget,
-			defaultRescanTarget,
+			defaultRescanTarget: defaultTarget,
 			status: "ACTIVE"
 		};
 		db.schedules.push(sched);
@@ -20427,8 +20410,11 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 		if (body.graceMinutes !== void 0) sched.graceMinutes = Number(body.graceMinutes);
 		if (body.checkOutAvailableTime !== void 0) sched.checkOutAvailableTime = String(body.checkOutAvailableTime);
 		if (body.checkOutCloseTime !== void 0) sched.checkOutCloseTime = String(body.checkOutCloseTime);
-		if (body.defaultTarget !== void 0) sched.defaultTarget = Number(body.defaultTarget);
-		if (body.defaultRescanTarget !== void 0) sched.defaultRescanTarget = Number(body.defaultRescanTarget);
+		if (body.defaultTarget !== void 0) {
+			const unified = Math.max(1, Number(body.defaultTarget));
+			sched.defaultTarget = unified;
+			sched.defaultRescanTarget = unified;
+		}
 		if (body.status !== void 0) sched.status = String(body.status);
 		addAudit(db, actor, "UPDATE_WORK_SCHEDULE", "SCHEDULE", sched.id);
 		saveDb(db);
@@ -20458,20 +20444,18 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 			targets: db.promoters.map((p) => {
 				const override = db.dailyTargets.find((t) => t.promoterId === p.id && t.workDate === workDate);
 				const effectiveTarget = override ? override.targetCount : p.defaultTarget;
-				const baseRescan = p.defaultRescanTarget ?? p.defaultTarget;
-				const effectiveRescanTarget = override?.rescanTargetCount ?? baseRescan;
 				const { initialCount, rescanCount } = getPromoterDailyCounts(db, p.id, workDate);
-				const ach = computeAchievementResult(initialCount, rescanCount, effectiveTarget, db.settings.halfDayThreshold, db.settings.fullDayThreshold, effectiveRescanTarget);
+				const ach = computeAchievementResult(initialCount, rescanCount, effectiveTarget, db.settings.halfDayThreshold, db.settings.fullDayThreshold, effectiveTarget);
 				return {
 					promoterId: p.id,
 					promoterName: p.fullName,
 					areaName: p.areaName,
 					defaultTarget: p.defaultTarget,
-					defaultRescanTarget: baseRescan,
+					defaultRescanTarget: p.defaultTarget,
 					effectiveTarget,
-					effectiveRescanTarget,
+					effectiveRescanTarget: effectiveTarget,
 					targetCount: effectiveTarget,
-					rescanTargetCount: effectiveRescanTarget,
+					rescanTargetCount: effectiveTarget,
 					initialCount,
 					rescanCount,
 					initialPercentage: Math.round(ach.initialPercentage),
@@ -20488,29 +20472,28 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 		const promoterId = Number(body.promoterId);
 		const workDate = String(body.workDate || getOperationalDateAndTime(db.settings.timezone).workDate);
 		const targetCount = Math.max(1, Number(body.targetCount || 20));
-		const rescanTargetCount = Math.max(1, Number(body.rescanTargetCount ?? targetCount));
 		const existing = db.dailyTargets.find((t) => t.promoterId === promoterId && t.workDate === workDate);
 		if (existing) {
 			existing.targetCount = targetCount;
-			existing.rescanTargetCount = rescanTargetCount;
+			existing.rescanTargetCount = targetCount;
 		} else db.dailyTargets.push({
 			id: nextId(db),
 			promoterId,
 			workDate,
 			targetCount,
-			rescanTargetCount
+			rescanTargetCount: targetCount
 		});
 		if (body.updateDefault) {
 			const p = db.promoters.find((x) => x.id === promoterId);
 			if (p) {
 				p.defaultTarget = targetCount;
-				p.defaultRescanTarget = rescanTargetCount;
+				p.defaultRescanTarget = targetCount;
 			}
 		}
 		const att = db.attendance.find((a) => a.promoterId === promoterId && a.workDate === workDate);
 		if (att) {
 			att.targetSnapshot = targetCount;
-			att.rescanTargetSnapshot = rescanTargetCount;
+			att.rescanTargetSnapshot = targetCount;
 		}
 		addAudit(db, actor, "SET_DAILY_TARGET", "TARGET", `${promoterId}:${workDate}`);
 		saveDb(db);
@@ -20981,8 +20964,7 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 			lastLoginAt: null,
 			createdAt: nowIso
 		});
-		const defInit = Number(body.defaultTarget || 20);
-		const defRescan = Number(body.defaultRescanTarget ?? defInit);
+		const unifiedTarget = Math.max(1, Number(body.defaultTarget || 20));
 		const promoter = {
 			id: nextId(db),
 			userId,
@@ -20992,8 +20974,8 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 			supervisorId: body.supervisorId ? Number(body.supervisorId) : db.supervisors[0]?.id ?? null,
 			scheduleId: body.scheduleId ? Number(body.scheduleId) : db.schedules[0]?.id ?? null,
 			areaName: String(body.areaName || "صنعاء — حدة والستين"),
-			defaultTarget: defInit,
-			defaultRescanTarget: defRescan,
+			defaultTarget: unifiedTarget,
+			defaultRescanTarget: unifiedTarget,
 			attendancePassword,
 			adminNotes: body.adminNotes ? String(body.adminNotes) : null,
 			status: body.status === "DISABLED" ? "DISABLED" : "ACTIVE",
@@ -21054,8 +21036,11 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 		if (body.supervisorId !== void 0) p.supervisorId = body.supervisorId ? Number(body.supervisorId) : null;
 		if (body.scheduleId !== void 0) p.scheduleId = body.scheduleId ? Number(body.scheduleId) : null;
 		if (body.areaName !== void 0) p.areaName = String(body.areaName);
-		if (body.defaultTarget !== void 0) p.defaultTarget = Math.max(1, Number(body.defaultTarget));
-		if (body.defaultRescanTarget !== void 0) p.defaultRescanTarget = Math.max(1, Number(body.defaultRescanTarget));
+		if (body.defaultTarget !== void 0) {
+			const unified = Math.max(1, Number(body.defaultTarget));
+			p.defaultTarget = unified;
+			p.defaultRescanTarget = unified;
+		}
 		if (body.adminNotes !== void 0) p.adminNotes = body.adminNotes ? String(body.adminNotes) : null;
 		const u = db.users.find((x) => x.id === p.userId);
 		if (u) {
@@ -97983,7 +97968,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E$1.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-D6EGZYpU.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-DLEIsssu.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -99150,7 +99135,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-CgtTVru1.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-Bz5dmBXV.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -136239,15 +136224,13 @@ function AdminPromotersPage({ refData }) {
 		scheduleId: "",
 		areaName: "صنعاء — حدة والستين",
 		defaultTarget: 20,
-		defaultRescanTarget: 20,
 		status: "ACTIVE",
 		adminNotes: ""
 	});
 	const [submitting, setSubmitting] = (0, import_react.useState)(false);
 	const [resetModal, setResetModal] = (0, import_react.useState)(null);
 	const [newSecret, setNewSecret] = (0, import_react.useState)("");
-	const [editInitialTarget, setEditInitialTarget] = (0, import_react.useState)(20);
-	const [editRescanTarget, setEditRescanTarget] = (0, import_react.useState)(20);
+	const [editTarget, setEditTarget] = (0, import_react.useState)(20);
 	const [savingTargets, setSavingTargets] = (0, import_react.useState)(false);
 	const loadPromoters = (0, import_react.useCallback)(async () => {
 		setLoading(true);
@@ -136271,10 +136254,7 @@ function AdminPromotersPage({ refData }) {
 			const res = await apiRequest(`/api/promoters/${id}`);
 			setProfile(res);
 			const pd = res.promoter;
-			if (pd) {
-				setEditInitialTarget(Number(pd.defaultTarget ?? 20));
-				setEditRescanTarget(Number(pd.defaultRescanTarget ?? pd.defaultTarget ?? 20));
-			}
+			if (pd) setEditTarget(Number(pd.defaultTarget ?? 20));
 		} catch (e) {
 			setErrorMsg(e.message);
 		}
@@ -136283,15 +136263,15 @@ function AdminPromotersPage({ refData }) {
 		setSavingTargets(true);
 		setErrorMsg(null);
 		try {
+			const unified = Math.max(1, Number(editTarget) || 1);
 			await apiRequest(`/api/promoters/${promoterId}`, {
 				method: "PATCH",
 				body: {
-					defaultTarget: Math.max(1, Number(editInitialTarget) || 1),
-					defaultRescanTarget: Math.max(1, Number(editRescanTarget) || 1),
-					reason: "تحديد عدد المنافذ المستقل للمسح الأولي وإعادة المسح من ملف المروج"
+					defaultTarget: unified,
+					reason: "تحديد عدد المنافذ المطلوبة يومياً من ملف المروج"
 				}
 			});
-			setActionMsg("تم تحديث عدد منافذ المسح الأولي وإعادة المسح للمروج بنجاح");
+			setActionMsg("تم تحديث عدد المنافذ المطلوبة يومياً للمروج بنجاح");
 			await Promise.all([loadPromoters(), loadProfile(promoterId)]);
 		} catch (e) {
 			setErrorMsg(e.message);
@@ -136303,6 +136283,7 @@ function AdminPromotersPage({ refData }) {
 		setSubmitting(true);
 		setErrorMsg(null);
 		try {
+			const unifiedTarget = Math.max(1, Number(form.defaultTarget) || 20);
 			await apiRequest("/api/promoters", {
 				method: "POST",
 				body: {
@@ -136310,8 +136291,7 @@ function AdminPromotersPage({ refData }) {
 					teamId: form.teamId ? Number(form.teamId) : null,
 					supervisorId: form.supervisorId ? Number(form.supervisorId) : null,
 					scheduleId: form.scheduleId ? Number(form.scheduleId) : refData.schedules[0]?.id ?? null,
-					defaultTarget: Number(form.defaultTarget) || 20,
-					defaultRescanTarget: Number(form.defaultRescanTarget) || 20
+					defaultTarget: unifiedTarget
 				}
 			});
 			setActionMsg(`تم إنشاء حساب المروج «${form.fullName}» بنجاح`);
@@ -136325,7 +136305,6 @@ function AdminPromotersPage({ refData }) {
 				scheduleId: "",
 				areaName: "صنعاء — حدة والستين",
 				defaultTarget: 20,
-				defaultRescanTarget: 20,
 				status: "ACTIVE",
 				adminNotes: ""
 			});
@@ -136535,10 +136514,9 @@ function AdminPromotersPage({ refData }) {
 											className: "text-[#111318] dark:text-white",
 											children: [p.todayPercentage, "%"]
 										}),
-										" · هدف أولي: ",
+										" · المطلوب: ",
 										p.defaultTarget,
-										" · إعادة: ",
-										p.defaultRescanTarget ?? p.defaultTarget
+										" منفذ"
 									]
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -136642,10 +136620,9 @@ function AdminPromotersPage({ refData }) {
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "text-[11px] text-[#525866] dark:text-[#9CA3AF]",
 										children: [
-											"أولي: ",
+											"المطلوب يومياً: ",
 											p.defaultTarget,
-											" · إعادة: ",
-											p.defaultRescanTarget ?? p.defaultTarget
+											" منفذ"
 										]
 									})]
 								}),
@@ -136782,7 +136759,7 @@ function AdminPromotersPage({ refData }) {
 							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 								className: "block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1",
-								children: "هدف المسح الأولي الافتراضي *"
+								children: "عدد المنافذ المطلوبة يومياً *"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 								type: "number",
 								min: 1,
@@ -136791,20 +136768,6 @@ function AdminPromotersPage({ refData }) {
 								onChange: (e) => setForm({
 									...form,
 									defaultTarget: Number(e.target.value)
-								}),
-								className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
-							})] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1",
-								children: "هدف إعادة المسح الافتراضي *"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "number",
-								min: 1,
-								max: 200,
-								value: form.defaultRescanTarget,
-								onChange: (e) => setForm({
-									...form,
-									defaultRescanTarget: Number(e.target.value)
 								}),
 								className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
 							})] }),
@@ -136983,20 +136946,10 @@ function AdminPromotersPage({ refData }) {
 										className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "text-[#525866]",
-											children: "منافذ المسح الأولي"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											children: "المنافذ المطلوبة يومياً"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "text-xl font-bold mt-1 tabular-nums text-[#991B1B] dark:text-[#FCA5A5]",
-											children: pDetail.defaultTarget
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[#525866]",
-											children: "منافذ إعادة المسح"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-xl font-bold mt-1 tabular-nums text-[#15803D] dark:text-[#4ADE80]",
-											children: pDetail.defaultRescanTarget ?? pDetail.defaultTarget
+											children: [pDetail.defaultTarget, " منفذ"]
 										})]
 									})
 								]
@@ -137004,40 +136957,29 @@ function AdminPromotersPage({ refData }) {
 								className: "p-4 rounded-xl bg-[#FFFBEB]/70 dark:bg-[#14171F] border border-[#FDE68A] dark:border-[#D97706]/30 space-y-3",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
-									children: "تحديد عدد المنافذ المطلوبة لكل وظيفة على حدة (المسح الأولي وإعادة المسح)"
+									children: "تحديد عدد المنافذ المطلوبة يومياً (للمسح الأولي أو إعادة المسح)"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "grid grid-cols-1 sm:grid-cols-3 gap-3 items-end",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "sm:col-span-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 											className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
-											children: "عدد منافذ المسح الأولي"
+											children: "عدد المنافذ المطلوبة في اليوم"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 											type: "number",
 											min: 1,
 											max: 500,
-											value: editInitialTarget,
-											onChange: (e) => setEditInitialTarget(Number(e.target.value)),
+											value: editTarget,
+											onChange: (e) => setEditTarget(Number(e.target.value)),
 											className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
-										})] }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-											className: "block mb-1 font-bold text-[#15803D] dark:text-[#4ADE80]",
-											children: "عدد منافذ إعادة المسح"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "number",
-											min: 1,
-											max: 500,
-											value: editRescanTarget,
-											onChange: (e) => setEditRescanTarget(Number(e.target.value)),
-											className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
-										})] }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											disabled: savingTargets,
-											onClick: () => handleSavePromoterTargets(pDetail.id),
-											className: "px-4 py-2.5 rounded-lg ringo-btn-crimson font-bold cursor-pointer disabled:opacity-50",
-											children: savingTargets ? "جاري الحفظ..." : "حفظ عدد المنافذ"
-										})
-									]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										disabled: savingTargets,
+										onClick: () => handleSavePromoterTargets(pDetail.id),
+										className: "px-4 py-2.5 rounded-lg ringo-btn-crimson font-bold cursor-pointer disabled:opacity-50",
+										children: savingTargets ? "جاري الحفظ..." : "حفظ عدد المنافذ"
+									})]
 								})]
 							})]
 						}),
@@ -137095,28 +137037,20 @@ function AdminPromotersPage({ refData }) {
 									" ",
 									pDetail.areaName
 								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#525866]",
-										children: "هدف المسح الأولي:"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-										className: "font-mono-nums",
-										children: pDetail.defaultTarget
-									})
-								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#525866]",
-										children: "هدف إعادة المسح:"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-										className: "font-mono-nums",
-										children: pDetail.defaultRescanTarget ?? pDetail.defaultTarget
-									})
-								] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "col-span-2",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[#525866]",
+											children: "عدد المنافذ المطلوبة يومياً:"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+											className: "font-mono-nums",
+											children: [pDetail.defaultTarget, " منفذ"]
+										})
+									]
+								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "col-span-2",
 									children: [
@@ -137430,10 +137364,15 @@ function AdminAttendancePage() {
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "text-[10px] text-[#9CA3AF] font-sans",
-									children: r.dailyTaskMode === "INITIAL" ? "مهمة: مسح أولي" : r.dailyTaskMode === "RESCAN" ? "مهمة: إعادة مسح" : "أولي / إعادة"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									children: r.dailyTaskMode === "INITIAL" ? "المسح الأولي" : r.dailyTaskMode === "RESCAN" ? "إعادة المسح" : "الإنجاز اليومي"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "font-bold text-[#991B1B] dark:text-[#F59E0B] mt-0.5",
-									children: r.dailyTaskMode === "INITIAL" ? `${r.initialCount}/${r.targetSnapshot}` : r.dailyTaskMode === "RESCAN" ? `${r.rescanCount}/${r.rescanTargetSnapshot ?? r.targetSnapshot}` : `${r.initialCount}/${r.targetSnapshot} · ${r.rescanCount}/${r.rescanTargetSnapshot ?? r.targetSnapshot}`
+									children: [
+										r.achievementCount,
+										"/",
+										r.targetSnapshot,
+										" منفذ"
+									]
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "text-[10px] text-[#9CA3AF] font-sans",
@@ -137483,7 +137422,7 @@ function AdminAttendancePage() {
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 								className: "py-3.5 px-3 font-bold",
-								children: "المسح الأولي / إعادة المسح (مستقلان)"
+								children: "المهمة وإنجاز المنافذ"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 								className: "py-3.5 px-3 font-bold",
@@ -137543,28 +137482,21 @@ function AdminAttendancePage() {
 									className: "py-3 px-3 font-mono-nums",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex flex-col gap-0.5 text-[11px]",
-										children: [
-											r.dailyTaskMode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: `font-sans font-bold text-[10px] ${r.dailyTaskMode === "INITIAL" ? "text-[#991B1B] dark:text-[#F87171]" : "text-[#15803D] dark:text-[#4ADE80]"}`,
-												children: ["مهمة اليوم: ", r.dailyTaskMode === "INITIAL" ? "مسح أولي فقط" : "إعادة مسح فقط"]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["أولي: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-												className: "text-[#991B1B] dark:text-[#F59E0B]",
+										children: [r.dailyTaskMode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: `font-sans font-bold text-[10px] ${r.dailyTaskMode === "INITIAL" ? "text-[#991B1B] dark:text-[#F87171]" : "text-[#15803D] dark:text-[#4ADE80]"}`,
+											children: ["مهمة اليوم: ", r.dailyTaskMode === "INITIAL" ? "المسح الأولي" : "إعادة المسح"]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+											"الإنجاز: ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+												className: "text-[#111318] dark:text-white",
 												children: [
-													r.initialCount,
-													"/",
+													r.achievementCount,
+													" / ",
 													r.targetSnapshot
 												]
-											})] }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["إعادة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-												className: "text-[#15803D] dark:text-[#4ADE80]",
-												children: [
-													r.rescanCount,
-													"/",
-													r.rescanTargetSnapshot ?? r.targetSnapshot
-												]
-											})] })
-										]
+											}),
+											" منفذ"
+										] })]
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
@@ -137631,26 +137563,28 @@ function AdminAttendancePage() {
 							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["الوسيلة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: selected.checkInMethod || "—" })] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								"المسح الأولي:",
+								"إنجاز المنافذ اليومي:",
 								" ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
 									className: "font-mono-nums text-[#991B1B] dark:text-[#F59E0B]",
 									children: [
-										selected.initialCount,
+										selected.achievementCount,
 										" / ",
-										selected.targetSnapshot
+										selected.targetSnapshot,
+										" منفذ"
 									]
 								})
 							] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								"إعادة المسح:",
+								"التفصيل:",
 								" ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-									className: "font-mono-nums text-[#15803D] dark:text-[#4ADE80]",
+									className: "font-mono-nums text-[#111318] dark:text-[#F3F4F6]",
 									children: [
-										selected.rescanCount,
-										" / ",
-										selected.rescanTargetSnapshot ?? selected.targetSnapshot
+										"أولي: ",
+										selected.initialCount,
+										" · إعادة: ",
+										selected.rescanCount
 									]
 								})
 							] }),
@@ -137776,7 +137710,6 @@ function AdminSchedulesPage({ onRefreshRef }) {
 		checkOutAvailableTime: "15:00",
 		checkOutCloseTime: "16:00",
 		defaultTarget: 20,
-		defaultRescanTarget: 20,
 		checkInMethod: "BIOMETRIC_OR_PASSWORD",
 		checkOutMethod: "BIOMETRIC_OR_PASSWORD"
 	};
@@ -137808,7 +137741,6 @@ function AdminSchedulesPage({ onRefreshRef }) {
 			checkOutAvailableTime: String(s.checkOutAvailableTime || "15:00"),
 			checkOutCloseTime: String(s.checkOutCloseTime || (s.checkOutAvailableTime === "00:00" ? "23:59" : "16:00")),
 			defaultTarget: Number(s.defaultTarget ?? 20),
-			defaultRescanTarget: Number(s.defaultRescanTarget ?? s.defaultTarget ?? 20),
 			checkInMethod: String(s.checkInMethod || "BIOMETRIC_OR_PASSWORD"),
 			checkOutMethod: String(s.checkOutMethod || "BIOMETRIC_OR_PASSWORD")
 		});
@@ -137823,7 +137755,7 @@ function AdminSchedulesPage({ onRefreshRef }) {
 					method: "PATCH",
 					body: form
 				});
-				setFeedback("تم تحديث جدول الدوام وأوقات بصمة المغادرة وأهداف المنافذ بنجاح");
+				setFeedback("تم تحديث جدول الدوام وأوقات بصمة المغادرة وعدد المنافذ المطلوبة بنجاح");
 			} else {
 				await apiRequest("/api/schedules", {
 					method: "POST",
@@ -137878,7 +137810,7 @@ function AdminSchedulesPage({ onRefreshRef }) {
 				className: "flex flex-wrap items-center justify-between gap-3",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					className: "text-xs text-[#525866] dark:text-[#9CA3AF] leading-5",
-					children: "إدارة جداول الدوام، وأوقات فتح وإغلاق بصمة المغادرة (مع شرط 50%)، وعدد المنافذ المطلوب لكل وظيفة (المسح الأولي وإعادة المسح) كلاً على حدة"
+					children: "إدارة جداول الدوام، وأوقات فتح وإغلاق بصمة المغادرة (مع شرط 50%)، وعدد المنافذ المطلوبة يومياً (بخانة موحدة للمسح الأولي أو إعادة المسح)"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: openCreateModal,
@@ -137936,12 +137868,16 @@ function AdminSchedulesPage({ onRefreshRef }) {
 									]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-2 rounded-xl bg-[#991B1B]/[0.06] dark:bg-[#991B1B]/15 border border-[#991B1B]/20 text-[#991B1B] dark:text-[#FCA5A5]",
-									children: ["منافذ المسح الأولي: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [String(s.defaultTarget), " منفذ"] })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-2 rounded-xl bg-[#15803D]/[0.06] dark:bg-[#15803D]/15 border border-[#15803D]/20 text-[#15803D] dark:text-[#4ADE80]",
-									children: ["منافذ إعادة المسح: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [String(s.defaultRescanTarget ?? s.defaultTarget), " منفذ"] })]
+									className: "col-span-2 p-2.5 rounded-xl bg-[#991B1B]/[0.06] dark:bg-[#991B1B]/15 border border-[#991B1B]/20 text-[#991B1B] dark:text-[#FCA5A5]",
+									children: [
+										"عدد المنافذ المطلوبة يومياً: ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [String(s.defaultTarget), " منفذ"] }),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-sans text-[11px] opacity-85",
+											children: "(للمسح الأولي أو إعادة المسح)"
+										})
+									]
 								})
 							]
 						}),
@@ -138095,32 +138031,22 @@ function AdminSchedulesPage({ onRefreshRef }) {
 									}),
 									className: "w-full px-3 py-2 rounded-lg border border-[#FECACA] dark:border-[#991B1B]/40 bg-white dark:bg-neutral-950"
 								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
-									children: "عدد منافذ المسح الأولي (مستقل) *"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
-									min: 1,
-									value: form.defaultTarget,
-									onChange: (e) => setForm({
-										...form,
-										defaultTarget: Number(e.target.value)
-									}),
-									className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block mb-1 font-bold text-[#15803D] dark:text-[#4ADE80]",
-									children: "عدد منافذ إعادة المسح (مستقل) *"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
-									min: 1,
-									value: form.defaultRescanTarget,
-									onChange: (e) => setForm({
-										...form,
-										defaultRescanTarget: Number(e.target.value)
-									}),
-									className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
-								})] })
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "col-span-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
+										children: "عدد المنافذ المطلوبة يومياً (للمسح الأولي أو إعادة المسح) *"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "number",
+										min: 1,
+										value: form.defaultTarget,
+										onChange: (e) => setForm({
+											...form,
+											defaultTarget: Number(e.target.value)
+										}),
+										className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
+									})]
+								})
 							]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -138177,8 +138103,7 @@ function AdminTargetsPage() {
 			body: {
 				promoterId: editing.promoterId,
 				workDate,
-				targetCount: editing.target,
-				rescanTargetCount: editing.rescanTarget,
+				targetCount: Math.max(1, Number(editing.target) || 1),
 				updateDefault
 			}
 		});
@@ -138193,11 +138118,9 @@ function AdminTargetsPage() {
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "text-xs text-[#525866] dark:text-[#D1D5DB] leading-5",
 					children: [
-						"لكل مروج هدفان يوميان مستقلان تماماً (دون دمج): ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "هدف المسح الأولي" }),
-						" و",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "هدف إعادة المسح" }),
-						"، بحيث يغطي كل مسار يومه الميداني كهدف رئيسي منفرد."
+						"تحديد ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "عدد المنافذ المطلوبة يومياً" }),
+						" لكل مروج في خانة واحدة موحدة — سواء قام المروج بالمسح الأولي أو بإعادة المسح يُحتسب كل منفذ ضمن العدد المطلوب لليوم."
 					]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 					type: "date",
@@ -138211,93 +138134,55 @@ function AdminTargetsPage() {
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
 			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "md:hidden space-y-3",
-				children: rows.map((r) => {
-					const effRescan = Number(r.effectiveRescanTarget ?? r.effectiveTarget);
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "p-4 rounded-2xl ringo-card space-y-3 text-xs",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-display font-bold text-sm text-[#111318] dark:text-[#F3F4F6]",
-									children: String(r.promoterName)
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "font-mono-nums font-extrabold text-[#991B1B] dark:text-[#F59E0B]",
-									children: [String(r.percentage), "%"]
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-2 gap-2 text-center font-mono-nums text-[11px]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-2.5 rounded-xl bg-[#991B1B]/[0.06] dark:bg-[#991B1B]/15 border border-[#991B1B]/20",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[10px] text-[#991B1B] dark:text-[#FCA5A5] font-sans font-bold",
-											children: "المسح الأولي"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "font-extrabold mt-0.5 text-sm text-[#111318] dark:text-white",
-											children: [
-												String(r.initialCount),
-												" / ",
-												String(r.effectiveTarget)
-											]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-[10px] text-[#525866] dark:text-[#D1D5DB]",
-											children: [
-												"(",
-												String(r.initialPercentage ?? 0),
-												"%)"
-											]
-										})
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-2.5 rounded-xl bg-[#15803D]/[0.06] dark:bg-[#15803D]/15 border border-[#15803D]/20",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[10px] text-[#15803D] dark:text-[#4ADE80] font-sans font-bold",
-											children: "إعادة المسح"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "font-extrabold mt-0.5 text-sm text-[#111318] dark:text-white",
-											children: [
-												String(r.rescanCount),
-												" / ",
-												effRescan
-											]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-[10px] text-[#525866] dark:text-[#D1D5DB]",
-											children: [
-												"(",
-												String(r.rescanPercentage ?? 0),
-												"%)"
-											]
-										})
-									]
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[#525866]",
-									children: ARABIC_LABELS.attendanceResult[String(r.expectedResult)] || String(r.expectedResult)
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setEditing({
-										promoterId: Number(r.promoterId),
-										name: String(r.promoterName),
-										target: Number(r.effectiveTarget),
-										rescanTarget: effRescan
-									}),
-									className: "px-3.5 py-2 min-h-[38px] rounded-xl bg-[#991B1B]/10 dark:bg-[#F59E0B]/15 text-[#991B1B] dark:text-[#F59E0B] font-bold cursor-pointer",
-									children: "ضبط الأهداف"
-								})]
-							})
-						]
-					}, String(r.promoterId));
-				})
+				children: rows.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "p-4 rounded-2xl ringo-card space-y-3 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-display font-bold text-sm text-[#111318] dark:text-[#F3F4F6]",
+								children: String(r.promoterName)
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-mono-nums font-extrabold text-[#991B1B] dark:text-[#F59E0B]",
+								children: [String(r.percentage), "%"]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] flex items-center justify-between font-mono-nums",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "text-[10px] text-[#525866] dark:text-[#9CA3AF] font-sans",
+								children: "الإنجاز / المطلوب يومياً"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "text-base font-extrabold text-[#111318] dark:text-white mt-0.5",
+								children: [
+									String(r.totalAchievement),
+									" / ",
+									String(r.effectiveTarget),
+									" منفذ"
+								]
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "text-[11px] text-left text-[#525866] dark:text-[#D1D5DB]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["مسح أولي: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(r.initialCount) })] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["إعادة مسح: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(r.rescanCount) })] })]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-[#525866]",
+								children: ARABIC_LABELS.attendanceResult[String(r.expectedResult)] || String(r.expectedResult)
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setEditing({
+									promoterId: Number(r.promoterId),
+									name: String(r.promoterName),
+									target: Number(r.effectiveTarget)
+								}),
+								className: "px-3.5 py-2 min-h-[38px] rounded-xl bg-[#991B1B]/10 dark:bg-[#F59E0B]/15 text-[#991B1B] dark:text-[#F59E0B] font-bold cursor-pointer",
+								children: "تعديل عدد المنافذ"
+							})]
+						})
+					]
+				}, String(r.promoterId)))
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
@@ -138311,27 +138196,23 @@ function AdminTargetsPage() {
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 								className: "py-3.5 px-4 font-bold",
-								children: "هدف المسح الأولي"
+								children: "المنافذ المطلوبة"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 								className: "py-3.5 px-4 font-bold",
-								children: "إنجاز المسح الأولي"
+								children: "مسح أولي"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 								className: "py-3.5 px-4 font-bold",
-								children: "هدف إعادة المسح"
+								children: "إعادة مسح"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 								className: "py-3.5 px-4 font-bold",
-								children: "إنجاز إعادة المسح"
+								children: "إجمالي الإنجاز"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 								className: "py-3.5 px-4 font-bold",
-								children: "النسبة المعتمدة"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "النتيجة المتوقعة"
+								children: "النسبة"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 								className: "py-3.5 px-4 font-bold",
@@ -138340,123 +138221,82 @@ function AdminTargetsPage() {
 						] })
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
 						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-						children: rows.map((r) => {
-							const effRescan = Number(r.effectiveRescanTarget ?? r.effectiveTarget);
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-								className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "py-3 px-4 font-bold text-[#111318] dark:text-[#F3F4F6]",
-										children: String(r.promoterName)
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "py-3 px-4 font-mono-nums font-bold text-[#991B1B] dark:text-[#FCA5A5]",
-										children: String(r.effectiveTarget)
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-										className: "py-3 px-4 font-mono-nums",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(r.initialCount) }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "text-[#525866] dark:text-[#9CA3AF]",
-												children: [
-													"(",
-													String(r.initialPercentage ?? 0),
-													"%)"
-												]
-											})
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "py-3 px-4 font-mono-nums font-bold text-[#15803D] dark:text-[#4ADE80]",
-										children: effRescan
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-										className: "py-3 px-4 font-mono-nums",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(r.rescanCount) }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "text-[#525866] dark:text-[#9CA3AF]",
-												children: [
-													"(",
-													String(r.rescanPercentage ?? 0),
-													"%)"
-												]
-											})
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-										className: "py-3 px-4 font-mono-nums font-bold text-[#D97706] dark:text-[#F59E0B]",
-										children: [String(r.percentage), "%"]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "py-3 px-4",
-										children: ARABIC_LABELS.attendanceResult[String(r.expectedResult)] || String(r.expectedResult)
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "py-3 px-4",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => setEditing({
-												promoterId: Number(r.promoterId),
-												name: String(r.promoterName),
-												target: Number(r.effectiveTarget),
-												rescanTarget: effRescan
-											}),
-											className: "text-[#991B1B] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer",
-											children: "ضبط الأهداف"
-										})
+						children: rows.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+							className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4 font-bold text-[#111318] dark:text-[#F3F4F6]",
+									children: String(r.promoterName)
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "py-3 px-4 font-mono-nums font-bold text-[#991B1B] dark:text-[#FCA5A5]",
+									children: [String(r.effectiveTarget), " منفذ"]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4 font-mono-nums",
+									children: String(r.initialCount)
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4 font-mono-nums",
+									children: String(r.rescanCount)
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "py-3 px-4 font-mono-nums font-bold text-[#111318] dark:text-white",
+									children: [
+										String(r.totalAchievement),
+										" / ",
+										String(r.effectiveTarget)
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "py-3 px-4 font-mono-nums font-bold text-[#D97706] dark:text-[#F59E0B]",
+									children: [String(r.percentage), "%"]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setEditing({
+											promoterId: Number(r.promoterId),
+											name: String(r.promoterName),
+											target: Number(r.effectiveTarget)
+										}),
+										className: "text-[#991B1B] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer",
+										children: "تعديل عدد المنافذ"
 									})
-								]
-							}, String(r.promoterId));
-						})
+								})
+							]
+						}, String(r.promoterId)))
 					})]
 				})
 			})] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
 				open: editing !== null,
 				onClose: () => setEditing(null),
-				title: editing ? `تعديل الأهداف اليومية المستقلة — ${editing.name}` : "",
+				title: editing ? `تحديد عدد المنافذ المطلوبة — ${editing.name}` : "",
 				children: editing && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "space-y-4 text-xs",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
-								children: "هدف المسح الأولي (مستقل)"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "number",
-								min: 1,
-								value: editing.target,
-								onChange: (e) => setEditing({
-									...editing,
-									target: Number(e.target.value)
-								}),
-								className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
-							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "block mb-1 font-bold text-[#15803D] dark:text-[#4ADE80]",
-								children: "هدف إعادة المسح (مستقل)"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "number",
-								min: 1,
-								value: editing.rescanTarget,
-								onChange: (e) => setEditing({
-									...editing,
-									rescanTarget: Number(e.target.value)
-								}),
-								className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
-							})] })]
-						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
+							children: "عدد المنافذ المطلوبة يومياً (للمسح الأولي أو إعادة المسح)"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "number",
+							min: 1,
+							value: editing.target,
+							onChange: (e) => setEditing({
+								...editing,
+								target: Number(e.target.value)
+							}),
+							className: "w-full px-3 py-2.5 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
+						})] }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 							className: "flex items-center gap-2 cursor-pointer",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 								type: "checkbox",
 								checked: updateDefault,
 								onChange: (e) => setUpdateDefault(e.target.checked)
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تحديث الأهداف الافتراضية الدائمة للمروج أيضاً (دون التأثير على سجلات الأيام السابقة)" })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تحديث العدد الافتراضي الدائم للمروج أيضاً (دون التأثير على سجلات الأيام السابقة)" })]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex justify-end gap-2",
@@ -138469,7 +138309,7 @@ function AdminTargetsPage() {
 								type: "button",
 								onClick: saveTarget,
 								className: "px-4 py-2 rounded-lg ringo-btn-crimson font-semibold cursor-pointer",
-								children: "حفظ الأهداف"
+								children: "حفظ عدد المنافذ"
 							})]
 						})
 					]
@@ -146287,7 +146127,7 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 								children: [
 									evaluation.initialCount,
 									" / ",
-									evaluation.initialTarget
+									evaluation.target
 								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								className: `text-[11px] font-bold ${initialLocked ? "text-[#6B7280]" : "text-[#FDE68A]"}`,
@@ -146330,7 +146170,7 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 								children: [
 									evaluation.rescanCount,
 									" / ",
-									evaluation.rescanTarget
+									evaluation.target
 								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								className: `text-[11px] font-bold ${rescanLocked ? "text-[#6B7280]" : "text-[#FDE68A]"}`,
@@ -146602,7 +146442,8 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [
 									evaluation.rescanCount,
 									" / ",
-									evaluation.rescanTarget
+									evaluation.target,
+									" منفذ"
 								] }),
 								" (",
 								evaluation.rescanPercentage,
@@ -148643,35 +148484,21 @@ function PromoterApp({ onReplayOnboarding }) {
 															" ",
 															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 																className: "text-[#FDE68A]",
-																children: dailyTaskMode === "INITIAL" ? "المسح الأولي فقط" : "إعادة المسح فقط"
+																children: dailyTaskMode === "INITIAL" ? "المسح الأولي" : "إعادة المسح"
 															}),
 															" ",
 															"· الإنجاز:",
 															" ",
 															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 																className: "text-white font-mono-nums",
-																children: evaluation ? `${evaluation.activeTaskCount} / ${evaluation.activeTaskTarget} منفذ` : "—"
-															}),
-															" ",
-															"· النتيجة:",
-															" ",
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																className: "text-[#86EFAC]",
-																children: evaluation ? ARABIC_LABELS.attendanceResult[evaluation.expectedResult] : "—"
+																children: evaluation ? `${evaluation.activeTaskCount} / ${evaluation.target} منفذ` : "—"
 															})
 														] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-															"المسح الأولي:",
+															"عدد المنافذ المطلوبة لليوم:",
 															" ",
 															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 																className: "text-white font-mono-nums",
-																children: evaluation ? `${evaluation.initialTarget} منفذ` : "—"
-															}),
-															" ",
-															"· إعادة المسح:",
-															" ",
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																className: "text-[#FDE68A] font-mono-nums",
-																children: evaluation ? `${evaluation.rescanTarget} منفذ` : "—"
+																children: evaluation ? `${evaluation.target} منفذ` : "—"
 															}),
 															" ",
 															"·",
@@ -148822,7 +148649,7 @@ function PromoterApp({ onReplayOnboarding }) {
 														children: ["مهمة المسح الأولي ", isActiveTask ? "(مهمة اليوم)" : isLockedOut ? "(مغلقة اليوم)" : ""]
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 														className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
-														children: isLockedOut ? "لا يمكن الجمع بين المسح الأولي وإعادة المسح في نفس اليوم" : "إضافة ومسح منافذ جديدة بالكامل بهدف يومي مستقل"
+														children: isLockedOut ? "لا يمكن الجمع بين المسح الأولي وإعادة المسح في نفس اليوم" : "إضافة ومسح منافذ جديدة بالكامل ضمن العدد المطلوب لليوم"
 													})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 														className: "text-lg font-display font-extrabold font-mono-nums text-[#991B1B] dark:text-[#F87171]",
 														children: [evaluation?.initialPercentage ?? 0, "%"]
@@ -148839,7 +148666,7 @@ function PromoterApp({ onReplayOnboarding }) {
 																className: "text-sm font-semibold text-[#525866] dark:text-[#9CA3AF]",
 																children: [
 																	"/ ",
-																	evaluation?.initialTarget ?? user?.defaultTarget ?? 20,
+																	evaluation?.target ?? user?.defaultTarget ?? 20,
 																	" منفذ"
 																]
 															})
@@ -148860,7 +148687,7 @@ function PromoterApp({ onReplayOnboarding }) {
 													className: "flex items-center justify-between gap-2 pt-1",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 														className: "text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]",
-														children: isLockedOut ? "مغلق — اخترت إعادة المسح لهذا اليوم" : (evaluation?.initialPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50) ? "✓ تم بلوغ شرط 50% لفتح بصمة المغادرة" : `شرط فتح المغادرة: ${Math.ceil((evaluation?.initialTarget ?? 20) * (refData.settings.halfDayThreshold || 50) / 100)} منفذ (50%)`
+														children: isLockedOut ? "مغلق — اخترت إعادة المسح لهذا اليوم" : (evaluation?.initialPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50) ? "✓ تم بلوغ شرط 50% لفتح بصمة المغادرة" : `شرط فتح المغادرة: ${Math.ceil((evaluation?.target ?? user?.defaultTarget ?? 20) * (refData.settings.halfDayThreshold || 50) / 100)} منفذ (50%)`
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 														type: "button",
 														disabled: isLockedOut,
@@ -148884,7 +148711,7 @@ function PromoterApp({ onReplayOnboarding }) {
 														children: ["مهمة إعادة المسح ", isActiveTask ? "(مهمة اليوم)" : isLockedOut ? "(مغلقة اليوم)" : ""]
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 														className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
-														children: isLockedOut ? "لا يمكن الجمع بين المسح الأولي وإعادة المسح في نفس اليوم" : "إعادة مسح المنافذ السابقة بعد يومين إلى ثلاثة أيام بهدف مستقل"
+														children: isLockedOut ? "لا يمكن الجمع بين المسح الأولي وإعادة المسح في نفس اليوم" : "إعادة مسح المنافذ السابقة بعد يومين إلى ثلاثة أيام ضمن العدد المطلوب لليوم"
 													})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 														className: "text-lg font-display font-extrabold font-mono-nums text-[#15803D] dark:text-[#22C55E]",
 														children: [evaluation?.rescanPercentage ?? 0, "%"]
@@ -148901,7 +148728,7 @@ function PromoterApp({ onReplayOnboarding }) {
 																className: "text-sm font-semibold text-[#525866] dark:text-[#9CA3AF]",
 																children: [
 																	"/ ",
-																	evaluation?.rescanTarget ?? user?.defaultRescanTarget ?? user?.defaultTarget ?? 20,
+																	evaluation?.target ?? user?.defaultTarget ?? 20,
 																	" منفذ"
 																]
 															})
@@ -148922,7 +148749,7 @@ function PromoterApp({ onReplayOnboarding }) {
 													className: "flex items-center justify-between gap-2 pt-1",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 														className: "text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]",
-														children: isLockedOut ? "مغلق — اخترت المسح الأولي لهذا اليوم" : (evaluation?.rescanPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50) ? "✓ تم بلوغ شرط 50% لفتح بصمة المغادرة" : `شرط فتح المغادرة: ${Math.ceil((evaluation?.rescanTarget ?? 20) * (refData.settings.halfDayThreshold || 50) / 100)} منفذ (50%)`
+														children: isLockedOut ? "مغلق — اخترت المسح الأولي لهذا اليوم" : (evaluation?.rescanPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50) ? "✓ تم بلوغ شرط 50% لفتح بصمة المغادرة" : `شرط فتح المغادرة: ${Math.ceil((evaluation?.target ?? user?.defaultTarget ?? 20) * (refData.settings.halfDayThreshold || 50) / 100)} منفذ (50%)`
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 														type: "button",
 														disabled: isLockedOut,
@@ -149148,37 +148975,30 @@ function PromoterApp({ onReplayOnboarding }) {
 													})]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-													"هدف المسح الأولي (مستقل):",
+													"إنجاز اليوم من المنافذ المطلوبة:",
 													" ",
 													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-														className: "font-mono-nums text-[#991B1B] dark:text-[#F87171]",
+														className: "font-mono-nums text-[#991B1B] dark:text-[#F59E0B]",
 														children: [
-															evaluation.initialCount,
+															evaluation.activeTaskCount,
 															" / ",
-															evaluation.initialTarget,
-															" (",
-															evaluation.initialPercentage,
+															evaluation.target,
+															" منفذ (",
+															evaluation.percentage,
 															"%)"
 														]
 													})
 												] }),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-													"هدف إعادة المسح (مستقل):",
+													"مهمة اليوم:",
 													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-														className: "font-mono-nums text-[#15803D] dark:text-[#22C55E]",
-														children: [
-															evaluation.rescanCount,
-															" / ",
-															evaluation.rescanTarget,
-															" (",
-															evaluation.rescanPercentage,
-															"%)"
-														]
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+														className: "text-[#111318] dark:text-[#F3F4F6]",
+														children: dailyTaskMode === "INITIAL" ? "المسح الأولي" : dailyTaskMode === "RESCAN" ? "إعادة المسح" : "لم تُحدد بعد"
 													})
 												] }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-													"النتيجة المتوقعة:",
+												(todayRecord?.checkOutAt || evaluation.expectedResult !== "ABSENT") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+													"النتيجة:",
 													" ",
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 														className: "text-[#15803D] dark:text-[#22C55E]",
@@ -149553,11 +149373,12 @@ function PromoterApp({ onReplayOnboarding }) {
 									children: [
 										"المنطقة: ",
 										user?.areaName || "—",
-										" · هدف المسح الأولي: ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: user?.defaultTarget ?? 20 }),
-										" · هدف إعادة المسح:",
+										" · عدد المنافذ المطلوبة يومياً:",
 										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: user?.defaultRescanTarget ?? user?.defaultTarget ?? 20 })
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+											className: "font-mono-nums",
+											children: [user?.defaultTarget ?? 20, " منفذ"]
+										})
 									]
 								}),
 								schedule && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -149822,10 +149643,10 @@ function PromoterApp({ onReplayOnboarding }) {
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "text-[11px] font-bold text-[#7F1D1D] dark:text-[#FDE68A] font-mono-nums",
 												children: [
-													"الهدف المحدد من الإدارة: ",
-													evaluation?.initialTarget ?? user?.defaultTarget ?? 20,
+													"المطلوب لليوم: ",
+													evaluation?.target ?? user?.defaultTarget ?? 20,
 													" منفذ · شرط المغادرة (50%): ",
-													Math.ceil((evaluation?.initialTarget ?? user?.defaultTarget ?? 20) * (refData.settings.halfDayThreshold || 50) / 100),
+													Math.ceil((evaluation?.target ?? user?.defaultTarget ?? 20) * (refData.settings.halfDayThreshold || 50) / 100),
 													" منفذ"
 												]
 											})
@@ -149856,10 +149677,10 @@ function PromoterApp({ onReplayOnboarding }) {
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "text-[11px] font-bold text-[#14532D] dark:text-[#86EFAC] font-mono-nums",
 												children: [
-													"الهدف المحدد من الإدارة: ",
-													evaluation?.rescanTarget ?? user?.defaultRescanTarget ?? user?.defaultTarget ?? 20,
+													"المطلوب لليوم: ",
+													evaluation?.target ?? user?.defaultTarget ?? 20,
 													" منفذ · شرط المغادرة (50%): ",
-													Math.ceil((evaluation?.rescanTarget ?? user?.defaultRescanTarget ?? user?.defaultTarget ?? 20) * (refData.settings.halfDayThreshold || 50) / 100),
+													Math.ceil((evaluation?.target ?? user?.defaultTarget ?? 20) * (refData.settings.halfDayThreshold || 50) / 100),
 													" منفذ"
 												]
 											})

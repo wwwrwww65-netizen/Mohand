@@ -1129,7 +1129,7 @@ export function PromoterScanFlow({
                   }`}
                 >
                   <div className={`text-base font-extrabold ${initialLocked ? 'text-[#6B7280]' : 'text-white'}`}>
-                    {evaluation.initialCount} / {evaluation.initialTarget}
+                    {evaluation.initialCount} / {evaluation.target}
                   </div>
                   <div className={`text-[11px] font-bold ${initialLocked ? 'text-[#6B7280]' : 'text-[#FDE68A]'}`}>
                     {initialLocked ? 'مغلق اليوم' : `${evaluation.initialPercentage}% · متبقي ${evaluation.initialRemaining}`}
@@ -1184,7 +1184,7 @@ export function PromoterScanFlow({
                   }`}
                 >
                   <div className={`text-base font-extrabold ${rescanLocked ? 'text-[#6B7280]' : 'text-white'}`}>
-                    {evaluation.rescanCount} / {evaluation.rescanTarget}
+                    {evaluation.rescanCount} / {evaluation.target}
                   </div>
                   <div className={`text-[11px] font-bold ${rescanLocked ? 'text-[#6B7280]' : 'text-[#FDE68A]'}`}>
                     {rescanLocked ? 'مغلق اليوم' : `${evaluation.rescanPercentage}% · متبقي ${evaluation.rescanRemaining}`}
@@ -1417,7 +1417,7 @@ export function PromoterScanFlow({
             </h2>
             {evaluation && (
               <p className="text-[11px] text-white/85 font-mono-nums">
-                إنجاز اليوم: <strong>{evaluation.rescanCount} / {evaluation.rescanTarget}</strong> ({evaluation.rescanPercentage}%)
+                إنجاز اليوم: <strong>{evaluation.rescanCount} / {evaluation.target} منفذ</strong> ({evaluation.rescanPercentage}%)
               </p>
             )}
           </div>

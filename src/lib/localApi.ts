@@ -865,11 +865,10 @@ function getTargetsForPromoterDate(
   const custom = db.dailyTargets.find(
     (t) => t.promoterId === promoter.id && t.workDate === workDate,
   );
-  const baseInitial = promoter.defaultTarget || 20;
-  const baseRescan = promoter.defaultRescanTarget ?? baseInitial;
+  const unified = custom ? custom.targetCount : promoter.defaultTarget || 20;
   return {
-    target: custom ? custom.targetCount : baseInitial,
-    rescanTarget: custom?.rescanTargetCount ?? baseRescan,
+    target: unified,
+    rescanTarget: unified,
   };
 }
 
@@ -1526,8 +1525,7 @@ export async function handleLocalApiRequest<T = unknown>(
   }
 
   if (pathname === '/api/schedules' && method === 'POST') {
-    const defaultTarget = Number(body.defaultTarget ?? 20);
-    const defaultRescanTarget = Number(body.defaultRescanTarget ?? defaultTarget);
+    const defaultTarget = Math.max(1, Number(body.defaultTarget ?? 20));
     const sched: LocalSchedule = {
       id: nextId(db),
       name: String(body.name || 'جدول دوام جديد'),
@@ -1541,7 +1539,7 @@ export async function handleLocalApiRequest<T = unknown>(
       checkInMethod: String(body.checkInMethod || 'BIOMETRIC_OR_PASSWORD'),
       checkOutMethod: String(body.checkOutMethod || 'BIOMETRIC_OR_PASSWORD'),
       defaultTarget,
-      defaultRescanTarget,
+      defaultRescanTarget: defaultTarget,
       status: 'ACTIVE',
     };
     db.schedules.push(sched);
@@ -1563,9 +1561,11 @@ export async function handleLocalApiRequest<T = unknown>(
       sched.checkOutAvailableTime = String(body.checkOutAvailableTime);
     if (body.checkOutCloseTime !== undefined)
       sched.checkOutCloseTime = String(body.checkOutCloseTime);
-    if (body.defaultTarget !== undefined) sched.defaultTarget = Number(body.defaultTarget);
-    if (body.defaultRescanTarget !== undefined)
-      sched.defaultRescanTarget = Number(body.defaultRescanTarget);
+    if (body.defaultTarget !== undefined) {
+      const unified = Math.max(1, Number(body.defaultTarget));
+      sched.defaultTarget = unified;
+      sched.defaultRescanTarget = unified;
+    }
     if (body.status !== undefined) sched.status = String(body.status);
     addAudit(db, actor, 'UPDATE_WORK_SCHEDULE', 'SCHEDULE', sched.id);
     saveDb(db);
@@ -1597,8 +1597,6 @@ export async function handleLocalApiRequest<T = unknown>(
     const targets = db.promoters.map((p) => {
       const override = db.dailyTargets.find((t) => t.promoterId === p.id && t.workDate === workDate);
       const effectiveTarget = override ? override.targetCount : p.defaultTarget;
-      const baseRescan = p.defaultRescanTarget ?? p.defaultTarget;
-      const effectiveRescanTarget = override?.rescanTargetCount ?? baseRescan;
       const { initialCount, rescanCount } = getPromoterDailyCounts(db, p.id, workDate);
       const ach = computeAchievementResult(
         initialCount,
@@ -1606,18 +1604,18 @@ export async function handleLocalApiRequest<T = unknown>(
         effectiveTarget,
         db.settings.halfDayThreshold,
         db.settings.fullDayThreshold,
-        effectiveRescanTarget,
+        effectiveTarget,
       );
       return {
         promoterId: p.id,
         promoterName: p.fullName,
         areaName: p.areaName,
         defaultTarget: p.defaultTarget,
-        defaultRescanTarget: baseRescan,
+        defaultRescanTarget: p.defaultTarget,
         effectiveTarget,
-        effectiveRescanTarget,
+        effectiveRescanTarget: effectiveTarget,
         targetCount: effectiveTarget,
-        rescanTargetCount: effectiveRescanTarget,
+        rescanTargetCount: effectiveTarget,
         initialCount,
         rescanCount,
         initialPercentage: Math.round(ach.initialPercentage),
@@ -1635,27 +1633,32 @@ export async function handleLocalApiRequest<T = unknown>(
     const promoterId = Number(body.promoterId);
     const workDate = String(body.workDate || getOperationalDateAndTime(db.settings.timezone).workDate);
     const targetCount = Math.max(1, Number(body.targetCount || 20));
-    const rescanTargetCount = Math.max(1, Number(body.rescanTargetCount ?? targetCount));
     const existing = db.dailyTargets.find(
       (t) => t.promoterId === promoterId && t.workDate === workDate,
     );
     if (existing) {
       existing.targetCount = targetCount;
-      existing.rescanTargetCount = rescanTargetCount;
+      existing.rescanTargetCount = targetCount;
     } else {
-      db.dailyTargets.push({ id: nextId(db), promoterId, workDate, targetCount, rescanTargetCount });
+      db.dailyTargets.push({
+        id: nextId(db),
+        promoterId,
+        workDate,
+        targetCount,
+        rescanTargetCount: targetCount,
+      });
     }
     if (body.updateDefault) {
       const p = db.promoters.find((x) => x.id === promoterId);
       if (p) {
         p.defaultTarget = targetCount;
-        p.defaultRescanTarget = rescanTargetCount;
+        p.defaultRescanTarget = targetCount;
       }
     }
     const att = db.attendance.find((a) => a.promoterId === promoterId && a.workDate === workDate);
     if (att) {
       att.targetSnapshot = targetCount;
-      att.rescanTargetSnapshot = rescanTargetCount;
+      att.rescanTargetSnapshot = targetCount;
     }
     addAudit(db, actor, 'SET_DAILY_TARGET', 'TARGET', `${promoterId}:${workDate}`);
     saveDb(db);
@@ -2262,8 +2265,7 @@ export async function handleLocalApiRequest<T = unknown>(
       lastLoginAt: null,
       createdAt: nowIso,
     });
-    const defInit = Number(body.defaultTarget || 20);
-    const defRescan = Number(body.defaultRescanTarget ?? defInit);
+    const unifiedTarget = Math.max(1, Number(body.defaultTarget || 20));
     const promoter: LocalPromoter = {
       id: nextId(db),
       userId,
@@ -2273,8 +2275,8 @@ export async function handleLocalApiRequest<T = unknown>(
       supervisorId: body.supervisorId ? Number(body.supervisorId) : db.supervisors[0]?.id ?? null,
       scheduleId: body.scheduleId ? Number(body.scheduleId) : db.schedules[0]?.id ?? null,
       areaName: String(body.areaName || 'صنعاء — حدة والستين'),
-      defaultTarget: defInit,
-      defaultRescanTarget: defRescan,
+      defaultTarget: unifiedTarget,
+      defaultRescanTarget: unifiedTarget,
       attendancePassword,
       adminNotes: body.adminNotes ? String(body.adminNotes) : null,
       status: body.status === 'DISABLED' ? 'DISABLED' : 'ACTIVE',
@@ -2350,9 +2352,11 @@ export async function handleLocalApiRequest<T = unknown>(
     if (body.supervisorId !== undefined) p.supervisorId = body.supervisorId ? Number(body.supervisorId) : null;
     if (body.scheduleId !== undefined) p.scheduleId = body.scheduleId ? Number(body.scheduleId) : null;
     if (body.areaName !== undefined) p.areaName = String(body.areaName);
-    if (body.defaultTarget !== undefined) p.defaultTarget = Math.max(1, Number(body.defaultTarget));
-    if (body.defaultRescanTarget !== undefined)
-      p.defaultRescanTarget = Math.max(1, Number(body.defaultRescanTarget));
+    if (body.defaultTarget !== undefined) {
+      const unified = Math.max(1, Number(body.defaultTarget));
+      p.defaultTarget = unified;
+      p.defaultRescanTarget = unified;
+    }
     if (body.adminNotes !== undefined) p.adminNotes = body.adminNotes ? String(body.adminNotes) : null;
     const u = db.users.find((x) => x.id === p.userId);
     if (u) {
