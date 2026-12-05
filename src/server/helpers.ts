@@ -187,6 +187,7 @@ export async function getEffectiveScheduleAndTarget(promoterId: number, workDate
       shiftStartTime: '08:00',
       graceMinutes: 30,
       checkOutAvailableTime: '15:00',
+      checkOutCloseTime: '16:00',
       workDays: [0, 1, 2, 3, 4, 6],
       checkInMethod: 'BIOMETRIC_OR_PASSWORD',
       checkOutMethod: 'BIOMETRIC_OR_PASSWORD',
@@ -225,6 +226,9 @@ export async function getEffectiveScheduleAndTarget(promoterId: number, workDate
     shiftStartTime: schedule.shiftStartTime,
     graceMinutes: schedule.graceMinutes,
     checkOutAvailableTime: schedule.checkOutAvailableTime,
+    checkOutCloseTime:
+      schedule.checkOutCloseTime ||
+      (schedule.checkOutAvailableTime === '00:00' ? '23:59' : '16:00'),
     checkInMethod: schedule.checkInMethod,
     checkOutMethod: schedule.checkOutMethod,
     name: schedule.name,
@@ -237,6 +241,8 @@ export async function getEffectiveScheduleAndTarget(promoterId: number, workDate
     if (typeof ov.graceMinutes === 'number') effectiveSchedule.graceMinutes = ov.graceMinutes;
     if (typeof ov.checkOutAvailableTime === 'string')
       effectiveSchedule.checkOutAvailableTime = ov.checkOutAvailableTime;
+    if (typeof ov.checkOutCloseTime === 'string')
+      effectiveSchedule.checkOutCloseTime = ov.checkOutCloseTime;
     if (typeof ov.targetCount === 'number') targetCount = ov.targetCount;
     if (typeof ov.rescanTargetCount === 'number') rescanTargetCount = ov.rescanTargetCount;
   }
@@ -259,6 +265,7 @@ export async function recalculateAndGetTodayAttendance(promoterId: number): Prom
     shiftStartTime: string;
     graceMinutes: number;
     checkOutAvailableTime: string;
+    checkOutCloseTime: string;
     checkInMethod: string;
     checkOutMethod: string;
   };
@@ -380,6 +387,23 @@ export async function recalculateAndGetTodayAttendance(promoterId: number): Prom
       record.attendanceResult !== 'EXCUSED_LEAVE' &&
       record.attendanceResult !== 'FIELD_MISSION';
 
+    const shouldAutoAbsentBelowHalf =
+      !record.checkOutAt &&
+      Boolean(record.checkInAt) &&
+      record.attendanceResult === 'PENDING' &&
+      evalBefore.windowState === 'CHECKOUT_CLOSED' &&
+      !ach.meetsCheckoutMinimum;
+
+    const nextResult = shouldUpdateResult
+      ? ach.result
+      : shouldAutoAbsentBelowHalf
+        ? 'ABSENT'
+        : record.attendanceResult;
+
+    const autoAbsentNote = shouldAutoAbsentBelowHalf
+      ? `غياب تلقائي: لم يبلغ ${settings.halfDayThreshold}% من عدد المنافذ المطلوب (${Math.round(ach.percentage)}%) حتى إغلاق بصمة المغادرة (${schedule.checkOutCloseTime}).`
+      : record.adminNote;
+
     const [updated] = await db
       .update(attendanceRecords)
       .set({
@@ -387,12 +411,31 @@ export async function recalculateAndGetTodayAttendance(promoterId: number): Prom
         rescanCountSnapshot: rescanCount,
         achievementCount: ach.totalAchievement,
         achievementPercentage: Math.round(ach.percentage),
-        attendanceResult: shouldUpdateResult ? ach.result : record.attendanceResult,
+        attendanceResult: nextResult,
+        adminNote: autoAbsentNote,
         updatedAt: new Date(),
       })
       .where(eq(attendanceRecords.id, record.id))
       .returning();
     if (updated) record = updated;
+
+    if (shouldAutoAbsentBelowHalf && updated) {
+      await createNotification({
+        userId: promoter.userId,
+        title: 'تم تسجيلك غياب لعدم بلوغ 50% من المنافذ',
+        body: `أُغلقت بصمة المغادرة الساعة ${schedule.checkOutCloseTime} ولم تبلغ نسبة ${settings.halfDayThreshold}% من المنافذ المطلوبة (إنجازك ${Math.round(ach.percentage)}%) فتم تسجيل اليوم غياباً.`,
+        type: 'DANGER',
+        entityType: 'attendance',
+        entityId: updated.id,
+      });
+      await notifyAdmins({
+        title: `غياب تلقائي (أقل من 50%): ${promoter.fullName}`,
+        body: `أُغلقت بصمة المغادرة للمروج ${promoter.fullName} بنسبة إنجاز ${Math.round(ach.percentage)}% (أقل من ${settings.halfDayThreshold}%) وتم تسجيله غياباً تلقائياً.`,
+        type: 'DANGER',
+        entityType: 'attendance',
+        entityId: updated.id,
+      });
+    }
   }
 
   const evaluation = evaluateAttendanceState({
@@ -467,10 +510,12 @@ export async function ensureBaseReferenceData() {
         shiftStartTime: '23:00',
         graceMinutes: 55,
         checkOutAvailableTime: '00:00',
+        checkOutCloseTime: '23:59',
         workDays: [0, 1, 2, 3, 4, 5, 6],
         checkInMethod: 'BIOMETRIC_OR_PASSWORD',
         checkOutMethod: 'BIOMETRIC_OR_PASSWORD',
         defaultTarget: 20,
+        defaultRescanTarget: 20,
         status: 'ACTIVE',
       },
       {
@@ -480,10 +525,12 @@ export async function ensureBaseReferenceData() {
         shiftStartTime: '08:00',
         graceMinutes: 30,
         checkOutAvailableTime: '15:00',
+        checkOutCloseTime: '16:00',
         workDays: [0, 1, 2, 3, 4, 6],
         checkInMethod: 'BIOMETRIC_OR_PASSWORD',
         checkOutMethod: 'BIOMETRIC_OR_PASSWORD',
         defaultTarget: 20,
+        defaultRescanTarget: 20,
         status: 'ACTIVE',
       },
     ]);

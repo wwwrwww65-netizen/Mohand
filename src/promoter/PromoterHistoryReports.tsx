@@ -318,9 +318,9 @@ export function PromoterReportsView() {
         <div className="flex items-center gap-1 p-1 rounded-xl ringo-seg overflow-x-auto no-scrollbar">
           {(
             [
-              ['COMPREHENSIVE', 'التقرير الشامل'],
-              ['INITIAL', 'المسح الأولي'],
-              ['RESCAN', 'إعادة المسح'],
+              ['INITIAL', 'تقرير المسح الأولي (منفصل)'],
+              ['RESCAN', 'تقرير إعادة المسح (منفصل)'],
+              ['COMPREHENSIVE', 'التقرير الشامل (الوظيفتين)'],
             ] as const
           ).map(([id, label]) => (
             <button

@@ -12719,6 +12719,19 @@ var PanelRightOpen = createLucideIcon("panel-right-open", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Pencil = createLucideIcon("pencil", [["path", {
+	d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+	key: "1a8usu"
+}], ["path", {
+	d: "m15 5 4 4",
+	key: "1mk7zo"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Phone = createLucideIcon("phone", [["path", {
 	d: "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384",
 	key: "9njp5v"
@@ -18803,6 +18816,8 @@ function evaluateAttendanceState(params) {
 	const lastAllowedMin = startMin + schedule.graceMinutes;
 	const lastAllowedTime = minutesToTime(lastAllowedMin);
 	const checkOutMin = timeToMinutes(schedule.checkOutAvailableTime);
+	const checkOutCloseTime = schedule.checkOutCloseTime || (schedule.checkOutAvailableTime === "00:00" ? "23:59" : minutesToTime(checkOutMin + 60));
+	const checkOutCloseMin = timeToMinutes(checkOutCloseTime);
 	const ach = computeAchievementResult(initialCount, rescanCount, target, halfDayThreshold, fullDayThreshold, rescanTarget ?? target);
 	const baseMetrics = {
 		workDate,
@@ -18812,6 +18827,7 @@ function evaluateAttendanceState(params) {
 		graceMinutes: schedule.graceMinutes,
 		lastAllowedTime,
 		checkOutAvailableTime: schedule.checkOutAvailableTime,
+		checkOutCloseTime,
 		target: ach.initialTarget,
 		initialTarget: ach.initialTarget,
 		initialCount,
@@ -18845,25 +18861,32 @@ function evaluateAttendanceState(params) {
 		lateAbsenceLiteralMessage: null,
 		expectedResult: record.attendanceResult || ach.result
 	};
-	if (record?.checkInStatus === "ABSENT_AUTO" || record?.attendanceResult === "ABSENT") return {
-		...baseMetrics,
-		windowState: "ABSENT",
-		canCheckIn: false,
-		canCheckOut: false,
-		checkInBlockedReason: LITERAL_LATE_ABSENCE_MESSAGE,
-		checkOutBlockedReason: "لا يمكن تسجيل المغادرة لوجود حالة غياب مسجلة",
-		lateAbsenceLiteralMessage: record.checkInStatus === "ABSENT_AUTO" ? LITERAL_LATE_ABSENCE_MESSAGE : null,
-		expectedResult: "ABSENT"
-	};
-	if (record?.checkInAt && record.checkInStatus !== "NOT_STARTED") {
-		const isAfterCheckoutTime = nowMin >= checkOutMin;
-		const canCheckOut = isAfterCheckoutTime && ach.meetsCheckoutMinimum;
-		let checkOutBlockedReason = null;
-		if (!isAfterCheckoutTime) checkOutBlockedReason = `تُتاح المغادرة ابتداءً من الساعة ${schedule.checkOutAvailableTime}`;
-		else if (!ach.meetsCheckoutMinimum) checkOutBlockedReason = `لم تبلغ الحد الأدنى للإنجاز (${halfDayThreshold}%) في المسح الأولي أو إعادة المسح — أعلى نسبة حالية ${ach.percentage}%`;
+	if (record?.checkInStatus === "ABSENT_AUTO" || record?.attendanceResult === "ABSENT") {
+		const isLateAuto = record.checkInStatus === "ABSENT_AUTO";
+		const isBelowTargetAbsence = Boolean(record.checkInAt) && !isLateAuto;
 		return {
 			...baseMetrics,
-			windowState: canCheckOut ? "READY_CHECKOUT" : "CHECKED_IN",
+			windowState: "ABSENT",
+			canCheckIn: false,
+			canCheckOut: false,
+			checkInBlockedReason: isLateAuto ? LITERAL_LATE_ABSENCE_MESSAGE : "تم تسجيل هذا اليوم غياباً لعدم بلوغ 50% من المنافذ المطلوبة قبل إغلاق بصمة المغادرة",
+			checkOutBlockedReason: isBelowTargetAbsence ? `تم تسجيلك غياب لعدم الوصول إلى ${halfDayThreshold}% من عدد المنافذ المطلوب (إنجازك ${ach.percentage}%) رغم إضافة منافذ، وأُغلقت بصمة المغادرة.` : "لا يمكن تسجيل المغادرة لوجود حالة غياب مسجلة",
+			lateAbsenceLiteralMessage: isLateAuto ? LITERAL_LATE_ABSENCE_MESSAGE : null,
+			expectedResult: "ABSENT"
+		};
+	}
+	if (record?.checkInAt && record.checkInStatus !== "NOT_STARTED") {
+		const isBeforeCheckoutOpen = nowMin < checkOutMin;
+		const isAfterCheckoutClose = nowMin > checkOutCloseMin;
+		const canCheckOut = !isBeforeCheckoutOpen && !isAfterCheckoutClose && ach.meetsCheckoutMinimum;
+		let checkOutBlockedReason = null;
+		if (!ach.meetsCheckoutMinimum && isAfterCheckoutClose) checkOutBlockedReason = `انتهت مهلة بصمة المغادرة (${checkOutCloseTime}) ولم تصل إلى ${halfDayThreshold}% من المنافذ المطلوبة (إنجازك ${ach.percentage}%) — تم احتساب اليوم غياباً.`;
+		else if (!ach.meetsCheckoutMinimum) checkOutBlockedReason = `بصمة المغادرة مغلقة: لم تصل بعد إلى ${halfDayThreshold}% من عدد المنافذ المطلوب (إنجازك الحالي ${ach.percentage}%). عند عدم بلوغ ${halfDayThreshold}% لا تُفتح البصمة ويُسجل اليوم غياباً.`;
+		else if (isBeforeCheckoutOpen) checkOutBlockedReason = `تم استيفاء شرط ${halfDayThreshold}% من المنافذ (${ach.percentage >= fullDayThreshold ? "دوام كامل" : "نصف دوام / نصف راتب"}) — تُفتح بصمة المغادرة في وقتها المحدد الساعة ${schedule.checkOutAvailableTime} وتُغلق الساعة ${checkOutCloseTime}.`;
+		else if (isAfterCheckoutClose) checkOutBlockedReason = `أُغلقت بصمة المغادرة تلقائياً لانتهاء المهلة المحددة الساعة ${checkOutCloseTime}.`;
+		return {
+			...baseMetrics,
+			windowState: canCheckOut ? "READY_CHECKOUT" : isAfterCheckoutClose ? "CHECKOUT_CLOSED" : "CHECKED_IN",
 			canCheckIn: false,
 			canCheckOut,
 			checkInBlockedReason: "تم تسجيل الحضور لهذا اليوم بالفعل",
@@ -19035,22 +19058,24 @@ var scanSubmissionSchema = object$1({
 	}
 });
 function generateReportInsights(params) {
-	const { uniqueOutletsCount, initialScansCount, rescanVisitsCount, availableUniqueOutlets, unavailableUniqueOutlets, sizeSmallCount, sizeMediumCount, sizeLargeCount, companyDistributorCount, otherSourceCount, topCompetitors = [], byArea = [] } = params;
+	const { reportType = "COMPREHENSIVE", uniqueOutletsCount, initialScansCount, rescanVisitsCount, availableUniqueOutlets, unavailableUniqueOutlets, sizeSmallCount, sizeMediumCount, sizeLargeCount, companyDistributorCount, otherSourceCount, topCompetitors = [], byArea = [] } = params;
+	const isInitialOnly = reportType === "INITIAL";
+	const isRescanOnly = reportType === "RESCAN";
 	if (uniqueOutletsCount === 0) return {
-		executiveSummary: "لم تُسجّل عمليات مسح معتمدة خلال الفترة المحددة في هذا التقرير.",
+		executiveSummary: `لم تُسجّل ${isInitialOnly ? "عمليات مسح أولي معتمدة" : isRescanOnly ? "عمليات إعادة مسح معتمدة" : "عمليات مسح معتمدة"} خلال الفترة المحددة في هذا التقرير.`,
 		recommendations: ["التحقق من نطاق التاريخ المختار أو متابعة التزام المروجين بتنفيذ خطة المسح اليومية."]
 	};
 	const availPct = Math.round(availableUniqueOutlets / uniqueOutletsCount * 100);
 	const unavailPct = 100 - availPct;
 	const topArea = byArea.length > 0 ? [...byArea].sort((a, b) => b.uniqueOutlets - a.uniqueOutlets)[0] : null;
 	const topComp = topCompetitors.length > 0 ? topCompetitors[0] : null;
-	const summaryParts = [`غطّى التقرير ${uniqueOutletsCount} منفذاً تجارياً فريداً (${initialScansCount} مسح أولي و${rescanVisitsCount} إعادة مسح)، حيث بلغت نسبة توفر منتجات RINGO في المنافذ ${availPct}% (${availableUniqueOutlets} منفذ متوفر مقابل ${unavailableUniqueOutlets} منفذ غير متوفر بنسبة ${unavailPct}%).`];
+	const summaryParts = [isInitialOnly ? `غطّى تقرير المسح الأولي (المنفصل) ${uniqueOutletsCount} منفذاً تجارياً فريداً (${initialScansCount} عملية مسح أولي معتمدة)، حيث بلغت نسبة توفر منتجات RINGO في المنافذ ${availPct}% (${availableUniqueOutlets} منفذ متوفر مقابل ${unavailableUniqueOutlets} منفذ غير متوفر بنسبة ${unavailPct}%).` : isRescanOnly ? `غطّى تقرير إعادة المسح (المنفصل) ${uniqueOutletsCount} منفذاً تجارياً فريداً (${rescanVisitsCount} زيارة إعادة مسح معتمدة)، حيث بلغت نسبة توفر منتجات RINGO في المنافذ ${availPct}% (${availableUniqueOutlets} منفذ متوفر مقابل ${unavailableUniqueOutlets} منفذ غير متوفر بنسبة ${unavailPct}%).` : `غطّى التقرير الشامل ${uniqueOutletsCount} منفذاً تجارياً فريداً (${initialScansCount} مسح أولي و${rescanVisitsCount} إعادة مسح)، حيث بلغت نسبة توفر منتجات RINGO في المنافذ ${availPct}% (${availableUniqueOutlets} منفذ متوفر مقابل ${unavailableUniqueOutlets} منفذ غير متوفر بنسبة ${unavailPct}%).`];
 	if (availableUniqueOutlets > 0) summaryParts.push(`توزيع الأصناف المتوفرة: الصغير (${sizeSmallCount})، الوسط (${sizeMediumCount})، الكبير (${sizeLargeCount})؛ بينما بلغت نسبة التوريد المباشر عبر موزع الشركة ${companyDistributorCount} منفذاً مقابل ${otherSourceCount} منفذاً عبر جهات أخرى.`);
 	if (topArea) summaryParts.push(`أعلى كثافة ميدانية سُجلت في منطقة «${topArea.area}» بواقع ${topArea.uniqueOutlets} منفذ فريد.`);
 	if (topComp) summaryParts.push(`المنافس الأكثر ظهوراً في نطاق هذا التقرير هو «${topComp.name}» (${topComp.count} منفذ).`);
 	const recommendations = [];
 	if (unavailableUniqueOutlets > 0) {
-		if (availPct < 55) recommendations.push(`أولوية عاجلة لتغطية الفجوة البيعية: يوجد ${unavailableUniqueOutlets} منفذاً غير متوفر (${unavailPct}%) — يُوصى بتوجيه خط سير الموزع المباشر فوراً لإعادة تزويد هذه المنافذ وتفعيل زيارات إعادة المسح خلال 48 ساعة.`);
+		if (availPct < 55) recommendations.push(`أولوية عاجلة لتغطية الفجوة البيعية: يوجد ${unavailableUniqueOutlets} منفذاً غير متوفر (${unavailPct}%) — يُوصى بتوجيه خط سير الموزع المباشر فوراً لإعادة تزويد هذه المنافذ وتفعيل المتابعة الميدانية خلال 48 ساعة.`);
 		else recommendations.push(`استكمال التغطية الميدانية: متابعة ${unavailableUniqueOutlets} منفذاً غير متوفر وإدراجها في جدول الزيارات القادمة لرفع نسبة التوفر إلى فوق 90%.`);
 	} else recommendations.push(`أداء توفر ممتاز (100%): المحافظة على وتيرة التوريد المنتظمة وتثبيت عرض الأصناف في الواجهة الأمامية للمنافذ.`);
 	if (otherSourceCount > 0) recommendations.push(`تحويل التوريد للموزع الرسمي: تم رصد ${otherSourceCount} منفذاً يحصل على المنتج عبر جهات أخرى — يُوصى بربط أصحاب هذه المنافذ مباشرةً بموزع الشركة لضمان السعر الرسمي واستمرارية التوفر.`);
@@ -19072,28 +19097,33 @@ function generateReportInsights(params) {
 		if (weakest.count < Math.ceil(availableUniqueOutlets * .5)) recommendations.push(`تعزيز تواجد الصنف «${weakest.label}»: تواجده منخفض (${weakest.count} من أصل ${availableUniqueOutlets} منفذ متوفر) — يُقترح عمل عروض ترويجية مركّزة لزيادة انتشار هذا الحجم.`);
 	}
 	if (topComp) recommendations.push(`مواجهة المنافسة («${topComp.name}»): رصد نقاط قوة المنافس في المناطق الممسوحة وتحسين سرعة الاستجابة والزيارات الدورية للمحافظة على الحصة السوقية لـ RINGO.`);
-	if (rescanVisitsCount === 0 && initialScansCount > 0) recommendations.push(`تفعيل دورة إعادة المسح: جدولة زيارات إعادة مسح مستقلة للمنافذ التي شملها المسح الأولي لقياس تحسن التوفر وتنفيذ توصيات التوزيع.`);
+	if (!isInitialOnly && !isRescanOnly && rescanVisitsCount === 0 && initialScansCount > 0) recommendations.push(`تفعيل دورة إعادة المسح: جدولة زيارات إعادة مسح مستقلة للمنافذ التي شملها المسح الأولي لقياس تحسن التوفر وتنفيذ توصيات التوزيع.`);
 	return {
 		executiveSummary: summaryParts.join(" "),
 		recommendations
 	};
 }
 function buildCopyReadyReportText(params) {
+	const isInitialOnly = params.reportType === "INITIAL";
+	const isRescanOnly = params.reportType === "RESCAN";
 	const headerLine = params.promoterName ? `${params.title} – المروج: ${params.promoterName}` : `${params.title} – فريق RINGO`;
 	const availPct = params.uniqueOutletsCount > 0 ? Math.round(params.availableUniqueOutlets / params.uniqueOutletsCount * 100) : 0;
 	const insights = params.executiveSummary && params.recommendations ? {
 		executiveSummary: params.executiveSummary,
 		recommendations: params.recommendations
 	} : generateReportInsights(params);
+	const countLines = isInitialOnly ? [`• المنافذ الفريدة في المسح الأولي: ${params.uniqueOutletsCount}`, `• عمليات المسح الأولي المعتمدة: ${params.initialScansCount}`] : isRescanOnly ? [`• المنافذ الفريدة في إعادة المسح: ${params.uniqueOutletsCount}`, `• عمليات إعادة المسح المعتمدة: ${params.rescanVisitsCount}`] : [
+		`• المنافذ الفريدة (دون تكرار): ${params.uniqueOutletsCount}`,
+		`• عمليات المسح الأولي: ${params.initialScansCount}`,
+		`• عمليات إعادة المسح: ${params.rescanVisitsCount}`,
+		`• إجمالي الزيارات المعتمدة: ${params.totalVisitsCount}`
+	];
 	const lines = [
 		`📊 ${headerLine}`,
 		`📅 الفترة: ${params.dateRangeLabel}`,
 		``,
 		`📌 الأرقام الرئيسية للتقرير:`,
-		`• المنافذ الفريدة (دون تكرار): ${params.uniqueOutletsCount}`,
-		`• عمليات المسح الأولي: ${params.initialScansCount}`,
-		`• عمليات إعادة المسح: ${params.rescanVisitsCount}`,
-		`• إجمالي الزيارات المعتمدة: ${params.totalVisitsCount}`,
+		...countLines,
 		`• المنافذ المتوفرة: ${params.availableUniqueOutlets} منفذ (${availPct}%)`,
 		`• المنافذ غير المتوفرة: ${params.unavailableUniqueOutlets} منفذ`,
 		`• توزيع الأصناف: صغير (${params.sizeSmallCount}) | وسط (${params.sizeMediumCount}) | كبير (${params.sizeLargeCount})`,
@@ -19141,7 +19171,7 @@ var ARABIC_LABELS = {
 	attendanceResult: {
 		PENDING: "قيد التنفيذ",
 		FULL_DAY: "دوام كامل",
-		HALF_DAY: "نصف يوم",
+		HALF_DAY: "نصف دوام (نصف راتب)",
 		ABSENT: "غياب",
 		EXCUSED_LEAVE: "إجازة معتمدة",
 		FIELD_MISSION: "مهمة ميدانية"
@@ -19311,6 +19341,7 @@ function createInitialDb() {
 			shiftStartTime: "23:00",
 			graceMinutes: 55,
 			checkOutAvailableTime: "00:00",
+			checkOutCloseTime: "23:59",
 			workDays: [
 				0,
 				1,
@@ -19323,6 +19354,7 @@ function createInitialDb() {
 			checkInMethod: "BIOMETRIC_OR_PASSWORD",
 			checkOutMethod: "BIOMETRIC_OR_PASSWORD",
 			defaultTarget: 20,
+			defaultRescanTarget: 20,
 			status: "ACTIVE"
 		}, {
 			id: 2,
@@ -19332,6 +19364,7 @@ function createInitialDb() {
 			shiftStartTime: "08:00",
 			graceMinutes: 30,
 			checkOutAvailableTime: "15:00",
+			checkOutCloseTime: "16:00",
 			workDays: [
 				0,
 				1,
@@ -19343,6 +19376,7 @@ function createInitialDb() {
 			checkInMethod: "BIOMETRIC_OR_PASSWORD",
 			checkOutMethod: "BIOMETRIC_OR_PASSWORD",
 			defaultTarget: 20,
+			defaultRescanTarget: 20,
 			status: "ACTIVE"
 		}],
 		promoters: [{
@@ -19668,6 +19702,7 @@ function getScheduleForPromoter(db, promoter) {
 		shiftStartTime: "23:00",
 		graceMinutes: 55,
 		checkOutAvailableTime: "00:00",
+		checkOutCloseTime: "23:59",
 		workDays: [
 			0,
 			1,
@@ -19680,6 +19715,7 @@ function getScheduleForPromoter(db, promoter) {
 		checkInMethod: "BIOMETRIC_OR_PASSWORD",
 		checkOutMethod: "BIOMETRIC_OR_PASSWORD",
 		defaultTarget: 20,
+		defaultRescanTarget: 20,
 		status: "ACTIVE"
 	};
 }
@@ -19715,20 +19751,43 @@ function evaluatePromoterToday(db, promoter) {
 		record.achievementCount = ach.totalAchievement;
 		record.achievementPercentage = Math.round(ach.percentage);
 	}
+	const evaluation = evaluateAttendanceState({
+		workDate,
+		nowTimeStr: timeStr,
+		schedule,
+		record,
+		target: effectiveTarget,
+		rescanTarget: effectiveRescanTarget,
+		initialCount,
+		rescanCount,
+		halfDayThreshold: db.settings.halfDayThreshold,
+		fullDayThreshold: db.settings.fullDayThreshold
+	});
+	if (record && record.checkInAt && !record.checkOutAt && record.attendanceResult === "PENDING" && evaluation.windowState === "CHECKOUT_CLOSED" && evaluation.percentage < db.settings.halfDayThreshold) {
+		record.attendanceResult = "ABSENT";
+		record.adminNote = `غياب تلقائي: لم يبلغ ${db.settings.halfDayThreshold}% من عدد المنافذ المطلوب (${Math.round(evaluation.percentage)}%) حتى إغلاق بصمة المغادرة (${evaluation.checkOutCloseTime}).`;
+		saveDb(db);
+		return {
+			record,
+			evaluation: evaluateAttendanceState({
+				workDate,
+				nowTimeStr: timeStr,
+				schedule,
+				record,
+				target: effectiveTarget,
+				rescanTarget: effectiveRescanTarget,
+				initialCount,
+				rescanCount,
+				halfDayThreshold: db.settings.halfDayThreshold,
+				fullDayThreshold: db.settings.fullDayThreshold
+			}),
+			schedule,
+			workDate
+		};
+	}
 	return {
 		record,
-		evaluation: evaluateAttendanceState({
-			workDate,
-			nowTimeStr: timeStr,
-			schedule,
-			record,
-			target: effectiveTarget,
-			rescanTarget: effectiveRescanTarget,
-			initialCount,
-			rescanCount,
-			halfDayThreshold: db.settings.halfDayThreshold,
-			fullDayThreshold: db.settings.fullDayThreshold
-		}),
+		evaluation,
 		schedule,
 		workDate
 	};
@@ -20039,6 +20098,7 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 	if (pathname === "/api/attendance" && method === "GET") {
 		const { workDate: today } = getOperationalDateAndTime(db.settings.timezone);
 		const workDate = params.get("workDate") || today;
+		if (workDate === today) db.promoters.filter((x) => x.status === "ACTIVE").forEach((p) => evaluatePromoterToday(db, p));
 		return {
 			workDate,
 			records: db.promoters.map((p) => {
@@ -20062,6 +20122,7 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 					workDate,
 					shiftStartTime: sched.shiftStartTime,
 					checkOutAvailableTime: sched.checkOutAvailableTime,
+					checkOutCloseTime: sched.checkOutCloseTime || (sched.checkOutAvailableTime === "00:00" ? "23:59" : "16:00"),
 					checkInAt: rec?.checkInAt ?? null,
 					checkInMethod: rec?.checkInMethod ?? null,
 					checkInStatus: rec?.checkInStatus ?? "NOT_STARTED",
@@ -20132,6 +20193,7 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 			shiftStartTime: String(body.shiftStartTime || "08:00"),
 			graceMinutes: Number(body.graceMinutes ?? 30),
 			checkOutAvailableTime: String(body.checkOutAvailableTime || "15:00"),
+			checkOutCloseTime: String(body.checkOutCloseTime || "16:00"),
 			workDays: Array.isArray(body.workDays) ? body.workDays : [
 				0,
 				1,
@@ -20148,6 +20210,24 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 		};
 		db.schedules.push(sched);
 		addAudit(db, actor, "CREATE_SCHEDULE", "SCHEDULE", sched.id);
+		saveDb(db);
+		return { schedule: sched };
+	}
+	const scheduleUpdateMatch = pathname.match(/^\/api\/schedules\/(\d+)$/);
+	if (scheduleUpdateMatch && method === "PATCH") {
+		const id = Number(scheduleUpdateMatch[1]);
+		const sched = db.schedules.find((s) => s.id === id);
+		if (!sched) throw new LocalApiError("الجدول غير موجود", 404);
+		if (body.name !== void 0) sched.name = String(body.name);
+		if (body.checkInOpenTime !== void 0) sched.checkInOpenTime = String(body.checkInOpenTime);
+		if (body.shiftStartTime !== void 0) sched.shiftStartTime = String(body.shiftStartTime);
+		if (body.graceMinutes !== void 0) sched.graceMinutes = Number(body.graceMinutes);
+		if (body.checkOutAvailableTime !== void 0) sched.checkOutAvailableTime = String(body.checkOutAvailableTime);
+		if (body.checkOutCloseTime !== void 0) sched.checkOutCloseTime = String(body.checkOutCloseTime);
+		if (body.defaultTarget !== void 0) sched.defaultTarget = Number(body.defaultTarget);
+		if (body.defaultRescanTarget !== void 0) sched.defaultRescanTarget = Number(body.defaultRescanTarget);
+		if (body.status !== void 0) sched.status = String(body.status);
+		addAudit(db, actor, "UPDATE_WORK_SCHEDULE", "SCHEDULE", sched.id);
 		saveDb(db);
 		return { schedule: sched };
 	}
@@ -20645,6 +20725,29 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 			auditLogs: audits
 		};
 	}
+	const promoterUpdateMatch = pathname.match(/^\/api\/promoters\/(\d+)$/);
+	if (promoterUpdateMatch && method === "PATCH") {
+		const id = Number(promoterUpdateMatch[1]);
+		const p = db.promoters.find((x) => x.id === id);
+		if (!p) throw new LocalApiError("المروج غير موجود", 404);
+		if (body.fullName !== void 0) p.fullName = String(body.fullName);
+		if (body.phone !== void 0) p.phone = String(body.phone);
+		if (body.teamId !== void 0) p.teamId = body.teamId ? Number(body.teamId) : null;
+		if (body.supervisorId !== void 0) p.supervisorId = body.supervisorId ? Number(body.supervisorId) : null;
+		if (body.scheduleId !== void 0) p.scheduleId = body.scheduleId ? Number(body.scheduleId) : null;
+		if (body.areaName !== void 0) p.areaName = String(body.areaName);
+		if (body.defaultTarget !== void 0) p.defaultTarget = Math.max(1, Number(body.defaultTarget));
+		if (body.defaultRescanTarget !== void 0) p.defaultRescanTarget = Math.max(1, Number(body.defaultRescanTarget));
+		if (body.adminNotes !== void 0) p.adminNotes = body.adminNotes ? String(body.adminNotes) : null;
+		const u = db.users.find((x) => x.id === p.userId);
+		if (u) {
+			u.fullName = p.fullName;
+			u.phone = p.phone;
+		}
+		addAudit(db, actor, "UPDATE_PROMOTER", "PROMOTER", id, String(body.reason || "تحديث بيانات المروج"));
+		saveDb(db);
+		return { promoter: p };
+	}
 	const promoterStatusMatch = pathname.match(/^\/api\/promoters\/(\d+)\/status$/);
 	if (promoterStatusMatch && method === "PATCH") {
 		const id = Number(promoterStatusMatch[1]);
@@ -20908,8 +21011,12 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 		const { workDate: today } = getOperationalDateAndTime(db.settings.timezone);
 		const dateFrom = String(body.dateFrom || today);
 		const dateTo = String(body.dateTo || today);
-		const scanTypeFilter = String(body.scanType || "ALL");
-		const areaFilter = String(body.area || "").trim().toLowerCase();
+		const reportType = String(body.reportType || "COMPREHENSIVE");
+		const scanTypeFilter = reportType === "INITIAL" ? "INITIAL" : reportType === "RESCAN" ? "RESCAN" : String(body.scanType || "ALL");
+		const areaFilter = String(body.areaText || body.area || "").trim().toLowerCase();
+		const availabilitySourceFilter = String(body.availabilitySource || "").trim();
+		const distributorIdFilter = body.distributorId ? Number(body.distributorId) : null;
+		const supervisorIdFilter = body.supervisorId ? Number(body.supervisorId) : null;
 		const promoterIdFilter = actor.role === "PROMOTER" ? actor.promoterId : body.promoterId ? Number(body.promoterId) : null;
 		const matched = db.visits.filter((v) => {
 			if (v.approvalStatus !== "APPROVED") return false;
@@ -20917,6 +21024,9 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 			if (promoterIdFilter && v.performedByPromoterId !== promoterIdFilter) return false;
 			if (scanTypeFilter !== "ALL" && v.scanType !== scanTypeFilter) return false;
 			if (areaFilter && !v.areaText.toLowerCase().includes(areaFilter)) return false;
+			if (availabilitySourceFilter && v.availabilitySource !== availabilitySourceFilter) return false;
+			if (distributorIdFilter && v.distributorId !== distributorIdFilter) return false;
+			if (supervisorIdFilter && v.supervisorId !== supervisorIdFilter) return false;
 			return true;
 		}).sort((a, b) => b.receivedAtServer.localeCompare(a.receivedAtServer));
 		const latestPerOutlet = /* @__PURE__ */ new Map();
@@ -20967,12 +21077,10 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 		const delegatedVisitsCount = matched.filter((v) => Boolean(v.delegationId)).length;
 		const promoterName = promoterIdFilter !== null ? db.promoters.find((p) => p.id === promoterIdFilter)?.fullName : void 0;
 		const titleMap = {
-			DAILY: "تقرير يومي",
-			WEEKLY: "تقرير أسبوعي",
-			MONTHLY: "تقرير شهري",
-			CUSTOM: "تقرير فترة مخصصة"
+			INITIAL: "تقرير المسح الأولي (منفصل)",
+			RESCAN: "تقرير إعادة المسح (منفصل)",
+			COMPREHENSIVE: "التقرير الميداني الشامل"
 		};
-		const reportType = String(body.reportType || "CUSTOM");
 		const dateRangeLabel = dateFrom === dateTo ? dateFrom : `${dateFrom} إلى ${dateTo}`;
 		const competitorCounts = /* @__PURE__ */ new Map();
 		for (const latest of latestPerOutlet.values()) {
@@ -20989,6 +21097,7 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 			uniqueOutlets: a.outletIds.size
 		}));
 		const insights = generateReportInsights({
+			reportType,
 			uniqueOutletsCount: latestPerOutlet.size,
 			initialScansCount,
 			rescanVisitsCount,
@@ -21010,6 +21119,7 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 			generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
 			promoterName,
 			filtersApplied: {
+				reportType,
 				scanType: scanTypeFilter,
 				area: areaFilter || null,
 				promoterId: promoterIdFilter
@@ -21070,7 +21180,8 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 				};
 			}),
 			copyText: buildCopyReadyReportText({
-				title: titleMap[reportType] || "تقرير المسح الميداني",
+				reportType,
+				title: titleMap[reportType] || "التقرير الميداني الشامل",
 				dateRangeLabel,
 				promoterName,
 				uniqueOutletsCount: latestPerOutlet.size,
@@ -97554,7 +97665,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E$1.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-D_v8ZH8J.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-BjVHxHOh.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -98721,7 +98832,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-C-rkJvyU.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-u_zHm9lr.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -101968,9 +102079,14 @@ function escapeHtml(text) {
 	return String(text ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 function reportTypeLabel(type) {
-	if (type === "INITIAL") return "تقرير المسح الأولي";
-	if (type === "RESCAN") return "تقرير إعادة المسح";
+	if (type === "INITIAL") return "تقرير المسح الأولي (منفصل)";
+	if (type === "RESCAN") return "تقرير إعادة المسح (منفصل)";
 	return "التقرير الميداني الشامل";
+}
+function reportTypeFileSuffix(type) {
+	if (type === "INITIAL") return "InitialScan";
+	if (type === "RESCAN") return "Rescan";
+	return "Comprehensive";
 }
 /**
 * Generates a professionally styled, RTL, bordered, auto-filtered Excel (.xlsx) workbook
@@ -102069,9 +102185,9 @@ async function exportReportToExcel(report) {
 		},
 		{
 			range: "D3:F3",
-			text: `إجمالي الزيارات: ${report.totalVisitsCount} (أولي ${report.initialScansCount} · إعادة ${report.rescanVisitsCount})`,
-			bg: COLORS.crimsonSoft,
-			fg: COLORS.crimsonDark
+			text: report.reportType === "INITIAL" ? `عمليات المسح الأولي المعتمدة: ${report.initialScansCount}` : report.reportType === "RESCAN" ? `عمليات إعادة المسح المعتمدة: ${report.rescanVisitsCount}` : `إجمالي الزيارات: ${report.totalVisitsCount} (أولي ${report.initialScansCount} · إعادة ${report.rescanVisitsCount})`,
+			bg: report.reportType === "RESCAN" ? COLORS.emeraldSoft : COLORS.crimsonSoft,
+			fg: report.reportType === "RESCAN" ? COLORS.emerald : COLORS.crimsonDark
 		},
 		{
 			range: "G3:I3",
@@ -102413,12 +102529,15 @@ async function exportReportToExcel(report) {
 			}
 		};
 	});
-	const summaryItems = [
-		[
-			"عدد المنافذ الفريدة (دون تكرار)",
-			report.uniqueOutletsCount,
-			"منفذ تجاري فريد داخل الفترة"
-		],
+	const taskSummaryRows = report.reportType === "INITIAL" ? [[
+		"عمليات المسح الأولي المعتمدة",
+		report.initialScansCount,
+		"تقرير المسح الأولي (منفصل)"
+	]] : report.reportType === "RESCAN" ? [[
+		"عمليات إعادة المسح المعتمدة",
+		report.rescanVisitsCount,
+		"تقرير إعادة المسح (منفصل)"
+	]] : [
 		[
 			"عمليات المسح الأولي المعتمدة",
 			report.initialScansCount,
@@ -102433,7 +102552,15 @@ async function exportReportToExcel(report) {
 			"إجمالي الزيارات المعتمدة",
 			report.totalVisitsCount,
 			"أولي + إعادة مسح"
+		]
+	];
+	const summaryItems = [
+		[
+			"عدد المنافذ الفريدة (دون تكرار)",
+			report.uniqueOutletsCount,
+			"منفذ تجاري فريد داخل الفترة"
 		],
+		...taskSummaryRows,
 		[
 			"الزيارات المنفذة بتكليف إداري",
 			report.delegatedVisitsCount,
@@ -102578,7 +102705,7 @@ async function exportReportToExcel(report) {
 		{ width: 38 }
 	];
 	const buffer = await wb.xlsx.writeBuffer();
-	triggerBlobDownload(new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), `RINGO_Report_${report.dateFrom}_${report.dateTo}.xlsx`);
+	triggerBlobDownload(new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), `RINGO_${reportTypeFileSuffix(report.reportType)}_${report.dateFrom}_${report.dateTo}.xlsx`);
 }
 /**
 * Generates a real, downloadable, multi-page RTL Arabic PDF document
@@ -102719,10 +102846,10 @@ async function exportReportToPdf(report) {
               <div style="font-size:21px;font-weight:800;color:#111318;margin-top:2px;line-height:1.3;">${report.uniqueOutletsCount}</div>
               <div style="font-size:10px;color:#525866;margin-top:2px;">منفذ تجاري معتمد</div>
             </div>
-            <div style="padding:10px 12px;border-radius:10px;background:#FEF2F2;border:1px solid #FECACA;">
-              <div style="font-size:10.5px;color:#991B1B;font-weight:700;line-height:1.5;">إجمالي الزيارات المعتمدة</div>
-              <div style="font-size:21px;font-weight:800;color:#991B1B;margin-top:2px;line-height:1.3;">${report.totalVisitsCount}</div>
-              <div style="font-size:10px;color:#525866;margin-top:2px;">أولي: ${report.initialScansCount} | إعادة مسح: ${report.rescanVisitsCount}</div>
+            <div style="padding:10px 12px;border-radius:10px;background:${report.reportType === "RESCAN" ? "#ECFDF5" : "#FEF2F2"};border:1px solid ${report.reportType === "RESCAN" ? "#BBF7D0" : "#FECACA"};">
+              <div style="font-size:10.5px;color:${report.reportType === "RESCAN" ? "#15803D" : "#991B1B"};font-weight:700;line-height:1.5;">${report.reportType === "INITIAL" ? "عمليات المسح الأولي المعتمدة" : report.reportType === "RESCAN" ? "عمليات إعادة المسح المعتمدة" : "إجمالي الزيارات المعتمدة"}</div>
+              <div style="font-size:21px;font-weight:800;color:${report.reportType === "RESCAN" ? "#15803D" : "#991B1B"};margin-top:2px;line-height:1.3;">${report.reportType === "INITIAL" ? report.initialScansCount : report.reportType === "RESCAN" ? report.rescanVisitsCount : report.totalVisitsCount}</div>
+              <div style="font-size:10px;color:#525866;margin-top:2px;">${report.reportType === "INITIAL" ? "تقرير منفصل لوظيفة المسح الأولي فقط" : report.reportType === "RESCAN" ? "تقرير منفصل لوظيفة إعادة المسح فقط" : `أولي: ${report.initialScansCount} | إعادة مسح: ${report.rescanVisitsCount}`}</div>
             </div>
             <div style="padding:10px 12px;border-radius:10px;background:#ECFDF5;border:1px solid #BBF7D0;">
               <div style="font-size:10.5px;color:#15803D;font-weight:700;line-height:1.5;">نسبة التوفر (آخر حالة)</div>
@@ -102804,7 +102931,7 @@ async function exportReportToPdf(report) {
 			const renderHeight = Math.min(pdfHeight, canvas.height * pdfWidth / canvas.width);
 			pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, renderHeight, void 0, "FAST");
 		}
-		const fileName = `RINGO_Report_${report.dateFrom}_${report.dateTo}.pdf`;
+		const fileName = `RINGO_${reportTypeFileSuffix(report.reportType)}_${report.dateFrom}_${report.dateTo}.pdf`;
 		triggerBlobDownload(pdf.output("blob"), fileName);
 	} finally {
 		document.body.removeChild(host);
@@ -103268,6 +103395,7 @@ function ReportResultView({ report }) {
 			recommendations: report.recommendations
 		};
 		return generateReportInsights({
+			reportType: report.reportType,
 			uniqueOutletsCount: report.uniqueOutletsCount,
 			initialScansCount: report.initialScansCount,
 			rescanVisitsCount: report.rescanVisitsCount,
@@ -103283,6 +103411,7 @@ function ReportResultView({ report }) {
 			byArea: report.byArea
 		});
 	}, [report]);
+	const reportHeaderTitle = report.reportType === "INITIAL" ? "تقرير المسح الأولي (منفصل)" : report.reportType === "RESCAN" ? "تقرير إعادة المسح (منفصل)" : "التقرير الميداني الشامل";
 	const fullCopyText = (0, import_react.useMemo)(() => {
 		const extra = customRecommendation.trim();
 		if (!extra) return report.copyText;
@@ -103290,7 +103419,7 @@ function ReportResultView({ report }) {
 	}, [report.copyText, customRecommendation]);
 	const summaryOnlyCopyText = (0, import_react.useMemo)(() => {
 		const lines = [
-			`📝 ملخص التقرير (${report.dateFrom} إلى ${report.dateTo}):`,
+			`📝 ملخص ${reportHeaderTitle} (${report.dateFrom} إلى ${report.dateTo}):`,
 			computedInsights.executiveSummary,
 			"",
 			`💡 التوصيات والحلول المقترحة:`,
@@ -103299,6 +103428,7 @@ function ReportResultView({ report }) {
 		if (customRecommendation.trim()) lines.push(`${computedInsights.recommendations.length + 1}. ${customRecommendation.trim()}`);
 		return lines.join("\n");
 	}, [
+		reportHeaderTitle,
 		report.dateFrom,
 		report.dateTo,
 		computedInsights,
@@ -103383,7 +103513,7 @@ function ReportResultView({ report }) {
 						className: "min-w-0 space-y-1",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 							className: "text-base sm:text-lg font-display font-extrabold text-[#111318] dark:text-[#F3F4F6] break-words",
-							children: report.reportType === "INITIAL" ? "تقرير المسح الأولي" : report.reportType === "RESCAN" ? "تقرير إعادة المسح" : "التقرير الميداني الشامل"
+							children: reportHeaderTitle
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 							className: "text-xs text-[#525866] dark:text-[#9CA3AF] tabular-nums leading-6 break-words",
 							children: [
@@ -103391,7 +103521,8 @@ function ReportResultView({ report }) {
 								report.dateFrom,
 								" إلى ",
 								report.dateTo,
-								report.promoterName ? ` · المروج: ${report.promoterName}` : " · جميع المروجين"
+								report.promoterName ? ` · المروج: ${report.promoterName}` : " · جميع المروجين",
+								report.reportType === "INITIAL" ? " · خاص بعمليات المسح الأولي فقط" : report.reportType === "RESCAN" ? " · خاص بعمليات إعادة المسح فقط" : " · يشمل المسح الأولي وإعادة المسح معاً"
 							]
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -103446,13 +103577,19 @@ function ReportResultView({ report }) {
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "text-xs font-semibold text-[#525866] dark:text-[#9CA3AF] leading-5",
-								children: "إجمالي الزيارات المعتمدة"
+								children: report.reportType === "INITIAL" ? "عمليات المسح الأولي المعتمدة" : report.reportType === "RESCAN" ? "عمليات إعادة المسح المعتمدة" : "إجمالي الزيارات المعتمدة"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-2xl sm:text-3xl font-display font-extrabold text-[#991B1B] dark:text-[#F87171] tabular-nums leading-none py-1",
-								children: report.totalVisitsCount
+								className: `text-2xl sm:text-3xl font-display font-extrabold tabular-nums leading-none py-1 ${report.reportType === "RESCAN" ? "text-[#15803D] dark:text-[#22C55E]" : "text-[#991B1B] dark:text-[#F87171]"}`,
+								children: report.reportType === "INITIAL" ? report.initialScansCount : report.reportType === "RESCAN" ? report.rescanVisitsCount : report.totalVisitsCount
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							report.reportType === "INITIAL" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-[#525866] dark:text-[#9CA3AF] leading-5",
+								children: "تقرير منفصل لوظيفة المسح الأولي فقط"
+							}) : report.reportType === "RESCAN" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-[#525866] dark:text-[#9CA3AF] leading-5",
+								children: "تقرير منفصل لوظيفة إعادة المسح فقط"
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 								className: "text-xs text-[#525866] dark:text-[#9CA3AF] tabular-nums leading-5",
 								children: [
 									"أولي: ",
@@ -135082,6 +135219,9 @@ function AdminPromotersPage({ refData }) {
 	const [submitting, setSubmitting] = (0, import_react.useState)(false);
 	const [resetModal, setResetModal] = (0, import_react.useState)(null);
 	const [newSecret, setNewSecret] = (0, import_react.useState)("");
+	const [editInitialTarget, setEditInitialTarget] = (0, import_react.useState)(20);
+	const [editRescanTarget, setEditRescanTarget] = (0, import_react.useState)(20);
+	const [savingTargets, setSavingTargets] = (0, import_react.useState)(false);
 	const loadPromoters = (0, import_react.useCallback)(async () => {
 		setLoading(true);
 		try {
@@ -135103,8 +135243,33 @@ function AdminPromotersPage({ refData }) {
 		try {
 			const res = await apiRequest(`/api/promoters/${id}`);
 			setProfile(res);
+			const pd = res.promoter;
+			if (pd) {
+				setEditInitialTarget(Number(pd.defaultTarget ?? 20));
+				setEditRescanTarget(Number(pd.defaultRescanTarget ?? pd.defaultTarget ?? 20));
+			}
 		} catch (e) {
 			setErrorMsg(e.message);
+		}
+	};
+	const handleSavePromoterTargets = async (promoterId) => {
+		setSavingTargets(true);
+		setErrorMsg(null);
+		try {
+			await apiRequest(`/api/promoters/${promoterId}`, {
+				method: "PATCH",
+				body: {
+					defaultTarget: Math.max(1, Number(editInitialTarget) || 1),
+					defaultRescanTarget: Math.max(1, Number(editRescanTarget) || 1),
+					reason: "تحديد عدد المنافذ المستقل للمسح الأولي وإعادة المسح من ملف المروج"
+				}
+			});
+			setActionMsg("تم تحديث عدد منافذ المسح الأولي وإعادة المسح للمروج بنجاح");
+			await Promise.all([loadPromoters(), loadProfile(promoterId)]);
+		} catch (e) {
+			setErrorMsg(e.message);
+		} finally {
+			setSavingTargets(false);
 		}
 	};
 	const handleCreate = async (keepOpen) => {
@@ -135753,59 +135918,101 @@ function AdminPromotersPage({ refData }) {
 							}, id))
 						}),
 						profileTab === "overview" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-2 sm:grid-cols-5 gap-3",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[#525866]",
-										children: "المنافذ المملوكة"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-xl font-bold mt-1 tabular-nums",
-										children: profile.ownedOutlets.length
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[#525866]",
-										children: "عمليات المسح الأولي"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-xl font-bold mt-1 tabular-nums text-[#991B1B] dark:text-[#F59E0B]",
-										children: profile.initialScans.length
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[#525866]",
-										children: "عمليات إعادة المسح"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-xl font-bold mt-1 tabular-nums text-[#15803D] dark:text-[#4ADE80]",
-										children: profile.rescanVisits.length
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[#525866]",
-										children: "هدف المسح الأولي"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-xl font-bold mt-1 tabular-nums",
-										children: pDetail.defaultTarget
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[#525866]",
-										children: "هدف إعادة المسح"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-xl font-bold mt-1 tabular-nums text-[#D97706]",
-										children: pDetail.defaultRescanTarget ?? pDetail.defaultTarget
-									})]
-								})
-							]
+							className: "space-y-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 sm:grid-cols-5 gap-3",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[#525866]",
+											children: "المنافذ المملوكة"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-xl font-bold mt-1 tabular-nums",
+											children: profile.ownedOutlets.length
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[#525866]",
+											children: "عمليات المسح الأولي"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-xl font-bold mt-1 tabular-nums text-[#991B1B] dark:text-[#F59E0B]",
+											children: profile.initialScans.length
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[#525866]",
+											children: "عمليات إعادة المسح"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-xl font-bold mt-1 tabular-nums text-[#15803D] dark:text-[#4ADE80]",
+											children: profile.rescanVisits.length
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[#525866]",
+											children: "منافذ المسح الأولي"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-xl font-bold mt-1 tabular-nums text-[#991B1B] dark:text-[#FCA5A5]",
+											children: pDetail.defaultTarget
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[#525866]",
+											children: "منافذ إعادة المسح"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-xl font-bold mt-1 tabular-nums text-[#15803D] dark:text-[#4ADE80]",
+											children: pDetail.defaultRescanTarget ?? pDetail.defaultTarget
+										})]
+									})
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-4 rounded-xl bg-[#FFFBEB]/70 dark:bg-[#14171F] border border-[#FDE68A] dark:border-[#D97706]/30 space-y-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+									children: "تحديد عدد المنافذ المطلوبة لكل وظيفة على حدة (المسح الأولي وإعادة المسح)"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-1 sm:grid-cols-3 gap-3 items-end",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
+											children: "عدد منافذ المسح الأولي"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "number",
+											min: 1,
+											max: 500,
+											value: editInitialTarget,
+											onChange: (e) => setEditInitialTarget(Number(e.target.value)),
+											className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block mb-1 font-bold text-[#15803D] dark:text-[#4ADE80]",
+											children: "عدد منافذ إعادة المسح"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "number",
+											min: 1,
+											max: 500,
+											value: editRescanTarget,
+											onChange: (e) => setEditRescanTarget(Number(e.target.value)),
+											className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											disabled: savingTargets,
+											onClick: () => handleSavePromoterTargets(pDetail.id),
+											className: "px-4 py-2.5 rounded-lg ringo-btn-crimson font-bold cursor-pointer disabled:opacity-50",
+											children: savingTargets ? "جاري الحفظ..." : "حفظ عدد المنافذ"
+										})
+									]
+								})]
+							})]
 						}),
 						profileTab === "account" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "grid grid-cols-2 gap-3 p-4 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
@@ -136380,10 +136587,18 @@ function AdminAttendancePage() {
 								className: "font-mono-nums",
 								children: selected.shiftStartTime
 							})] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["إتاحة المغادرة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-								className: "font-mono-nums",
-								children: selected.checkOutAvailableTime
-							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								"بصمة المغادرة:",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+									className: "font-mono-nums",
+									children: [
+										selected.checkOutAvailableTime,
+										" - ",
+										selected.checkOutCloseTime || "16:00"
+									]
+								})
+							] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["الحضور: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 								className: "font-mono-nums",
 								children: selected.checkInAt ? new Date(selected.checkInAt).toLocaleTimeString("ar-YE") : "لم يسجل"
@@ -136522,17 +136737,22 @@ function AdminSchedulesPage({ onRefreshRef }) {
 	const [schedules, setSchedules] = (0, import_react.useState)([]);
 	const [loading, setLoading] = (0, import_react.useState)(true);
 	const [showModal, setShowModal] = (0, import_react.useState)(false);
-	const [form, setForm] = (0, import_react.useState)({
+	const [editingId, setEditingId] = (0, import_react.useState)(null);
+	const [saving, setSaving] = (0, import_react.useState)(false);
+	const [feedback, setFeedback] = (0, import_react.useState)(null);
+	const defaultForm = {
 		name: "",
 		checkInOpenTime: "07:30",
 		shiftStartTime: "08:00",
 		graceMinutes: 30,
 		checkOutAvailableTime: "15:00",
+		checkOutCloseTime: "16:00",
 		defaultTarget: 20,
 		defaultRescanTarget: 20,
 		checkInMethod: "BIOMETRIC_OR_PASSWORD",
 		checkOutMethod: "BIOMETRIC_OR_PASSWORD"
-	});
+	};
+	const [form, setForm] = (0, import_react.useState)(defaultForm);
 	const load = (0, import_react.useCallback)(async () => {
 		setLoading(true);
 		try {
@@ -136545,37 +136765,78 @@ function AdminSchedulesPage({ onRefreshRef }) {
 	(0, import_react.useEffect)(() => {
 		load();
 	}, [load]);
-	const handleCreate = async () => {
-		await apiRequest("/api/schedules", {
-			method: "POST",
-			body: form
-		});
-		setShowModal(false);
+	const openCreateModal = () => {
+		setEditingId(null);
+		setForm(defaultForm);
+		setShowModal(true);
+	};
+	const openEditModal = (s) => {
+		setEditingId(Number(s.id));
 		setForm({
-			name: "",
-			checkInOpenTime: "07:30",
-			shiftStartTime: "08:00",
-			graceMinutes: 30,
-			checkOutAvailableTime: "15:00",
-			defaultTarget: 20,
-			defaultRescanTarget: 20,
-			checkInMethod: "BIOMETRIC_OR_PASSWORD",
-			checkOutMethod: "BIOMETRIC_OR_PASSWORD"
+			name: String(s.name || ""),
+			checkInOpenTime: String(s.checkInOpenTime || "07:30"),
+			shiftStartTime: String(s.shiftStartTime || "08:00"),
+			graceMinutes: Number(s.graceMinutes ?? 30),
+			checkOutAvailableTime: String(s.checkOutAvailableTime || "15:00"),
+			checkOutCloseTime: String(s.checkOutCloseTime || (s.checkOutAvailableTime === "00:00" ? "23:59" : "16:00")),
+			defaultTarget: Number(s.defaultTarget ?? 20),
+			defaultRescanTarget: Number(s.defaultRescanTarget ?? s.defaultTarget ?? 20),
+			checkInMethod: String(s.checkInMethod || "BIOMETRIC_OR_PASSWORD"),
+			checkOutMethod: String(s.checkOutMethod || "BIOMETRIC_OR_PASSWORD")
 		});
-		await load();
-		onRefreshRef();
+		setShowModal(true);
+	};
+	const handleSave = async () => {
+		setSaving(true);
+		setFeedback(null);
+		try {
+			if (editingId) {
+				await apiRequest(`/api/schedules/${editingId}`, {
+					method: "PATCH",
+					body: form
+				});
+				setFeedback("تم تحديث جدول الدوام وأوقات بصمة المغادرة وأهداف المنافذ بنجاح");
+			} else {
+				await apiRequest("/api/schedules", {
+					method: "POST",
+					body: form
+				});
+				setFeedback("تم إنشاء جدول الدوام الجديد بنجاح");
+			}
+			setShowModal(false);
+			setEditingId(null);
+			setForm(defaultForm);
+			await load();
+			onRefreshRef();
+		} catch (e) {
+			setFeedback(e.message);
+		} finally {
+			setSaving(false);
+		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-4",
 		children: [
+			feedback && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-3 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/15 border border-[#BBF7D0] dark:border-[#15803D]/30 text-xs text-[#15803D] dark:text-[#4ADE80] flex items-center justify-between gap-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "font-semibold",
+					children: feedback
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => setFeedback(null),
+					className: "underline cursor-pointer",
+					children: "إغلاق"
+				})]
+			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center justify-between",
+				className: "flex flex-wrap items-center justify-between gap-3",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-xs text-[#525866] dark:text-[#9CA3AF]",
-					children: "إدارة جداول الدوام وأوقات فتح الحضور ومهل التأخير وأوقات إتاحة المغادرة"
+					className: "text-xs text-[#525866] dark:text-[#9CA3AF] leading-5",
+					children: "إدارة جداول الدوام، وأوقات فتح وإغلاق بصمة المغادرة (مع شرط 50%)، وعدد المنافذ المطلوب لكل وظيفة (المسح الأولي وإعادة المسح) كلاً على حدة"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
-					onClick: () => setShowModal(true),
+					onClick: openCreateModal,
 					className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold ringo-btn-crimson cursor-pointer",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), " إنشاء جدول دوام"]
 				})]
@@ -136586,51 +136847,80 @@ function AdminSchedulesPage({ onRefreshRef }) {
 			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "grid grid-cols-1 md:grid-cols-2 gap-4",
 				children: schedules.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "p-5 rounded-2xl ringo-card space-y-3 text-xs",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-between",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-							className: "text-sm font-bold text-[#111318] dark:text-[#F3F4F6]",
-							children: String(s.name)
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-							tone: s.status === "ACTIVE" ? "success" : "neutral",
-							label: s.status === "ACTIVE" ? "نشط" : "موقوف"
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-2 gap-2 text-[#525866] dark:text-[#D1D5DB] font-mono-nums",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["فتح الحضور: ", String(s.checkInOpenTime)] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["بداية الدوام: ", String(s.shiftStartTime)] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								"مهلة السماح: ",
-								String(s.graceMinutes),
-								" دقيقة"
-							] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["إتاحة المغادرة: ", String(s.checkOutAvailableTime)] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								"هدف المسح الأولي: ",
-								String(s.defaultTarget),
-								" منفذ"
-							] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								"هدف إعادة المسح: ",
-								String(s.defaultRescanTarget ?? s.defaultTarget),
-								" منفذ"
-							] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "col-span-2",
-								children: ["المنطقة الزمنية: ", String(s.timezone)]
+					className: "p-5 rounded-2xl ringo-card space-y-3.5 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "text-sm font-bold text-[#111318] dark:text-[#F3F4F6]",
+								children: String(s.name)
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+								tone: s.status === "ACTIVE" ? "success" : "neutral",
+								label: s.status === "ACTIVE" ? "نشط" : "موقوف"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-2 gap-2.5 text-[#525866] dark:text-[#D1D5DB] font-mono-nums",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["فتح الحضور: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "text-[#111318] dark:text-[#F3F4F6]",
+									children: String(s.checkInOpenTime)
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["بداية الدوام: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "text-[#111318] dark:text-[#F3F4F6]",
+									children: String(s.shiftStartTime)
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["مهلة السماح: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+									className: "text-[#111318] dark:text-[#F3F4F6]",
+									children: [String(s.graceMinutes), " دقيقة"]
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنطقة الزمنية: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "text-[#111318] dark:text-[#F3F4F6]",
+									children: String(s.timezone)
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "p-2 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/15 border border-[#BBF7D0] dark:border-[#15803D]/30 text-[#15803D] dark:text-[#4ADE80]",
+									children: ["فتح بصمة المغادرة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(s.checkOutAvailableTime) })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "p-2 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/30 text-[#991B1B] dark:text-[#FCA5A5]",
+									children: [
+										"إغلاق بصمة المغادرة:",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(s.checkOutCloseTime || (s.checkOutAvailableTime === "00:00" ? "23:59" : "16:00")) })
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "p-2 rounded-xl bg-[#991B1B]/[0.06] dark:bg-[#991B1B]/15 border border-[#991B1B]/20 text-[#991B1B] dark:text-[#FCA5A5]",
+									children: ["منافذ المسح الأولي: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [String(s.defaultTarget), " منفذ"] })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "p-2 rounded-xl bg-[#15803D]/[0.06] dark:bg-[#15803D]/15 border border-[#15803D]/20 text-[#15803D] dark:text-[#4ADE80]",
+									children: ["منافذ إعادة المسح: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [String(s.defaultRescanTarget ?? s.defaultTarget), " منفذ"] })]
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] flex justify-end",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => openEditModal(s),
+								className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/30 text-[#B45309] dark:text-[#F59E0B] font-bold cursor-pointer hover:bg-[#FEF3C7] transition-colors",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pencil, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تعديل الجدول وبصمة المغادرة" })]
 							})
-						]
-					})]
+						})
+					]
 				}, String(s.id)))
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
 				open: showModal,
-				onClose: () => setShowModal(false),
-				title: "إنشاء جدول دوام جديد",
+				onClose: () => {
+					setShowModal(false);
+					setEditingId(null);
+				},
+				title: editingId ? "تعديل جدول الدوام وبصمة المغادرة والأهداف" : "إنشاء جدول دوام جديد",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-3 text-xs",
+					className: "space-y-3.5 text-xs",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 							className: "block mb-1 font-medium",
@@ -136642,7 +136932,7 @@ function AdminSchedulesPage({ onRefreshRef }) {
 								...form,
 								name: e.target.value
 							}),
-							placeholder: "مثال: جدول الفترة المسائية",
+							placeholder: "مثال: جدول الفترة الصباحية",
 							className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
 						})] }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -136650,7 +136940,7 @@ function AdminSchedulesPage({ onRefreshRef }) {
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: "block mb-1 font-medium",
-									children: "وقت فتح الحضور"
+									children: "وقت فتح بصمة الحضور"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "time",
 									value: form.checkInOpenTime,
@@ -136672,21 +136962,25 @@ function AdminSchedulesPage({ onRefreshRef }) {
 									}),
 									className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
 								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "col-span-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "block mb-1 font-medium",
+										children: "مهلة السماح للتأخير (دقائق)"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "number",
+										min: 0,
+										value: form.graceMinutes,
+										onChange: (e) => setForm({
+											...form,
+											graceMinutes: Number(e.target.value)
+										}),
+										className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+									})]
+								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block mb-1 font-medium",
-									children: "مهلة السماح (دقائق)"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
-									value: form.graceMinutes,
-									onChange: (e) => setForm({
-										...form,
-										graceMinutes: Number(e.target.value)
-									}),
-									className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block mb-1 font-medium",
-									children: "وقت السماح بالمغادرة"
+									className: "block mb-1 font-bold text-[#15803D] dark:text-[#4ADE80]",
+									children: "وقت فتح بصمة المغادرة *"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "time",
 									value: form.checkOutAvailableTime,
@@ -136694,11 +136988,23 @@ function AdminSchedulesPage({ onRefreshRef }) {
 										...form,
 										checkOutAvailableTime: e.target.value
 									}),
-									className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+									className: "w-full px-3 py-2 rounded-lg border border-[#BBF7D0] dark:border-[#15803D]/40 bg-white dark:bg-neutral-950"
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block mb-1 font-medium",
-									children: "هدف المسح الأولي الافتراضي"
+									className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
+									children: "وقت إغلاق بصمة المغادرة *"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "time",
+									value: form.checkOutCloseTime,
+									onChange: (e) => setForm({
+										...form,
+										checkOutCloseTime: e.target.value
+									}),
+									className: "w-full px-3 py-2 rounded-lg border border-[#FECACA] dark:border-[#991B1B]/40 bg-white dark:bg-neutral-950"
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
+									children: "عدد منافذ المسح الأولي (مستقل) *"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "number",
 									min: 1,
@@ -136710,8 +137016,8 @@ function AdminSchedulesPage({ onRefreshRef }) {
 									className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block mb-1 font-medium",
-									children: "هدف إعادة المسح الافتراضي"
+									className: "block mb-1 font-bold text-[#15803D] dark:text-[#4ADE80]",
+									children: "عدد منافذ إعادة المسح (مستقل) *"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "number",
 									min: 1,
@@ -136724,18 +137030,26 @@ function AdminSchedulesPage({ onRefreshRef }) {
 								})] })
 							]
 						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] p-2.5 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/12 border border-[#FDE68A] dark:border-[#D97706]/30",
+							children: "ملاحظة: لا تُفتح بصمة المغادرة في وقتها المحدد إلا عند بلوغ المروج 50% على الأقل من عدد المنافذ المطلوب، وتُغلق تلقائياً عند وقت الإغلاق المحدد."
+						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex justify-end gap-2 pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A]",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: () => setShowModal(false),
+								onClick: () => {
+									setShowModal(false);
+									setEditingId(null);
+								},
 								className: "px-4 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] cursor-pointer",
 								children: "إلغاء"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: handleCreate,
-								className: "px-4 py-2 rounded-lg ringo-btn-crimson font-semibold cursor-pointer",
-								children: "حفظ الجدول"
+								disabled: saving,
+								onClick: handleSave,
+								className: "px-4 py-2 rounded-lg ringo-btn-crimson font-semibold cursor-pointer disabled:opacity-50",
+								children: saving ? "جاري الحفظ..." : editingId ? "حفظ التعديلات" : "حفظ الجدول"
 							})]
 						})
 					]
@@ -138791,9 +139105,9 @@ function AdminReportsPage({ refData }) {
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "flex items-center gap-1 p-1 rounded-xl ringo-seg overflow-x-auto no-scrollbar",
 					children: [
-						["COMPREHENSIVE", "التقرير الشامل"],
-						["INITIAL", "المسح الأولي"],
-						["RESCAN", "إعادة المسح"]
+						["INITIAL", "تقرير المسح الأولي (منفصل)"],
+						["RESCAN", "تقرير إعادة المسح (منفصل)"],
+						["COMPREHENSIVE", "التقرير الشامل (الوظيفتين)"]
 					].map(([id, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: () => setReportType(id),
@@ -144097,7 +144411,7 @@ var QUICK_NOTES = [
 	"المنفذ مهتم بالعروض الجديدة",
 	"الرف يحتاج ترتيب وتحديث عرض"
 ];
-function PromoterScanFlow({ refData, evaluation, isOffline, onCompleted }) {
+function PromoterScanFlow({ refData, evaluation, isOffline, requestedMode, onModeConsumed, onCompleted }) {
 	const { user } = useAuth();
 	const [mode, setMode] = (0, import_react.useState)("MENU");
 	const [selectedOutlet, setSelectedOutlet] = (0, import_react.useState)(null);
@@ -144200,6 +144514,20 @@ function PromoterScanFlow({ refData, evaluation, isOffline, onCompleted }) {
 	(0, import_react.useEffect)(() => {
 		if (mode === "RESCAN_LIST") loadAllowedOutlets();
 	}, [mode, loadAllowedOutlets]);
+	(0, import_react.useEffect)(() => {
+		if (!requestedMode) return;
+		setSuccessInfo(null);
+		if (requestedMode === "INITIAL") {
+			resetForm();
+			setMode("INITIAL");
+		} else if (requestedMode === "RESCAN") setMode("RESCAN_LIST");
+		else setMode("MENU");
+		onModeConsumed?.();
+	}, [
+		requestedMode,
+		resetForm,
+		onModeConsumed
+	]);
 	const openRescanDetail = async (outlet) => {
 		setSelectedOutlet(outlet);
 		setMode("RESCAN_DETAIL");
@@ -144478,9 +144806,9 @@ function PromoterScanFlow({ refData, evaluation, isOffline, onCompleted }) {
 			})
 		]
 	});
-	if (mode === "MENU") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+	if (mode === "MENU") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		className: "space-y-4",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "grid grid-cols-1 md:grid-cols-2 gap-4",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 				type: "button",
@@ -144492,96 +144820,79 @@ function PromoterScanFlow({ refData, evaluation, isOffline, onCompleted }) {
 						behavior: "smooth"
 					});
 				},
-				className: "p-6 rounded-3xl ringo-hero-sovereign text-white text-right transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer space-y-3",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "p-6 rounded-3xl ringo-hero-sovereign text-white text-right transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer space-y-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-start justify-between gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "w-12 h-12 rounded-2xl bg-white/12 text-[#FDE68A] flex items-center justify-center border border-[#FDE68A]/40 shadow-sm",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPlus, { className: "w-6 h-6" })
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+					}), evaluation && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "text-left font-mono-nums bg-black/20 px-3 py-1.5 rounded-xl border border-white/15",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "text-base font-extrabold text-white",
+							children: [
+								evaluation.initialCount,
+								" / ",
+								evaluation.initialTarget
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "text-[11px] font-bold text-[#FDE68A]",
+							children: [
+								evaluation.initialPercentage,
+								"% · متبقي ",
+								evaluation.initialRemaining
+							]
+						})]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-1.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 						className: "text-lg font-display font-extrabold text-white",
-						children: "المسح الأولي السريع"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						children: "مهمة المسح الأولي (منفصلة)"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "text-xs text-white/85 leading-6",
-						children: "تسجيل منفذ جديد في شاشة واحدة مرتبة وسريعة مع تصوير مباشر وربط الملكية الدائمة بحسابك."
-					})
-				]
+						children: "تسجيل منفذ جديد بالكامل في شاشة واحدة مرتبة مع تصوير مباشر وتوثيق موقع المنفذ، بهدف وتقرير مستقلين."
+					})]
+				})]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 				type: "button",
 				onClick: () => setMode("RESCAN_LIST"),
-				className: "p-6 rounded-3xl ringo-hero-emerald text-white text-right transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer space-y-3",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "p-6 rounded-3xl ringo-hero-emerald text-white text-right transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer space-y-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-start justify-between gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "w-12 h-12 rounded-2xl bg-white/12 text-[#FDE68A] flex items-center justify-center border border-[#FDE68A]/40 shadow-sm",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-6 h-6" })
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+					}), evaluation && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "text-left font-mono-nums bg-black/20 px-3 py-1.5 rounded-xl border border-white/15",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "text-base font-extrabold text-white",
+							children: [
+								evaluation.rescanCount,
+								" / ",
+								evaluation.rescanTarget
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "text-[11px] font-bold text-[#FDE68A]",
+							children: [
+								evaluation.rescanPercentage,
+								"% · متبقي ",
+								evaluation.rescanRemaining
+							]
+						})]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-1.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 						className: "text-lg font-display font-extrabold text-white",
-						children: "إعادة المسح"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						children: "مهمة إعادة المسح (منفصلة)"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "text-xs text-white/85 leading-6",
-						children: "تسجيل زيارة جديدة مستقلة لمنفذ تملكه أو منفذ كلفتك الإدارة بإعادة مسحه دون مسح التاريخ السابق."
-					})
-				]
-			})]
-		}), evaluation && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "grid grid-cols-1 sm:grid-cols-2 gap-3.5",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-4 rounded-2xl ringo-card flex items-center justify-between gap-3 border-r-4 border-r-[#991B1B]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "text-xs font-display font-bold text-[#991B1B] dark:text-[#F87171]",
-					children: "هدف المسح الأولي اليوم (مستقل)"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
-					children: [
-						"المتبقي: ",
-						evaluation.initialRemaining,
-						" منفذ"
-					]
-				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "text-left font-mono-nums",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "text-xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
-						children: [
-							evaluation.initialCount,
-							" / ",
-							evaluation.initialTarget
-						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "text-xs font-bold text-[#991B1B] dark:text-[#F87171]",
-						children: [evaluation.initialPercentage, "%"]
-					})]
-				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-4 rounded-2xl ringo-card flex items-center justify-between gap-3 border-r-4 border-r-[#15803D]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "text-xs font-display font-bold text-[#15803D] dark:text-[#22C55E]",
-					children: "هدف إعادة المسح اليوم (مستقل)"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
-					children: [
-						"المتبقي: ",
-						evaluation.rescanRemaining,
-						" منفذ"
-					]
-				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "text-left font-mono-nums",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "text-xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
-						children: [
-							evaluation.rescanCount,
-							" / ",
-							evaluation.rescanTarget
-						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "text-xs font-bold text-[#15803D] dark:text-[#22C55E]",
-						children: [evaluation.rescanPercentage, "%"]
+						children: "زيارة متابعة مستقلة لمنفذ تملكه أو منفذ كلفتك الإدارة بإعادة مسحه دون مسح التاريخ السابق، بهدف وتقرير مستقلين."
 					})]
 				})]
 			})]
-		})]
+		})
 	});
 	if (mode === "RESCAN_LIST") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-4",
@@ -145586,9 +145897,9 @@ function PromoterReportsView() {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "flex items-center gap-1 p-1 rounded-xl ringo-seg overflow-x-auto no-scrollbar",
 					children: [
-						["COMPREHENSIVE", "التقرير الشامل"],
-						["INITIAL", "المسح الأولي"],
-						["RESCAN", "إعادة المسح"]
+						["INITIAL", "تقرير المسح الأولي (منفصل)"],
+						["RESCAN", "تقرير إعادة المسح (منفصل)"],
+						["COMPREHENSIVE", "التقرير الشامل (الوظيفتين)"]
 					].map(([id, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: () => setReportType(id),
@@ -145716,6 +146027,11 @@ function AchievementRing({ percentage }) {
 function PromoterApp({ onReplayOnboarding }) {
 	const { user, logout } = useAuth();
 	const [activeTab, setActiveTab] = (0, import_react.useState)("home");
+	const [requestedScanMode, setRequestedScanMode] = (0, import_react.useState)(null);
+	const openScanTask = (0, import_react.useCallback)((task) => {
+		setRequestedScanMode(task);
+		setActiveTab("scan");
+	}, []);
 	const [evaluation, setEvaluation] = (0, import_react.useState)(null);
 	const [todayRecord, setTodayRecord] = (0, import_react.useState)(null);
 	const [schedule, setSchedule] = (0, import_react.useState)(null);
@@ -145995,7 +146311,8 @@ function PromoterApp({ onReplayOnboarding }) {
 			case "MISSED_GRACE":
 			case "ABSENT": return "تم تسجيل الغياب";
 			case "CHECKED_IN": return todayRecord?.checkInStatus === "LATE_IN_GRACE" ? "تم تسجيل الحضور (متأخر ضمن المهلة)" : todayRecord?.checkInStatus === "PENDING_VERIFICATION" ? "الحضور بانتظار تحقق الإدارة" : "تم تسجيل الحضور بنجاح";
-			case "READY_CHECKOUT": return "جاهز لتسجيل المغادرة";
+			case "READY_CHECKOUT": return "بصمة المغادرة مفتوحة الآن";
+			case "CHECKOUT_CLOSED": return "أُغلقت بصمة المغادرة (انتهت المهلة)";
 			case "CHECKED_OUT": return evaluation.expectedResult === "FULL_DAY" ? "اكتمل الدوام (دوام كامل)" : "اكتمل الدوام (نصف يوم)";
 			case "EXCUSED": return ARABIC_LABELS.attendanceResult[evaluation.expectedResult] || "حالة إدارية معتمدة";
 			default: return "حالة الدوام";
@@ -146200,10 +146517,14 @@ function PromoterApp({ onReplayOnboarding }) {
 																className: "p-2.5 rounded-xl bg-white/12 border border-white/20 backdrop-blur-xs",
 																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 																	className: "text-[10px] text-white/80 font-sans",
-																	children: "المغادرة"
-																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																	className: "font-bold text-[#86EFAC] mt-0.5",
-																	children: evaluation.checkOutAvailableTime
+																	children: "بصمة المغادرة"
+																}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																	className: "font-bold text-[#86EFAC] mt-0.5 text-[11px]",
+																	children: [
+																		evaluation.checkOutAvailableTime,
+																		" - ",
+																		evaluation.checkOutCloseTime
+																	]
 																})]
 															})
 														]
@@ -146231,34 +146552,44 @@ function PromoterApp({ onReplayOnboarding }) {
 											})]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "relative z-10 h-px w-full bg-[#FDE68A]/25" }),
+										evaluation && Boolean(todayRecord?.checkInAt) && !todayRecord?.checkOutAt && !evaluation.canCheckOut && evaluation.checkOutBlockedReason && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "relative z-10 p-3 rounded-xl bg-black/25 border border-[#FDE68A]/35 flex items-start gap-2.5 text-xs text-[#FEF3C7] leading-5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4 text-[#FDE68A] shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: evaluation.checkOutBlockedReason })]
+										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "relative z-10 flex flex-wrap gap-2.5",
 											children: [
-												evaluation?.canCheckIn && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												evaluation?.canCheckIn && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
 													onClick: () => {
 														setAttError(null);
 														setAttSysBioTouched(false);
 														setAttModal("CHECK_IN");
 													},
-													className: "ringo-btn-gold flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-bold cursor-pointer",
-													children: "إثبات الحضور الآن"
+													className: "ringo-btn-gold flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fingerprint, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "بصمة الحضور الآن" })]
 												}),
-												evaluation?.canCheckOut && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												evaluation?.canCheckOut && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
 													onClick: () => {
 														setAttError(null);
 														setAttSysBioTouched(false);
 														setAttModal("CHECK_OUT");
 													},
-													className: "ringo-btn-emerald flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-bold cursor-pointer",
-													children: "تسجيل المغادرة"
+													className: "ringo-btn-emerald flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fingerprint, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "بصمة المغادرة الآن (مفتوحة)" })]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
-													onClick: () => setActiveTab("scan"),
-													className: "ringo-btn-hero-light flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ScanLine, { className: "w-4 h-4 text-[#991B1B]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "بدء مسح منفذ الآن" })]
+													onClick: () => openScanTask("INITIAL"),
+													className: "ringo-btn-hero-light flex-1 min-w-[140px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPlus, { className: "w-4 h-4 text-[#991B1B]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "المسح الأولي" })]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													onClick: () => openScanTask("RESCAN"),
+													className: "flex-1 min-w-[140px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold bg-[#15803D] hover:bg-[#166534] text-white border border-[#86EFAC]/40 inline-flex items-center justify-center gap-2 cursor-pointer transition-colors",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-4 h-4 text-[#FDE68A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "إعادة المسح" })]
 												})
 											]
 										})
@@ -146267,16 +146598,16 @@ function PromoterApp({ onReplayOnboarding }) {
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "grid grid-cols-1 sm:grid-cols-2 gap-3.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-4 sm:p-5 rounded-2xl ringo-card space-y-3 border-r-4 border-r-[#991B1B]",
+										className: "p-4 sm:p-5 rounded-2xl ringo-card space-y-3.5 border-r-4 border-r-[#991B1B]",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "flex items-center justify-between gap-2",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "text-xs font-display font-bold text-[#991B1B] dark:text-[#F87171]",
-													children: "هدف المسح الأولي (مستقل)"
+													className: "text-sm font-display font-extrabold text-[#991B1B] dark:text-[#F87171]",
+													children: "مهمة المسح الأولي (مستقلة)"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 													className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
-													children: "يُحتسب بشكل مستقل عن إعادة المسح"
+													children: "مسار منفصل تماماً عن إعادة المسح"
 												})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 													className: "text-lg font-display font-extrabold font-mono-nums text-[#991B1B] dark:text-[#F87171]",
 													children: [evaluation?.initialPercentage ?? 0, "%"]
@@ -146309,19 +146640,31 @@ function PromoterApp({ onReplayOnboarding }) {
 													className: "h-full rounded-full bg-[#991B1B] dark:bg-[#F87171] transition-all duration-300",
 													style: { width: `${Math.min(100, evaluation?.initialPercentage ?? 0)}%` }
 												})
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center justify-between gap-2 pt-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]",
+													children: (evaluation?.initialPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50) ? "✓ تم بلوغ شرط 50% لفتح بصمة المغادرة" : `شرط فتح المغادرة: ${Math.ceil((evaluation?.initialTarget ?? 20) * (refData.settings.halfDayThreshold || 50) / 100)} منفذ (50%)`
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													onClick: () => openScanTask("INITIAL"),
+													className: "px-3.5 py-2 rounded-xl ringo-btn-crimson text-xs font-bold cursor-pointer shrink-0",
+													children: "بدء المسح الأولي"
+												})]
 											})
 										]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-4 sm:p-5 rounded-2xl ringo-card space-y-3 border-r-4 border-r-[#15803D]",
+										className: "p-4 sm:p-5 rounded-2xl ringo-card space-y-3.5 border-r-4 border-r-[#15803D]",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "flex items-center justify-between gap-2",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "text-xs font-display font-bold text-[#15803D] dark:text-[#22C55E]",
-													children: "هدف إعادة المسح (مستقل)"
+													className: "text-sm font-display font-extrabold text-[#15803D] dark:text-[#22C55E]",
+													children: "مهمة إعادة المسح (مستقلة)"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 													className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
-													children: "هدف أساسي مستقل لأيام إعادة المسح"
+													children: "مسار منفصل تماماً عن المسح الأولي"
 												})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 													className: "text-lg font-display font-extrabold font-mono-nums text-[#15803D] dark:text-[#22C55E]",
 													children: [evaluation?.rescanPercentage ?? 0, "%"]
@@ -146354,6 +146697,18 @@ function PromoterApp({ onReplayOnboarding }) {
 													className: "h-full rounded-full bg-[#15803D] dark:bg-[#22C55E] transition-all duration-300",
 													style: { width: `${Math.min(100, evaluation?.rescanPercentage ?? 0)}%` }
 												})
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center justify-between gap-2 pt-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]",
+													children: (evaluation?.rescanPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50) ? "✓ تم بلوغ شرط 50% لفتح بصمة المغادرة" : `شرط فتح المغادرة: ${Math.ceil((evaluation?.rescanTarget ?? 20) * (refData.settings.halfDayThreshold || 50) / 100)} منفذ (50%)`
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													onClick: () => openScanTask("RESCAN"),
+													className: "px-3.5 py-2 rounded-xl ringo-btn-emerald text-xs font-bold cursor-pointer shrink-0",
+													children: "بدء إعادة المسح"
+												})]
 											})
 										]
 									})]
@@ -146363,47 +146718,47 @@ function PromoterApp({ onReplayOnboarding }) {
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
-											onClick: () => setActiveTab("scan"),
+											onClick: () => openScanTask("INITIAL"),
 											className: "p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#991B1B]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] dark:bg-[#991B1B]/20 dark:text-[#F87171] dark:border-[#991B1B]/35 flex items-center justify-center",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ScanLine, { className: "w-5 h-5" })
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPlus, { className: "w-5 h-5" })
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
-												children: "مسح المنافذ"
+												children: "المسح الأولي"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
-												children: "مسح أولي أو إعادة مسح"
+												children: "تسجيل منفذ جديد"
 											})] })]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
-											onClick: () => setActiveTab("history"),
-											className: "p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#D97706]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3",
+											onClick: () => openScanTask("RESCAN"),
+											className: "p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#15803D]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "w-10 h-10 rounded-xl bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A] dark:bg-[#D97706]/20 dark:text-[#F59E0B] dark:border-[#D97706]/35 flex items-center justify-center",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(History, { className: "w-5 h-5" })
+												className: "w-10 h-10 rounded-xl bg-[#ECFDF5] text-[#15803D] border border-[#BBF7D0] dark:bg-[#15803D]/20 dark:text-[#22C55E] dark:border-[#15803D]/35 flex items-center justify-center",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-5 h-5" })
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
-												children: "سجل المسح"
+												children: "إعادة المسح"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
-												children: "أرشيف الزيارات والصور"
+												children: "متابعة منفذ مسجل"
 											})] })]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											onClick: () => setActiveTab("reports"),
-											className: "p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#15803D]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3",
+											className: "p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#D97706]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "w-10 h-10 rounded-xl bg-[#ECFDF5] text-[#15803D] border border-[#BBF7D0] dark:bg-[#15803D]/20 dark:text-[#22C55E] dark:border-[#15803D]/35 flex items-center justify-center",
+												className: "w-10 h-10 rounded-xl bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A] dark:bg-[#D97706]/20 dark:text-[#F59E0B] dark:border-[#D97706]/35 flex items-center justify-center",
 												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChartColumn, { className: "w-5 h-5" })
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
 												children: "تقاريري"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
-												children: "تصدير Excel وPDF"
+												children: "تقارير منفصلة وشاملة"
 											})] })]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -146415,10 +146770,10 @@ function PromoterApp({ onReplayOnboarding }) {
 												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: "w-5 h-5" })
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
-												children: "تفاصيل الدوام"
+												children: "الحضور والمغادرة"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
-												children: "أوقات الحضور والمهل"
+												children: "بصمة الدوام والمهل"
 											})] })]
 										})
 									]
@@ -146529,17 +146884,45 @@ function PromoterApp({ onReplayOnboarding }) {
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "p-5 rounded-2xl ringo-card space-y-3.5",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-											className: "text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
-											children: "تسجيل المغادرة واحتساب نتيجة الدوام"
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												className: "text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
+												children: "بصمة المغادرة واحتساب نتيجة الدوام"
+											}), evaluation && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+												tone: evaluation.canCheckOut ? "success" : evaluation.windowState === "CHECKED_OUT" ? "success" : evaluation.windowState === "CHECKOUT_CLOSED" ? "danger" : "warning",
+												label: evaluation.canCheckOut ? "مفتوحة الآن" : evaluation.windowState === "CHECKED_OUT" ? "تم تسجيل المغادرة" : evaluation.windowState === "CHECKOUT_CLOSED" ? "مغلقة (انتهت المهلة)" : "مغلقة"
+											})]
 										}),
 										evaluation && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "space-y-2 text-[#525866] dark:text-[#D1D5DB]",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["وقت إتاحة المغادرة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-													className: "font-mono-nums text-[#111318] dark:text-[#F3F4F6]",
-													children: evaluation.checkOutAvailableTime
-												})] }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] font-mono-nums",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "text-[10px] font-sans text-[#9CA3AF]",
+														children: "فتح بصمة المغادرة"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "font-bold text-[#15803D] dark:text-[#4ADE80] mt-0.5",
+														children: evaluation.checkOutAvailableTime
+													})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "text-[10px] font-sans text-[#9CA3AF]",
+														children: "إغلاق بصمة المغادرة"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "font-bold text-[#991B1B] dark:text-[#FCA5A5] mt-0.5",
+														children: evaluation.checkOutCloseTime
+													})] })]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center justify-between p-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] bg-white dark:bg-[#171A21]",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "font-semibold",
+														children: "شرط فتح البصمة (50% على الأقل):"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: `font-bold font-mono-nums ${evaluation.percentage >= (refData.settings.halfDayThreshold || 50) ? "text-[#15803D] dark:text-[#22C55E]" : "text-[#991B1B] dark:text-[#F87171]"}`,
+														children: evaluation.percentage >= (refData.settings.halfDayThreshold || 50) ? `مكتمل (${evaluation.percentage}%) ✓` : `غير مكتمل (${evaluation.percentage}% / 50%)`
+													})]
+												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 													"هدف المسح الأولي (مستقل):",
 													" ",
@@ -146580,18 +146963,18 @@ function PromoterApp({ onReplayOnboarding }) {
 												] })
 											]
 										}),
-										evaluation?.canCheckOut ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										evaluation?.canCheckOut ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											onClick: () => {
 												setAttError(null);
 												setAttSysBioTouched(false);
 												setAttModal("CHECK_OUT");
 											},
-											className: "ringo-btn-emerald w-full py-3.5 min-h-[48px] rounded-xl text-sm font-bold cursor-pointer",
-											children: "تأكيد المغادرة"
-										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] text-[#525866] dark:text-[#9CA3AF]",
-											children: evaluation?.checkOutBlockedReason || "لم تتحقق شروط المغادرة بعد"
+											className: "ringo-btn-emerald w-full py-3.5 min-h-[48px] rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fingerprint, { className: "w-5 h-5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تأكيد بصمة المغادرة الآن" })]
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: `p-3.5 rounded-xl border flex items-start gap-2.5 leading-6 ${evaluation?.windowState === "CHECKOUT_CLOSED" || evaluation && evaluation.percentage < (refData.settings.halfDayThreshold || 50) ? "bg-[#FEF2F2] dark:bg-[#991B1B]/15 border-[#FECACA] dark:border-[#991B1B]/35 text-[#991B1B] dark:text-[#FCA5A5] font-semibold" : "bg-[#FFFBEB] dark:bg-[#D97706]/12 border-[#FDE68A] dark:border-[#D97706]/30 text-[#92400E] dark:text-[#FDE68A]"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4 shrink-0 mt-1" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: evaluation?.checkOutBlockedReason || "لم تتحقق شروط فتح بصمة المغادرة بعد" })]
 										})
 									]
 								})]
@@ -146640,6 +147023,8 @@ function PromoterApp({ onReplayOnboarding }) {
 							refData,
 							evaluation,
 							isOffline,
+							requestedMode: requestedScanMode,
+							onModeConsumed: () => setRequestedScanMode(null),
 							onCompleted: () => {
 								setOutbox(getOutboxItems());
 								loadData();
@@ -146714,7 +147099,7 @@ function PromoterApp({ onReplayOnboarding }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
 				open: attModal !== null,
 				onClose: () => setAttModal(null),
-				title: attModal === "CHECK_IN" ? "تأكيد تسجيل الحضور" : "تأكيد تسجيل المغادرة",
+				title: attModal === "CHECK_IN" ? "تأكيد بصمة الحضور" : "تأكيد بصمة المغادرة",
 				maxWidth: "max-w-md",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "space-y-4 text-xs",

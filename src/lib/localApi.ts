@@ -78,6 +78,7 @@ interface LocalSchedule {
   shiftStartTime: string;
   graceMinutes: number;
   checkOutAvailableTime: string;
+  checkOutCloseTime?: string;
   workDays: number[];
   checkInMethod: string;
   checkOutMethod: string;
@@ -343,10 +344,12 @@ function createInitialDb(): LocalDatabase {
         shiftStartTime: '23:00',
         graceMinutes: 55,
         checkOutAvailableTime: '00:00',
+        checkOutCloseTime: '23:59',
         workDays: [0, 1, 2, 3, 4, 5, 6],
         checkInMethod: 'BIOMETRIC_OR_PASSWORD',
         checkOutMethod: 'BIOMETRIC_OR_PASSWORD',
         defaultTarget: 20,
+        defaultRescanTarget: 20,
         status: 'ACTIVE',
       },
       {
@@ -357,10 +360,12 @@ function createInitialDb(): LocalDatabase {
         shiftStartTime: '08:00',
         graceMinutes: 30,
         checkOutAvailableTime: '15:00',
+        checkOutCloseTime: '16:00',
         workDays: [0, 1, 2, 3, 4, 6],
         checkInMethod: 'BIOMETRIC_OR_PASSWORD',
         checkOutMethod: 'BIOMETRIC_OR_PASSWORD',
         defaultTarget: 20,
+        defaultRescanTarget: 20,
         status: 'ACTIVE',
       },
     ],
@@ -713,10 +718,12 @@ function getScheduleForPromoter(db: LocalDatabase, promoter: LocalPromoter): Loc
       shiftStartTime: '23:00',
       graceMinutes: 55,
       checkOutAvailableTime: '00:00',
+      checkOutCloseTime: '23:59',
       workDays: [0, 1, 2, 3, 4, 5, 6],
       checkInMethod: 'BIOMETRIC_OR_PASSWORD',
       checkOutMethod: 'BIOMETRIC_OR_PASSWORD',
       defaultTarget: 20,
+      defaultRescanTarget: 20,
       status: 'ACTIVE',
     }
   );
@@ -789,6 +796,33 @@ function evaluatePromoterToday(db: LocalDatabase, promoter: LocalPromoter) {
     halfDayThreshold: db.settings.halfDayThreshold,
     fullDayThreshold: db.settings.fullDayThreshold,
   });
+
+  // Auto-finalize ABSENT when check-out close window passes with < 50% outlets (even if promoter scanned outlets)
+  if (
+    record &&
+    record.checkInAt &&
+    !record.checkOutAt &&
+    record.attendanceResult === 'PENDING' &&
+    evaluation.windowState === 'CHECKOUT_CLOSED' &&
+    evaluation.percentage < db.settings.halfDayThreshold
+  ) {
+    record.attendanceResult = 'ABSENT';
+    record.adminNote = `غياب تلقائي: لم يبلغ ${db.settings.halfDayThreshold}% من عدد المنافذ المطلوب (${Math.round(evaluation.percentage)}%) حتى إغلاق بصمة المغادرة (${evaluation.checkOutCloseTime}).`;
+    saveDb(db);
+    const reEval = evaluateAttendanceState({
+      workDate,
+      nowTimeStr: timeStr,
+      schedule,
+      record,
+      target: effectiveTarget,
+      rescanTarget: effectiveRescanTarget,
+      initialCount,
+      rescanCount,
+      halfDayThreshold: db.settings.halfDayThreshold,
+      fullDayThreshold: db.settings.fullDayThreshold,
+    });
+    return { record, evaluation: reEval, schedule, workDate };
+  }
 
   return { record, evaluation, schedule, workDate };
 }
@@ -1218,6 +1252,9 @@ export async function handleLocalApiRequest<T = unknown>(
   if (pathname === '/api/attendance' && method === 'GET') {
     const { workDate: today } = getOperationalDateAndTime(db.settings.timezone);
     const workDate = params.get('workDate') || today;
+    if (workDate === today) {
+      db.promoters.filter((x) => x.status === 'ACTIVE').forEach((p) => evaluatePromoterToday(db, p));
+    }
     const records = db.promoters.map((p) => {
       const team = db.teams.find((t) => t.id === p.teamId);
       const sup = db.supervisors.find((s) => s.id === p.supervisorId);
@@ -1246,6 +1283,8 @@ export async function handleLocalApiRequest<T = unknown>(
         workDate,
         shiftStartTime: sched.shiftStartTime,
         checkOutAvailableTime: sched.checkOutAvailableTime,
+        checkOutCloseTime:
+          sched.checkOutCloseTime || (sched.checkOutAvailableTime === '00:00' ? '23:59' : '16:00'),
         checkInAt: rec?.checkInAt ?? null,
         checkInMethod: rec?.checkInMethod ?? null,
         checkInStatus: rec?.checkInStatus ?? 'NOT_STARTED',
@@ -1322,6 +1361,7 @@ export async function handleLocalApiRequest<T = unknown>(
       shiftStartTime: String(body.shiftStartTime || '08:00'),
       graceMinutes: Number(body.graceMinutes ?? 30),
       checkOutAvailableTime: String(body.checkOutAvailableTime || '15:00'),
+      checkOutCloseTime: String(body.checkOutCloseTime || '16:00'),
       workDays: Array.isArray(body.workDays) ? (body.workDays as number[]) : [0, 1, 2, 3, 4, 6],
       checkInMethod: String(body.checkInMethod || 'BIOMETRIC_OR_PASSWORD'),
       checkOutMethod: String(body.checkOutMethod || 'BIOMETRIC_OR_PASSWORD'),
@@ -1331,6 +1371,28 @@ export async function handleLocalApiRequest<T = unknown>(
     };
     db.schedules.push(sched);
     addAudit(db, actor, 'CREATE_SCHEDULE', 'SCHEDULE', sched.id);
+    saveDb(db);
+    return { schedule: sched } as T;
+  }
+
+  const scheduleUpdateMatch = pathname.match(/^\/api\/schedules\/(\d+)$/);
+  if (scheduleUpdateMatch && method === 'PATCH') {
+    const id = Number(scheduleUpdateMatch[1]);
+    const sched = db.schedules.find((s) => s.id === id);
+    if (!sched) throw new LocalApiError('الجدول غير موجود', 404);
+    if (body.name !== undefined) sched.name = String(body.name);
+    if (body.checkInOpenTime !== undefined) sched.checkInOpenTime = String(body.checkInOpenTime);
+    if (body.shiftStartTime !== undefined) sched.shiftStartTime = String(body.shiftStartTime);
+    if (body.graceMinutes !== undefined) sched.graceMinutes = Number(body.graceMinutes);
+    if (body.checkOutAvailableTime !== undefined)
+      sched.checkOutAvailableTime = String(body.checkOutAvailableTime);
+    if (body.checkOutCloseTime !== undefined)
+      sched.checkOutCloseTime = String(body.checkOutCloseTime);
+    if (body.defaultTarget !== undefined) sched.defaultTarget = Number(body.defaultTarget);
+    if (body.defaultRescanTarget !== undefined)
+      sched.defaultRescanTarget = Number(body.defaultRescanTarget);
+    if (body.status !== undefined) sched.status = String(body.status);
+    addAudit(db, actor, 'UPDATE_WORK_SCHEDULE', 'SCHEDULE', sched.id);
     saveDb(db);
     return { schedule: sched } as T;
   }
@@ -1947,6 +2009,31 @@ export async function handleLocalApiRequest<T = unknown>(
     } as T;
   }
 
+  const promoterUpdateMatch = pathname.match(/^\/api\/promoters\/(\d+)$/);
+  if (promoterUpdateMatch && method === 'PATCH') {
+    const id = Number(promoterUpdateMatch[1]);
+    const p = db.promoters.find((x) => x.id === id);
+    if (!p) throw new LocalApiError('المروج غير موجود', 404);
+    if (body.fullName !== undefined) p.fullName = String(body.fullName);
+    if (body.phone !== undefined) p.phone = String(body.phone);
+    if (body.teamId !== undefined) p.teamId = body.teamId ? Number(body.teamId) : null;
+    if (body.supervisorId !== undefined) p.supervisorId = body.supervisorId ? Number(body.supervisorId) : null;
+    if (body.scheduleId !== undefined) p.scheduleId = body.scheduleId ? Number(body.scheduleId) : null;
+    if (body.areaName !== undefined) p.areaName = String(body.areaName);
+    if (body.defaultTarget !== undefined) p.defaultTarget = Math.max(1, Number(body.defaultTarget));
+    if (body.defaultRescanTarget !== undefined)
+      p.defaultRescanTarget = Math.max(1, Number(body.defaultRescanTarget));
+    if (body.adminNotes !== undefined) p.adminNotes = body.adminNotes ? String(body.adminNotes) : null;
+    const u = db.users.find((x) => x.id === p.userId);
+    if (u) {
+      u.fullName = p.fullName;
+      u.phone = p.phone;
+    }
+    addAudit(db, actor, 'UPDATE_PROMOTER', 'PROMOTER', id, String(body.reason || 'تحديث بيانات المروج'));
+    saveDb(db);
+    return { promoter: p } as T;
+  }
+
   const promoterStatusMatch = pathname.match(/^\/api\/promoters\/(\d+)\/status$/);
   if (promoterStatusMatch && method === 'PATCH') {
     const id = Number(promoterStatusMatch[1]);
@@ -2232,8 +2319,17 @@ export async function handleLocalApiRequest<T = unknown>(
     const { workDate: today } = getOperationalDateAndTime(db.settings.timezone);
     const dateFrom = String(body.dateFrom || today);
     const dateTo = String(body.dateTo || today);
-    const scanTypeFilter = String(body.scanType || 'ALL');
-    const areaFilter = String(body.area || '').trim().toLowerCase();
+    const reportType = String(body.reportType || 'COMPREHENSIVE'); // INITIAL | RESCAN | COMPREHENSIVE
+    const scanTypeFilter =
+      reportType === 'INITIAL'
+        ? 'INITIAL'
+        : reportType === 'RESCAN'
+          ? 'RESCAN'
+          : String(body.scanType || 'ALL');
+    const areaFilter = String(body.areaText || body.area || '').trim().toLowerCase();
+    const availabilitySourceFilter = String(body.availabilitySource || '').trim();
+    const distributorIdFilter = body.distributorId ? Number(body.distributorId) : null;
+    const supervisorIdFilter = body.supervisorId ? Number(body.supervisorId) : null;
     const promoterIdFilter =
       actor.role === 'PROMOTER'
         ? actor.promoterId
@@ -2248,6 +2344,9 @@ export async function handleLocalApiRequest<T = unknown>(
         if (promoterIdFilter && v.performedByPromoterId !== promoterIdFilter) return false;
         if (scanTypeFilter !== 'ALL' && v.scanType !== scanTypeFilter) return false;
         if (areaFilter && !v.areaText.toLowerCase().includes(areaFilter)) return false;
+        if (availabilitySourceFilter && v.availabilitySource !== availabilitySourceFilter) return false;
+        if (distributorIdFilter && v.distributorId !== distributorIdFilter) return false;
+        if (supervisorIdFilter && v.supervisorId !== supervisorIdFilter) return false;
         return true;
       })
       .sort((a, b) => b.receivedAtServer.localeCompare(a.receivedAtServer));
@@ -2317,12 +2416,10 @@ export async function handleLocalApiRequest<T = unknown>(
         : undefined;
 
     const titleMap: Record<string, string> = {
-      DAILY: 'تقرير يومي',
-      WEEKLY: 'تقرير أسبوعي',
-      MONTHLY: 'تقرير شهري',
-      CUSTOM: 'تقرير فترة مخصصة',
+      INITIAL: 'تقرير المسح الأولي (منفصل)',
+      RESCAN: 'تقرير إعادة المسح (منفصل)',
+      COMPREHENSIVE: 'التقرير الميداني الشامل',
     };
-    const reportType = String(body.reportType || 'CUSTOM');
     const dateRangeLabel = dateFrom === dateTo ? dateFrom : `${dateFrom} إلى ${dateTo}`;
 
     const competitorCounts = new Map<string, number>();
@@ -2344,6 +2441,7 @@ export async function handleLocalApiRequest<T = unknown>(
     }));
 
     const insights = generateReportInsights({
+      reportType,
       uniqueOutletsCount: latestPerOutlet.size,
       initialScansCount,
       rescanVisitsCount,
@@ -2365,7 +2463,12 @@ export async function handleLocalApiRequest<T = unknown>(
       dateTo,
       generatedAt: new Date().toISOString(),
       promoterName,
-      filtersApplied: { scanType: scanTypeFilter, area: areaFilter || null, promoterId: promoterIdFilter },
+      filtersApplied: {
+        reportType,
+        scanType: scanTypeFilter,
+        area: areaFilter || null,
+        promoterId: promoterIdFilter,
+      },
       uniqueOutletsCount: latestPerOutlet.size,
       initialScansCount,
       rescanVisitsCount,
@@ -2422,7 +2525,8 @@ export async function handleLocalApiRequest<T = unknown>(
         };
       }),
       copyText: buildCopyReadyReportText({
-        title: titleMap[reportType] || 'تقرير المسح الميداني',
+        reportType,
+        title: titleMap[reportType] || 'التقرير الميداني الشامل',
         dateRangeLabel,
         promoterName,
         uniqueOutletsCount: latestPerOutlet.size,

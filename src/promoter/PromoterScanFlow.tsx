@@ -91,11 +91,15 @@ export function PromoterScanFlow({
   refData,
   evaluation,
   isOffline,
+  requestedMode,
+  onModeConsumed,
   onCompleted,
 }: {
   refData: RefData;
   evaluation: AttendanceEvaluation | null;
   isOffline: boolean;
+  requestedMode?: 'MENU' | 'INITIAL' | 'RESCAN' | null;
+  onModeConsumed?: () => void;
   onCompleted: () => void;
 }) {
   const { user } = useAuth();
@@ -233,6 +237,20 @@ export function PromoterScanFlow({
       loadAllowedOutlets();
     }
   }, [mode, loadAllowedOutlets]);
+
+  useEffect(() => {
+    if (!requestedMode) return;
+    setSuccessInfo(null);
+    if (requestedMode === 'INITIAL') {
+      resetForm();
+      setMode('INITIAL');
+    } else if (requestedMode === 'RESCAN') {
+      setMode('RESCAN_LIST');
+    } else {
+      setMode('MENU');
+    }
+    onModeConsumed?.();
+  }, [requestedMode, resetForm, onModeConsumed]);
 
   const openRescanDetail = async (outlet: AllowedOutlet) => {
     setSelectedOutlet(outlet);
@@ -544,7 +562,7 @@ export function PromoterScanFlow({
     );
   }
 
-  // MENU SCREEN
+  // MENU SCREEN — Completely Separated Tasks (Initial Scan vs Rescan)
   if (mode === 'MENU') {
     return (
       <div className="space-y-4">
@@ -556,75 +574,63 @@ export function PromoterScanFlow({
               setMode('INITIAL');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="p-6 rounded-3xl ringo-hero-sovereign text-white text-right transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer space-y-3"
+            className="p-6 rounded-3xl ringo-hero-sovereign text-white text-right transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer space-y-4"
           >
-            <div className="w-12 h-12 rounded-2xl bg-white/12 text-[#FDE68A] flex items-center justify-center border border-[#FDE68A]/40 shadow-sm">
-              <ClipboardPlus className="w-6 h-6" />
+            <div className="flex items-start justify-between gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-white/12 text-[#FDE68A] flex items-center justify-center border border-[#FDE68A]/40 shadow-sm">
+                <ClipboardPlus className="w-6 h-6" />
+              </div>
+              {evaluation && (
+                <div className="text-left font-mono-nums bg-black/20 px-3 py-1.5 rounded-xl border border-white/15">
+                  <div className="text-base font-extrabold text-white">
+                    {evaluation.initialCount} / {evaluation.initialTarget}
+                  </div>
+                  <div className="text-[11px] font-bold text-[#FDE68A]">
+                    {evaluation.initialPercentage}% · متبقي {evaluation.initialRemaining}
+                  </div>
+                </div>
+              )}
             </div>
-            <h3 className="text-lg font-display font-extrabold text-white">المسح الأولي السريع</h3>
-            <p className="text-xs text-white/85 leading-6">
-              تسجيل منفذ جديد في شاشة واحدة مرتبة وسريعة مع تصوير مباشر وربط الملكية الدائمة بحسابك.
-            </p>
+            <div className="space-y-1.5">
+              <h3 className="text-lg font-display font-extrabold text-white">
+                مهمة المسح الأولي (منفصلة)
+              </h3>
+              <p className="text-xs text-white/85 leading-6">
+                تسجيل منفذ جديد بالكامل في شاشة واحدة مرتبة مع تصوير مباشر وتوثيق موقع المنفذ، بهدف وتقرير مستقلين.
+              </p>
+            </div>
           </button>
 
           <button
             type="button"
             onClick={() => setMode('RESCAN_LIST')}
-            className="p-6 rounded-3xl ringo-hero-emerald text-white text-right transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer space-y-3"
+            className="p-6 rounded-3xl ringo-hero-emerald text-white text-right transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer space-y-4"
           >
-            <div className="w-12 h-12 rounded-2xl bg-white/12 text-[#FDE68A] flex items-center justify-center border border-[#FDE68A]/40 shadow-sm">
-              <RefreshCcw className="w-6 h-6" />
+            <div className="flex items-start justify-between gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-white/12 text-[#FDE68A] flex items-center justify-center border border-[#FDE68A]/40 shadow-sm">
+                <RefreshCcw className="w-6 h-6" />
+              </div>
+              {evaluation && (
+                <div className="text-left font-mono-nums bg-black/20 px-3 py-1.5 rounded-xl border border-white/15">
+                  <div className="text-base font-extrabold text-white">
+                    {evaluation.rescanCount} / {evaluation.rescanTarget}
+                  </div>
+                  <div className="text-[11px] font-bold text-[#FDE68A]">
+                    {evaluation.rescanPercentage}% · متبقي {evaluation.rescanRemaining}
+                  </div>
+                </div>
+              )}
             </div>
-            <h3 className="text-lg font-display font-extrabold text-white">
-              إعادة المسح
-            </h3>
-            <p className="text-xs text-white/85 leading-6">
-              تسجيل زيارة جديدة مستقلة لمنفذ تملكه أو منفذ كلفتك الإدارة بإعادة مسحه دون مسح التاريخ السابق.
-            </p>
+            <div className="space-y-1.5">
+              <h3 className="text-lg font-display font-extrabold text-white">
+                مهمة إعادة المسح (منفصلة)
+              </h3>
+              <p className="text-xs text-white/85 leading-6">
+                زيارة متابعة مستقلة لمنفذ تملكه أو منفذ كلفتك الإدارة بإعادة مسحه دون مسح التاريخ السابق، بهدف وتقرير مستقلين.
+              </p>
+            </div>
           </button>
         </div>
-
-        {evaluation && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div className="p-4 rounded-2xl ringo-card flex items-center justify-between gap-3 border-r-4 border-r-[#991B1B]">
-              <div>
-                <div className="text-xs font-display font-bold text-[#991B1B] dark:text-[#F87171]">
-                  هدف المسح الأولي اليوم (مستقل)
-                </div>
-                <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
-                  المتبقي: {evaluation.initialRemaining} منفذ
-                </div>
-              </div>
-              <div className="text-left font-mono-nums">
-                <div className="text-xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
-                  {evaluation.initialCount} / {evaluation.initialTarget}
-                </div>
-                <div className="text-xs font-bold text-[#991B1B] dark:text-[#F87171]">
-                  {evaluation.initialPercentage}%
-                </div>
-              </div>
-            </div>
-
-            <div className="p-4 rounded-2xl ringo-card flex items-center justify-between gap-3 border-r-4 border-r-[#15803D]">
-              <div>
-                <div className="text-xs font-display font-bold text-[#15803D] dark:text-[#22C55E]">
-                  هدف إعادة المسح اليوم (مستقل)
-                </div>
-                <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
-                  المتبقي: {evaluation.rescanRemaining} منفذ
-                </div>
-              </div>
-              <div className="text-left font-mono-nums">
-                <div className="text-xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
-                  {evaluation.rescanCount} / {evaluation.rescanTarget}
-                </div>
-                <div className="text-xs font-bold text-[#15803D] dark:text-[#22C55E]">
-                  {evaluation.rescanPercentage}%
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     );
   }

@@ -1785,13 +1785,14 @@ fieldRouter.post('/reports/preview', requireAuth, async (req: AuthRequest, res) 
 
     const promoterName = targetPromoterId ? pMap.get(targetPromoterId) || user.fullName : undefined;
     const reportTitleMap: Record<string, string> = {
-      INITIAL: 'تقرير المسح الأولي',
-      RESCAN: 'تقرير إعادة المسح',
+      INITIAL: 'تقرير المسح الأولي (منفصل)',
+      RESCAN: 'تقرير إعادة المسح (منفصل)',
       COMPREHENSIVE: 'التقرير الميداني الشامل',
     };
     const dateRangeLabel = dateFrom === dateTo ? dateFrom : `${dateFrom} إلى ${dateTo}`;
 
     const { executiveSummary, recommendations } = generateReportInsights({
+      reportType,
       uniqueOutletsCount,
       initialScansCount,
       rescanVisitsCount,
@@ -1808,6 +1809,7 @@ fieldRouter.post('/reports/preview', requireAuth, async (req: AuthRequest, res) 
     });
 
     const copyText = buildCopyReadyReportText({
+      reportType,
       title: reportTitleMap[reportType] || 'التقرير الميداني',
       dateRangeLabel,
       promoterName,

@@ -837,6 +837,7 @@ adminRouter.get(
           workDate,
           shiftStartTime: sched?.shiftStartTime || '08:00',
           checkOutAvailableTime: sched?.checkOutAvailableTime || '15:00',
+          checkOutCloseTime: sched?.checkOutCloseTime || '16:00',
           checkInAt: rec?.checkInAt || null,
           checkInMethod: rec?.checkInMethod || null,
           checkInStatus: rec?.checkInStatus || 'NOT_STARTED',
@@ -984,6 +985,7 @@ adminRouter.post(
         shiftStartTime,
         graceMinutes,
         checkOutAvailableTime,
+        checkOutCloseTime,
         workDays,
         checkInMethod,
         checkOutMethod,
@@ -1004,6 +1006,7 @@ adminRouter.post(
           shiftStartTime: shiftStartTime || '08:00',
           graceMinutes: Number(graceMinutes ?? 30),
           checkOutAvailableTime: checkOutAvailableTime || '15:00',
+          checkOutCloseTime: checkOutCloseTime || '16:00',
           workDays: Array.isArray(workDays) ? workDays : [0, 1, 2, 3, 4, 6],
           checkInMethod: checkInMethod || 'BIOMETRIC_OR_PASSWORD',
           checkOutMethod: checkOutMethod || 'BIOMETRIC_OR_PASSWORD',
@@ -1018,7 +1021,14 @@ adminRouter.post(
         action: 'CREATE_WORK_SCHEDULE',
         entityType: 'schedule',
         entityId: created.id,
-        newValues: { name: created.name, shiftStartTime: created.shiftStartTime },
+        newValues: {
+          name: created.name,
+          shiftStartTime: created.shiftStartTime,
+          checkOutAvailableTime: created.checkOutAvailableTime,
+          checkOutCloseTime: created.checkOutCloseTime,
+          defaultTarget: created.defaultTarget,
+          defaultRescanTarget: created.defaultRescanTarget,
+        },
       });
 
       return res.status(201).json({ schedule: created });
@@ -1054,6 +1064,7 @@ adminRouter.patch(
               ? Number(req.body.graceMinutes)
               : existing.graceMinutes,
           checkOutAvailableTime: req.body.checkOutAvailableTime ?? existing.checkOutAvailableTime,
+          checkOutCloseTime: req.body.checkOutCloseTime ?? existing.checkOutCloseTime,
           workDays: Array.isArray(req.body.workDays) ? req.body.workDays : existing.workDays,
           checkInMethod: req.body.checkInMethod ?? existing.checkInMethod,
           checkOutMethod: req.body.checkOutMethod ?? existing.checkOutMethod,
@@ -1061,6 +1072,10 @@ adminRouter.patch(
             req.body.defaultTarget !== undefined
               ? Number(req.body.defaultTarget)
               : existing.defaultTarget,
+          defaultRescanTarget:
+            req.body.defaultRescanTarget !== undefined
+              ? Number(req.body.defaultRescanTarget)
+              : existing.defaultRescanTarget,
           status: req.body.status ?? existing.status,
         })
         .where(eq(workSchedules.id, id))
@@ -1075,11 +1090,17 @@ adminRouter.patch(
           shiftStartTime: existing.shiftStartTime,
           graceMinutes: existing.graceMinutes,
           checkOutAvailableTime: existing.checkOutAvailableTime,
+          checkOutCloseTime: existing.checkOutCloseTime,
+          defaultTarget: existing.defaultTarget,
+          defaultRescanTarget: existing.defaultRescanTarget,
         },
         newValues: {
           shiftStartTime: updated.shiftStartTime,
           graceMinutes: updated.graceMinutes,
           checkOutAvailableTime: updated.checkOutAvailableTime,
+          checkOutCloseTime: updated.checkOutCloseTime,
+          defaultTarget: updated.defaultTarget,
+          defaultRescanTarget: updated.defaultRescanTarget,
         },
       });
 

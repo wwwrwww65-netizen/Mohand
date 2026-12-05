@@ -1415,6 +1415,10 @@
     border-color: #c81e1e !important;
   }
 
+  .border-\[\#86EFAC\]\/40 {
+    border-color: oklab(87.1163% -.122941 .0587736 / .4);
+  }
+
   .border-\[\#991B1B\] {
     border-color: #991b1b;
   }
@@ -1509,6 +1513,10 @@
 
   .border-\[\#FDE68A\] {
     border-color: #fde68a;
+  }
+
+  .border-\[\#FDE68A\]\/35 {
+    border-color: oklab(92.4277% -.011526 .114548 / .35);
   }
 
   .border-\[\#FDE68A\]\/40 {
@@ -1733,6 +1741,26 @@
 
   .bg-black {
     background-color: var(--color-black);
+  }
+
+  .bg-black\/20 {
+    background-color: #0003;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-black\/20 {
+      background-color: color-mix(in oklab, var(--color-black) 20%, transparent);
+    }
+  }
+
+  .bg-black\/25 {
+    background-color: #00000040;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-black\/25 {
+      background-color: color-mix(in oklab, var(--color-black) 25%, transparent);
+    }
   }
 
   .bg-black\/55 {
@@ -2357,6 +2385,10 @@
     color: oklab(92.4277% -.011526 .114548 / .6);
   }
 
+  .text-\[\#FEF3C7\] {
+    color: #fef3c7;
+  }
+
   .text-amber-600 {
     color: var(--color-amber-600);
   }
@@ -2743,6 +2775,10 @@
 
     .hover\:bg-\[\#15803D\]\/20:hover {
       background-color: oklab(52.7299% -.118817 .0684077 / .2);
+    }
+
+    .hover\:bg-\[\#166534\]:hover {
+      background-color: #166534;
     }
 
     .hover\:bg-\[\#B45309\]:hover {
@@ -3196,6 +3232,10 @@
     border-color: oklab(66.584% .082678 .133963 / .25);
   }
 
+  .dark\:border-\[\#D97706\]\/30:where(.dark, .dark *) {
+    border-color: oklab(66.584% .082678 .133963 / .3);
+  }
+
   .dark\:border-\[\#D97706\]\/35:where(.dark, .dark *) {
     border-color: oklab(66.584% .082678 .133963 / .35);
   }
@@ -3332,6 +3372,10 @@
 
   .dark\:bg-\[\#C81E1E\]\/25:where(.dark, .dark *) {
     background-color: oklab(53.4915% .179558 .0939094 / .25);
+  }
+
+  .dark\:bg-\[\#D97706\]\/12:where(.dark, .dark *) {
+    background-color: oklab(66.584% .082678 .133963 / .12);
   }
 
   .dark\:bg-\[\#D97706\]\/15:where(.dark, .dark *) {

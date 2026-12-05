@@ -56,9 +56,15 @@ function escapeHtml(text: string): string {
 }
 
 function reportTypeLabel(type: string): string {
-  if (type === 'INITIAL') return 'تقرير المسح الأولي';
-  if (type === 'RESCAN') return 'تقرير إعادة المسح';
+  if (type === 'INITIAL') return 'تقرير المسح الأولي (منفصل)';
+  if (type === 'RESCAN') return 'تقرير إعادة المسح (منفصل)';
   return 'التقرير الميداني الشامل';
+}
+
+function reportTypeFileSuffix(type: string): string {
+  if (type === 'INITIAL') return 'InitialScan';
+  if (type === 'RESCAN') return 'Rescan';
+  return 'Comprehensive';
 }
 
 /**
@@ -135,9 +141,14 @@ export async function exportReportToExcel(report: ReportSummary): Promise<void> 
     },
     {
       range: 'D3:F3',
-      text: `إجمالي الزيارات: ${report.totalVisitsCount} (أولي ${report.initialScansCount} · إعادة ${report.rescanVisitsCount})`,
-      bg: COLORS.crimsonSoft,
-      fg: COLORS.crimsonDark,
+      text:
+        report.reportType === 'INITIAL'
+          ? `عمليات المسح الأولي المعتمدة: ${report.initialScansCount}`
+          : report.reportType === 'RESCAN'
+            ? `عمليات إعادة المسح المعتمدة: ${report.rescanVisitsCount}`
+            : `إجمالي الزيارات: ${report.totalVisitsCount} (أولي ${report.initialScansCount} · إعادة ${report.rescanVisitsCount})`,
+      bg: report.reportType === 'RESCAN' ? COLORS.emeraldSoft : COLORS.crimsonSoft,
+      fg: report.reportType === 'RESCAN' ? COLORS.emerald : COLORS.crimsonDark,
     },
     {
       range: 'G3:I3',
@@ -373,11 +384,20 @@ export async function exportReportToExcel(report: ReportSummary): Promise<void> 
     };
   });
 
+  const taskSummaryRows: Array<[string, number, string]> =
+    report.reportType === 'INITIAL'
+      ? [['عمليات المسح الأولي المعتمدة', report.initialScansCount, 'تقرير المسح الأولي (منفصل)']]
+      : report.reportType === 'RESCAN'
+        ? [['عمليات إعادة المسح المعتمدة', report.rescanVisitsCount, 'تقرير إعادة المسح (منفصل)']]
+        : [
+            ['عمليات المسح الأولي المعتمدة', report.initialScansCount, 'منافذ جديدة مضافة'],
+            ['عمليات إعادة المسح المعتمدة', report.rescanVisitsCount, 'زيارات متابعة وتحديث'],
+            ['إجمالي الزيارات المعتمدة', report.totalVisitsCount, 'أولي + إعادة مسح'],
+          ];
+
   const summaryItems: Array<[string, number, string]> = [
     ['عدد المنافذ الفريدة (دون تكرار)', report.uniqueOutletsCount, 'منفذ تجاري فريد داخل الفترة'],
-    ['عمليات المسح الأولي المعتمدة', report.initialScansCount, 'منافذ جديدة مضافة'],
-    ['عمليات إعادة المسح المعتمدة', report.rescanVisitsCount, 'زيارات متابعة وتحديث'],
-    ['إجمالي الزيارات المعتمدة', report.totalVisitsCount, 'أولي + إعادة مسح'],
+    ...taskSummaryRows,
     ['الزيارات المنفذة بتكليف إداري', report.delegatedVisitsCount, 'مع حفظ المالك الأصلي'],
     ['المنافذ المتوفرة (وفق آخر حالة)', report.availableUniqueOutlets, availPct],
     ['المنافذ غير المتوفرة (وفق آخر حالة)', report.unavailableUniqueOutlets, unavailPct],
@@ -449,7 +469,10 @@ export async function exportReportToExcel(report: ReportSummary): Promise<void> 
   const blob = new Blob([buffer], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
-  triggerBlobDownload(blob, `RINGO_Report_${report.dateFrom}_${report.dateTo}.xlsx`);
+  triggerBlobDownload(
+    blob,
+    `RINGO_${reportTypeFileSuffix(report.reportType)}_${report.dateFrom}_${report.dateTo}.xlsx`,
+  );
 }
 
 /**
@@ -629,10 +652,28 @@ export async function exportReportToPdf(report: ReportSummary): Promise<void> {
               <div style="font-size:21px;font-weight:800;color:#111318;margin-top:2px;line-height:1.3;">${report.uniqueOutletsCount}</div>
               <div style="font-size:10px;color:#525866;margin-top:2px;">منفذ تجاري معتمد</div>
             </div>
-            <div style="padding:10px 12px;border-radius:10px;background:#FEF2F2;border:1px solid #FECACA;">
-              <div style="font-size:10.5px;color:#991B1B;font-weight:700;line-height:1.5;">إجمالي الزيارات المعتمدة</div>
-              <div style="font-size:21px;font-weight:800;color:#991B1B;margin-top:2px;line-height:1.3;">${report.totalVisitsCount}</div>
-              <div style="font-size:10px;color:#525866;margin-top:2px;">أولي: ${report.initialScansCount} | إعادة مسح: ${report.rescanVisitsCount}</div>
+            <div style="padding:10px 12px;border-radius:10px;background:${report.reportType === 'RESCAN' ? '#ECFDF5' : '#FEF2F2'};border:1px solid ${report.reportType === 'RESCAN' ? '#BBF7D0' : '#FECACA'};">
+              <div style="font-size:10.5px;color:${report.reportType === 'RESCAN' ? '#15803D' : '#991B1B'};font-weight:700;line-height:1.5;">${
+                report.reportType === 'INITIAL'
+                  ? 'عمليات المسح الأولي المعتمدة'
+                  : report.reportType === 'RESCAN'
+                    ? 'عمليات إعادة المسح المعتمدة'
+                    : 'إجمالي الزيارات المعتمدة'
+              }</div>
+              <div style="font-size:21px;font-weight:800;color:${report.reportType === 'RESCAN' ? '#15803D' : '#991B1B'};margin-top:2px;line-height:1.3;">${
+                report.reportType === 'INITIAL'
+                  ? report.initialScansCount
+                  : report.reportType === 'RESCAN'
+                    ? report.rescanVisitsCount
+                    : report.totalVisitsCount
+              }</div>
+              <div style="font-size:10px;color:#525866;margin-top:2px;">${
+                report.reportType === 'INITIAL'
+                  ? 'تقرير منفصل لوظيفة المسح الأولي فقط'
+                  : report.reportType === 'RESCAN'
+                    ? 'تقرير منفصل لوظيفة إعادة المسح فقط'
+                    : `أولي: ${report.initialScansCount} | إعادة مسح: ${report.rescanVisitsCount}`
+              }</div>
             </div>
             <div style="padding:10px 12px;border-radius:10px;background:#ECFDF5;border:1px solid #BBF7D0;">
               <div style="font-size:10.5px;color:#15803D;font-weight:700;line-height:1.5;">نسبة التوفر (آخر حالة)</div>
@@ -722,7 +763,7 @@ export async function exportReportToPdf(report: ReportSummary): Promise<void> {
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, renderHeight, undefined, 'FAST');
     }
 
-    const fileName = `RINGO_Report_${report.dateFrom}_${report.dateTo}.pdf`;
+    const fileName = `RINGO_${reportTypeFileSuffix(report.reportType)}_${report.dateFrom}_${report.dateTo}.pdf`;
     const pdfBlob = pdf.output('blob');
     triggerBlobDownload(pdfBlob, fileName);
   } finally {

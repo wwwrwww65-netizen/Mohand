@@ -235,6 +235,7 @@ export function evaluateAttendanceState(params: {
     shiftStartTime: string;
     graceMinutes: number;
     checkOutAvailableTime: string;
+    checkOutCloseTime?: string;
   };
   record: {
     checkInAt: Date | string | null;
@@ -268,6 +269,10 @@ export function evaluateAttendanceState(params: {
   const lastAllowedMin = startMin + schedule.graceMinutes;
   const lastAllowedTime = minutesToTime(lastAllowedMin);
   const checkOutMin = timeToMinutes(schedule.checkOutAvailableTime);
+  const checkOutCloseTime =
+    schedule.checkOutCloseTime ||
+    (schedule.checkOutAvailableTime === '00:00' ? '23:59' : minutesToTime(checkOutMin + 60));
+  const checkOutCloseMin = timeToMinutes(checkOutCloseTime);
 
   const ach = computeAchievementResult(
     initialCount,
@@ -286,6 +291,7 @@ export function evaluateAttendanceState(params: {
     graceMinutes: schedule.graceMinutes,
     lastAllowedTime,
     checkOutAvailableTime: schedule.checkOutAvailableTime,
+    checkOutCloseTime,
     target: ach.initialTarget,
     initialTarget: ach.initialTarget,
     initialCount,
@@ -333,34 +339,49 @@ export function evaluateAttendanceState(params: {
 
   // Already marked absent automatically or manually
   if (record?.checkInStatus === 'ABSENT_AUTO' || record?.attendanceResult === 'ABSENT') {
+    const isLateAuto = record.checkInStatus === 'ABSENT_AUTO';
+    const isBelowTargetAbsence = Boolean(record.checkInAt) && !isLateAuto;
     return {
       ...baseMetrics,
       windowState: 'ABSENT',
       canCheckIn: false,
       canCheckOut: false,
-      checkInBlockedReason: LITERAL_LATE_ABSENCE_MESSAGE,
-      checkOutBlockedReason: 'لا يمكن تسجيل المغادرة لوجود حالة غياب مسجلة',
-      lateAbsenceLiteralMessage:
-        record.checkInStatus === 'ABSENT_AUTO' ? LITERAL_LATE_ABSENCE_MESSAGE : null,
+      checkInBlockedReason: isLateAuto
+        ? LITERAL_LATE_ABSENCE_MESSAGE
+        : 'تم تسجيل هذا اليوم غياباً لعدم بلوغ 50% من المنافذ المطلوبة قبل إغلاق بصمة المغادرة',
+      checkOutBlockedReason: isBelowTargetAbsence
+        ? `تم تسجيلك غياب لعدم الوصول إلى ${halfDayThreshold}% من عدد المنافذ المطلوب (إنجازك ${ach.percentage}%) رغم إضافة منافذ، وأُغلقت بصمة المغادرة.`
+        : 'لا يمكن تسجيل المغادرة لوجود حالة غياب مسجلة',
+      lateAbsenceLiteralMessage: isLateAuto ? LITERAL_LATE_ABSENCE_MESSAGE : null,
       expectedResult: 'ABSENT',
     };
   }
 
-  // Checked in -> evaluate checkout availability
+  // Checked in -> evaluate checkout biometric availability (strict >= 50% threshold + open/close time window)
   if (record?.checkInAt && record.checkInStatus !== 'NOT_STARTED') {
-    const isAfterCheckoutTime = nowMin >= checkOutMin;
-    const canCheckOut = isAfterCheckoutTime && ach.meetsCheckoutMinimum;
+    const isBeforeCheckoutOpen = nowMin < checkOutMin;
+    const isAfterCheckoutClose = nowMin > checkOutCloseMin;
+    const isWithinCheckoutWindow = !isBeforeCheckoutOpen && !isAfterCheckoutClose;
+    const canCheckOut = isWithinCheckoutWindow && ach.meetsCheckoutMinimum;
 
     let checkOutBlockedReason: string | null = null;
-    if (!isAfterCheckoutTime) {
-      checkOutBlockedReason = `تُتاح المغادرة ابتداءً من الساعة ${schedule.checkOutAvailableTime}`;
+    if (!ach.meetsCheckoutMinimum && isAfterCheckoutClose) {
+      checkOutBlockedReason = `انتهت مهلة بصمة المغادرة (${checkOutCloseTime}) ولم تصل إلى ${halfDayThreshold}% من المنافذ المطلوبة (إنجازك ${ach.percentage}%) — تم احتساب اليوم غياباً.`;
     } else if (!ach.meetsCheckoutMinimum) {
-      checkOutBlockedReason = `لم تبلغ الحد الأدنى للإنجاز (${halfDayThreshold}%) في المسح الأولي أو إعادة المسح — أعلى نسبة حالية ${ach.percentage}%`;
+      checkOutBlockedReason = `بصمة المغادرة مغلقة: لم تصل بعد إلى ${halfDayThreshold}% من عدد المنافذ المطلوب (إنجازك الحالي ${ach.percentage}%). عند عدم بلوغ ${halfDayThreshold}% لا تُفتح البصمة ويُسجل اليوم غياباً.`;
+    } else if (isBeforeCheckoutOpen) {
+      checkOutBlockedReason = `تم استيفاء شرط ${halfDayThreshold}% من المنافذ (${ach.percentage >= fullDayThreshold ? 'دوام كامل' : 'نصف دوام / نصف راتب'}) — تُفتح بصمة المغادرة في وقتها المحدد الساعة ${schedule.checkOutAvailableTime} وتُغلق الساعة ${checkOutCloseTime}.`;
+    } else if (isAfterCheckoutClose) {
+      checkOutBlockedReason = `أُغلقت بصمة المغادرة تلقائياً لانتهاء المهلة المحددة الساعة ${checkOutCloseTime}.`;
     }
 
     return {
       ...baseMetrics,
-      windowState: canCheckOut ? 'READY_CHECKOUT' : 'CHECKED_IN',
+      windowState: canCheckOut
+        ? 'READY_CHECKOUT'
+        : isAfterCheckoutClose
+          ? 'CHECKOUT_CLOSED'
+          : 'CHECKED_IN',
       canCheckIn: false,
       canCheckOut,
       checkInBlockedReason: 'تم تسجيل الحضور لهذا اليوم بالفعل',
@@ -588,6 +609,7 @@ export const scanSubmissionSchema = z
   });
 
 export function generateReportInsights(params: {
+  reportType?: string;
   uniqueOutletsCount: number;
   initialScansCount: number;
   rescanVisitsCount: number;
@@ -603,6 +625,7 @@ export function generateReportInsights(params: {
   byArea?: Array<{ area: string; visits: number; uniqueOutlets: number }>;
 }): { executiveSummary: string; recommendations: string[] } {
   const {
+    reportType = 'COMPREHENSIVE',
     uniqueOutletsCount,
     initialScansCount,
     rescanVisitsCount,
@@ -617,9 +640,17 @@ export function generateReportInsights(params: {
     byArea = [],
   } = params;
 
+  const isInitialOnly = reportType === 'INITIAL';
+  const isRescanOnly = reportType === 'RESCAN';
+
   if (uniqueOutletsCount === 0) {
+    const scopeLabel = isInitialOnly
+      ? 'عمليات مسح أولي معتمدة'
+      : isRescanOnly
+        ? 'عمليات إعادة مسح معتمدة'
+        : 'عمليات مسح معتمدة';
     return {
-      executiveSummary: 'لم تُسجّل عمليات مسح معتمدة خلال الفترة المحددة في هذا التقرير.',
+      executiveSummary: `لم تُسجّل ${scopeLabel} خلال الفترة المحددة في هذا التقرير.`,
       recommendations: [
         'التحقق من نطاق التاريخ المختار أو متابعة التزام المروجين بتنفيذ خطة المسح اليومية.',
       ],
@@ -631,9 +662,13 @@ export function generateReportInsights(params: {
   const topArea = byArea.length > 0 ? [...byArea].sort((a, b) => b.uniqueOutlets - a.uniqueOutlets)[0] : null;
   const topComp = topCompetitors.length > 0 ? topCompetitors[0] : null;
 
-  const summaryParts: string[] = [
-    `غطّى التقرير ${uniqueOutletsCount} منفذاً تجارياً فريداً (${initialScansCount} مسح أولي و${rescanVisitsCount} إعادة مسح)، حيث بلغت نسبة توفر منتجات RINGO في المنافذ ${availPct}% (${availableUniqueOutlets} منفذ متوفر مقابل ${unavailableUniqueOutlets} منفذ غير متوفر بنسبة ${unavailPct}%).`,
-  ];
+  const headlineSentence = isInitialOnly
+    ? `غطّى تقرير المسح الأولي (المنفصل) ${uniqueOutletsCount} منفذاً تجارياً فريداً (${initialScansCount} عملية مسح أولي معتمدة)، حيث بلغت نسبة توفر منتجات RINGO في المنافذ ${availPct}% (${availableUniqueOutlets} منفذ متوفر مقابل ${unavailableUniqueOutlets} منفذ غير متوفر بنسبة ${unavailPct}%).`
+    : isRescanOnly
+      ? `غطّى تقرير إعادة المسح (المنفصل) ${uniqueOutletsCount} منفذاً تجارياً فريداً (${rescanVisitsCount} زيارة إعادة مسح معتمدة)، حيث بلغت نسبة توفر منتجات RINGO في المنافذ ${availPct}% (${availableUniqueOutlets} منفذ متوفر مقابل ${unavailableUniqueOutlets} منفذ غير متوفر بنسبة ${unavailPct}%).`
+      : `غطّى التقرير الشامل ${uniqueOutletsCount} منفذاً تجارياً فريداً (${initialScansCount} مسح أولي و${rescanVisitsCount} إعادة مسح)، حيث بلغت نسبة توفر منتجات RINGO في المنافذ ${availPct}% (${availableUniqueOutlets} منفذ متوفر مقابل ${unavailableUniqueOutlets} منفذ غير متوفر بنسبة ${unavailPct}%).`;
+
+  const summaryParts: string[] = [headlineSentence];
 
   if (availableUniqueOutlets > 0) {
     summaryParts.push(
@@ -652,7 +687,7 @@ export function generateReportInsights(params: {
   if (unavailableUniqueOutlets > 0) {
     if (availPct < 55) {
       recommendations.push(
-        `أولوية عاجلة لتغطية الفجوة البيعية: يوجد ${unavailableUniqueOutlets} منفذاً غير متوفر (${unavailPct}%) — يُوصى بتوجيه خط سير الموزع المباشر فوراً لإعادة تزويد هذه المنافذ وتفعيل زيارات إعادة المسح خلال 48 ساعة.`,
+        `أولوية عاجلة لتغطية الفجوة البيعية: يوجد ${unavailableUniqueOutlets} منفذاً غير متوفر (${unavailPct}%) — يُوصى بتوجيه خط سير الموزع المباشر فوراً لإعادة تزويد هذه المنافذ وتفعيل المتابعة الميدانية خلال 48 ساعة.`,
       );
     } else {
       recommendations.push(
@@ -691,7 +726,7 @@ export function generateReportInsights(params: {
     );
   }
 
-  if (rescanVisitsCount === 0 && initialScansCount > 0) {
+  if (!isInitialOnly && !isRescanOnly && rescanVisitsCount === 0 && initialScansCount > 0) {
     recommendations.push(
       `تفعيل دورة إعادة المسح: جدولة زيارات إعادة مسح مستقلة للمنافذ التي شملها المسح الأولي لقياس تحسن التوفر وتنفيذ توصيات التوزيع.`,
     );
@@ -704,6 +739,7 @@ export function generateReportInsights(params: {
 }
 
 export function buildCopyReadyReportText(params: {
+  reportType?: string;
   title: string;
   dateRangeLabel: string;
   promoterName?: string;
@@ -722,6 +758,8 @@ export function buildCopyReadyReportText(params: {
   recommendations?: string[];
   topCompetitors?: Array<{ name: string; count: number }>;
 }): string {
+  const isInitialOnly = params.reportType === 'INITIAL';
+  const isRescanOnly = params.reportType === 'RESCAN';
   const headerLine = params.promoterName
     ? `${params.title} – المروج: ${params.promoterName}`
     : `${params.title} – فريق RINGO`;
@@ -735,15 +773,29 @@ export function buildCopyReadyReportText(params: {
       ? { executiveSummary: params.executiveSummary, recommendations: params.recommendations }
       : generateReportInsights(params);
 
+  const countLines: string[] = isInitialOnly
+    ? [
+        `• المنافذ الفريدة في المسح الأولي: ${params.uniqueOutletsCount}`,
+        `• عمليات المسح الأولي المعتمدة: ${params.initialScansCount}`,
+      ]
+    : isRescanOnly
+      ? [
+          `• المنافذ الفريدة في إعادة المسح: ${params.uniqueOutletsCount}`,
+          `• عمليات إعادة المسح المعتمدة: ${params.rescanVisitsCount}`,
+        ]
+      : [
+          `• المنافذ الفريدة (دون تكرار): ${params.uniqueOutletsCount}`,
+          `• عمليات المسح الأولي: ${params.initialScansCount}`,
+          `• عمليات إعادة المسح: ${params.rescanVisitsCount}`,
+          `• إجمالي الزيارات المعتمدة: ${params.totalVisitsCount}`,
+        ];
+
   const lines: string[] = [
     `📊 ${headerLine}`,
     `📅 الفترة: ${params.dateRangeLabel}`,
     ``,
     `📌 الأرقام الرئيسية للتقرير:`,
-    `• المنافذ الفريدة (دون تكرار): ${params.uniqueOutletsCount}`,
-    `• عمليات المسح الأولي: ${params.initialScansCount}`,
-    `• عمليات إعادة المسح: ${params.rescanVisitsCount}`,
-    `• إجمالي الزيارات المعتمدة: ${params.totalVisitsCount}`,
+    ...countLines,
     `• المنافذ المتوفرة: ${params.availableUniqueOutlets} منفذ (${availPct}%)`,
     `• المنافذ غير المتوفرة: ${params.unavailableUniqueOutlets} منفذ`,
     `• توزيع الأصناف: صغير (${params.sizeSmallCount}) | وسط (${params.sizeMediumCount}) | كبير (${params.sizeLargeCount})`,
@@ -803,7 +855,7 @@ export const ARABIC_LABELS = {
   attendanceResult: {
     PENDING: 'قيد التنفيذ',
     FULL_DAY: 'دوام كامل',
-    HALF_DAY: 'نصف يوم',
+    HALF_DAY: 'نصف دوام (نصف راتب)',
     ABSENT: 'غياب',
     EXCUSED_LEAVE: 'إجازة معتمدة',
     FIELD_MISSION: 'مهمة ميدانية',

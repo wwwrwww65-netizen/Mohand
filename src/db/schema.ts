@@ -86,6 +86,7 @@ export const workSchedules = pgTable('work_schedules', {
   shiftStartTime: text('shift_start_time').notNull().default('08:00'), // HH:mm
   graceMinutes: integer('grace_minutes').notNull().default(30),
   checkOutAvailableTime: text('check_out_available_time').notNull().default('15:00'), // HH:mm
+  checkOutCloseTime: text('check_out_close_time').notNull().default('16:00'), // HH:mm
   workDays: jsonb('work_days').$type<number[]>().notNull().default([0, 1, 2, 3, 4, 6]), // 0=Sun..6=Sat
   checkInMethod: text('check_in_method').notNull().default('BIOMETRIC_OR_PASSWORD'),
   checkOutMethod: text('check_out_method').notNull().default('BIOMETRIC_OR_PASSWORD'),

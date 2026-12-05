@@ -348,9 +348,9 @@ export function AdminReportsPage({ refData }: { refData: RefData }) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-center gap-1 p-1 rounded-xl ringo-seg overflow-x-auto no-scrollbar">
             {[
-              ['COMPREHENSIVE', 'التقرير الشامل'],
-              ['INITIAL', 'المسح الأولي'],
-              ['RESCAN', 'إعادة المسح'],
+              ['INITIAL', 'تقرير المسح الأولي (منفصل)'],
+              ['RESCAN', 'تقرير إعادة المسح (منفصل)'],
+              ['COMPREHENSIVE', 'التقرير الشامل (الوظيفتين)'],
             ].map(([id, label]) => (
               <button
                 key={id}

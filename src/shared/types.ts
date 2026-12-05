@@ -60,6 +60,7 @@ export interface AttendanceEvaluation {
   graceMinutes: number;
   lastAllowedTime: string;
   checkOutAvailableTime: string;
+  checkOutCloseTime: string;
   windowState:
     | 'NOT_OPEN'
     | 'OPEN_ON_TIME'
@@ -67,6 +68,7 @@ export interface AttendanceEvaluation {
     | 'MISSED_GRACE'
     | 'CHECKED_IN'
     | 'READY_CHECKOUT'
+    | 'CHECKOUT_CLOSED'
     | 'CHECKED_OUT'
     | 'ABSENT'
     | 'EXCUSED';

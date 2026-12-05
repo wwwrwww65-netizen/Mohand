@@ -78,6 +78,9 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
   // Reset password modal inside profile
   const [resetModal, setResetModal] = useState<'account' | 'attendance' | null>(null);
   const [newSecret, setNewSecret] = useState('');
+  const [editInitialTarget, setEditInitialTarget] = useState<number>(20);
+  const [editRescanTarget, setEditRescanTarget] = useState<number>(20);
+  const [savingTargets, setSavingTargets] = useState(false);
 
   const loadPromoters = useCallback(async () => {
     setLoading(true);
@@ -102,8 +105,34 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
     try {
       const res = await apiRequest<Record<string, unknown>>(`/api/promoters/${id}`);
       setProfile(res);
+      const pd = res.promoter as PromoterRow | undefined;
+      if (pd) {
+        setEditInitialTarget(Number(pd.defaultTarget ?? 20));
+        setEditRescanTarget(Number(pd.defaultRescanTarget ?? pd.defaultTarget ?? 20));
+      }
     } catch (e) {
       setErrorMsg((e as Error).message);
+    }
+  };
+
+  const handleSavePromoterTargets = async (promoterId: number) => {
+    setSavingTargets(true);
+    setErrorMsg(null);
+    try {
+      await apiRequest(`/api/promoters/${promoterId}`, {
+        method: 'PATCH',
+        body: {
+          defaultTarget: Math.max(1, Number(editInitialTarget) || 1),
+          defaultRescanTarget: Math.max(1, Number(editRescanTarget) || 1),
+          reason: 'تحديد عدد المنافذ المستقل للمسح الأولي وإعادة المسح من ملف المروج',
+        },
+      });
+      setActionMsg('تم تحديث عدد منافذ المسح الأولي وإعادة المسح للمروج بنجاح');
+      await Promise.all([loadPromoters(), loadProfile(promoterId)]);
+    } catch (e) {
+      setErrorMsg((e as Error).message);
+    } finally {
+      setSavingTargets(false);
     }
   };
 
@@ -718,33 +747,80 @@ export function AdminPromotersPage({ refData }: { refData: RefData }) {
             </div>
 
             {profileTab === 'overview' && (
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
-                  <div className="text-[#525866]">المنافذ المملوكة</div>
-                  <div className="text-xl font-bold mt-1 tabular-nums">
-                    {(profile.ownedOutlets as unknown[]).length}
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                  <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
+                    <div className="text-[#525866]">المنافذ المملوكة</div>
+                    <div className="text-xl font-bold mt-1 tabular-nums">
+                      {(profile.ownedOutlets as unknown[]).length}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
+                    <div className="text-[#525866]">عمليات المسح الأولي</div>
+                    <div className="text-xl font-bold mt-1 tabular-nums text-[#991B1B] dark:text-[#F59E0B]">
+                      {(profile.initialScans as unknown[]).length}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
+                    <div className="text-[#525866]">عمليات إعادة المسح</div>
+                    <div className="text-xl font-bold mt-1 tabular-nums text-[#15803D] dark:text-[#4ADE80]">
+                      {(profile.rescanVisits as unknown[]).length}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
+                    <div className="text-[#525866]">منافذ المسح الأولي</div>
+                    <div className="text-xl font-bold mt-1 tabular-nums text-[#991B1B] dark:text-[#FCA5A5]">
+                      {pDetail.defaultTarget}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
+                    <div className="text-[#525866]">منافذ إعادة المسح</div>
+                    <div className="text-xl font-bold mt-1 tabular-nums text-[#15803D] dark:text-[#4ADE80]">
+                      {pDetail.defaultRescanTarget ?? pDetail.defaultTarget}
+                    </div>
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
-                  <div className="text-[#525866]">عمليات المسح الأولي</div>
-                  <div className="text-xl font-bold mt-1 tabular-nums text-[#991B1B] dark:text-[#F59E0B]">
-                    {(profile.initialScans as unknown[]).length}
+
+                {/* Quick Independent Outlet Count Editor per Function */}
+                <div className="p-4 rounded-xl bg-[#FFFBEB]/70 dark:bg-[#14171F] border border-[#FDE68A] dark:border-[#D97706]/30 space-y-3">
+                  <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">
+                    تحديد عدد المنافذ المطلوبة لكل وظيفة على حدة (المسح الأولي وإعادة المسح)
                   </div>
-                </div>
-                <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
-                  <div className="text-[#525866]">عمليات إعادة المسح</div>
-                  <div className="text-xl font-bold mt-1 tabular-nums text-[#15803D] dark:text-[#4ADE80]">
-                    {(profile.rescanVisits as unknown[]).length}
-                  </div>
-                </div>
-                <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
-                  <div className="text-[#525866]">هدف المسح الأولي</div>
-                  <div className="text-xl font-bold mt-1 tabular-nums">{pDetail.defaultTarget}</div>
-                </div>
-                <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
-                  <div className="text-[#525866]">هدف إعادة المسح</div>
-                  <div className="text-xl font-bold mt-1 tabular-nums text-[#D97706]">
-                    {pDetail.defaultRescanTarget ?? pDetail.defaultTarget}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                    <div>
+                      <label className="block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]">
+                        عدد منافذ المسح الأولي
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={500}
+                        value={editInitialTarget}
+                        onChange={(e) => setEditInitialTarget(Number(e.target.value))}
+                        className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block mb-1 font-bold text-[#15803D] dark:text-[#4ADE80]">
+                        عدد منافذ إعادة المسح
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={500}
+                        value={editRescanTarget}
+                        onChange={(e) => setEditRescanTarget(Number(e.target.value))}
+                        className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      disabled={savingTargets}
+                      onClick={() => handleSavePromoterTargets(pDetail.id)}
+                      className="px-4 py-2.5 rounded-lg ringo-btn-crimson font-bold cursor-pointer disabled:opacity-50"
+                    >
+                      {savingTargets ? 'جاري الحفظ...' : 'حفظ عدد المنافذ'}
+                    </button>
                   </div>
                 </div>
               </div>

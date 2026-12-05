@@ -5,6 +5,7 @@ import {
   Bell,
   CheckCircle2,
   ClipboardList,
+  ClipboardPlus,
   Clock,
   CloudOff,
   Fingerprint,
@@ -12,7 +13,9 @@ import {
   Home,
   KeyRound,
   Loader2,
+  Lock,
   LogOut,
+  RefreshCcw,
   RefreshCw,
   ScanLine,
   ShieldCheck,
@@ -90,6 +93,11 @@ function AchievementRing({ percentage }: { percentage: number }) {
 export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState<PromoterTab>('home');
+  const [requestedScanMode, setRequestedScanMode] = useState<'MENU' | 'INITIAL' | 'RESCAN' | null>(null);
+  const openScanTask = useCallback((task: 'MENU' | 'INITIAL' | 'RESCAN') => {
+    setRequestedScanMode(task);
+    setActiveTab('scan');
+  }, []);
   const [evaluation, setEvaluation] = useState<AttendanceEvaluation | null>(null);
   const [todayRecord, setTodayRecord] = useState<Record<string, unknown> | null>(null);
   const [schedule, setSchedule] = useState<Record<string, unknown> | null>(null);
@@ -444,7 +452,9 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
             ? 'الحضور بانتظار تحقق الإدارة'
             : 'تم تسجيل الحضور بنجاح';
       case 'READY_CHECKOUT':
-        return 'جاهز لتسجيل المغادرة';
+        return 'بصمة المغادرة مفتوحة الآن';
+      case 'CHECKOUT_CLOSED':
+        return 'أُغلقت بصمة المغادرة (انتهت المهلة)';
       case 'CHECKED_OUT':
         return evaluation.expectedResult === 'FULL_DAY'
           ? 'اكتمل الدوام (دوام كامل)'
@@ -610,9 +620,9 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                           <div className="font-bold text-[#FDE68A] mt-0.5">{evaluation.lastAllowedTime}</div>
                         </div>
                         <div className="p-2.5 rounded-xl bg-white/12 border border-white/20 backdrop-blur-xs">
-                          <div className="text-[10px] text-white/80 font-sans">المغادرة</div>
-                          <div className="font-bold text-[#86EFAC] mt-0.5">
-                            {evaluation.checkOutAvailableTime}
+                          <div className="text-[10px] text-white/80 font-sans">بصمة المغادرة</div>
+                          <div className="font-bold text-[#86EFAC] mt-0.5 text-[11px]">
+                            {evaluation.checkOutAvailableTime} - {evaluation.checkOutCloseTime}
                           </div>
                         </div>
                       </div>
@@ -631,6 +641,14 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
 
                 <div className="relative z-10 h-px w-full bg-[#FDE68A]/25" />
 
+                {/* Check-out biometric live status strip when checked in and not yet checked out */}
+                {evaluation && Boolean(todayRecord?.checkInAt) && !todayRecord?.checkOutAt && !evaluation.canCheckOut && evaluation.checkOutBlockedReason && (
+                  <div className="relative z-10 p-3 rounded-xl bg-black/25 border border-[#FDE68A]/35 flex items-start gap-2.5 text-xs text-[#FEF3C7] leading-5">
+                    <Lock className="w-4 h-4 text-[#FDE68A] shrink-0 mt-0.5" />
+                    <span>{evaluation.checkOutBlockedReason}</span>
+                  </div>
+                )}
+
                 <div className="relative z-10 flex flex-wrap gap-2.5">
                   {evaluation?.canCheckIn && (
                     <button
@@ -640,9 +658,10 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                         setAttSysBioTouched(false);
                         setAttModal('CHECK_IN');
                       }}
-                      className="ringo-btn-gold flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-bold cursor-pointer"
+                      className="ringo-btn-gold flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      إثبات الحضور الآن
+                      <Fingerprint className="w-4 h-4" />
+                      <span>بصمة الحضور الآن</span>
                     </button>
                   )}
                   {evaluation?.canCheckOut && (
@@ -653,32 +672,41 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                         setAttSysBioTouched(false);
                         setAttModal('CHECK_OUT');
                       }}
-                      className="ringo-btn-emerald flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-bold cursor-pointer"
+                      className="ringo-btn-emerald flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      تسجيل المغادرة
+                      <Fingerprint className="w-4 h-4" />
+                      <span>بصمة المغادرة الآن (مفتوحة)</span>
                     </button>
                   )}
                   <button
                     type="button"
-                    onClick={() => setActiveTab('scan')}
-                    className="ringo-btn-hero-light flex-1 min-w-[160px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer"
+                    onClick={() => openScanTask('INITIAL')}
+                    className="ringo-btn-hero-light flex-1 min-w-[140px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <ScanLine className="w-4 h-4 text-[#991B1B]" />
-                    <span>بدء مسح منفذ الآن</span>
+                    <ClipboardPlus className="w-4 h-4 text-[#991B1B]" />
+                    <span>المسح الأولي</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openScanTask('RESCAN')}
+                    className="flex-1 min-w-[140px] py-3.5 min-h-[48px] rounded-xl text-sm font-extrabold bg-[#15803D] hover:bg-[#166534] text-white border border-[#86EFAC]/40 inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                  >
+                    <RefreshCcw className="w-4 h-4 text-[#FDE68A]" />
+                    <span>إعادة المسح</span>
                   </button>
                 </div>
               </div>
 
-              {/* TWO Independent Primary Daily Targets (Initial Scan vs Rescan — NOT Merged) */}
+              {/* TWO Completely Separated Independent Daily Tasks (Initial Scan vs Rescan) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="p-4 sm:p-5 rounded-2xl ringo-card space-y-3 border-r-4 border-r-[#991B1B]">
+                <div className="p-4 sm:p-5 rounded-2xl ringo-card space-y-3.5 border-r-4 border-r-[#991B1B]">
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <p className="text-xs font-display font-bold text-[#991B1B] dark:text-[#F87171]">
-                        هدف المسح الأولي (مستقل)
+                      <p className="text-sm font-display font-extrabold text-[#991B1B] dark:text-[#F87171]">
+                        مهمة المسح الأولي (مستقلة)
                       </p>
                       <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
-                        يُحتسب بشكل مستقل عن إعادة المسح
+                        مسار منفصل تماماً عن إعادة المسح
                       </p>
                     </div>
                     <span className="text-lg font-display font-extrabold font-mono-nums text-[#991B1B] dark:text-[#F87171]">
@@ -702,16 +730,30 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                       style={{ width: `${Math.min(100, evaluation?.initialPercentage ?? 0)}%` }}
                     />
                   </div>
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <span className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]">
+                      {(evaluation?.initialPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50)
+                        ? '✓ تم بلوغ شرط 50% لفتح بصمة المغادرة'
+                        : `شرط فتح المغادرة: ${Math.ceil(((evaluation?.initialTarget ?? 20) * (refData.settings.halfDayThreshold || 50)) / 100)} منفذ (50%)`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => openScanTask('INITIAL')}
+                      className="px-3.5 py-2 rounded-xl ringo-btn-crimson text-xs font-bold cursor-pointer shrink-0"
+                    >
+                      بدء المسح الأولي
+                    </button>
+                  </div>
                 </div>
 
-                <div className="p-4 sm:p-5 rounded-2xl ringo-card space-y-3 border-r-4 border-r-[#15803D]">
+                <div className="p-4 sm:p-5 rounded-2xl ringo-card space-y-3.5 border-r-4 border-r-[#15803D]">
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <p className="text-xs font-display font-bold text-[#15803D] dark:text-[#22C55E]">
-                        هدف إعادة المسح (مستقل)
+                      <p className="text-sm font-display font-extrabold text-[#15803D] dark:text-[#22C55E]">
+                        مهمة إعادة المسح (مستقلة)
                       </p>
                       <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
-                        هدف أساسي مستقل لأيام إعادة المسح
+                        مسار منفصل تماماً عن المسح الأولي
                       </p>
                     </div>
                     <span className="text-lg font-display font-extrabold font-mono-nums text-[#15803D] dark:text-[#22C55E]">
@@ -735,6 +777,20 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                       style={{ width: `${Math.min(100, evaluation?.rescanPercentage ?? 0)}%` }}
                     />
                   </div>
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <span className="text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF]">
+                      {(evaluation?.rescanPercentage ?? 0) >= (refData.settings.halfDayThreshold || 50)
+                        ? '✓ تم بلوغ شرط 50% لفتح بصمة المغادرة'
+                        : `شرط فتح المغادرة: ${Math.ceil(((evaluation?.rescanTarget ?? 20) * (refData.settings.halfDayThreshold || 50)) / 100)} منفذ (50%)`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => openScanTask('RESCAN')}
+                      className="px-3.5 py-2 rounded-xl ringo-btn-emerald text-xs font-bold cursor-pointer shrink-0"
+                    >
+                      بدء إعادة المسح
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -742,41 +798,41 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <button
                   type="button"
-                  onClick={() => setActiveTab('scan')}
+                  onClick={() => openScanTask('INITIAL')}
                   className="p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#991B1B]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3"
                 >
                   <div className="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] dark:bg-[#991B1B]/20 dark:text-[#F87171] dark:border-[#991B1B]/35 flex items-center justify-center">
-                    <ScanLine className="w-5 h-5" />
+                    <ClipboardPlus className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">مسح المنافذ</div>
-                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">مسح أولي أو إعادة مسح</div>
+                    <div className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">المسح الأولي</div>
+                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">تسجيل منفذ جديد</div>
                   </div>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('history')}
-                  className="p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#D97706]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3"
+                  onClick={() => openScanTask('RESCAN')}
+                  className="p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#15803D]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A] dark:bg-[#D97706]/20 dark:text-[#F59E0B] dark:border-[#D97706]/35 flex items-center justify-center">
-                    <History className="w-5 h-5" />
+                  <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] text-[#15803D] border border-[#BBF7D0] dark:bg-[#15803D]/20 dark:text-[#22C55E] dark:border-[#15803D]/35 flex items-center justify-center">
+                    <RefreshCcw className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">سجل المسح</div>
-                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">أرشيف الزيارات والصور</div>
+                    <div className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">إعادة المسح</div>
+                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">متابعة منفذ مسجل</div>
                   </div>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('reports')}
-                  className="p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#15803D]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3"
+                  className="p-4 min-h-[108px] rounded-2xl ringo-card hover:border-[#D97706]/50 text-right transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] text-[#15803D] border border-[#BBF7D0] dark:bg-[#15803D]/20 dark:text-[#22C55E] dark:border-[#15803D]/35 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A] dark:bg-[#D97706]/20 dark:text-[#F59E0B] dark:border-[#D97706]/35 flex items-center justify-center">
                     <BarChart3 className="w-5 h-5" />
                   </div>
                   <div>
                     <div className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">تقاريري</div>
-                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">تصدير Excel وPDF</div>
+                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">تقارير منفصلة وشاملة</div>
                   </div>
                 </button>
                 <button
@@ -788,8 +844,8 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                     <Clock className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">تفاصيل الدوام</div>
-                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">أوقات الحضور والمهل</div>
+                    <div className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">الحضور والمغادرة</div>
+                    <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">بصمة الدوام والمهل</div>
                   </div>
                 </button>
               </div>
@@ -919,12 +975,63 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                 </div>
 
                 <div className="p-5 rounded-2xl ringo-card space-y-3.5">
-                  <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
-                    تسجيل المغادرة واحتساب نتيجة الدوام
-                  </h3>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]">
+                      بصمة المغادرة واحتساب نتيجة الدوام
+                    </h3>
+                    {evaluation && (
+                      <StatusText
+                        tone={
+                          evaluation.canCheckOut
+                            ? 'success'
+                            : evaluation.windowState === 'CHECKED_OUT'
+                              ? 'success'
+                              : evaluation.windowState === 'CHECKOUT_CLOSED'
+                                ? 'danger'
+                                : 'warning'
+                        }
+                        label={
+                          evaluation.canCheckOut
+                            ? 'مفتوحة الآن'
+                            : evaluation.windowState === 'CHECKED_OUT'
+                              ? 'تم تسجيل المغادرة'
+                              : evaluation.windowState === 'CHECKOUT_CLOSED'
+                                ? 'مغلقة (انتهت المهلة)'
+                                : 'مغلقة'
+                        }
+                      />
+                    )}
+                  </div>
                   {evaluation && (
                     <div className="space-y-2 text-[#525866] dark:text-[#D1D5DB]">
-                      <div>وقت إتاحة المغادرة: <strong className="font-mono-nums text-[#111318] dark:text-[#F3F4F6]">{evaluation.checkOutAvailableTime}</strong></div>
+                      <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] font-mono-nums">
+                        <div>
+                          <div className="text-[10px] font-sans text-[#9CA3AF]">فتح بصمة المغادرة</div>
+                          <div className="font-bold text-[#15803D] dark:text-[#4ADE80] mt-0.5">
+                            {evaluation.checkOutAvailableTime}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] font-sans text-[#9CA3AF]">إغلاق بصمة المغادرة</div>
+                          <div className="font-bold text-[#991B1B] dark:text-[#FCA5A5] mt-0.5">
+                            {evaluation.checkOutCloseTime}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between p-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] bg-white dark:bg-[#171A21]">
+                        <span className="font-semibold">شرط فتح البصمة (50% على الأقل):</span>
+                        <span
+                          className={`font-bold font-mono-nums ${
+                            evaluation.percentage >= (refData.settings.halfDayThreshold || 50)
+                              ? 'text-[#15803D] dark:text-[#22C55E]'
+                              : 'text-[#991B1B] dark:text-[#F87171]'
+                          }`}
+                        >
+                          {evaluation.percentage >= (refData.settings.halfDayThreshold || 50)
+                            ? `مكتمل (${evaluation.percentage}%) ✓`
+                            : `غير مكتمل (${evaluation.percentage}% / 50%)`}
+                        </span>
+                      </div>
                       <div>
                         هدف المسح الأولي (مستقل):{' '}
                         <strong className="font-mono-nums text-[#991B1B] dark:text-[#F87171]">
@@ -954,14 +1061,23 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
                         setAttSysBioTouched(false);
                         setAttModal('CHECK_OUT');
                       }}
-                      className="ringo-btn-emerald w-full py-3.5 min-h-[48px] rounded-xl text-sm font-bold cursor-pointer"
+                      className="ringo-btn-emerald w-full py-3.5 min-h-[48px] rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      تأكيد المغادرة
+                      <Fingerprint className="w-5 h-5" />
+                      <span>تأكيد بصمة المغادرة الآن</span>
                     </button>
                   ) : (
-                    <p className="p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] text-[#525866] dark:text-[#9CA3AF]">
-                      {evaluation?.checkOutBlockedReason || 'لم تتحقق شروط المغادرة بعد'}
-                    </p>
+                    <div
+                      className={`p-3.5 rounded-xl border flex items-start gap-2.5 leading-6 ${
+                        evaluation?.windowState === 'CHECKOUT_CLOSED' ||
+                        (evaluation && evaluation.percentage < (refData.settings.halfDayThreshold || 50))
+                          ? 'bg-[#FEF2F2] dark:bg-[#991B1B]/15 border-[#FECACA] dark:border-[#991B1B]/35 text-[#991B1B] dark:text-[#FCA5A5] font-semibold'
+                          : 'bg-[#FFFBEB] dark:bg-[#D97706]/12 border-[#FDE68A] dark:border-[#D97706]/30 text-[#92400E] dark:text-[#FDE68A]'
+                      }`}
+                    >
+                      <Lock className="w-4 h-4 shrink-0 mt-1" />
+                      <span>{evaluation?.checkOutBlockedReason || 'لم تتحقق شروط فتح بصمة المغادرة بعد'}</span>
+                    </div>
                   )}
                 </div>
               </div>
@@ -1017,6 +1133,8 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
               refData={refData}
               evaluation={evaluation}
               isOffline={isOffline}
+              requestedMode={requestedScanMode}
+              onModeConsumed={() => setRequestedScanMode(null)}
               onCompleted={() => {
                 setOutbox(getOutboxItems());
                 loadData();
@@ -1106,7 +1224,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
       <Modal
         open={attModal !== null}
         onClose={() => setAttModal(null)}
-        title={attModal === 'CHECK_IN' ? 'تأكيد تسجيل الحضور' : 'تأكيد تسجيل المغادرة'}
+        title={attModal === 'CHECK_IN' ? 'تأكيد بصمة الحضور' : 'تأكيد بصمة المغادرة'}
         maxWidth="max-w-md"
       >
         <div className="space-y-4 text-xs">

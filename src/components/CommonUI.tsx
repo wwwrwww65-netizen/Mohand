@@ -264,6 +264,7 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
       };
     }
     return generateReportInsights({
+      reportType: report.reportType,
       uniqueOutletsCount: report.uniqueOutletsCount,
       initialScansCount: report.initialScansCount,
       rescanVisitsCount: report.rescanVisitsCount,
@@ -280,6 +281,13 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
     });
   }, [report]);
 
+  const reportHeaderTitle =
+    report.reportType === 'INITIAL'
+      ? 'تقرير المسح الأولي (منفصل)'
+      : report.reportType === 'RESCAN'
+        ? 'تقرير إعادة المسح (منفصل)'
+        : 'التقرير الميداني الشامل';
+
   const fullCopyText = useMemo(() => {
     const extra = customRecommendation.trim();
     if (!extra) return report.copyText;
@@ -288,7 +296,7 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
 
   const summaryOnlyCopyText = useMemo(() => {
     const lines = [
-      `📝 ملخص التقرير (${report.dateFrom} إلى ${report.dateTo}):`,
+      `📝 ملخص ${reportHeaderTitle} (${report.dateFrom} إلى ${report.dateTo}):`,
       computedInsights.executiveSummary,
       '',
       `💡 التوصيات والحلول المقترحة:`,
@@ -298,7 +306,7 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
       lines.push(`${computedInsights.recommendations.length + 1}. ${customRecommendation.trim()}`);
     }
     return lines.join('\n');
-  }, [report.dateFrom, report.dateTo, computedInsights, customRecommendation]);
+  }, [reportHeaderTitle, report.dateFrom, report.dateTo, computedInsights, customRecommendation]);
 
   const filteredRecords = useMemo(() => {
     const q = tableSearch.trim().toLowerCase();
@@ -390,15 +398,16 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="min-w-0 space-y-1">
             <h3 className="text-base sm:text-lg font-display font-extrabold text-[#111318] dark:text-[#F3F4F6] break-words">
-              {report.reportType === 'INITIAL'
-                ? 'تقرير المسح الأولي'
-                : report.reportType === 'RESCAN'
-                  ? 'تقرير إعادة المسح'
-                  : 'التقرير الميداني الشامل'}
+              {reportHeaderTitle}
             </h3>
             <p className="text-xs text-[#525866] dark:text-[#9CA3AF] tabular-nums leading-6 break-words">
               الفترة: {report.dateFrom} إلى {report.dateTo}
               {report.promoterName ? ` · المروج: ${report.promoterName}` : ' · جميع المروجين'}
+              {report.reportType === 'INITIAL'
+                ? ' · خاص بعمليات المسح الأولي فقط'
+                : report.reportType === 'RESCAN'
+                  ? ' · خاص بعمليات إعادة المسح فقط'
+                  : ' · يشمل المسح الأولي وإعادة المسح معاً'}
             </p>
           </div>
 
@@ -471,15 +480,39 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
 
         <div className="p-4 rounded-2xl ringo-card flex flex-col justify-between gap-2">
           <p className="text-xs font-semibold text-[#525866] dark:text-[#9CA3AF] leading-5">
-            إجمالي الزيارات المعتمدة
+            {report.reportType === 'INITIAL'
+              ? 'عمليات المسح الأولي المعتمدة'
+              : report.reportType === 'RESCAN'
+                ? 'عمليات إعادة المسح المعتمدة'
+                : 'إجمالي الزيارات المعتمدة'}
           </p>
-          <p className="text-2xl sm:text-3xl font-display font-extrabold text-[#991B1B] dark:text-[#F87171] tabular-nums leading-none py-1">
-            {report.totalVisitsCount}
+          <p
+            className={`text-2xl sm:text-3xl font-display font-extrabold tabular-nums leading-none py-1 ${
+              report.reportType === 'RESCAN'
+                ? 'text-[#15803D] dark:text-[#22C55E]'
+                : 'text-[#991B1B] dark:text-[#F87171]'
+            }`}
+          >
+            {report.reportType === 'INITIAL'
+              ? report.initialScansCount
+              : report.reportType === 'RESCAN'
+                ? report.rescanVisitsCount
+                : report.totalVisitsCount}
           </p>
-          <p className="text-xs text-[#525866] dark:text-[#9CA3AF] tabular-nums leading-5">
-            أولي: <strong className="text-[#111318] dark:text-[#F3F4F6]">{report.initialScansCount}</strong> · إعادة:{' '}
-            <strong className="text-[#111318] dark:text-[#F3F4F6]">{report.rescanVisitsCount}</strong>
-          </p>
+          {report.reportType === 'INITIAL' ? (
+            <p className="text-xs text-[#525866] dark:text-[#9CA3AF] leading-5">
+              تقرير منفصل لوظيفة المسح الأولي فقط
+            </p>
+          ) : report.reportType === 'RESCAN' ? (
+            <p className="text-xs text-[#525866] dark:text-[#9CA3AF] leading-5">
+              تقرير منفصل لوظيفة إعادة المسح فقط
+            </p>
+          ) : (
+            <p className="text-xs text-[#525866] dark:text-[#9CA3AF] tabular-nums leading-5">
+              أولي: <strong className="text-[#111318] dark:text-[#F3F4F6]">{report.initialScansCount}</strong> · إعادة:{' '}
+              <strong className="text-[#111318] dark:text-[#F3F4F6]">{report.rescanVisitsCount}</strong>
+            </p>
+          )}
         </div>
 
         <div className="p-4 rounded-2xl ringo-card flex flex-col justify-between gap-2">
