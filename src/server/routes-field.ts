@@ -597,6 +597,17 @@ fieldRouter.get('/outlets', requireAuth, async (req: AuthRequest, res) => {
       outletRows = await db.select().from(outlets).orderBy(desc(outlets.updatedAt));
     }
 
+    const allRescanRows = await db
+      .select({ outletId: outletScanVisits.outletId, approvalStatus: outletScanVisits.approvalStatus })
+      .from(outletScanVisits)
+      .where(eq(outletScanVisits.scanType, 'RESCAN'));
+    const rescanCountMap = new Map<number, number>();
+    for (const r of allRescanRows) {
+      if (r.approvalStatus !== 'VOIDED') {
+        rescanCountMap.set(r.outletId, (rescanCountMap.get(r.outletId) || 0) + 1);
+      }
+    }
+
     let enriched = outletRows.map((o) => {
       const del = delegatedMap.get(o.id);
       const isOwnedByMe = user.role === 'PROMOTER' ? o.ownerPromoterId === user.promoterId : false;
@@ -613,6 +624,7 @@ fieldRouter.get('/outlets', requireAuth, async (req: AuthRequest, res) => {
         supervisorName:
           o.currentSupervisorName ||
           (o.currentSupervisorId ? supMap.get(o.currentSupervisorId) || '—' : '—'),
+        rescanCount: rescanCountMap.get(o.id) || 0,
         isOwnedByMe,
         isDelegatedToMe,
         activeDelegation: del
@@ -707,6 +719,10 @@ fieldRouter.get('/outlets/:id', requireAuth, async (req: AuthRequest, res) => {
     const dMap = new Map(allDist.map((d) => [d.id, d.name]));
     const sMap = new Map(allSup.map((s) => [s.id, s.name]));
 
+    const rescanCount = visits.filter(
+      (v) => v.scanType === 'RESCAN' && v.approvalStatus !== 'VOIDED',
+    ).length;
+
     return res.json({
       outlet: {
         ...outlet,
@@ -717,6 +733,7 @@ fieldRouter.get('/outlets/:id', requireAuth, async (req: AuthRequest, res) => {
         supervisorName:
           outlet.currentSupervisorName ||
           (outlet.currentSupervisorId ? sMap.get(outlet.currentSupervisorId) || '—' : '—'),
+        rescanCount,
         activeDelegation,
       },
       history: visits.map((v) => ({
@@ -1334,6 +1351,8 @@ fieldRouter.get('/scans', requireAuth, async (req: AuthRequest, res) => {
     const user = req.authUser!;
     const scanType = req.query.scanType as string | undefined;
     const workDate = req.query.workDate as string | undefined;
+    const dateFrom = req.query.dateFrom as string | undefined;
+    const dateTo = req.query.dateTo as string | undefined;
 
     const conditions = [];
     if (user.role === 'PROMOTER') {
@@ -1347,6 +1366,12 @@ fieldRouter.get('/scans', requireAuth, async (req: AuthRequest, res) => {
     if (workDate) {
       conditions.push(eq(outletScanVisits.workDate, workDate));
     }
+    if (dateFrom) {
+      conditions.push(gte(outletScanVisits.workDate, dateFrom));
+    }
+    if (dateTo) {
+      conditions.push(lte(outletScanVisits.workDate, dateTo));
+    }
 
     const rows =
       conditions.length > 0
@@ -1355,41 +1380,279 @@ fieldRouter.get('/scans', requireAuth, async (req: AuthRequest, res) => {
             .from(outletScanVisits)
             .where(and(...conditions))
             .orderBy(desc(outletScanVisits.createdAt))
-            .limit(250)
+            .limit(400)
         : await db
             .select()
             .from(outletScanVisits)
             .orderBy(desc(outletScanVisits.createdAt))
-            .limit(250);
+            .limit(400);
 
-    const [allPromoters, allDist, allSup, allDelegations] = await Promise.all([
-      db.select().from(promoters),
-      db.select().from(distributors),
-      db.select().from(supervisors),
-      db.select().from(outletDelegations),
-    ]);
+    const [allPromoters, allDist, allSup, allDelegations, allOutlets, allRescans] =
+      await Promise.all([
+        db.select().from(promoters),
+        db.select().from(distributors),
+        db.select().from(supervisors),
+        db.select().from(outletDelegations),
+        db.select().from(outlets),
+        db
+          .select({ outletId: outletScanVisits.outletId, approvalStatus: outletScanVisits.approvalStatus })
+          .from(outletScanVisits)
+          .where(eq(outletScanVisits.scanType, 'RESCAN')),
+      ]);
 
     const pMap = new Map(allPromoters.map((p) => [p.id, p.fullName]));
     const dMap = new Map(allDist.map((d) => [d.id, d.name]));
     const sMap = new Map(allSup.map((s) => [s.id, s.name]));
     const delMap = new Map(allDelegations.map((d) => [d.id, d.delegationCode]));
+    const outletMap = new Map(allOutlets.map((o) => [o.id, o]));
+    const rescanCountMap = new Map<number, number>();
+    for (const r of allRescans) {
+      if (r.approvalStatus !== 'VOIDED') {
+        rescanCountMap.set(r.outletId, (rescanCountMap.get(r.outletId) || 0) + 1);
+      }
+    }
 
-    const visits = rows.map((v) => ({
-      ...v,
-      performedByName: pMap.get(v.performedByPromoterId) || '—',
-      originalOwnerName: pMap.get(v.originalOwnerPromoterId) || '—',
-      distributorName:
-        v.distributorNameText || (v.distributorId ? dMap.get(v.distributorId) || '—' : '—'),
-      supervisorName:
-        v.supervisorNameText || (v.supervisorId ? sMap.get(v.supervisorId) || '—' : '—'),
-      delegationCode: v.delegationId ? delMap.get(v.delegationId) || null : null,
-      isDelegated: Boolean(v.delegationId),
-    }));
+    const visits = rows.map((v) => {
+      const outlet = outletMap.get(v.outletId);
+      const snap = (v.snapshotJson || {}) as Record<string, unknown>;
+      return {
+        ...v,
+        outletCode: outlet?.outletCode || String(snap.outletCode || '—'),
+        outletName: String(snap.outletName || outlet?.currentName || '—'),
+        ownerName: String(snap.ownerName || outlet?.currentOwnerName || '—'),
+        ownerPhone: String(snap.ownerPhone || outlet?.currentOwnerPhone || '—'),
+        latitude: String(snap.latitude || outlet?.latitude || '') || null,
+        longitude: String(snap.longitude || outlet?.longitude || '') || null,
+        outletRescanCount: rescanCountMap.get(v.outletId) || 0,
+        performedByName: pMap.get(v.performedByPromoterId) || '—',
+        originalOwnerName: pMap.get(v.originalOwnerPromoterId) || '—',
+        distributorName:
+          v.distributorNameText || (v.distributorId ? dMap.get(v.distributorId) || '—' : '—'),
+        supervisorName:
+          v.supervisorNameText || (v.supervisorId ? sMap.get(v.supervisorId) || '—' : '—'),
+        delegationCode: v.delegationId ? delMap.get(v.delegationId) || null : null,
+        isDelegated: Boolean(v.delegationId),
+      };
+    });
 
     return res.json({ visits });
   } catch (error) {
     console.error('List scans error:', error);
     return res.status(500).json({ error: 'تعذر جلب سجل عمليات المسح' });
+  }
+});
+
+// ======================== EDIT SCANNED OUTLET VISIT (PROMOTER SELF OR ADMIN) ========================
+fieldRouter.patch('/scans/:id', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const user = req.authUser!;
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: 'معرف العملية غير صالح' });
+    }
+
+    const [visit] = await db
+      .select()
+      .from(outletScanVisits)
+      .where(eq(outletScanVisits.id, id))
+      .limit(1);
+    if (!visit) {
+      return res.status(404).json({ error: 'عملية المسح غير موجودة' });
+    }
+    if (visit.approvalStatus === 'VOIDED') {
+      return res.status(400).json({ error: 'لا يمكن تعديل عملية مسح ملغاة' });
+    }
+    if (user.role === 'PROMOTER' && visit.performedByPromoterId !== user.promoterId) {
+      return res.status(403).json({ error: 'لا تملك صلاحية تعديل هذا المنفذ' });
+    }
+
+    const [outlet] = await db
+      .select()
+      .from(outlets)
+      .where(eq(outlets.id, visit.outletId))
+      .limit(1);
+    if (!outlet) {
+      return res.status(404).json({ error: 'المنفذ غير موجود' });
+    }
+
+    const outletName = String(req.body.outletName || '').trim();
+    const ownerName = String(req.body.ownerName || '').trim();
+    const ownerPhone = String(req.body.ownerPhone || '').trim();
+    const availabilityStatus =
+      req.body.availabilityStatus === 'UNAVAILABLE' ? 'UNAVAILABLE' : 'AVAILABLE';
+    const productSizes =
+      availabilityStatus === 'UNAVAILABLE'
+        ? []
+        : Array.isArray(req.body.productSizes)
+          ? req.body.productSizes.map(String)
+          : [];
+    const availabilitySource =
+      availabilityStatus === 'UNAVAILABLE'
+        ? null
+        : req.body.availabilitySource
+          ? String(req.body.availabilitySource)
+          : null;
+    const competitorName = String(req.body.competitorName || '').trim();
+    const distributorName = String(req.body.distributorName || '').trim();
+    const supervisorName = String(req.body.supervisorName || '').trim();
+    const areaText = String(req.body.areaText || '').trim();
+    const note = String(req.body.note || '').trim();
+    const rawMapsUrl = req.body.googleMapsUrl ? String(req.body.googleMapsUrl).trim() : '';
+
+    if (outletName.length < 2) {
+      return res.status(400).json({ error: 'يرجى إدخال اسم المنفذ التجاري' });
+    }
+    if (ownerName.length < 2) {
+      return res.status(400).json({ error: 'يرجى إدخال اسم مالك المنفذ' });
+    }
+    if (ownerPhone.length < 7) {
+      return res.status(400).json({ error: 'يرجى إدخال رقم هاتف صحيح للمالك' });
+    }
+    if (availabilityStatus === 'AVAILABLE' && productSizes.length === 0) {
+      return res.status(400).json({ error: 'اختر صنفاً واحداً على الأقل أو حدد «غير متوفر»' });
+    }
+    if (availabilityStatus === 'AVAILABLE' && !availabilitySource) {
+      return res.status(400).json({ error: 'اختر مصدر التوفر' });
+    }
+    if (competitorName.length < 1) {
+      return res.status(400).json({ error: 'اكتب اسم المنافس الأكثر كمية في المنفذ' });
+    }
+    if (distributorName.length < 2 || supervisorName.length < 2 || areaText.length < 2) {
+      return res.status(400).json({ error: 'يرجى استكمال اسم الموزع والمشرف والمنطقة' });
+    }
+    if (note.length < 1) {
+      return res.status(400).json({ error: 'يرجى إدخال الملاحظات' });
+    }
+
+    const parsedMaps = rawMapsUrl
+      ? parseGoogleMapsUrl(rawMapsUrl)
+      : { valid: true, normalizedUrl: null, lat: null, lng: null };
+    if (rawMapsUrl && !parsedMaps.valid) {
+      return res.status(400).json({ error: 'رابط خرائط جوجل غير صالح' });
+    }
+
+    const rawLat =
+      req.body.latitude !== undefined && req.body.latitude !== null && String(req.body.latitude).trim() !== ''
+        ? String(req.body.latitude).trim()
+        : parsedMaps.lat !== null
+          ? String(parsedMaps.lat)
+          : outlet.latitude;
+    const rawLng =
+      req.body.longitude !== undefined && req.body.longitude !== null && String(req.body.longitude).trim() !== ''
+        ? String(req.body.longitude).trim()
+        : parsedMaps.lng !== null
+          ? String(parsedMaps.lng)
+          : outlet.longitude;
+    const googleMapsUrl =
+      parsedMaps.normalizedUrl ||
+      (rawLat && rawLng ? `https://www.google.com/maps?q=${rawLat},${rawLng}` : null);
+
+    let resolvedDistId: number | null =
+      req.body.distributorId && Number.isInteger(Number(req.body.distributorId))
+        ? Number(req.body.distributorId)
+        : null;
+    let resolvedSupId: number | null =
+      req.body.supervisorId && Number.isInteger(Number(req.body.supervisorId))
+        ? Number(req.body.supervisorId)
+        : null;
+
+    let photoId = visit.photoId;
+    const photoBase64 = typeof req.body.photoBase64 === 'string' ? req.body.photoBase64 : null;
+    if (photoBase64 && photoBase64.startsWith('data:image/')) {
+      const mimeMatch = photoBase64.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,/);
+      const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+      const [photo] = await db
+        .insert(visitPhotos)
+        .values({
+          uuid: `${visit.uuid}-edit-${Date.now()}`,
+          mimeType,
+          sizeBytes: Buffer.byteLength(photoBase64, 'utf8'),
+          dataBase64: photoBase64,
+          uploadedByUserId: user.id,
+        })
+        .returning({ id: visitPhotos.id });
+      photoId = photo.id;
+    }
+
+    const prevSnap = (visit.snapshotJson || {}) as Record<string, unknown>;
+    const updatedSnapshot = {
+      ...prevSnap,
+      outletCode: outlet.outletCode,
+      outletName,
+      ownerName,
+      ownerPhone,
+      availabilityStatus,
+      productSizes,
+      availabilitySource,
+      competitorName,
+      distributorId: resolvedDistId,
+      distributorName,
+      supervisorId: resolvedSupId,
+      supervisorName,
+      areaText,
+      googleMapsUrl,
+      latitude: rawLat,
+      longitude: rawLng,
+      note,
+    };
+
+    const [updatedVisit] = await db
+      .update(outletScanVisits)
+      .set({
+        availabilityStatus,
+        productSizes,
+        availabilitySource,
+        competitorName,
+        distributorId: resolvedDistId,
+        supervisorId: resolvedSupId,
+        distributorNameText: distributorName,
+        supervisorNameText: supervisorName,
+        googleMapsUrl,
+        areaText,
+        note,
+        photoId,
+        imageStatus: photoId ? 'UPLOADED' : visit.imageStatus,
+        snapshotJson: updatedSnapshot,
+      })
+      .where(eq(outletScanVisits.id, id))
+      .returning();
+
+    await db
+      .update(outlets)
+      .set({
+        currentName: outletName,
+        currentOwnerName: ownerName,
+        currentOwnerPhone: ownerPhone,
+        currentDistributorId: resolvedDistId,
+        currentSupervisorId: resolvedSupId,
+        currentDistributorName: distributorName,
+        currentSupervisorName: supervisorName,
+        currentAreaText: areaText,
+        currentAvailabilityStatus: availabilityStatus,
+        currentProductSizes: productSizes,
+        currentAvailabilitySource: availabilitySource,
+        currentCompetitorName: competitorName,
+        currentNote: note,
+        googleMapsUrl,
+        latitude: rawLat,
+        longitude: rawLng,
+        updatedAt: new Date(),
+      })
+      .where(eq(outlets.id, outlet.id));
+
+    await recordAuditLog({
+      actor: user,
+      action: 'PROMOTER_EDIT_SCAN',
+      entityType: 'outlet_scan_visit',
+      entityId: id,
+      oldValues: prevSnap,
+      newValues: updatedSnapshot,
+    });
+
+    return res.json({ visit: updatedVisit });
+  } catch (error) {
+    console.error('Edit scan error:', error);
+    return res.status(500).json({ error: 'تعذر حفظ تعديل بيانات المنفذ' });
   }
 });
 

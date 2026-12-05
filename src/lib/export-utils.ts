@@ -626,7 +626,7 @@ export async function exportReportToPdf(report: ReportSummary): Promise<void> {
           <!-- Top Brand Banner (Royal Deep Red + Gold) -->
           <div style="background:linear-gradient(135deg,#8B0F1A 0%,#991B1B 60%,#7F1D1D 100%);border-radius:14px;padding:${isFirst ? '14px 20px' : '10px 18px'};color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;border-bottom:4px solid #F59E0B;">
             <div style="display:flex;align-items:center;gap:12px;">
-              <img src="/joubah_icon.png" alt="RINGO" style="width:${isFirst ? '58px' : '44px'};height:${isFirst ? '44px' : '34px'};border-radius:10px;object-fit:contain;background:rgba(255,255,255,0.96);padding:3px 5px;border:2px solid #F59E0B;" />
+              <img src="/ringo_icon.png" alt="RINGO" style="width:${isFirst ? '64px' : '48px'};height:${isFirst ? '48px' : '38px'};object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.28));" />
               <div>
                 <div style="font-family:'Cairo','IBM Plex Sans Arabic',sans-serif;font-size:${isFirst ? '18px' : '15px'};font-weight:800;letter-spacing:0px;line-height:1.4;">
                   منظومة RINGO للمسح الميداني — ${escapeHtml(title)}

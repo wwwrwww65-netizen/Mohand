@@ -25,6 +25,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { apiRequest } from '../lib/api.ts';
+import { useKeyboardOpen } from '../lib/use-keyboard-open.ts';
 import { ARABIC_LABELS, DEFAULT_POLICY_SETTINGS } from '../shared/business-rules.ts';
 import type { SystemPolicySettings } from '../shared/types.ts';
 import { RingoLogo, ThemeSwitcher } from '../components/CommonUI.tsx';
@@ -96,6 +97,7 @@ const MOBILE_PRIMARY_IDS = new Set(['dashboard', 'promoters', 'scans', 'reports'
 
 export function AdminLayout() {
   const { user, logout } = useAuth();
+  const keyboardOpen = useKeyboardOpen();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [collapsed, setCollapsed] = useState(false);
   const [moreSheetOpen, setMoreSheetOpen] = useState(false);
@@ -319,7 +321,8 @@ export function AdminLayout() {
         </main>
       </div>
 
-      {/* Modern Glassmorphic Admin Mobile Bottom Navigation Bar (< lg) */}
+      {/* Modern Glassmorphic Admin Mobile Bottom Navigation Bar (< lg) — hidden automatically when virtual keyboard opens */}
+      {!keyboardOpen && (
       <nav
         aria-label="التنقل السريع للإدارة"
         className="fixed bottom-0 left-0 right-0 z-40 lg:hidden ringo-glass ringo-bottom-nav border-t pb-safe no-print"
@@ -399,6 +402,7 @@ export function AdminLayout() {
           </button>
         </div>
       </nav>
+      )}
 
       {/* Mobile Bottom Sheet: Full Admin Navigation Grid + Account & Theme */}
       <AnimatePresence>

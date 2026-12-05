@@ -29,6 +29,7 @@ import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { apiRequest, ensureBackendMode, isLocalBackendMode } from '../lib/api.ts';
 import { authenticateWithPhoneBiometric } from '../lib/native-biometric.ts';
+import { useKeyboardOpen } from '../lib/use-keyboard-open.ts';
 import {
   clearSyncedOutboxItems,
   enqueueOutboxItem,
@@ -93,6 +94,7 @@ function AchievementRing({ percentage }: { percentage: number }) {
 
 export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
   const { user, logout } = useAuth();
+  const keyboardOpen = useKeyboardOpen();
   const [activeTab, setActiveTab] = useState<PromoterTab>('home');
   const [requestedScanMode, setRequestedScanMode] = useState<'MENU' | 'INITIAL' | 'RESCAN' | null>(null);
   const [evaluation, setEvaluation] = useState<AttendanceEvaluation | null>(null);
@@ -1463,7 +1465,8 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
         </motion.div>
       </main>
 
-      {/* Fixed Bottom Navigation Bar with Prominent Raised Center Scan Button */}
+      {/* Fixed Bottom Navigation Bar with Prominent Raised Center Scan Button — hidden automatically when virtual keyboard opens */}
+      {!keyboardOpen && (
       <nav
         aria-label="التنقل السفلي لتطبيق المروج"
         className="fixed bottom-0 inset-x-0 z-30 ringo-glass border-t safe-bottom no-print"
@@ -1532,6 +1535,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
           })}
         </div>
       </nav>
+      )}
 
       {/* Attendance Confirmation Modal (System Account-Bound Biometric OR Independent Attendance Password) */}
       <Modal

@@ -12719,6 +12719,19 @@ var PanelRightOpen = createLucideIcon("panel-right-open", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var PenLine = createLucideIcon("pen-line", [["path", {
+	d: "M13 21h8",
+	key: "1jsn5i"
+}], ["path", {
+	d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+	key: "1a8usu"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Pencil = createLucideIcon("pencil", [["path", {
 	d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
 	key: "1a8usu"
@@ -19827,6 +19840,7 @@ function enrichOutlet(db, outlet, viewer) {
 	const sup = db.supervisors.find((s) => s.id === outlet.currentSupervisorId);
 	const now = Date.now();
 	const activeDelegation = viewer.promoterId !== null ? db.delegations.find((d) => d.outletId === outlet.id && d.assignedPromoterId === viewer.promoterId && d.status === "ACTIVE" && new Date(d.validFrom).getTime() <= now && new Date(d.validUntil).getTime() >= now) || null : null;
+	const rescanCount = db.visits.filter((v) => v.outletId === outlet.id && v.scanType === "RESCAN" && v.approvalStatus !== "VOIDED").length;
 	return {
 		...outlet,
 		ownerPromoterName: owner?.fullName || "—",
@@ -19834,6 +19848,7 @@ function enrichOutlet(db, outlet, viewer) {
 		distributorName: outlet.currentDistributorName || dist?.name || "—",
 		supervisorName: outlet.currentSupervisorName || sup?.name || "—",
 		googleMapsUrl: outlet.googleMapsUrl ?? null,
+		rescanCount,
 		isOwnedByMe: viewer.promoterId === outlet.ownerPromoterId,
 		isDelegatedToMe: Boolean(activeDelegation),
 		activeDelegation: activeDelegation ? {
@@ -19852,19 +19867,21 @@ function enrichVisit(db, v) {
 	const sup = db.supervisors.find((s) => s.id === v.supervisorId);
 	const del = v.delegationId ? db.delegations.find((d) => d.id === v.delegationId) : null;
 	const snap = v.snapshotJson || {};
+	const outletRescanCount = db.visits.filter((item) => item.outletId === v.outletId && item.scanType === "RESCAN" && item.approvalStatus !== "VOIDED").length;
 	return {
 		...v,
 		outletCode: outlet?.outletCode || "—",
 		outletName: String(snap.outletName || outlet?.currentName || "—"),
 		ownerName: String(snap.ownerName || outlet?.currentOwnerName || "—"),
 		ownerPhone: String(snap.ownerPhone || outlet?.currentOwnerPhone || "—"),
+		outletRescanCount,
 		performedByName: perf?.fullName || "—",
 		originalOwnerName: orig?.fullName || "—",
 		distributorName: v.distributorNameText || String(snap.distributorName || "") || dist?.name || "—",
 		supervisorName: v.supervisorNameText || String(snap.supervisorName || "") || sup?.name || "—",
 		googleMapsUrl: v.googleMapsUrl || outlet?.googleMapsUrl || null,
-		latitude: outlet?.latitude ?? null,
-		longitude: outlet?.longitude ?? null,
+		latitude: String(snap.latitude || outlet?.latitude || "") || null,
+		longitude: String(snap.longitude || outlet?.longitude || "") || null,
 		isDelegated: Boolean(v.delegationId),
 		delegationCode: del?.delegationCode || null
 	};
@@ -20395,11 +20412,98 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 	}
 	if (pathname === "/api/scans" && method === "GET") {
 		const scanType = params.get("scanType") || "";
+		const workDate = params.get("workDate") || "";
+		const dateFrom = params.get("dateFrom") || "";
+		const dateTo = params.get("dateTo") || "";
 		return { visits: db.visits.filter((v) => {
 			if (actor.role === "PROMOTER" && v.performedByPromoterId !== actor.promoterId) return false;
 			if (scanType && v.scanType !== scanType) return false;
+			if (workDate && v.workDate !== workDate) return false;
+			if (dateFrom && v.workDate < dateFrom) return false;
+			if (dateTo && v.workDate > dateTo) return false;
 			return true;
 		}).sort((a, b) => b.receivedAtServer.localeCompare(a.receivedAtServer)).map((v) => enrichVisit(db, v)) };
+	}
+	const scanEditMatch = pathname.match(/^\/api\/scans\/(\d+)$/);
+	if (scanEditMatch && method === "PATCH") {
+		const visitId = Number(scanEditMatch[1]);
+		const visit = db.visits.find((v) => v.id === visitId);
+		if (!visit) throw new LocalApiError("عملية المسح غير موجودة", 404);
+		if (visit.approvalStatus === "VOIDED") throw new LocalApiError("لا يمكن تعديل عملية مسح ملغاة", 400);
+		if (actor.role === "PROMOTER" && visit.performedByPromoterId !== actor.promoterId) throw new LocalApiError("لا تملك صلاحية تعديل هذا المنفذ", 403);
+		const outlet = db.outlets.find((o) => o.id === visit.outletId);
+		if (!outlet) throw new LocalApiError("المنفذ غير موجود", 404);
+		const outletName = String(body.outletName || "").trim();
+		const ownerName = String(body.ownerName || "").trim();
+		const ownerPhone = String(body.ownerPhone || "").trim();
+		const availabilityStatus = body.availabilityStatus === "UNAVAILABLE" ? "UNAVAILABLE" : "AVAILABLE";
+		const productSizes = availabilityStatus === "UNAVAILABLE" ? [] : Array.isArray(body.productSizes) ? body.productSizes : [];
+		const availabilitySource = availabilityStatus === "UNAVAILABLE" ? null : body.availabilitySource ?? null;
+		const competitorName = String(body.competitorName || "").trim();
+		const distributorName = String(body.distributorName || "").trim();
+		const supervisorName = String(body.supervisorName || "").trim();
+		const areaText = String(body.areaText || "").trim();
+		const note = String(body.note || "").trim();
+		const googleMapsUrl = body.googleMapsUrl ? String(body.googleMapsUrl).trim() : null;
+		const latitude = body.latitude ? String(body.latitude).trim() : outlet.latitude ?? null;
+		const longitude = body.longitude ? String(body.longitude).trim() : outlet.longitude ?? null;
+		if (outletName.length < 2 || ownerName.length < 2 || ownerPhone.length < 7) throw new LocalApiError("يرجى استكمال اسم المنفذ واسم المالك ورقم الهاتف", 400);
+		if (typeof body.photoBase64 === "string" && body.photoBase64.startsWith("data:image/")) {
+			const newPhotoId = nextId(db);
+			db.photos.push({
+				id: newPhotoId,
+				dataBase64: body.photoBase64
+			});
+			visit.photoId = newPhotoId;
+		}
+		visit.availabilityStatus = availabilityStatus;
+		visit.productSizes = productSizes;
+		visit.availabilitySource = availabilitySource;
+		visit.competitorName = competitorName;
+		visit.distributorId = body.distributorId ? Number(body.distributorId) : null;
+		visit.supervisorId = body.supervisorId ? Number(body.supervisorId) : null;
+		visit.distributorNameText = distributorName;
+		visit.supervisorNameText = supervisorName;
+		visit.googleMapsUrl = googleMapsUrl;
+		visit.areaText = areaText;
+		visit.note = note;
+		visit.snapshotJson = {
+			...visit.snapshotJson || {},
+			outletCode: outlet.outletCode,
+			outletName,
+			ownerName,
+			ownerPhone,
+			availabilityStatus,
+			productSizes,
+			availabilitySource,
+			competitorName,
+			distributorName,
+			supervisorName,
+			areaText,
+			googleMapsUrl,
+			latitude,
+			longitude,
+			note
+		};
+		outlet.currentName = outletName;
+		outlet.currentOwnerName = ownerName;
+		outlet.currentOwnerPhone = ownerPhone;
+		outlet.currentDistributorId = visit.distributorId;
+		outlet.currentSupervisorId = visit.supervisorId;
+		outlet.currentDistributorName = distributorName;
+		outlet.currentSupervisorName = supervisorName;
+		outlet.currentAreaText = areaText;
+		outlet.currentAvailabilityStatus = availabilityStatus;
+		outlet.currentProductSizes = productSizes;
+		outlet.currentAvailabilitySource = availabilitySource;
+		outlet.currentCompetitorName = competitorName;
+		outlet.currentNote = note;
+		outlet.googleMapsUrl = googleMapsUrl;
+		outlet.latitude = latitude;
+		outlet.longitude = longitude;
+		addAudit(db, actor, "PROMOTER_EDIT_SCAN", "VISIT", visit.id);
+		saveDb(db);
+		return { visit: enrichVisit(db, visit) };
 	}
 	if (pathname === "/api/scans/initial" && method === "POST") {
 		const promoter = db.promoters.find((p) => p.id === actor.promoterId);
@@ -97726,7 +97830,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E$1.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-yiqrpwxX.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-DBCUzU-E.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -98893,7 +98997,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-BJYSqdIV.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-C_wZvonU.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -102883,7 +102987,7 @@ async function exportReportToPdf(report) {
           <!-- Top Brand Banner (Royal Deep Red + Gold) -->
           <div style="background:linear-gradient(135deg,#8B0F1A 0%,#991B1B 60%,#7F1D1D 100%);border-radius:14px;padding:${isFirst ? "14px 20px" : "10px 18px"};color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;border-bottom:4px solid #F59E0B;">
             <div style="display:flex;align-items:center;gap:12px;">
-              <img src="/joubah_icon.png" alt="RINGO" style="width:${isFirst ? "58px" : "44px"};height:${isFirst ? "44px" : "34px"};border-radius:10px;object-fit:contain;background:rgba(255,255,255,0.96);padding:3px 5px;border:2px solid #F59E0B;" />
+              <img src="/ringo_icon.png" alt="RINGO" style="width:${isFirst ? "64px" : "48px"};height:${isFirst ? "48px" : "38px"};object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.28));" />
               <div>
                 <div style="font-family:'Cairo','IBM Plex Sans Arabic',sans-serif;font-size:${isFirst ? "18px" : "15px"};font-weight:800;letter-spacing:0px;line-height:1.4;">
                   منظومة RINGO للمسح الميداني — ${escapeHtml(title)}
@@ -103270,17 +103374,17 @@ async function copyTextToClipboard(text) {
 }
 // src/components/CommonUI.tsx
 function RingoLogo({ size = "md", inverted = false }) {
-	const dim = size === "sm" ? "w-12 h-9" : size === "lg" ? "w-20 h-15" : "w-14 h-11";
+	const dim = size === "sm" ? "w-12 h-10" : size === "lg" ? "w-24 h-20" : "w-14 h-12";
 	const textSize = size === "sm" ? "text-base" : size === "lg" ? "text-2xl" : "text-lg";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "inline-flex items-center gap-2 shrink-0 select-none",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: `${dim} relative flex items-center justify-center shrink-0 ${inverted ? "rounded-xl bg-white/95 p-1 shadow-md ring-2 ring-[#F59E0B]/70" : ""}`,
+			className: `${dim} relative flex items-center justify-center shrink-0`,
 			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-				src: "/joubah_icon.png",
+				src: "/ringo_icon.png",
 				alt: "شعار بطاطس رنجو RINGO",
 				referrerPolicy: "no-referrer",
-				className: "w-full h-full object-contain drop-shadow-sm"
+				className: `w-full h-full object-contain ${inverted ? "drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)]" : "drop-shadow-sm"}`
 			})
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "flex flex-col leading-none whitespace-nowrap",
@@ -105319,6 +105423,120 @@ function LoginScreen({ portal }) {
 			}, portal)
 		})]
 	});
+}
+// src/lib/use-keyboard-open.ts
+var NON_TEXT_INPUT_TYPES = /* @__PURE__ */ new Set([
+	"checkbox",
+	"radio",
+	"file",
+	"button",
+	"submit",
+	"reset",
+	"range",
+	"color",
+	"hidden",
+	"image"
+]);
+function isEditableElement(el) {
+	if (!el || !(el instanceof HTMLElement)) return false;
+	const tag = el.tagName.toUpperCase();
+	if (tag === "TEXTAREA") return true;
+	if (el.isContentEditable) return true;
+	if (tag === "INPUT") {
+		const type = (el.type || "text").toLowerCase();
+		return !NON_TEXT_INPUT_TYPES.has(type);
+	}
+	return false;
+}
+function isMobileOrTouchViewport() {
+	if (typeof window === "undefined") return false;
+	const narrow = window.innerWidth < 1024;
+	const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+	return narrow || coarse;
+}
+function getCurrentViewportHeight() {
+	if (typeof window === "undefined") return 0;
+	const vv = window.visualViewport?.height;
+	return vv && vv > 0 ? Math.min(window.innerHeight, vv) : window.innerHeight;
+}
+/**
+* Detects whether the mobile virtual keyboard is open across both
+* Web browsers (Chrome / Safari) and Android Capacitor WebView (APK).
+* Hides fixed bottom bars immediately on editable input focus and restores
+* them as soon as focus leaves or the keyboard is dismissed via Back button.
+*/
+function useKeyboardOpen() {
+	const [keyboardOpen, setKeyboardOpen] = (0, import_react.useState)(false);
+	const baselineHeightRef = (0, import_react.useRef)(getCurrentViewportHeight());
+	const lastWidthRef = (0, import_react.useRef)(typeof window !== "undefined" ? window.innerWidth : 0);
+	const wasShrunkRef = (0, import_react.useRef)(false);
+	const blurTimerRef = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		if (typeof window === "undefined") return;
+		baselineHeightRef.current = getCurrentViewportHeight();
+		lastWidthRef.current = window.innerWidth;
+		const clearBlurTimer = () => {
+			if (blurTimerRef.current !== null) {
+				window.clearTimeout(blurTimerRef.current);
+				blurTimerRef.current = null;
+			}
+		};
+		const handleViewportChange = () => {
+			if (!isMobileOrTouchViewport()) {
+				setKeyboardOpen(false);
+				wasShrunkRef.current = false;
+				return;
+			}
+			const currentHeight = getCurrentViewportHeight();
+			const currentWidth = window.innerWidth;
+			if (Math.abs(currentWidth - lastWidthRef.current) > 80) {
+				lastWidthRef.current = currentWidth;
+				baselineHeightRef.current = currentHeight;
+				wasShrunkRef.current = false;
+				setKeyboardOpen(isEditableElement(document.activeElement));
+				return;
+			}
+			if (currentHeight > baselineHeightRef.current) baselineHeightRef.current = currentHeight;
+			const heightDrop = baselineHeightRef.current - currentHeight;
+			if (heightDrop > 120) {
+				wasShrunkRef.current = true;
+				setKeyboardOpen(true);
+			} else if (wasShrunkRef.current && heightDrop < 60) {
+				wasShrunkRef.current = false;
+				setKeyboardOpen(false);
+			}
+		};
+		const handleFocusIn = (event) => {
+			if (!isMobileOrTouchViewport()) return;
+			if (isEditableElement(event.target)) {
+				clearBlurTimer();
+				setKeyboardOpen(true);
+			}
+		};
+		const handleFocusOut = () => {
+			clearBlurTimer();
+			blurTimerRef.current = window.setTimeout(() => {
+				if (!isEditableElement(document.activeElement)) {
+					if (baselineHeightRef.current - getCurrentViewportHeight() <= 120) {
+						wasShrunkRef.current = false;
+						setKeyboardOpen(false);
+					}
+				}
+			}, 120);
+		};
+		window.addEventListener("resize", handleViewportChange, { passive: true });
+		window.visualViewport?.addEventListener("resize", handleViewportChange, { passive: true });
+		document.addEventListener("focusin", handleFocusIn, true);
+		document.addEventListener("focusout", handleFocusOut, true);
+		return () => {
+			clearBlurTimer();
+			window.removeEventListener("resize", handleViewportChange);
+			window.visualViewport?.removeEventListener("resize", handleViewportChange);
+			document.removeEventListener("focusin", handleFocusIn, true);
+			document.removeEventListener("focusout", handleFocusOut, true);
+		};
+	}, []);
+	return keyboardOpen;
 }
 // src/hooks/usePWAInstall.ts
 function usePWAInstall() {
@@ -140622,6 +140840,7 @@ var MOBILE_PRIMARY_IDS = /* @__PURE__ */ new Set([
 ]);
 function AdminLayout() {
 	const { user, logout } = useAuth();
+	const keyboardOpen = useKeyboardOpen();
 	const [activeTab, setActiveTab] = (0, import_react.useState)("dashboard");
 	const [collapsed, setCollapsed] = (0, import_react.useState)(false);
 	const [moreSheetOpen, setMoreSheetOpen] = (0, import_react.useState)(false);
@@ -140840,7 +141059,7 @@ function AdminLayout() {
 					}, activeTab)
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+			!keyboardOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
 				"aria-label": "التنقل السريع للإدارة",
 				className: "fixed bottom-0 left-0 right-0 z-40 lg:hidden ringo-glass ringo-bottom-nav border-t pb-safe no-print",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -145003,16 +145222,46 @@ var QUICK_NOTES = [
 	"المنفذ مهتم بالعروض الجديدة",
 	"الرف يحتاج ترتيب وتحديث عرض"
 ];
+function getTodayYmd() {
+	const now = /* @__PURE__ */ new Date();
+	return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+function shiftDaysYmd(daysBack) {
+	const dt = /* @__PURE__ */ new Date();
+	dt.setDate(dt.getDate() - daysBack);
+	return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+}
+function getMonthStartYmd() {
+	const now = /* @__PURE__ */ new Date();
+	return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+}
+function formatRescanCountAr(count) {
+	if (count <= 0) return "لم يُعد مسحه";
+	if (count === 1) return "مرة واحدة (1)";
+	if (count === 2) return "مرتان (2)";
+	if (count <= 10) return `${count} مرات`;
+	return `${count} مرة`;
+}
 function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, requestedMode, onModeConsumed, onOpenTaskSelector, onOpenCheckIn, onCompleted }) {
 	const { user } = useAuth();
 	const dailyTaskMode = evaluation?.dailyTaskMode ?? null;
 	const canChangeDailyTask = Boolean(evaluation?.canChangeDailyTaskMode);
+	const todayYmd = evaluation?.workDate || getTodayYmd();
 	const [mode, setMode] = (0, import_react.useState)("MENU");
+	const [detailReturnMode, setDetailReturnMode] = (0, import_react.useState)("RESCAN_SEARCH");
 	const [selectedOutlet, setSelectedOutlet] = (0, import_react.useState)(null);
+	const [editingVisit, setEditingVisit] = (0, import_react.useState)(null);
 	const [outletDetailData, setOutletDetailData] = (0, import_react.useState)(null);
+	const [datePreset, setDatePreset] = (0, import_react.useState)("TODAY");
+	const [dateFrom, setDateFrom] = (0, import_react.useState)(todayYmd);
+	const [dateTo, setDateTo] = (0, import_react.useState)(todayYmd);
+	const [tableVisits, setTableVisits] = (0, import_react.useState)([]);
+	const [loadingTable, setLoadingTable] = (0, import_react.useState)(false);
+	const [tableBanner, setTableBanner] = (0, import_react.useState)(null);
+	const [searchInput, setSearchInput] = (0, import_react.useState)("");
+	const [activeSearchQuery, setActiveSearchQuery] = (0, import_react.useState)("");
 	const [allowedOutlets, setAllowedOutlets] = (0, import_react.useState)([]);
 	const [loadingOutlets, setLoadingOutlets] = (0, import_react.useState)(false);
-	const [search, setSearch] = (0, import_react.useState)("");
 	const [submitting, setSubmitting] = (0, import_react.useState)(false);
 	const [error, setError] = (0, import_react.useState)(null);
 	const [fieldErrors, setFieldErrors] = (0, import_react.useState)({});
@@ -145048,6 +145297,13 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 	const [note, setNote] = (0, import_react.useState)("");
 	const [photoBase64, setPhotoBase64] = (0, import_react.useState)(null);
 	const parsedMapPreview = (0, import_react.useMemo)(() => parseGoogleMapsUrl(googleMapsUrl), [googleMapsUrl]);
+	const clearFieldError = (key) => {
+		if (fieldErrors[key]) setFieldErrors((prev) => {
+			const next = { ...prev };
+			delete next[key];
+			return next;
+		});
+	};
 	const handleMapsUrlChange = (val) => {
 		setGoogleMapsUrl(val);
 		clearFieldError("googleMapsUrl");
@@ -145063,14 +145319,25 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 			if (txt) handleMapsUrlChange(txt.trim());
 		} catch {}
 	};
-	const clearFieldError = (key) => {
-		if (fieldErrors[key]) setFieldErrors((prev) => {
-			const next = { ...prev };
-			delete next[key];
-			return next;
-		});
-	};
+	const applyDatePreset = (0, import_react.useCallback)((preset) => {
+		setDatePreset(preset);
+		const baseToday = evaluation?.workDate || getTodayYmd();
+		if (preset === "TODAY") {
+			setDateFrom(baseToday);
+			setDateTo(baseToday);
+		} else if (preset === "LAST_7") {
+			setDateFrom(shiftDaysYmd(6));
+			setDateTo(baseToday);
+		} else if (preset === "THIS_MONTH") {
+			setDateFrom(getMonthStartYmd());
+			setDateTo(baseToday);
+		} else if (preset === "ALL") {
+			setDateFrom("");
+			setDateTo("");
+		}
+	}, [evaluation?.workDate]);
 	const resetForm = (0, import_react.useCallback)(() => {
+		setEditingVisit(null);
 		setOutletName("");
 		setOwnerName("");
 		setOwnerPhone("");
@@ -145088,61 +145355,186 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 		setError(null);
 		setFieldErrors({});
 	}, [user?.areaName]);
-	const loadAllowedOutlets = (0, import_react.useCallback)(async () => {
+	const loadVisitsForTable = (0, import_react.useCallback)(async (scanType) => {
+		setLoadingTable(true);
+		try {
+			const qs = new URLSearchParams();
+			qs.set("scanType", scanType);
+			if (dateFrom) qs.set("dateFrom", dateFrom);
+			if (dateTo) qs.set("dateTo", dateTo);
+			const res = await apiRequest(`/api/scans?${qs.toString()}`);
+			setTableVisits(res.visits || []);
+			localStorage.setItem(`ringo_cached_visits_${scanType}`, JSON.stringify(res.visits || []));
+		} catch {
+			const cached = localStorage.getItem(`ringo_cached_visits_${scanType}`);
+			if (cached) try {
+				const parsed = JSON.parse(cached);
+				setTableVisits(parsed.filter((v) => {
+					if (dateFrom && v.workDate < dateFrom) return false;
+					if (dateTo && v.workDate > dateTo) return false;
+					return true;
+				}));
+			} catch {
+				setTableVisits([]);
+			}
+			else setTableVisits([]);
+		} finally {
+			setLoadingTable(false);
+		}
+	}, [dateFrom, dateTo]);
+	(0, import_react.useEffect)(() => {
+		if (mode === "INITIAL_TABLE") loadVisitsForTable("INITIAL");
+		else if (mode === "RESCAN_TABLE") loadVisitsForTable("RESCAN");
+	}, [mode, loadVisitsForTable]);
+	const runRescanSearch = (0, import_react.useCallback)(async (queryText) => {
+		const trimmed = queryText.trim();
+		setActiveSearchQuery(trimmed);
+		if (!trimmed) {
+			setAllowedOutlets([]);
+			setLoadingOutlets(false);
+			return;
+		}
 		setLoadingOutlets(true);
 		try {
-			const res = await apiRequest(`/api/outlets${search.trim() ? `?search=${encodeURIComponent(search.trim())}` : ""}`);
-			setAllowedOutlets(res.outlets);
-			localStorage.setItem("ringo_cached_outlets", JSON.stringify(res.outlets));
+			const res = await apiRequest(`/api/outlets?search=${encodeURIComponent(trimmed)}`);
+			setAllowedOutlets(res.outlets || []);
 		} catch {
 			const cached = localStorage.getItem("ringo_cached_outlets");
 			if (cached) try {
-				setAllowedOutlets(JSON.parse(cached));
+				const all = JSON.parse(cached);
+				const q = trimmed.toLowerCase();
+				setAllowedOutlets(all.filter((o) => o.currentName.toLowerCase().includes(q) || o.currentOwnerName.toLowerCase().includes(q) || o.currentOwnerPhone.toLowerCase().includes(q) || o.outletCode.toLowerCase().includes(q)));
 			} catch {
 				setAllowedOutlets([]);
 			}
+			else setAllowedOutlets([]);
 		} finally {
 			setLoadingOutlets(false);
 		}
-	}, [search]);
+	}, []);
 	(0, import_react.useEffect)(() => {
-		if (mode === "RESCAN_LIST") loadAllowedOutlets();
-	}, [mode, loadAllowedOutlets]);
+		if (mode !== "RESCAN_SEARCH") return;
+		const trimmed = searchInput.trim();
+		if (!trimmed) {
+			setActiveSearchQuery("");
+			setAllowedOutlets([]);
+			setLoadingOutlets(false);
+			return;
+		}
+		const timer = window.setTimeout(() => {
+			runRescanSearch(trimmed);
+		}, 280);
+		return () => window.clearTimeout(timer);
+	}, [
+		mode,
+		searchInput,
+		runRescanSearch
+	]);
 	(0, import_react.useEffect)(() => {
 		if (!requestedMode) return;
 		setSuccessInfo(null);
+		setTableBanner(null);
 		if (!isCheckedIn || !dailyTaskMode) {
 			setMode("MENU");
 			onModeConsumed?.();
 			return;
 		}
 		if (requestedMode === "INITIAL" && dailyTaskMode === "INITIAL") {
-			resetForm();
-			setMode("INITIAL");
-		} else if (requestedMode === "RESCAN" && dailyTaskMode === "RESCAN") setMode("RESCAN_LIST");
-		else setMode("MENU");
+			applyDatePreset("TODAY");
+			setMode("INITIAL_TABLE");
+		} else if (requestedMode === "RESCAN" && dailyTaskMode === "RESCAN") {
+			applyDatePreset("TODAY");
+			setMode("RESCAN_TABLE");
+		} else setMode("MENU");
 		onModeConsumed?.();
 	}, [
 		requestedMode,
 		isCheckedIn,
 		dailyTaskMode,
-		resetForm,
+		applyDatePreset,
 		onModeConsumed
 	]);
 	(0, import_react.useEffect)(() => {
-		if (dailyTaskMode === "INITIAL" && (mode === "RESCAN_LIST" || mode === "RESCAN_DETAIL" || mode === "RESCAN_FORM")) setMode("MENU");
-		else if (dailyTaskMode === "RESCAN" && mode === "INITIAL") setMode("MENU");
+		if (dailyTaskMode === "INITIAL" && (mode === "RESCAN_TABLE" || mode === "RESCAN_SEARCH" || mode === "RESCAN_DETAIL" || mode === "RESCAN_FORM" || mode === "RESCAN_EDIT")) setMode("MENU");
+		else if (dailyTaskMode === "RESCAN" && (mode === "INITIAL_TABLE" || mode === "INITIAL_FORM" || mode === "INITIAL_EDIT")) setMode("MENU");
 	}, [dailyTaskMode, mode]);
-	const openRescanDetail = async (outlet) => {
+	const startEditVisit = (visit) => {
+		const snap = visit.snapshotJson || {};
+		setEditingVisit(visit);
+		setSelectedOutlet(null);
+		setOutletName(visit.outletName || String(snap.outletName || ""));
+		setOwnerName(visit.ownerName || String(snap.ownerName || ""));
+		setOwnerPhone(visit.ownerPhone || String(snap.ownerPhone || ""));
+		setAvailabilityStatus(visit.availabilityStatus || "AVAILABLE");
+		setProductSizes(Array.isArray(visit.productSizes) ? visit.productSizes : []);
+		setAvailabilitySource(visit.availabilitySource ?? null);
+		setCompetitorName(visit.competitorName || "");
+		setDistributorName(visit.distributorName && visit.distributorName !== "—" ? visit.distributorName : "");
+		setSupervisorName(visit.supervisorName && visit.supervisorName !== "—" ? visit.supervisorName : "");
+		setAreaText(visit.areaText || "");
+		setGoogleMapsUrl(visit.googleMapsUrl || String(snap.googleMapsUrl || ""));
+		const latNum = visit.latitude ? Number(visit.latitude) : Number(snap.latitude);
+		const lngNum = visit.longitude ? Number(visit.longitude) : Number(snap.longitude);
+		setCoords(Number.isFinite(latNum) && Number.isFinite(lngNum) ? {
+			lat: latNum,
+			lng: lngNum
+		} : null);
+		setNote(visit.note || "");
+		setPhotoBase64(null);
+		setError(null);
+		setFieldErrors({});
+		setTableBanner(null);
+		setMode(visit.scanType === "RESCAN" ? "RESCAN_EDIT" : "INITIAL_EDIT");
+		window.scrollTo({
+			top: 0,
+			behavior: "smooth"
+		});
+	};
+	const openRescanDetail = async (outlet, returnTo = "RESCAN_SEARCH") => {
 		setSelectedOutlet(outlet);
+		setDetailReturnMode(returnTo);
 		setMode("RESCAN_DETAIL");
 		setOutletDetailData(null);
+		window.scrollTo({
+			top: 0,
+			behavior: "smooth"
+		});
 		try {
 			const res = await apiRequest(`/api/outlets/${outlet.id}`);
 			setOutletDetailData(res);
 		} catch {}
 	};
+	const openRescanDetailByOutletId = async (visit) => {
+		const fallbackOutlet = {
+			id: visit.outletId,
+			outletCode: visit.outletCode || "—",
+			currentName: visit.outletName,
+			currentOwnerName: visit.ownerName,
+			currentOwnerPhone: visit.ownerPhone,
+			currentDistributorId: visit.distributorId,
+			currentSupervisorId: visit.supervisorId,
+			currentAreaText: visit.areaText,
+			currentAvailabilityStatus: visit.availabilityStatus,
+			currentProductSizes: visit.productSizes || [],
+			currentAvailabilitySource: visit.availabilitySource,
+			currentCompetitorName: visit.competitorName || "",
+			currentNote: visit.note || "",
+			ownerPromoterName: user?.fullName || "—",
+			distributorName: visit.distributorName || "—",
+			supervisorName: visit.supervisorName || "—",
+			lastScannedAt: visit.receivedAtServer,
+			googleMapsUrl: visit.googleMapsUrl || null,
+			latitude: visit.latitude || null,
+			longitude: visit.longitude || null,
+			rescanCount: visit.outletRescanCount ?? 0,
+			isOwnedByMe: !visit.isDelegated,
+			isDelegatedToMe: Boolean(visit.isDelegated),
+			activeDelegation: null
+		};
+		await openRescanDetail(fallbackOutlet, "RESCAN_TABLE");
+	};
 	const startRescanForm = (outlet) => {
+		setEditingVisit(null);
 		setSelectedOutlet(outlet);
 		setOutletName(outlet.currentName);
 		setOwnerName(outlet.currentOwnerName);
@@ -145279,6 +145671,47 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 			lat: parsedMapPreview.lat,
 			lng: parsedMapPreview.lng
 		} : null);
+		if ((mode === "INITIAL_EDIT" || mode === "RESCAN_EDIT") && editingVisit) {
+			try {
+				await apiRequest(`/api/scans/${editingVisit.id}`, {
+					method: "PATCH",
+					body: {
+						outletName: outletName.trim(),
+						ownerName: ownerName.trim(),
+						ownerPhone: ownerPhone.trim(),
+						availabilityStatus,
+						productSizes: availabilityStatus === "UNAVAILABLE" ? [] : productSizes,
+						availabilitySource: availabilityStatus === "UNAVAILABLE" ? null : availabilitySource,
+						competitorName: competitorName.trim(),
+						distributorId: matchedDist?.id ?? null,
+						supervisorId: matchedSup?.id ?? null,
+						distributorName: distributorName.trim(),
+						supervisorName: supervisorName.trim(),
+						areaText: areaText.trim(),
+						googleMapsUrl: parsedMapPreview.normalizedUrl || (effectiveCoords ? `https://www.google.com/maps?q=${effectiveCoords.lat.toFixed(6)},${effectiveCoords.lng.toFixed(6)}` : null),
+						latitude: effectiveCoords ? effectiveCoords.lat.toFixed(6) : null,
+						longitude: effectiveCoords ? effectiveCoords.lng.toFixed(6) : null,
+						note: note.trim(),
+						...photoBase64 ? { photoBase64 } : {}
+					}
+				});
+				const targetTable = mode === "RESCAN_EDIT" ? "RESCAN_TABLE" : "INITIAL_TABLE";
+				const editedName = outletName.trim();
+				resetForm();
+				setTableBanner(`تم حفظ تعديل بيانات المنفذ «${editedName}» بنجاح`);
+				setMode(targetTable);
+				onCompleted();
+				window.scrollTo({
+					top: 0,
+					behavior: "smooth"
+				});
+			} catch (err) {
+				setError(err.message);
+			} finally {
+				setSubmitting(false);
+			}
+			return;
+		}
 		const uuid = crypto.randomUUID ? crypto.randomUUID() : `scan-${Date.now()}-${Math.random()}`;
 		const isRescan = mode === "RESCAN_FORM" && Boolean(selectedOutlet);
 		const payload = {
@@ -145358,6 +145791,56 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 			setSubmitting(false);
 		}
 	};
+	const renderDateFilterBar = (isRescanTable) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "p-3.5 rounded-2xl ringo-card space-y-3",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex flex-wrap items-center justify-between gap-2",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "inline-flex items-center gap-1.5 text-xs font-bold text-[#111318] dark:text-[#F3F4F6]",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calendar, { className: "w-4 h-4 text-[#D97706]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "الفلتر الزمني" })]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "flex flex-wrap gap-1.5",
+				children: [
+					["TODAY", "اليوم"],
+					["LAST_7", "آخر 7 أيام"],
+					["THIS_MONTH", "هذا الشهر"],
+					["ALL", "كل الفترات"]
+				].map(([id, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => applyDatePreset(id),
+					className: `px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${datePreset === id ? isRescanTable ? "bg-[#15803D] text-white shadow-sm" : "bg-[#991B1B] text-white shadow-sm" : "bg-[#F3F4F6] dark:bg-[#1E222B] text-[#525866] dark:text-[#D1D5DB] hover:bg-[#E5E7EB] dark:hover:bg-[#2A2F3A]"}`,
+					children: label
+				}, id))
+			})]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "grid grid-cols-2 gap-2.5 text-xs",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+				className: "block text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF] mb-1",
+				children: "من تاريخ"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				type: "date",
+				dir: "ltr",
+				value: dateFrom,
+				onChange: (e) => {
+					setDatePreset("CUSTOM");
+					setDateFrom(e.target.value);
+				},
+				className: "ringo-input w-full px-3 py-2 rounded-xl text-xs font-mono-nums"
+			})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+				className: "block text-[11px] font-semibold text-[#525866] dark:text-[#9CA3AF] mb-1",
+				children: "إلى تاريخ"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				type: "date",
+				dir: "ltr",
+				value: dateTo,
+				onChange: (e) => {
+					setDatePreset("CUSTOM");
+					setDateTo(e.target.value);
+				},
+				className: "ringo-input w-full px-3 py-2 rounded-xl text-xs font-mono-nums"
+			})] })]
+		})]
+	});
 	if (successInfo) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "p-6 sm:p-8 rounded-3xl ringo-card text-center space-y-5 max-w-lg mx-auto",
 		children: [
@@ -145390,23 +145873,34 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 						const goRescan = successInfo.wasRescan;
 						setSuccessInfo(null);
 						resetForm();
-						setMode(goRescan ? "RESCAN_LIST" : "INITIAL");
+						if (goRescan) {
+							setSearchInput("");
+							setActiveSearchQuery("");
+							setAllowedOutlets([]);
+							setMode("RESCAN_SEARCH");
+						} else setMode("INITIAL_FORM");
 						window.scrollTo({
 							top: 0,
 							behavior: "smooth"
 						});
 					},
 					className: "ringo-btn-crimson inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl text-xs font-bold cursor-pointer",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: successInfo.wasRescan ? "إعادة مسح منفذ آخر" : "مسح منفذ جديد فوراً" })]
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: successInfo.wasRescan ? "بدء إعادة المسح لمنفذ آخر" : "إضافة منفذ جديد" })]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
 					onClick: () => {
+						const goRescan = successInfo.wasRescan;
 						setSuccessInfo(null);
 						resetForm();
-						setMode("MENU");
+						applyDatePreset("TODAY");
+						setMode(goRescan ? "RESCAN_TABLE" : "INITIAL_TABLE");
+						window.scrollTo({
+							top: 0,
+							behavior: "smooth"
+						});
 					},
 					className: "px-5 py-3 min-h-[46px] rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-xs font-semibold text-[#374151] dark:text-[#E5E7EB] cursor-pointer",
-					children: "العودة لقائمة المسح"
+					children: successInfo.wasRescan ? "العودة لجدول إعادة المسح" : "العودة لجدول المسح الأولي"
 				})]
 			})
 		]
@@ -145490,8 +145984,9 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 					disabled: initialLocked,
 					onClick: () => {
 						if (initialLocked) return;
-						resetForm();
-						setMode("INITIAL");
+						setTableBanner(null);
+						applyDatePreset("TODAY");
+						setMode("INITIAL_TABLE");
 						window.scrollTo({
 							top: 0,
 							behavior: "smooth"
@@ -145524,7 +146019,7 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 							children: ["مهمة المسح الأولي ", initialLocked ? "(مغلقة اليوم)" : "(مهمتك اليوم)"]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: `text-xs leading-6 ${initialLocked ? "text-[#6B7280]" : "text-white/85"}`,
-							children: initialLocked ? "لقد اخترت «إعادة المسح» كمهمة اليوم — لا يمكن تنفيذ المسح الأولي في نفس اليوم." : "تسجيل منفذ جديد بالكامل في شاشة واحدة مرتبة مع تصوير مباشر وتوثيق موقع المنفذ، بهدف وتقرير مستقلين."
+							children: initialLocked ? "لقد اخترت «إعادة المسح» كمهمة اليوم — لا يمكن تنفيذ المسح الأولي في نفس اليوم." : "عرض جدول المنافذ المضافة مع الفلتر الزمني وإمكانية التعديل، وإضافة منفذ جديد."
 						})]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -145532,7 +146027,13 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 					disabled: rescanLocked,
 					onClick: () => {
 						if (rescanLocked) return;
-						setMode("RESCAN_LIST");
+						setTableBanner(null);
+						applyDatePreset("TODAY");
+						setMode("RESCAN_TABLE");
+						window.scrollTo({
+							top: 0,
+							behavior: "smooth"
+						});
 					},
 					className: `p-6 rounded-3xl text-right space-y-4 transition-all ${rescanLocked ? "bg-[#F3F4F6] dark:bg-[#1E222B] text-[#6B7280] border border-[#E5E7EB] dark:border-[#2A2F3A] opacity-60 cursor-not-allowed" : "ringo-hero-emerald text-white hover:-translate-y-0.5 cursor-pointer"}`,
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -145561,138 +146062,703 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 							children: ["مهمة إعادة المسح ", rescanLocked ? "(مغلقة اليوم)" : "(مهمتك اليوم)"]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: `text-xs leading-6 ${rescanLocked ? "text-[#6B7280]" : "text-white/85"}`,
-							children: rescanLocked ? "لقد اخترت «المسح الأولي» كمهمة اليوم — لا يمكن تنفيذ إعادة المسح في نفس اليوم." : "زيارة متابعة مستقلة لمنفذ تملكه أو منفذ كلفتك الإدارة بإعادة مسحه دون مسح التاريخ السابق، بهدف وتقرير مستقلين."
+							children: rescanLocked ? "لقد اخترت «المسح الأولي» كمهمة اليوم — لا يمكن تنفيذ إعادة المسح في نفس اليوم." : "عرض جدول المنافذ التي تم إعادة المسح لها وعدد مرات إعادة المسح، والبحث لإعادة مسح منفذ."
 						})]
 					})]
 				})]
 			})]
 		});
 	}
-	if (mode === "RESCAN_LIST") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+	if (mode === "INITIAL_TABLE") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-4",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center justify-between",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => setMode("MENU"),
-					className: "inline-flex items-center gap-1.5 text-xs font-semibold text-[#C81E1E] dark:text-[#F59E0B] cursor-pointer",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4" }), " رجوع لمسح المنافذ"]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "text-xs text-[#525866]",
-					children: "منافذك المملوكة والمكلف بها فقط"
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "relative",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-					type: "text",
-					value: search,
-					onChange: (e) => setSearch(e.target.value),
-					placeholder: "ابحث باسم المنفذ أو اسم المالك أو رقم الهاتف...",
-					className: "ringo-input w-full pr-10 pl-4 py-3 text-xs rounded-xl"
-				})]
-			}),
-			loadingOutlets ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "py-12 flex justify-center",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
-			}) : allowedOutlets.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-8 rounded-2xl ringo-card text-center space-y-2",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Store, { className: "w-8 h-8 text-[#9CA3AF] mx-auto" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-sm font-semibold text-[#374151] dark:text-[#E5E7EB]",
-						children: "لا توجد منافذ متاحة لإعادة المسح"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-xs text-[#525866]",
-						children: "ابدأ بتسجيل منفذ جديد عبر «المسح الأولي» ليظهر هنا لاحقاً."
-					})
-				]
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "grid grid-cols-1 md:grid-cols-2 gap-3.5",
-				children: allowedOutlets.map((o) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "p-4 rounded-2xl ringo-card space-y-3",
+				className: "p-4 rounded-2xl ringo-hero-sovereign text-white flex flex-wrap items-center justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-1",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-start justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-								className: "text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
-								children: o.currentName
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-								className: "text-xs text-[#525866] mt-0.5",
-								children: [
-									o.currentOwnerName,
-									" ·",
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										dir: "ltr",
-										className: "font-mono-nums",
-										children: o.currentOwnerPhone
-									})
-								]
-							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-								tone: o.isDelegatedToMe ? "warning" : "success",
-								label: o.isDelegatedToMe ? "تكليف إداري" : "منفذ مملوك لك"
-							})]
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setMode("MENU"),
+							className: "inline-flex items-center gap-1.5 text-[11px] font-bold text-[#FDE68A] hover:underline cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" }), " رجوع لقائمة المسح"]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] flex flex-wrap gap-x-3 gap-y-1",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+							className: "text-base sm:text-lg font-display font-extrabold flex items-center gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPlus, { className: "w-5 h-5 text-[#FDE68A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "جدول المسح الأولي للمنافذ" })]
+						}),
+						evaluation && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-[11px] text-white/85 font-mono-nums",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["المنطقة: ", o.currentAreaText] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["المالك الأصلي: ", o.ownerPromoterName] }),
-								o.lastScannedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "font-mono-nums",
-									children: ["آخر مسح: ", new Date(o.lastScannedAt).toLocaleDateString("ar-YE")]
-								})
+								"إنجاز اليوم: ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [
+									evaluation.initialCount,
+									" / ",
+									evaluation.initialTarget
+								] }),
+								" (",
+								evaluation.initialPercentage,
+								"%)"
 							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2 pt-1",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => openRescanDetail(o),
-								className: "flex-1 py-2.5 min-h-[44px] rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-xs font-semibold cursor-pointer",
-								children: "عرض التفاصيل"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => startRescanForm(o),
-								className: "ringo-btn-crimson flex-1 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer",
-								children: "بدء إعادة المسح"
-							})]
 						})
 					]
-				}, o.id))
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => {
+						resetForm();
+						setTableBanner(null);
+						setMode("INITIAL_FORM");
+						window.scrollTo({
+							top: 0,
+							behavior: "smooth"
+						});
+					},
+					className: "ringo-btn-hero-light inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer w-full sm:w-auto",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "إضافة منفذ جديد" })]
+				})]
+			}),
+			tableBanner && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-3 rounded-2xl bg-[#ECFDF5] dark:bg-[#15803D]/20 border border-[#86EFAC] dark:border-[#15803D]/40 text-xs font-bold text-[#15803D] dark:text-[#4ADE80] flex items-center justify-between gap-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					className: "inline-flex items-center gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4 shrink-0" }), tableBanner]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => setTableBanner(null),
+					className: "p-1 rounded-lg hover:bg-black/5 cursor-pointer",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-3.5 h-3.5" })
+				})]
+			}),
+			renderDateFilterBar(false),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rounded-2xl ringo-card overflow-hidden",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "px-4 py-3 border-b border-[#E5E7EB] dark:border-[#2A2F3A] flex items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+						className: "text-xs sm:text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
+						children: [
+							"المنافذ المضافة (",
+							tableVisits.length,
+							")"
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] font-mono-nums",
+						children: dateFrom && dateTo ? dateFrom === dateTo ? dateFrom : `${dateFrom} ← ${dateTo}` : "جميع التواريخ"
+					})]
+				}), loadingTable ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "py-12 flex justify-center",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#991B1B] dark:text-[#F59E0B]" })
+				}) : tableVisits.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "p-8 text-center space-y-3",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Store, { className: "w-9 h-9 text-[#9CA3AF] mx-auto" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-sm font-bold text-[#111318] dark:text-[#F3F4F6]",
+								children: "لا توجد منافذ مضافة في هذه الفترة"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-[#525866] dark:text-[#9CA3AF]",
+								children: "اضغط على زر «إضافة منفذ جديد» لتسجيل أول منفذ في المسح الأولي."
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => {
+								resetForm();
+								setMode("INITIAL_FORM");
+								window.scrollTo({
+									top: 0,
+									behavior: "smooth"
+								});
+							},
+							className: "ringo-btn-crimson inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "إضافة منفذ جديد" })]
+						})
+					]
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "overflow-x-auto",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+						className: "w-full text-right text-xs border-collapse min-w-[680px]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+							className: "bg-[#F9FAFB] dark:bg-[#14171F] border-b border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px] font-bold text-[#525866] dark:text-[#9CA3AF]",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-3",
+									children: "#"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-3",
+									children: "اسم المنفذ والمنطقة"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-3",
+									children: "المالك والهاتف"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-3",
+									children: "التوفر والأصناف"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-3",
+									children: "الموزع / المشرف"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-3",
+									children: "التاريخ والوقت"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-3 text-center",
+									children: "إجراء"
+								})
+							]
+						}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+							className: "divide-y divide-[#E5E7EB] dark:divide-[#2A2F3A]",
+							children: tableVisits.map((v, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+								className: "hover:bg-[#FAFAFA] dark:hover:bg-white/[0.02] transition-colors",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-3 font-mono-nums text-[#525866] dark:text-[#9CA3AF]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+											children: idx + 1
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[10px] text-[#D97706]",
+											children: v.outletCode
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+											children: v.outletName
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
+											children: v.areaText || "—"
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-semibold text-[#111318] dark:text-[#E5E7EB]",
+											children: v.ownerName
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[11px] font-mono-nums text-[#525866] dark:text-[#9CA3AF]",
+											dir: "ltr",
+											children: v.ownerPhone
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+											tone: v.availabilityStatus === "AVAILABLE" ? "success" : "danger",
+											label: v.availabilityStatus === "AVAILABLE" ? "متوفر" : "غير متوفر"
+										}), v.availabilityStatus === "AVAILABLE" && Array.isArray(v.productSizes) && v.productSizes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[10px] text-[#525866] dark:text-[#9CA3AF] mt-1",
+											children: v.productSizes.map((s) => ARABIC_LABELS.sizes[s] || s).join(" · ")
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-3 text-[11px]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-semibold text-[#374151] dark:text-[#E5E7EB]",
+											children: v.distributorName || "—"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-[#525866] dark:text-[#9CA3AF]",
+											children: ["المشرف: ", v.supervisorName || "—"]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-3 font-mono-nums text-[11px] text-[#525866] dark:text-[#9CA3AF]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-semibold text-[#111318] dark:text-[#E5E7EB]",
+											children: v.workDate
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: v.receivedAtServer ? new Date(v.receivedAtServer).toLocaleTimeString("ar-YE", {
+											hour: "2-digit",
+											minute: "2-digit"
+										}) : "—" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-3 px-3 text-center",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => startEditVisit(v),
+											className: "inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/40 text-[#B45309] dark:text-[#F59E0B] font-bold text-[11px] hover:bg-[#FEF3C7] transition-colors cursor-pointer",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تعديل" })]
+										})
+									})
+								]
+							}, v.id))
+						})]
+					})
+				})]
 			})
 		]
 	});
+	if (mode === "RESCAN_TABLE") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-4 rounded-2xl ringo-hero-emerald text-white flex flex-wrap items-center justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-1",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setMode("MENU"),
+							className: "inline-flex items-center gap-1.5 text-[11px] font-bold text-[#FDE68A] hover:underline cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" }), " رجوع لقائمة المسح"]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+							className: "text-base sm:text-lg font-display font-extrabold flex items-center gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-5 h-5 text-[#FDE68A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "جدول إعادة المسح للمنافذ" })]
+						}),
+						evaluation && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-[11px] text-white/85 font-mono-nums",
+							children: [
+								"إنجاز اليوم: ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [
+									evaluation.rescanCount,
+									" / ",
+									evaluation.rescanTarget
+								] }),
+								" (",
+								evaluation.rescanPercentage,
+								"%)"
+							]
+						})
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => {
+						setSearchInput("");
+						setActiveSearchQuery("");
+						setAllowedOutlets([]);
+						setTableBanner(null);
+						setMode("RESCAN_SEARCH");
+						window.scrollTo({
+							top: 0,
+							behavior: "smooth"
+						});
+					},
+					className: "ringo-btn-hero-light inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer w-full sm:w-auto",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "بدء إعادة المسح" })]
+				})]
+			}),
+			tableBanner && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-3 rounded-2xl bg-[#ECFDF5] dark:bg-[#15803D]/20 border border-[#86EFAC] dark:border-[#15803D]/40 text-xs font-bold text-[#15803D] dark:text-[#4ADE80] flex items-center justify-between gap-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					className: "inline-flex items-center gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4 shrink-0" }), tableBanner]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => setTableBanner(null),
+					className: "p-1 rounded-lg hover:bg-black/5 cursor-pointer",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-3.5 h-3.5" })
+				})]
+			}),
+			renderDateFilterBar(true),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rounded-2xl ringo-card overflow-hidden",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "px-4 py-3 border-b border-[#E5E7EB] dark:border-[#2A2F3A] flex items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+						className: "text-xs sm:text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
+						children: [
+							"المنافذ التي تم إعادة المسح لها (",
+							tableVisits.length,
+							")"
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] font-mono-nums",
+						children: dateFrom && dateTo ? dateFrom === dateTo ? dateFrom : `${dateFrom} ← ${dateTo}` : "جميع التواريخ"
+					})]
+				}), loadingTable ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "py-12 flex justify-center",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#15803D] dark:text-[#4ADE80]" })
+				}) : tableVisits.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "p-8 text-center space-y-3",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-9 h-9 text-[#9CA3AF] mx-auto" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-sm font-bold text-[#111318] dark:text-[#F3F4F6]",
+								children: "لا توجد منافذ تم إعادة المسح لها في هذه الفترة"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-[#525866] dark:text-[#9CA3AF]",
+								children: "اضغط على زر «بدء إعادة المسح» للبحث عن المنفذ والبدء في إعادة مسحه."
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => {
+								setSearchInput("");
+								setActiveSearchQuery("");
+								setAllowedOutlets([]);
+								setMode("RESCAN_SEARCH");
+								window.scrollTo({
+									top: 0,
+									behavior: "smooth"
+								});
+							},
+							className: "ringo-btn-emerald inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "بدء إعادة المسح" })]
+						})
+					]
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "overflow-x-auto",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+						className: "w-full text-right text-xs border-collapse min-w-[720px]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+							className: "bg-[#F9FAFB] dark:bg-[#14171F] border-b border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px] font-bold text-[#525866] dark:text-[#9CA3AF]",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-3",
+									children: "#"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-3",
+									children: "اسم المنفذ والمنطقة"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-3",
+									children: "المالك والهاتف"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-3 text-center",
+									children: "عدد مرات إعادة المسح"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-3",
+									children: "التوفر والأصناف"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-3",
+									children: "تاريخ إعادة المسح"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-3 text-center",
+									children: "إجراءات"
+								})
+							]
+						}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+							className: "divide-y divide-[#E5E7EB] dark:divide-[#2A2F3A]",
+							children: tableVisits.map((v, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+								className: "hover:bg-[#FAFAFA] dark:hover:bg-white/[0.02] transition-colors",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-3 font-mono-nums text-[#525866] dark:text-[#9CA3AF]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+											children: idx + 1
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[10px] text-[#D97706]",
+											children: v.outletCode
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+											children: v.outletName
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
+											children: v.areaText || "—"
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-semibold text-[#111318] dark:text-[#E5E7EB]",
+											children: v.ownerName
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[11px] font-mono-nums text-[#525866] dark:text-[#9CA3AF]",
+											dir: "ltr",
+											children: v.ownerPhone
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-3 px-3 text-center",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/20 border border-[#86EFAC] dark:border-[#15803D]/40 text-[#15803D] dark:text-[#4ADE80] font-extrabold font-mono-nums text-[11px]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatRescanCountAr(v.outletRescanCount ?? 1) })]
+										})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+											tone: v.availabilityStatus === "AVAILABLE" ? "success" : "danger",
+											label: v.availabilityStatus === "AVAILABLE" ? "متوفر" : "غير متوفر"
+										}), v.availabilityStatus === "AVAILABLE" && Array.isArray(v.productSizes) && v.productSizes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[10px] text-[#525866] dark:text-[#9CA3AF] mt-1",
+											children: v.productSizes.map((s) => ARABIC_LABELS.sizes[s] || s).join(" · ")
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-3 font-mono-nums text-[11px] text-[#525866] dark:text-[#9CA3AF]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-semibold text-[#111318] dark:text-[#E5E7EB]",
+											children: v.workDate
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: v.receivedAtServer ? new Date(v.receivedAtServer).toLocaleTimeString("ar-YE", {
+											hour: "2-digit",
+											minute: "2-digit"
+										}) : "—" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-3 px-3",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-center gap-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => openRescanDetailByOutletId(v),
+												className: "inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-[#374151] dark:text-[#E5E7EB] font-bold text-[11px] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] cursor-pointer",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "التفاصيل" })]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => startEditVisit(v),
+												className: "inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/40 text-[#B45309] dark:text-[#F59E0B] font-bold text-[11px] hover:bg-[#FEF3C7] cursor-pointer",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تعديل" })]
+											})]
+										})
+									})
+								]
+							}, v.id))
+						})]
+					})
+				})]
+			})
+		]
+	});
+	if (mode === "RESCAN_SEARCH") {
+		const hasSearched = activeSearchQuery.trim().length > 0;
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "space-y-4",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => setMode("RESCAN_TABLE"),
+						className: "inline-flex items-center gap-1.5 text-xs font-bold text-[#991B1B] dark:text-[#F59E0B] cursor-pointer",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4" }), " رجوع لجدول إعادة المسح"]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "text-[11px] text-[#525866] dark:text-[#9CA3AF]",
+						children: "البحث لإعادة المسح"
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					onSubmit: (e) => {
+						e.preventDefault();
+						runRescanSearch(searchInput);
+					},
+					className: "p-4 rounded-2xl ringo-card space-y-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-1",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+							className: "text-sm font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
+							children: "البحث عن منفذ لبدء إعادة المسح"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-xs text-[#525866] dark:text-[#9CA3AF]",
+							children: [
+								"أدخل ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "اسم المنفذ" }),
+								" أو ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "اسم المالك" }),
+								" أو ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "رقم الهاتف" }),
+								" لعرض المنفذ المطابق."
+							]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col sm:flex-row gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "relative flex-1",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									value: searchInput,
+									onChange: (e) => setSearchInput(e.target.value),
+									placeholder: "ابحث باسم المنفذ أو اسم المالك أو رقم الهاتف...",
+									className: "ringo-input w-full pr-10 pl-9 py-3 text-sm rounded-xl",
+									autoFocus: true
+								}),
+								searchInput && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => {
+										setSearchInput("");
+										setActiveSearchQuery("");
+										setAllowedOutlets([]);
+									},
+									"aria-label": "مسح البحث",
+									className: "absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#111318] dark:hover:text-white cursor-pointer",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-4 h-4" })
+								})
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "submit",
+							disabled: !searchInput.trim() || loadingOutlets,
+							className: "ringo-btn-emerald inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[46px] rounded-xl text-xs font-extrabold cursor-pointer disabled:opacity-50",
+							children: [loadingOutlets ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "بحث" })]
+						})]
+					})]
+				}),
+				!hasSearched ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "p-8 rounded-2xl ringo-card text-center space-y-2.5 border-dashed border-2 border-[#E5E7EB] dark:border-[#2A2F3A]",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "w-12 h-12 rounded-2xl bg-[#ECFDF5] dark:bg-[#15803D]/15 text-[#15803D] dark:text-[#4ADE80] mx-auto flex items-center justify-center",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-6 h-6" })
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
+							children: "لا تظهر المنافذ إلا بعد البحث"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs text-[#525866] dark:text-[#9CA3AF] max-w-sm mx-auto leading-6",
+							children: "اكتب اسم المنفذ أو اسم المالك أو رقم الهاتف في حقل البحث أعلاه لإظهار المنفذ المطلوب وعرض خيارَي «عرض التفاصيل» و«بدء إعادة المسح»."
+						})
+					]
+				}) : loadingOutlets ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "py-12 flex justify-center",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#15803D] dark:text-[#F59E0B]" })
+				}) : allowedOutlets.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "p-8 rounded-2xl ringo-card text-center space-y-2",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Store, { className: "w-8 h-8 text-[#9CA3AF] mx-auto" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-sm font-bold text-[#374151] dark:text-[#E5E7EB]",
+							children: [
+								"لم يتم العثور على منفذ مطابق لـ «",
+								activeSearchQuery,
+								"»"
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs text-[#525866] dark:text-[#9CA3AF]",
+							children: "تأكد من كتابة اسم المنفذ أو اسم المالك أو رقم الهاتف بشكل صحيح (تظهر منافذك المملوكة والمكلف بها فقط)."
+						})
+					]
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "text-xs font-bold text-[#525866] dark:text-[#9CA3AF]",
+						children: [
+							"نتائج البحث المطابقة (",
+							allowedOutlets.length,
+							")"
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "grid grid-cols-1 md:grid-cols-2 gap-3.5",
+						children: allowedOutlets.map((o) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-4 rounded-2xl ringo-card space-y-3",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+										className: "text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
+										children: o.currentName
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "text-xs text-[#525866] dark:text-[#9CA3AF] mt-0.5",
+										children: [
+											o.currentOwnerName,
+											" ·",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												dir: "ltr",
+												className: "font-mono-nums",
+												children: o.currentOwnerPhone
+											})
+										]
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+										tone: o.isDelegatedToMe ? "warning" : "success",
+										label: o.isDelegatedToMe ? "تكليف إداري" : "منفذ مملوك لك"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] flex flex-wrap gap-x-3 gap-y-1",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["الكود: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+											className: "font-mono-nums text-[#D97706]",
+											children: o.outletCode
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["المنطقة: ", o.currentAreaText] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+											"مرات إعادة المسح:",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+												className: "font-mono-nums text-[#15803D] dark:text-[#4ADE80]",
+												children: formatRescanCountAr(o.rescanCount ?? 0)
+											})
+										] }),
+										o.lastScannedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "font-mono-nums",
+											children: ["آخر مسح: ", new Date(o.lastScannedAt).toLocaleDateString("ar-YE")]
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2 pt-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => openRescanDetail(o, "RESCAN_SEARCH"),
+										className: "flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 min-h-[44px] rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-xs font-bold text-[#111318] dark:text-[#F3F4F6] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] cursor-pointer",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "عرض التفاصيل" })]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => startRescanForm(o),
+										className: "ringo-btn-crimson flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "بدء إعادة المسح" })]
+									})]
+								})
+							]
+						}, o.id))
+					})]
+				})
+			]
+		});
+	}
 	if (mode === "RESCAN_DETAIL" && selectedOutlet) {
-		const lastVisit = (outletDetailData?.history || [])[0];
+		const history = outletDetailData?.history || [];
+		const detailOutlet = outletDetailData?.outlet || null;
+		const totalRescans = typeof detailOutlet?.rescanCount === "number" ? detailOutlet.rescanCount : selectedOutlet.rescanCount ?? 0;
+		const lastVisit = history[0];
 		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "space-y-4 text-xs",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 				type: "button",
-				onClick: () => setMode("RESCAN_LIST"),
-				className: "inline-flex items-center gap-1.5 font-semibold text-[#C81E1E] dark:text-[#F59E0B] cursor-pointer",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4" }), " رجوع لقائمة المنافذ"]
+				onClick: () => setMode(detailReturnMode),
+				className: "inline-flex items-center gap-1.5 font-bold text-[#991B1B] dark:text-[#F59E0B] cursor-pointer",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4" }),
+					" ",
+					detailReturnMode === "RESCAN_SEARCH" ? "رجوع لنتائج البحث" : "رجوع لجدول إعادة المسح"
+				]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "p-5 rounded-2xl ringo-card space-y-4",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-start justify-between",
+						className: "flex items-start justify-between gap-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 							className: "text-base font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
 							children: selectedOutlet.currentName
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "text-[#525866] mt-0.5",
+							className: "text-[#525866] dark:text-[#9CA3AF] mt-0.5",
 							children: [
 								"المالك الأصلي: ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: selectedOutlet.ownerPromoterName }),
 								selectedOutlet.isDelegatedToMe ? " · بتكليف إداري نشط" : ""
 							]
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "font-mono-nums text-[#D97706] dark:text-[#F59E0B] font-semibold",
-							children: selectedOutlet.outletCode
+						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "text-left space-y-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "font-mono-nums text-[#D97706] dark:text-[#F59E0B] font-bold",
+								children: selectedOutlet.outletCode
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#ECFDF5] dark:bg-[#15803D]/20 text-[#15803D] dark:text-[#4ADE80] font-bold font-mono-nums text-[11px]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-3 h-3" }), formatRescanCountAr(totalRescans)]
+							})]
 						})]
 					}),
 					lastVisit?.photoId ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProtectedVisitPhoto, {
@@ -145722,18 +146788,21 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 							})
 						]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						onClick: () => startRescanForm(selectedOutlet),
-						className: "ringo-btn-crimson w-full py-3.5 min-h-[48px] rounded-xl text-sm font-bold cursor-pointer",
-						children: "بدء إعادة المسح الآن"
+						className: "ringo-btn-crimson w-full py-3.5 min-h-[48px] rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCcw, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "بدء إعادة المسح" })]
 					})
 				]
 			})]
 		});
 	}
-	const isRescan = mode === "RESCAN_FORM";
+	const isEditMode = mode === "INITIAL_EDIT" || mode === "RESCAN_EDIT";
+	const isRescan = mode === "RESCAN_FORM" || mode === "RESCAN_EDIT";
 	const progressPct = Math.round(sectionCompletion.doneCount / sectionCompletion.total * 100);
+	const formTitle = mode === "INITIAL_EDIT" ? "تعديل بيانات المنفذ (المسح الأولي)" : mode === "RESCAN_EDIT" ? "تعديل بيانات عملية إعادة المسح" : mode === "RESCAN_FORM" ? "إعادة مسح المنفذ" : "إضافة منفذ جديد (المسح الأولي)";
+	const backTargetMode = mode === "INITIAL_FORM" || mode === "INITIAL_EDIT" ? "INITIAL_TABLE" : mode === "RESCAN_EDIT" ? "RESCAN_TABLE" : "RESCAN_SEARCH";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 		onSubmit: handleSubmit,
 		className: "space-y-4 pb-6",
@@ -145745,13 +146814,16 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
-							onClick: () => setMode(isRescan ? "RESCAN_LIST" : "MENU"),
+							onClick: () => {
+								resetForm();
+								setMode(backTargetMode);
+							},
 							className: "inline-flex items-center gap-1.5 text-xs font-semibold text-[#C81E1E] dark:text-[#F59E0B] cursor-pointer",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4" }), " رجوع"]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "text-xs font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
-							children: isRescan ? "إعادة مسح المنفذ" : "المسح الأولي لمنفذ جديد"
+							children: formTitle
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 							className: `text-[11px] font-bold font-mono-nums ${sectionCompletion.allDone ? "text-[#15803D] dark:text-[#22C55E]" : "text-[#D97706] dark:text-[#F59E0B]"}`,
@@ -145773,7 +146845,7 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 					})
 				})]
 			}),
-			isRescan && selectedOutlet && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			mode === "RESCAN_FORM" && selectedOutlet && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "px-4 py-3 rounded-2xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 flex flex-wrap items-center justify-between gap-2 text-xs",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 					className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
@@ -145784,6 +146856,22 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 					className: "font-mono-nums text-[11px] font-semibold text-[#B45309] dark:text-[#F59E0B]",
 					children: [selectedOutlet.outletCode, selectedOutlet.isDelegatedToMe ? " · تكليف إداري" : ""]
+				})]
+			}),
+			isEditMode && editingVisit && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "px-4 py-3 rounded-2xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/40 flex flex-wrap items-center justify-between gap-2 text-xs",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					className: "font-bold text-[#92400E] dark:text-[#FDE68A]",
+					children: [
+						"وضع التعديل — المنفذ: ",
+						editingVisit.outletName,
+						" (",
+						editingVisit.outletCode,
+						")"
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "font-mono-nums text-[11px] text-[#B45309] dark:text-[#F59E0B]",
+					children: editingVisit.workDate
 				})]
 			}),
 			error && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -146103,7 +147191,7 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 										className: "flex flex-wrap items-center justify-between gap-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 											className: "inline-flex items-center gap-1.5 font-semibold text-[#374151] dark:text-[#D1D5DB]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link2, { className: "w-3.5 h-3.5 text-[#15803D] dark:text-[#22C55E]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "رابط موقع المنفذ من خرائط جوجل (انسخ من خرائط جوجل والصقه هنا)" })]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link2, { className: "w-3.5 h-3.5 text-[#15803D] dark:text-[#22C55E]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "رابط موقع المنفذ من خرائط جوجل (اختياري)" })]
 										}), parsedMapPreview.valid && parsedMapPreview.normalizedUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 											href: parsedMapPreview.normalizedUrl,
 											target: "_blank",
@@ -146130,10 +147218,10 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 									}),
 									googleMapsUrl.trim() && (parsedMapPreview.valid ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 										className: "text-[11px] text-[#15803D] dark:text-[#22C55E] font-semibold",
-										children: parsedMapPreview.lat !== null && parsedMapPreview.lng !== null ? `✓ تم التحقق من الرابط واستخراج الإحداثيات (${parsedMapPreview.lat.toFixed(5)}, ${parsedMapPreview.lng.toFixed(5)}) — سيظهر مباشرة في لوحة الإدارة.` : "✓ رابط خرائط جوجل صالح وسيتم ربطه بالمنفذ لتحديد الموقع من لوحة الإدارة."
+										children: parsedMapPreview.lat !== null && parsedMapPreview.lng !== null ? `✓ تم التحقق من الرابط واستخراج الإحداثيات (${parsedMapPreview.lat.toFixed(5)}, ${parsedMapPreview.lng.toFixed(5)}).` : "✓ رابط خرائط جوجل صالح وسيتم ربطه بالمنفذ."
 									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 										className: "text-[11px] text-[#991B1B] dark:text-[#F87171] font-semibold",
-										children: "يرجى التأكد من لصق رابط صحيح من خرائط جوجل (maps.app.goo.gl أو google.com/maps)"
+										children: "يرجى التأكد من لصق رابط صحيح من خرائط جوجل"
 									})),
 									fieldErrors.googleMapsUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 										className: "text-[11px] text-[#991B1B] dark:text-[#F87171]",
@@ -146200,6 +147288,17 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 							})
 						]
 					}),
+					isEditMode && editingVisit?.photoId && !photoBase64 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-1.5 text-xs",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-semibold text-[#525866] dark:text-[#9CA3AF]",
+							children: "الصورة الحالية (يمكنك الإبقاء عليها أو التقاط صورة جديدة):"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProtectedVisitPhoto, {
+							photoId: editingVisit.photoId,
+							alt: "الصورة الحالية للمنفذ",
+							className: "w-full h-44 object-cover rounded-xl"
+						})]
+					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CameraCapture, {
 						value: photoBase64,
 						onChange: (val) => {
@@ -146219,7 +147318,7 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 					className: "text-xs text-[#525866] dark:text-[#D1D5DB] text-center sm:text-right",
 					children: sectionCompletion.allDone ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 						className: "inline-flex items-center gap-1.5 font-bold text-[#15803D] dark:text-[#22C55E]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4" }), " جميع الحقول مكتملة وجاهزة للإرسال"]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4" }), " جميع الحقول مكتملة وجاهزة للحفظ"]
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
 						"أكملت ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
@@ -146238,7 +147337,7 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 					type: "submit",
 					disabled: submitting,
 					className: `${sectionCompletion.allDone ? "ringo-btn-emerald" : "ringo-btn-crimson"} w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 min-h-[50px] rounded-xl text-sm font-bold cursor-pointer disabled:opacity-50`,
-					children: submitting ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "جاري الحفظ والإرسال..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Send, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isRescan ? "حفظ وإرسال إعادة المسح" : "حفظ وإرسال المسح الأولي" })] })
+					children: submitting ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "جاري الحفظ..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Send, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isEditMode ? "حفظ التعديلات" : isRescan ? "حفظ وإرسال إعادة المسح" : "حفظ وإرسال المسح الأولي" })] })
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleMapAreaPickerModal, {
@@ -146700,6 +147799,7 @@ function AchievementRing({ percentage }) {
 }
 function PromoterApp({ onReplayOnboarding }) {
 	const { user, logout } = useAuth();
+	const keyboardOpen = useKeyboardOpen();
 	const [activeTab, setActiveTab] = (0, import_react.useState)("home");
 	const [requestedScanMode, setRequestedScanMode] = (0, import_react.useState)(null);
 	const [evaluation, setEvaluation] = (0, import_react.useState)(null);
@@ -147889,7 +148989,7 @@ function PromoterApp({ onReplayOnboarding }) {
 					]
 				}, activeTab)]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+			!keyboardOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
 				"aria-label": "التنقل السفلي لتطبيق المروج",
 				className: "fixed bottom-0 inset-x-0 z-30 ringo-glass border-t safe-bottom no-print",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {

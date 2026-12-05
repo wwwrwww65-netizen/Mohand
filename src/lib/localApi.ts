@@ -847,6 +847,10 @@ function enrichOutlet(db: LocalDatabase, outlet: LocalOutlet, viewer: AuthUser) 
         ) || null
       : null;
 
+  const rescanCount = db.visits.filter(
+    (v) => v.outletId === outlet.id && v.scanType === 'RESCAN' && v.approvalStatus !== 'VOIDED',
+  ).length;
+
   return {
     ...outlet,
     ownerPromoterName: owner?.fullName || '—',
@@ -854,6 +858,7 @@ function enrichOutlet(db: LocalDatabase, outlet: LocalOutlet, viewer: AuthUser) 
     distributorName: outlet.currentDistributorName || dist?.name || '—',
     supervisorName: outlet.currentSupervisorName || sup?.name || '—',
     googleMapsUrl: outlet.googleMapsUrl ?? null,
+    rescanCount,
     isOwnedByMe: viewer.promoterId === outlet.ownerPromoterId,
     isDelegatedToMe: Boolean(activeDelegation),
     activeDelegation: activeDelegation
@@ -875,6 +880,9 @@ function enrichVisit(db: LocalDatabase, v: LocalVisit) {
   const sup = db.supervisors.find((s) => s.id === v.supervisorId);
   const del = v.delegationId ? db.delegations.find((d) => d.id === v.delegationId) : null;
   const snap = v.snapshotJson || {};
+  const outletRescanCount = db.visits.filter(
+    (item) => item.outletId === v.outletId && item.scanType === 'RESCAN' && item.approvalStatus !== 'VOIDED',
+  ).length;
 
   return {
     ...v,
@@ -882,13 +890,14 @@ function enrichVisit(db: LocalDatabase, v: LocalVisit) {
     outletName: String(snap.outletName || outlet?.currentName || '—'),
     ownerName: String(snap.ownerName || outlet?.currentOwnerName || '—'),
     ownerPhone: String(snap.ownerPhone || outlet?.currentOwnerPhone || '—'),
+    outletRescanCount,
     performedByName: perf?.fullName || '—',
     originalOwnerName: orig?.fullName || '—',
     distributorName: v.distributorNameText || String(snap.distributorName || '') || dist?.name || '—',
     supervisorName: v.supervisorNameText || String(snap.supervisorName || '') || sup?.name || '—',
     googleMapsUrl: v.googleMapsUrl || outlet?.googleMapsUrl || null,
-    latitude: outlet?.latitude ?? null,
-    longitude: outlet?.longitude ?? null,
+    latitude: String(snap.latitude || outlet?.latitude || '') || null,
+    longitude: String(snap.longitude || outlet?.longitude || '') || null,
     isDelegated: Boolean(v.delegationId),
     delegationCode: del?.delegationCode || null,
   };
@@ -1574,15 +1583,119 @@ export async function handleLocalApiRequest<T = unknown>(
 
   if (pathname === '/api/scans' && method === 'GET') {
     const scanType = params.get('scanType') || '';
+    const workDate = params.get('workDate') || '';
+    const dateFrom = params.get('dateFrom') || '';
+    const dateTo = params.get('dateTo') || '';
     const list = db.visits
       .filter((v) => {
         if (actor.role === 'PROMOTER' && v.performedByPromoterId !== actor.promoterId) return false;
         if (scanType && v.scanType !== scanType) return false;
+        if (workDate && v.workDate !== workDate) return false;
+        if (dateFrom && v.workDate < dateFrom) return false;
+        if (dateTo && v.workDate > dateTo) return false;
         return true;
       })
       .sort((a, b) => b.receivedAtServer.localeCompare(a.receivedAtServer))
       .map((v) => enrichVisit(db, v));
     return { visits: list } as T;
+  }
+
+  const scanEditMatch = pathname.match(/^\/api\/scans\/(\d+)$/);
+  if (scanEditMatch && method === 'PATCH') {
+    const visitId = Number(scanEditMatch[1]);
+    const visit = db.visits.find((v) => v.id === visitId);
+    if (!visit) throw new LocalApiError('عملية المسح غير موجودة', 404);
+    if (visit.approvalStatus === 'VOIDED') throw new LocalApiError('لا يمكن تعديل عملية مسح ملغاة', 400);
+    if (actor.role === 'PROMOTER' && visit.performedByPromoterId !== actor.promoterId) {
+      throw new LocalApiError('لا تملك صلاحية تعديل هذا المنفذ', 403);
+    }
+    const outlet = db.outlets.find((o) => o.id === visit.outletId);
+    if (!outlet) throw new LocalApiError('المنفذ غير موجود', 404);
+
+    const outletName = String(body.outletName || '').trim();
+    const ownerName = String(body.ownerName || '').trim();
+    const ownerPhone = String(body.ownerPhone || '').trim();
+    const availabilityStatus: AvailabilityStatus =
+      body.availabilityStatus === 'UNAVAILABLE' ? 'UNAVAILABLE' : 'AVAILABLE';
+    const productSizes: ProductSize[] =
+      availabilityStatus === 'UNAVAILABLE'
+        ? []
+        : Array.isArray(body.productSizes)
+          ? (body.productSizes as ProductSize[])
+          : [];
+    const availabilitySource =
+      availabilityStatus === 'UNAVAILABLE'
+        ? null
+        : ((body.availabilitySource as AvailabilitySource | null) ?? null);
+    const competitorName = String(body.competitorName || '').trim();
+    const distributorName = String(body.distributorName || '').trim();
+    const supervisorName = String(body.supervisorName || '').trim();
+    const areaText = String(body.areaText || '').trim();
+    const note = String(body.note || '').trim();
+    const googleMapsUrl = body.googleMapsUrl ? String(body.googleMapsUrl).trim() : null;
+    const latitude = body.latitude ? String(body.latitude).trim() : outlet.latitude ?? null;
+    const longitude = body.longitude ? String(body.longitude).trim() : outlet.longitude ?? null;
+
+    if (outletName.length < 2 || ownerName.length < 2 || ownerPhone.length < 7) {
+      throw new LocalApiError('يرجى استكمال اسم المنفذ واسم المالك ورقم الهاتف', 400);
+    }
+
+    if (typeof body.photoBase64 === 'string' && body.photoBase64.startsWith('data:image/')) {
+      const newPhotoId = nextId(db);
+      db.photos.push({ id: newPhotoId, dataBase64: body.photoBase64 });
+      visit.photoId = newPhotoId;
+    }
+
+    visit.availabilityStatus = availabilityStatus;
+    visit.productSizes = productSizes;
+    visit.availabilitySource = availabilitySource;
+    visit.competitorName = competitorName;
+    visit.distributorId = body.distributorId ? Number(body.distributorId) : null;
+    visit.supervisorId = body.supervisorId ? Number(body.supervisorId) : null;
+    visit.distributorNameText = distributorName;
+    visit.supervisorNameText = supervisorName;
+    visit.googleMapsUrl = googleMapsUrl;
+    visit.areaText = areaText;
+    visit.note = note;
+    visit.snapshotJson = {
+      ...(visit.snapshotJson || {}),
+      outletCode: outlet.outletCode,
+      outletName,
+      ownerName,
+      ownerPhone,
+      availabilityStatus,
+      productSizes,
+      availabilitySource,
+      competitorName,
+      distributorName,
+      supervisorName,
+      areaText,
+      googleMapsUrl,
+      latitude,
+      longitude,
+      note,
+    };
+
+    outlet.currentName = outletName;
+    outlet.currentOwnerName = ownerName;
+    outlet.currentOwnerPhone = ownerPhone;
+    outlet.currentDistributorId = visit.distributorId;
+    outlet.currentSupervisorId = visit.supervisorId;
+    outlet.currentDistributorName = distributorName;
+    outlet.currentSupervisorName = supervisorName;
+    outlet.currentAreaText = areaText;
+    outlet.currentAvailabilityStatus = availabilityStatus;
+    outlet.currentProductSizes = productSizes;
+    outlet.currentAvailabilitySource = availabilitySource;
+    outlet.currentCompetitorName = competitorName;
+    outlet.currentNote = note;
+    outlet.googleMapsUrl = googleMapsUrl;
+    outlet.latitude = latitude;
+    outlet.longitude = longitude;
+
+    addAudit(db, actor, 'PROMOTER_EDIT_SCAN', 'VISIT', visit.id);
+    saveDb(db);
+    return { visit: enrichVisit(db, visit) } as T;
   }
 
   if (pathname === '/api/scans/initial' && method === 'POST') {

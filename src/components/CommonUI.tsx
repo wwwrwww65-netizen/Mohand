@@ -42,20 +42,18 @@ export function RingoLogo({
   inverted?: boolean;
 }) {
   const dim =
-    size === 'sm' ? 'w-12 h-9' : size === 'lg' ? 'w-20 h-15' : 'w-14 h-11';
+    size === 'sm' ? 'w-12 h-10' : size === 'lg' ? 'w-24 h-20' : 'w-14 h-12';
   const textSize = size === 'sm' ? 'text-base' : size === 'lg' ? 'text-2xl' : 'text-lg';
   return (
     <div className="inline-flex items-center gap-2 shrink-0 select-none">
-      <div
-        className={`${dim} relative flex items-center justify-center shrink-0 ${
-          inverted ? 'rounded-xl bg-white/95 p-1 shadow-md ring-2 ring-[#F59E0B]/70' : ''
-        }`}
-      >
+      <div className={`${dim} relative flex items-center justify-center shrink-0`}>
         <img
-          src="/joubah_icon.png"
+          src="/ringo_icon.png"
           alt="شعار بطاطس رنجو RINGO"
           referrerPolicy="no-referrer"
-          className="w-full h-full object-contain drop-shadow-sm"
+          className={`w-full h-full object-contain ${
+            inverted ? 'drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)]' : 'drop-shadow-sm'
+          }`}
         />
       </div>
       <div className="flex flex-col leading-none whitespace-nowrap">
