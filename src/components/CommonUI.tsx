@@ -503,7 +503,7 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
               ) : (
                 <Share2 className="w-4 h-4" />
               )}
-              <span>مشاركة PDF (واتساب / تطبيقات)</span>
+              <span>مشاركة PDF</span>
             </button>
 
             <button
@@ -517,7 +517,7 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
               ) : (
                 <Share2 className="w-4 h-4" />
               )}
-              <span>مشاركة Excel (واتساب / تطبيقات)</span>
+              <span>مشاركة Excel</span>
             </button>
 
             <button
