@@ -1127,7 +1127,12 @@ export async function handleLocalApiRequest<T = unknown>(
     return { ok: true } as T;
   }
 
-  // ---------------- REVERSE GEOCODE (Maps) ----------------
+  // ---------------- REVERSE GEOCODE & CONFIG (Maps) ----------------
+  if (pathname === '/api/maps/config' && method === 'GET') {
+    const apiKey = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) || '';
+    return { apiKey } as T;
+  }
+
   if (pathname === '/api/maps/reverse-geocode' && method === 'GET') {
     const lat = Number(params.get('lat'));
     const lng = Number(params.get('lng'));

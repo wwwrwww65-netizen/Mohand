@@ -427,6 +427,160 @@ function MapPickerInner({
   );
 }
 
+function KeylessInteractiveMapFallback({
+  initialCoords,
+  initialAreaText,
+  onConfirm,
+  onClose,
+}: {
+  initialCoords: { lat: number; lng: number } | null;
+  initialAreaText: string;
+  onConfirm: (result: { areaText: string; lat: number; lng: number }) => void;
+  onClose: () => void;
+}) {
+  const [pinPos, setPinPos] = useState<{ lat: number; lng: number }>(initialCoords || SANAA_CENTER);
+  const [resolvedArea, setResolvedArea] = useState(initialAreaText || '');
+  const [resolving, setResolving] = useState(false);
+  const [locatingGps, setLocatingGps] = useState(false);
+  const [gpsError, setGpsError] = useState<string | null>(null);
+
+  const reverseGeocodeCoords = useCallback(async (lat: number, lng: number) => {
+    setResolving(true);
+    try {
+      const res = await apiRequest<ReverseGeocodeResult>(
+        `/api/maps/reverse-geocode?lat=${encodeURIComponent(lat.toFixed(6))}&lng=${encodeURIComponent(lng.toFixed(6))}`,
+      );
+      if (res.areaText) {
+        setResolvedArea(res.areaText);
+      }
+    } catch {
+      setResolvedArea(`صنعاء (${lat.toFixed(5)}, ${lng.toFixed(5)})`);
+    } finally {
+      setResolving(false);
+    }
+  }, []);
+
+  const handleLocateMe = () => {
+    setGpsError(null);
+    if (!navigator.geolocation) {
+      setGpsError('الجهاز لا يدعم تحديد الموقع التلقائي (GPS).');
+      return;
+    }
+    setLocatingGps(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocatingGps(false);
+        const next = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setPinPos(next);
+        void reverseGeocodeCoords(next.lat, next.lng);
+      },
+      () => {
+        setLocatingGps(false);
+        setGpsError('يرجى تفعيل الموقع (GPS) في الهاتف ومنح الإذن للتطبيق.');
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 },
+    );
+  };
+
+  useEffect(() => {
+    if (!initialCoords) {
+      handleLocateMe();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleConfirm = () => {
+    const finalText =
+      resolvedArea.trim() || `صنعاء (${pinPos.lat.toFixed(5)}, ${pinPos.lng.toFixed(5)})`;
+    onConfirm({
+      areaText: finalText,
+      lat: pinPos.lat,
+      lng: pinPos.lng,
+    });
+  };
+
+  return (
+    <div className="space-y-3.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-[#FEF2F2] dark:bg-[#C81E1E]/10 border border-[#C81E1E]/25">
+        <div className="space-y-0.5">
+          <p className="font-extrabold text-[#991B1B] dark:text-[#FCA5A5]">
+            تحديد موقع المنفذ عبر GPS والخريطة
+          </p>
+          <p className="text-[11px] text-[#525866] dark:text-[#D1D5DB]">
+            اضغط «موقعي الحالي (GPS)» لالتقاط إحداثيات المنفذ بدقة أو أضف مفتاح{' '}
+            <code className="font-mono text-[10px]">VITE_GOOGLE_MAPS_API_KEY</code> في Netlify.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleLocateMe}
+          disabled={locatingGps}
+          className="ringo-btn-crimson inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-60"
+        >
+          {locatingGps ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Crosshair className="w-4 h-4" />
+          )}
+          <span>موقعي الحالي (GPS)</span>
+        </button>
+      </div>
+
+      {gpsError && (
+        <div className="p-2.5 rounded-xl bg-[#C81E1E]/10 border border-[#C81E1E]/30 text-[#A51717] dark:text-[#FCA5A5] text-[11px]">
+          {gpsError}
+        </div>
+      )}
+
+      {/* Embedded Map Preview */}
+      <div className="relative w-full h-[290px] sm:h-[330px] rounded-2xl overflow-hidden border border-[#D97706]/30 shadow-inner bg-[#F3F4F6] dark:bg-[#14171F]">
+        <iframe
+          title="خريطة موقع المنفذ"
+          src={`https://maps.google.com/maps?q=${pinPos.lat.toFixed(6)},${pinPos.lng.toFixed(6)}&z=16&hl=ar&output=embed`}
+          className="w-full h-full border-0"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+      </div>
+
+      {/* Coordinates & Label */}
+      <div className="p-3.5 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 font-bold text-[#111318] dark:text-[#F3F4F6]">
+            <Navigation className="w-3.5 h-3.5 text-[#C81E1E]" />
+            <span>الموقع الملتقط على الخريطة</span>
+          </span>
+          <span className="font-mono-nums text-[11px] text-[#B45309] dark:text-[#F59E0B]" dir="ltr">
+            {pinPos.lat.toFixed(5)}, {pinPos.lng.toFixed(5)}
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-2 text-xs text-[#374151] dark:text-[#D1D5DB]">
+          <span>{resolvedArea || `صنعاء (${pinPos.lat.toFixed(5)}, ${pinPos.lng.toFixed(5)})`}</span>
+          {resolving && <Loader2 className="w-4 h-4 animate-spin text-[#D97706]" />}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-end gap-2 pt-1">
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-4 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-xs font-bold text-[#374151] dark:text-[#E5E7EB] cursor-pointer"
+        >
+          إلغاء
+        </button>
+        <button
+          type="button"
+          onClick={handleConfirm}
+          className="ringo-btn-crimson inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer"
+        >
+          <Check className="w-4 h-4" />
+          <span>اعتماد موقع المنفذ</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function GoogleMapAreaPickerModal({
   open,
   initialCoords,
@@ -440,14 +594,45 @@ export function GoogleMapAreaPickerModal({
   onConfirm: (result: { areaText: string; lat: number; lng: number }) => void;
   onClose: () => void;
 }) {
+  const buildTimeKey = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) || '';
+  const [runtimeKey, setRuntimeKey] = useState<string>(buildTimeKey);
+  const [checkingKey, setCheckingKey] = useState<boolean>(!buildTimeKey);
+
+  useEffect(() => {
+    if (!open) return;
+    if (buildTimeKey) {
+      setRuntimeKey(buildTimeKey);
+      setCheckingKey(false);
+      return;
+    }
+    let cancelled = false;
+    setCheckingKey(true);
+    apiRequest<{ apiKey?: string }>('/api/maps/config')
+      .then((res) => {
+        if (cancelled) return;
+        if (res?.apiKey) {
+          setRuntimeKey(res.apiKey);
+        }
+      })
+      .catch(() => {
+        // fallback to keyless mode
+      })
+      .finally(() => {
+        if (!cancelled) setCheckingKey(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, buildTimeKey]);
+
   if (!open) return null;
 
-  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
+  const apiKey = runtimeKey.trim();
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0F1115]/70 backdrop-blur-md">
       <div className="w-full max-w-2xl rounded-3xl ringo-card shadow-2xl overflow-hidden max-h-[94vh] flex flex-col">
-        <div className="h-1 w-full bg-gradient-to-l from-[#C81E1E] via-[#D97706] to-[#15803D]" />
+        <div className="h-1 w-full bg-gradient-to-l from-[#C81E1E] via-[#D97706] to-[#991B1B]" />
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-[#C81E1E]/12 text-[#C81E1E] dark:text-[#F59E0B] flex items-center justify-center">
@@ -455,10 +640,10 @@ export function GoogleMapAreaPickerModal({
             </div>
             <div>
               <h3 className="text-sm font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
-                تحديد المنطقة عبر خرائط جوجل (صنعاء)
+                تحديد موقع المنفذ من الخريطة
               </h3>
               <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF]">
-                اختر الموقع بالبحث أو النقر على الخريطة أو زر GPS
+                اختر موقع المنفذ بالبحث أو النقر على الخريطة أو زر GPS
               </p>
             </div>
           </div>
@@ -473,13 +658,18 @@ export function GoogleMapAreaPickerModal({
         </div>
 
         <div className="p-4 sm:p-5 overflow-y-auto flex-1">
-          {!apiKey ? (
-            <div className="p-6 text-center space-y-2 text-xs text-[#525866] dark:text-[#D1D5DB]">
-              <p className="font-bold text-[#C81E1E] dark:text-[#F87171]">
-                لم يتم العثور على مفتاح خرائط جوجل (VITE_GOOGLE_MAPS_API_KEY)
-              </p>
-              <p>يمكنك الاستمرار في كتابة اسم المنطقة يدوياً داخل النموذج.</p>
+          {checkingKey ? (
+            <div className="p-8 flex items-center justify-center gap-2 text-xs text-[#525866] dark:text-[#D1D5DB]">
+              <Loader2 className="w-4 h-4 animate-spin text-[#C81E1E]" />
+              <span>جاري تحميل الخريطة...</span>
             </div>
+          ) : !apiKey ? (
+            <KeylessInteractiveMapFallback
+              initialCoords={initialCoords}
+              initialAreaText={initialAreaText}
+              onConfirm={onConfirm}
+              onClose={onClose}
+            />
           ) : (
             <APIProvider
               apiKey={apiKey}

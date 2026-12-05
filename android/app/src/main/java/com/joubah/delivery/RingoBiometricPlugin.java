@@ -122,7 +122,7 @@ public class RingoBiometricPlugin extends Plugin {
                                         || errorCode == BiometricPrompt.ERROR_CANCELED) {
                                     call.reject("تم إلغاء التحقق ببصمة الهاتف أو قفل الشاشة");
                                 } else if (errorCode == BiometricPrompt.ERROR_NO_DEVICE_CREDENTIAL
-                                        || errorCode == BiometricPrompt.ERROR_NONE_ENROLLED) {
+                                        || errorCode == BiometricPrompt.ERROR_NO_BIOMETRICS) {
                                     call.reject("لا توجد بصمة أو رمز قفل مسجل في الهاتف — فعّل قفل الشاشة من إعدادات جهازك");
                                 } else if (errorCode == BiometricPrompt.ERROR_LOCKOUT
                                         || errorCode == BiometricPrompt.ERROR_LOCKOUT_PERMANENT) {

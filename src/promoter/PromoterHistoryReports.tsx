@@ -232,8 +232,6 @@ export function PromoterScanHistoryView() {
               </div>
               <div>المنافس: <strong>{String(selectedVisit.competitorName)}</strong></div>
               <div>المنطقة: <strong>{String(selectedVisit.areaText)}</strong></div>
-              <div>المنفّذ: <strong>{String(selectedVisit.performedByName)}</strong></div>
-              <div>المالك الأصلي: <strong>{String(selectedVisit.originalOwnerName)}</strong></div>
               <div className="sm:col-span-2">الملاحظة: <strong>{String(selectedVisit.note)}</strong></div>
             </div>
 

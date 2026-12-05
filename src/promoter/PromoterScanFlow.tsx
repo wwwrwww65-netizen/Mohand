@@ -15,6 +15,7 @@ import {
   Loader2,
   Lock,
   MapPin,
+  Navigation,
   PackageCheck,
   Plus,
   RefreshCcw,
@@ -269,6 +270,7 @@ export function PromoterScanFlow({
   const [areaText, setAreaText] = useState(lastDefaultsRef.current.areaText);
   const [googleMapsUrl, setGoogleMapsUrl] = useState('');
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [mapPickedLabel, setMapPickedLabel] = useState('');
   const [mapPickerOpen, setMapPickerOpen] = useState(false);
   const [note, setNote] = useState('');
   const [photoBase64, setPhotoBase64] = useState<string | null>(null);
@@ -338,6 +340,7 @@ export function PromoterScanFlow({
     setAreaText(lastDefaultsRef.current.areaText || user?.areaName || '');
     setGoogleMapsUrl('');
     setCoords(null);
+    setMapPickedLabel('');
     setNote('');
     setPhotoBase64(null);
     setError(null);
@@ -507,8 +510,13 @@ export function PromoterScanFlow({
     setGoogleMapsUrl(visit.googleMapsUrl || String(snap.googleMapsUrl || ''));
     const latNum = visit.latitude ? Number(visit.latitude) : Number(snap.latitude);
     const lngNum = visit.longitude ? Number(visit.longitude) : Number(snap.longitude);
-    setCoords(
-      Number.isFinite(latNum) && Number.isFinite(lngNum) ? { lat: latNum, lng: lngNum } : null,
+    const validEditCoords =
+      Number.isFinite(latNum) && Number.isFinite(lngNum) ? { lat: latNum, lng: lngNum } : null;
+    setCoords(validEditCoords);
+    setMapPickedLabel(
+      validEditCoords
+        ? `تم تحديد الموقع (${validEditCoords.lat.toFixed(5)}, ${validEditCoords.lng.toFixed(5)})`
+        : '',
     );
     setNote(visit.note || '');
     setPhotoBase64(null);
@@ -586,10 +594,15 @@ export function PromoterScanFlow({
     setGoogleMapsUrl(outlet.googleMapsUrl || '');
     const parsedLat = outlet.latitude ? Number(outlet.latitude) : NaN;
     const parsedLng = outlet.longitude ? Number(outlet.longitude) : NaN;
-    setCoords(
+    const validOutletCoords =
       Number.isFinite(parsedLat) && Number.isFinite(parsedLng)
         ? { lat: parsedLat, lng: parsedLng }
-        : null,
+        : null;
+    setCoords(validOutletCoords);
+    setMapPickedLabel(
+      validOutletCoords
+        ? `تم تحديد الموقع (${validOutletCoords.lat.toFixed(5)}, ${validOutletCoords.lng.toFixed(5)})`
+        : '',
     );
     setNote('');
     setPhotoBase64(null);
@@ -689,10 +702,7 @@ export function PromoterScanFlow({
     }
     if (distributorName.trim().length < 2) add('distributorName', 'اكتب اسم الموزع يدوياً', secDistRef);
     if (supervisorName.trim().length < 2) add('supervisorName', 'اكتب اسم المشرف يدوياً', secDistRef);
-    if (areaText.trim().length < 2) add('areaText', 'أدخل اسم المنطقة أو حددها من خرائط جوجل', secDistRef);
-    if (googleMapsUrl.trim() && !parsedMapPreview.valid) {
-      add('googleMapsUrl', 'الرابط غير صالح — يرجى لصق رابط صحيح من خرائط جوجل', secDistRef);
-    }
+    if (areaText.trim().length < 2) add('areaText', 'اكتب اسم المنطقة يدوياً', secDistRef);
 
     if (note.trim().length < 1) add('note', 'أدخل الملاحظات أو اضغط «لا توجد ملاحظات»', secPhotoRef);
 
@@ -2230,102 +2240,92 @@ export function PromoterScanFlow({
             )}
           </div>
 
+          {/* Field 1: Manual Area Writing ONLY */}
           <div className="sm:col-span-2 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="inline-flex items-center gap-1 font-semibold text-[#374151] dark:text-[#D1D5DB]">
-                <MapPin className="w-3.5 h-3.5 text-[#D97706]" />
-                <span>المنطقة (كتابة يدوية أو تحديد عبر خرائط جوجل) *</span>
+                <MapPin className="w-3.5 h-3.5 text-[#C81E1E]" />
+                <span>المنطقة (كتابة يدوية) *</span>
+              </label>
+            </div>
+            <input
+              type="text"
+              value={areaText}
+              onChange={(e) => {
+                setAreaText(e.target.value);
+                clearFieldError('areaText');
+              }}
+              placeholder="اكتب اسم المنطقة والشارع يدوياً (مثال: صنعاء — حدة — شارع الستين)"
+              className={`ringo-input w-full px-3.5 py-2.5 rounded-xl text-sm ${
+                fieldErrors.areaText ? '!border-[#991B1B]' : ''
+              }`}
+            />
+            {fieldErrors.areaText && (
+              <p className="text-[11px] text-[#991B1B] dark:text-[#F87171] mt-1">{fieldErrors.areaText}</p>
+            )}
+          </div>
+
+          {/* Field 2: Select Location from Map ONLY (no URL link input) */}
+          <div className="sm:col-span-2 space-y-2 pt-2 border-t border-[#F3F4F6] dark:border-[#2A2F3A]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="inline-flex items-center gap-1.5 font-semibold text-[#374151] dark:text-[#D1D5DB]">
+                <Navigation className="w-3.5 h-3.5 text-[#D97706]" />
+                <span>موقع المنفذ (تحديد من الخريطة)</span>
               </label>
               {coords && (
-                <span
-                  className="inline-flex items-center gap-1 text-[11px] font-mono-nums text-[#15803D] dark:text-[#22C55E]"
-                  dir="ltr"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCoords(null);
+                    setMapPickedLabel('');
+                    setGoogleMapsUrl('');
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C81E1E] dark:text-[#F87171] hover:underline cursor-pointer"
                 >
-                  GPS: {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
-                </span>
+                  <X className="w-3 h-3" />
+                  <span>إلغاء التحديد</span>
+                </button>
               )}
             </div>
             <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                type="text"
-                value={areaText}
-                onChange={(e) => {
-                  setAreaText(e.target.value);
-                  clearFieldError('areaText');
-                }}
-                placeholder="مثال: صنعاء — حدة — شارع الستين"
-                className={`ringo-input flex-1 px-3.5 py-2.5 rounded-xl text-sm ${
-                  fieldErrors.areaText ? '!border-[#991B1B]' : ''
+              <div
+                onClick={() => setMapPickerOpen(true)}
+                className={`flex-1 px-3.5 py-2.5 min-h-[44px] rounded-xl border flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                  coords
+                    ? 'border-[#C81E1E]/40 bg-[#FEF2F2]/60 dark:bg-[#C81E1E]/10 text-[#111318] dark:text-[#F3F4F6]'
+                    : 'border-[#E5E7EB] dark:border-[#2A2F3A] bg-[#F9FAFB] dark:bg-[#14171F] text-[#6B7280] dark:text-[#9CA3AF]'
                 }`}
-              />
+              >
+                {coords ? (
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5 min-w-0">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#991B1B] dark:text-[#FCA5A5] truncate">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[#C81E1E]" />
+                      <span className="truncate">
+                        {mapPickedLabel || 'تم تحديد موقع المنفذ من الخريطة'}
+                      </span>
+                    </span>
+                    <span
+                      className="text-[11px] font-mono-nums text-[#B45309] dark:text-[#F59E0B] shrink-0"
+                      dir="ltr"
+                    >
+                      ({coords.lat.toFixed(5)}, {coords.lng.toFixed(5)})
+                    </span>
+                  </div>
+                ) : (
+                  <span className="text-xs">
+                    اضغط على «تحديد من الخريطة» لاختيار موقع المنفذ على الخريطة
+                  </span>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => setMapPickerOpen(true)}
                 className="ringo-btn-gold inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-extrabold whitespace-nowrap cursor-pointer"
               >
                 <MapPin className="w-4 h-4" />
-                <span>تحديد من الخريطة</span>
+                <span>{coords ? 'تغيير الموقع من الخريطة' : 'تحديد من الخريطة'}</span>
               </button>
             </div>
-            {fieldErrors.areaText && (
-              <p className="text-[11px] text-[#991B1B] dark:text-[#F87171] mt-1">{fieldErrors.areaText}</p>
-            )}
-          </div>
-
-          {/* Google Maps URL Paste Input */}
-          <div className="sm:col-span-2 space-y-2 pt-2 border-t border-[#F3F4F6] dark:border-[#2A2F3A]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="inline-flex items-center gap-1.5 font-semibold text-[#374151] dark:text-[#D1D5DB]">
-                <Link2 className="w-3.5 h-3.5 text-[#15803D] dark:text-[#22C55E]" />
-                <span>رابط موقع المنفذ من خرائط جوجل (اختياري)</span>
-              </label>
-              {parsedMapPreview.valid && parsedMapPreview.normalizedUrl && (
-                <a
-                  href={parsedMapPreview.normalizedUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#15803D] dark:text-[#22C55E] hover:underline"
-                >
-                  <span>معاينة الرابط</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              )}
-            </div>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                type="url"
-                dir="ltr"
-                value={googleMapsUrl}
-                onChange={(e) => handleMapsUrlChange(e.target.value)}
-                placeholder="https://maps.app.goo.gl/... أو https://www.google.com/maps?q=15.3318,44.1910"
-                className={`ringo-input flex-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-left font-mono-nums ${
-                  fieldErrors.googleMapsUrl ? '!border-[#991B1B]' : ''
-                }`}
-              />
-              <button
-                type="button"
-                onClick={handlePasteMapsUrl}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-[#15803D]/40 bg-[#ECFDF5] dark:bg-[#15803D]/15 text-[#15803D] dark:text-[#4ADE80] text-xs font-bold whitespace-nowrap cursor-pointer hover:bg-[#DCFCE7] transition-colors"
-              >
-                <ClipboardPaste className="w-4 h-4" />
-                <span>لصق الرابط</span>
-              </button>
-            </div>
-            {googleMapsUrl.trim() &&
-              (parsedMapPreview.valid ? (
-                <p className="text-[11px] text-[#15803D] dark:text-[#22C55E] font-semibold">
-                  {parsedMapPreview.lat !== null && parsedMapPreview.lng !== null
-                    ? `✓ تم التحقق من الرابط واستخراج الإحداثيات (${parsedMapPreview.lat.toFixed(5)}, ${parsedMapPreview.lng.toFixed(5)}).`
-                    : '✓ رابط خرائط جوجل صالح وسيتم ربطه بالمنفذ.'}
-                </p>
-              ) : (
-                <p className="text-[11px] text-[#991B1B] dark:text-[#F87171] font-semibold">
-                  يرجى التأكد من لصق رابط صحيح من خرائط جوجل
-                </p>
-              ))}
-            {fieldErrors.googleMapsUrl && (
-              <p className="text-[11px] text-[#991B1B] dark:text-[#F87171]">{fieldErrors.googleMapsUrl}</p>
-            )}
           </div>
         </div>
       </div>
@@ -2465,15 +2465,12 @@ export function PromoterScanFlow({
       <GoogleMapAreaPickerModal
         open={mapPickerOpen}
         initialCoords={coords}
-        initialAreaText={areaText}
+        initialAreaText={mapPickedLabel || areaText}
         onClose={() => setMapPickerOpen(false)}
         onConfirm={({ areaText: pickedArea, lat, lng }) => {
-          setAreaText(pickedArea);
+          setMapPickedLabel(pickedArea);
           setCoords({ lat, lng });
-          if (!googleMapsUrl.trim()) {
-            setGoogleMapsUrl(`https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`);
-          }
-          clearFieldError('areaText');
+          setGoogleMapsUrl(`https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`);
           clearFieldError('googleMapsUrl');
           setMapPickerOpen(false);
         }}

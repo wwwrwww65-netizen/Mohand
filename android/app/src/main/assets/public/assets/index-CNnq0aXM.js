@@ -11964,38 +11964,6 @@ var ClipboardList = createLucideIcon("clipboard-list", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var ClipboardPaste = createLucideIcon("clipboard-paste", [
-	["path", {
-		d: "M11 14h10",
-		key: "1w8e9d"
-	}],
-	["path", {
-		d: "M16 4h2a2 2 0 0 1 2 2v1.344",
-		key: "1e62lh"
-	}],
-	["path", {
-		d: "m17 18 4-4-4-4",
-		key: "z2g111"
-	}],
-	["path", {
-		d: "M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 1.793-1.113",
-		key: "bjbb7m"
-	}],
-	["rect", {
-		x: "8",
-		y: "2",
-		width: "8",
-		height: "4",
-		rx: "1",
-		key: "ublpy"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var ClipboardPlus = createLucideIcon("clipboard-plus", [
 	["rect", {
 		width: "8",
@@ -12496,29 +12464,6 @@ var Lightbulb = createLucideIcon("lightbulb", [
 	["path", {
 		d: "M10 22h4",
 		key: "ceow96"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Link2 = createLucideIcon("link-2", [
-	["path", {
-		d: "M9 17H7A5 5 0 0 1 7 7h2",
-		key: "8i5ue5"
-	}],
-	["path", {
-		d: "M15 7h2a5 5 0 1 1 0 10h-2",
-		key: "1b9ql8"
-	}],
-	["line", {
-		x1: "8",
-		x2: "16",
-		y1: "12",
-		y2: "12",
-		key: "1jonct"
 	}]
 ]);
 /**
@@ -20068,6 +20013,7 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 		saveDb(db);
 		return { ok: true };
 	}
+	if (pathname === "/api/maps/config" && method === "GET") return { apiKey: "AIzaSyDEdUaUiwElDFjUUP4xNLYXZG8dQr6v1D0" };
 	if (pathname === "/api/maps/reverse-geocode" && method === "GET") {
 		const lat = Number(params.get("lat"));
 		const lng = Number(params.get("lng"));
@@ -97968,7 +97914,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E$1.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-DLEIsssu.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-D6tFr6KE.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -99135,7 +99081,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-Bz5dmBXV.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-Cy9cGoVj.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -105061,25 +105007,25 @@ var ONBOARDING_SLIDES = [
 		icon: Clock,
 		accent: "bg-[#991B1B]",
 		title: "إدارة يوم العمل والحضور بدقة",
-		desc: "تسجيل حضور ومغادرة مستقل تماماً عن تسجيل الدخول، وفق جداول دوام ومهل زمنية دقيقة وهدف يومي واضح."
+		desc: "تسجيل حضور ومغادرة مستقل تماماً عن تسجيل الدخول، وفق جداول دوام ومهل زمنية دقيقة وعدد منافذ يومي واضح."
 	},
 	{
 		icon: ScanLine,
-		accent: "bg-[#D97706]",
-		title: "مسح أولي سلس في شاشة واحدة",
-		desc: "توثيق المنافذ التجارية الجديدة بسرعة فائقة مع تحديد الموقع عبر خرائط جوجل وربط الملكية الدائمة للمروج."
+		accent: "bg-[#B91C1C]",
+		title: "مسح أولي سلس ومنظم",
+		desc: "جدول يومي للمنافذ المضافة مع فلتر زمني وإمكانية التعديل، وتوثيق المنافذ الجديدة مع تحديد الموقع عبر خرائط جوجل."
 	},
 	{
 		icon: RefreshCcw,
-		accent: "bg-[#15803D]",
-		title: "إعادة المسح وتاريخ غير قابل للاستبدال",
-		desc: "إعادة مسح منافذك أو المنافذ المكلف بها إدارياً مع حفظ كل زيارة كسجل تاريخي مستقل وموثق."
+		accent: "bg-[#991B1B]",
+		title: "إعادة المسح وسجل زيارات موثق",
+		desc: "متابعة جدول المنافذ المعاد مسحها وعدد مرات إعادة المسح لكل منفذ، مع البحث السريع وتوثيق كل زيارة."
 	},
 	{
 		icon: ChartColumn,
-		accent: "bg-[#991B1B]",
-		title: "تقارير دقيقة ومزامنة دون انقطاع",
-		desc: "متابعة نسبة إنجازك اليومي واستخراج تقارير Excel وPDF والملخص النصي، مع العمل الموثوق عند ضعف الاتصال."
+		accent: "bg-[#7F1D1D]",
+		title: "تقارير دقيقة ومزامنة مستمرة",
+		desc: "متابعة نسبة إنجازك اليومي واستخراج تقارير Excel وPDF والملخص النصي، مع العمل الموثوق في جميع الظروف."
 	}
 ];
 function OnboardingScreen({ onDone }) {
@@ -105098,7 +105044,7 @@ function OnboardingScreen({ onDone }) {
 				y: 0
 			},
 			transition: {
-				duration: .22,
+				duration: .2,
 				ease: [
 					.16,
 					1,
@@ -105115,7 +105061,7 @@ function OnboardingScreen({ onDone }) {
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RingoLogo, { size: "sm" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: onDone,
-							className: "text-xs font-semibold text-[#525866] dark:text-[#9CA3AF] hover:text-[#991B1B] dark:hover:text-[#F59E0B] transition-colors cursor-pointer",
+							className: "text-xs font-semibold text-[#525866] dark:text-[#9CA3AF] hover:text-[#991B1B] dark:hover:text-[#F87171] transition-colors cursor-pointer",
 							children: "تخطي"
 						})]
 					}),
@@ -105157,7 +105103,7 @@ function OnboardingScreen({ onDone }) {
 							type: "button",
 							"aria-label": `الشريحة ${i + 1}`,
 							onClick: () => setIdx(i),
-							className: `h-1.5 rounded-full transition-all duration-200 cursor-pointer ${i === idx ? "w-9 bg-[#991B1B] dark:bg-[#F59E0B]" : "w-2 bg-[#D1D5DB] dark:bg-[#374151]"}`
+							className: `h-1.5 rounded-full transition-all duration-200 cursor-pointer ${i === idx ? "w-9 bg-[#991B1B] dark:bg-[#EF4444]" : "w-2 bg-[#D1D5DB] dark:bg-[#374151]"}`
 						}, i))
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -105175,7 +105121,7 @@ function OnboardingScreen({ onDone }) {
 						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: onDone,
-							className: "ringo-btn-emerald flex-1 py-3.5 min-h-[48px] rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer",
+							className: "ringo-btn-crimson flex-1 py-3.5 min-h-[48px] rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "ابدأ الآن" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "w-4 h-4" })]
 						})]
 					})
@@ -105343,27 +105289,31 @@ function LoginScreen({ portal }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "min-h-screen ringo-canvas flex flex-col",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-			className: "h-16 px-5 sm:px-8 flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#2A2F3A] ringo-glass sticky top-0 z-20",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RingoLogo, { size: "md" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center gap-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-					className: `hidden sm:inline-flex items-center gap-1.5 text-xs font-bold ${isAdmin ? "text-[#991B1B] dark:text-[#F59E0B]" : "text-[#15803D] dark:text-[#22C55E]"}`,
+			className: "h-16 px-5 sm:px-8 flex items-center justify-between gap-8 border-b border-[#E5E7EB] dark:border-[#2A2F3A] ringo-glass sticky top-0 z-20",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RingoLogo, { size: "md" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "hidden sm:flex items-center gap-2 text-xs font-bold text-[#991B1B] dark:text-[#F87171] whitespace-nowrap shrink-0",
 					children: [isAdmin ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Monitor, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isAdmin ? "بوابة الإدارة المستقلة" : "بوابة المروجين الميدانيين" })]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ThemeSwitcher, {})]
-			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "flex-1 flex items-center justify-center p-4 sm:p-8 lg:p-10",
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex items-center gap-3 shrink-0",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ThemeSwitcher, {})
+				})
+			]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+			className: "flex-1 flex items-center justify-center p-4 sm:p-7 lg:p-10",
 			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
 				initial: {
 					opacity: 0,
-					y: 12
+					y: 10
 				},
 				animate: {
 					opacity: 1,
 					y: 0
 				},
 				transition: {
-					duration: .22,
+					duration: .2,
 					ease: [
 						.16,
 						1,
@@ -105371,15 +105321,15 @@ function LoginScreen({ portal }) {
 						1
 					]
 				},
-				className: "w-full max-w-5xl rounded-3xl overflow-hidden ringo-card shadow-xl shadow-black/5 dark:shadow-black/30",
+				className: "w-full max-w-5xl rounded-3xl overflow-hidden ringo-card shadow-xl shadow-black/5 dark:shadow-black/35",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-1.5 w-full ringo-brand-stripe" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "grid grid-cols-1 lg:grid-cols-12 items-stretch",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: `lg:col-span-5 ${isAdmin ? "ringo-hero-sovereign" : "ringo-hero-emerald"} p-7 sm:p-10 text-white relative overflow-hidden flex flex-col justify-between gap-8 border-0`,
+						className: "lg:col-span-5 ringo-hero-sovereign p-6 sm:p-9 lg:p-10 text-white relative overflow-hidden flex flex-col justify-between gap-7 border-0",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 								viewBox: "0 0 400 400",
-								className: "pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 opacity-20",
+								className: "pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 opacity-15",
 								fill: "none",
 								"aria-hidden": "true",
 								children: [
@@ -105397,7 +105347,7 @@ function LoginScreen({ portal }) {
 										r: "126",
 										stroke: "#FFFFFF",
 										strokeWidth: "1",
-										strokeOpacity: "0.5"
+										strokeOpacity: "0.45"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 										cx: "200",
@@ -105409,29 +105359,74 @@ function LoginScreen({ portal }) {
 								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "relative z-10 space-y-4",
+								className: "relative z-10 space-y-5",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "inline-flex items-center gap-2 text-xs font-bold text-[#FDE68A]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-4 h-4 text-[#86EFAC]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isAdmin ? "مركز القيادة والحوكمة الإدارية" : "تطبيق المروج الميداني — صنعاء" })]
+										className: "flex items-center justify-between gap-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "inline-flex items-center gap-2.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "w-11 h-11 rounded-2xl bg-white/14 border border-[#FDE68A]/40 flex items-center justify-center shadow-sm backdrop-blur-xs shrink-0",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+													src: "/ringo_icon.png",
+													alt: "شعار رينجو",
+													referrerPolicy: "no-referrer",
+													className: "w-8 h-8 object-contain"
+												})
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-xs font-bold text-[#FDE68A] tracking-wide",
+												children: "RINGO FIELD SYSTEM"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-[11px] text-white/80",
+												children: isAdmin ? "مركز القيادة والحوكمة الإدارية" : "منظومة المروجين والمسح الميداني"
+											})] })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-5 h-5 text-[#FDE68A] shrink-0" })]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-										className: "text-2xl sm:text-3xl font-display font-extrabold leading-snug text-balance text-white",
-										children: isAdmin ? "لوحة إدارة منظومة RINGO للعمليات الميدانية" : "مرحباً بك في تطبيق RINGO الميداني"
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-2.5 pt-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+											className: "text-2xl sm:text-[28px] font-display font-extrabold leading-snug text-balance text-white",
+											children: isAdmin ? "لوحة إدارة منظومة RINGO للعمليات الميدانية" : "بوابة المروج الميداني وتوثيق المنافذ"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs sm:text-sm text-white/85 leading-7",
+											children: isAdmin ? "إدارة المروجين وجداول الدوام والتكليفات الإدارية والتقارير الإحصائية الدقيقة وسجل التدقيق في بيئة محمية ومستقلة." : "سجّل دخولك للوصول إلى سجل الحضور اليومي وتحديد مهمتك الميدانية وتوثيق المنافذ التجارية عبر خرائط جوجل بدقة وسرعة."
+										})]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs sm:text-sm text-white/85 leading-7",
-										children: isAdmin ? "إدارة المروجين وجداول الدوام والتكليفات الإدارية والتقارير الإحصائية الدقيقة وسجل التدقيق في بيئة محمية ومستقلة." : "سجّل حضورك اليومي ونفّذ المسح الأولي وإعادة المسح وتحديد المواقع عبر خرائط جوجل بسرعة وسلاسة من جوالك."
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "hidden sm:block space-y-2.5 pt-2 border-t border-white/15 text-xs text-white/90",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center gap-2.5",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "font-mono-nums font-bold text-[#FDE68A]",
+													children: "01."
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isAdmin ? "متابعة حضور المروجين والإنجاز اليومي" : "تسجيل بصمة الحضور واختيار مهمة اليوم" })]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center gap-2.5",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "font-mono-nums font-bold text-[#FDE68A]",
+													children: "02."
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isAdmin ? "تحديد عدد المنافذ المطلوبة وجداول الدوام" : "تنفيذ المسح الأولي أو إعادة المسح للمنافذ" })]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center gap-2.5",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "font-mono-nums font-bold text-[#FDE68A]",
+													children: "03."
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isAdmin ? "تصدير التقارير المعتمدة بصيغ Excel وPDF" : "توثيق الموقع الجغرافي والصور وإتمام المغادرة" })]
+											})
+										]
 									})
 								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "relative z-10 space-y-4",
+								className: "relative z-10 space-y-3 pt-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-px w-full bg-[#FDE68A]/25" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "grid grid-cols-3 gap-2.5 pt-1 text-right",
+									className: "grid grid-cols-3 gap-2.5 text-right",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "p-2.5 rounded-xl bg-white/10 border border-white/15",
+											className: "p-2.5 rounded-xl bg-black/20 border border-white/15",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-sm sm:text-base font-display font-extrabold text-[#FDE68A] font-mono-nums",
 												children: "100%"
@@ -105441,23 +105436,23 @@ function LoginScreen({ portal }) {
 											})]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "p-2.5 rounded-xl bg-white/10 border border-white/15",
+											className: "p-2.5 rounded-xl bg-black/20 border border-white/15",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "text-sm sm:text-base font-display font-extrabold text-[#86EFAC] font-mono-nums",
-												children: "0 تكرار"
+												className: "text-sm sm:text-base font-display font-extrabold text-white font-mono-nums",
+												children: "GPS"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-[11px] text-white/85 mt-0.5 leading-tight",
-												children: "دقة التقارير"
+												children: "توثيق جغرافي"
 											})]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "p-2.5 rounded-xl bg-white/10 border border-white/15",
+											className: "p-2.5 rounded-xl bg-black/20 border border-white/15",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "text-sm sm:text-base font-display font-extrabold text-white font-mono-nums",
-												children: "Offline"
+												className: "text-sm sm:text-base font-display font-extrabold text-[#FDE68A] font-mono-nums",
+												children: "24/7"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-[11px] text-white/85 mt-0.5 leading-tight",
-												children: "مزامنة آمنة"
+												children: "مزامنة فورية"
 											})]
 										})
 									]
@@ -105465,38 +105460,41 @@ function LoginScreen({ portal }) {
 							})
 						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-6 bg-white dark:bg-[#171A21]",
+						className: "lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-center space-y-6 bg-white dark:bg-[#171A21]",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-3.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: `w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${isAdmin ? "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA] dark:bg-[#991B1B]/20 dark:text-[#F59E0B] dark:border-[#991B1B]/40" : "bg-[#ECFDF5] text-[#15803D] border-[#BBF7D0] dark:bg-[#15803D]/20 dark:text-[#4ADE80] dark:border-[#15803D]/40"}`,
-									children: isAdmin ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Monitor, { className: "w-6 h-6" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-6 h-6" })
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-xl sm:text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
-									children: isAdmin ? "تسجيل دخول الإدارة" : "تسجيل دخول المروج"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-[#525866] dark:text-[#9CA3AF] mt-0.5 leading-5",
-									children: isAdmin ? "هذه البوابة مخصصة لمسؤولي الإدارة والمشرفين فقط." : "أدخل رقم هاتفك وكلمة المرور للوصول لحسابك الميداني."
-								})] })]
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex items-start justify-between gap-4 border-b border-[#F3F4F6] dark:border-[#2A2F3A] pb-5",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-3.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border bg-[#FEF2F2] text-[#991B1B] border-[#FECACA] dark:bg-[#991B1B]/20 dark:text-[#F87171] dark:border-[#991B1B]/40 shadow-2xs",
+										children: isAdmin ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Monitor, { className: "w-6 h-6" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-6 h-6" })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+										className: "text-xl sm:text-2xl font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
+										children: isAdmin ? "تسجيل دخول الإدارة" : "تسجيل دخول المروج"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs text-[#525866] dark:text-[#9CA3AF] mt-1 leading-5",
+										children: isAdmin ? "أدخل بيانات مسؤول النظام أو المشرف للمتابعة إلى لوحة التحكم." : "أدخل رقم هاتفك وكلمة المرور للدخول إلى حسابك الميداني."
+									})] })]
+								})
 							}),
 							error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "p-3.5 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/30 text-xs font-bold text-[#991B1B] dark:text-[#FCA5A5]",
+								className: "p-3.5 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/35 text-xs font-bold text-[#991B1B] dark:text-[#FCA5A5] leading-5",
 								children: error
 							}),
 							!isAdmin && deviceBioInfo?.enabled && !showPasswordForm ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "space-y-4",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-6 rounded-2xl border border-[#BBF7D0] dark:border-[#15803D]/40 bg-gradient-to-br from-[#ECFDF5] via-white to-[#FFFBEB] dark:from-[#122219] dark:via-[#171A21] dark:to-[#241B0F] text-center space-y-4",
+									className: "p-6 rounded-2xl border border-[#FECACA] dark:border-[#991B1B]/40 bg-gradient-to-br from-[#FEF2F2] via-white to-[#FFFBEB] dark:from-[#261215] dark:via-[#171A21] dark:to-[#241B0F] text-center space-y-4",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "w-16 h-16 rounded-2xl bg-[#15803D] text-white flex items-center justify-center mx-auto shadow-lg shadow-[#15803D]/25 ring-4 ring-[#F59E0B]/30",
+											className: "w-16 h-16 rounded-2xl bg-[#991B1B] text-white flex items-center justify-center mx-auto shadow-lg shadow-[#991B1B]/25 ring-4 ring-[#F59E0B]/25",
 											children: bioUnlockLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-8 h-8 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fingerprint, { className: "w-9 h-9" })
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "space-y-1",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "text-sm sm:text-base font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
+												className: "text-base font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
 												children: ["مرحباً بعودتك", deviceBioInfo.fullName ? `، ${deviceBioInfo.fullName}` : ""]
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-xs font-mono-nums text-[#525866] dark:text-[#9CA3AF]",
@@ -105508,115 +105506,135 @@ function LoginScreen({ portal }) {
 											type: "button",
 											disabled: bioUnlockLoading,
 											onClick: handleDeviceBiometricLogin,
-											className: "ringo-btn-emerald w-full py-3.5 min-h-[50px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60",
+											className: "ringo-btn-crimson w-full py-3.5 min-h-[50px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fingerprint, { className: "w-5 h-5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: bioUnlockLoading ? "جاري التحقق ببصمة الهاتف..." : "الدخول السريع ببصمة الهاتف" })]
 										})
 									]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => setShowPasswordForm(true),
-									className: "w-full py-3 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-xs font-bold text-[#374151] dark:text-[#E5E7EB] hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B] flex items-center justify-center gap-2 cursor-pointer",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyRound, { className: "w-4 h-4 text-[#D97706]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "الدخول بكلمة المرور أو تبديل الحساب" })]
+									className: "w-full py-3 min-h-[46px] rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-xs font-bold text-[#374151] dark:text-[#E5E7EB] hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B] flex items-center justify-center gap-2 cursor-pointer transition-colors",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyRound, { className: "w-4 h-4 text-[#991B1B] dark:text-[#F59E0B]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "الدخول بكلمة المرور أو تبديل الحساب" })]
 								})]
 							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 								onSubmit: handleLogin,
-								className: "space-y-4 text-xs",
+								className: "space-y-5 text-xs",
 								children: [
 									!isAdmin && deviceBioInfo?.enabled && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
 										onClick: () => setShowPasswordForm(false),
-										className: "w-full py-2.5 px-3 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/15 border border-[#BBF7D0] dark:border-[#15803D]/35 text-[#15803D] dark:text-[#4ADE80] font-bold flex items-center justify-center gap-2 cursor-pointer",
+										className: "w-full py-3 px-3.5 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/35 text-[#991B1B] dark:text-[#FCA5A5] font-bold flex items-center justify-center gap-2 cursor-pointer hover:bg-[#FEE2E2] transition-colors",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fingerprint, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "العودة للدخول السريع ببصمة الهاتف" })]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1.5",
-										children: isAdmin ? "البريد الإلكتروني أو رقم الهاتف" : "رقم الهاتف"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "relative",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Phone, { className: "w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "text",
-											dir: "ltr",
-											required: true,
-											value: identifier,
-											onChange: (e) => setIdentifier(e.target.value),
-											placeholder: isAdmin ? "admin@ringo.app" : "0551111111",
-											className: "ringo-input w-full pr-10 pl-3.5 py-3.5 rounded-xl text-sm text-left font-mono-nums"
-										})]
-									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1.5",
-										children: "كلمة مرور الحساب"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "relative",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												type: showPass ? "text" : "password",
-												required: true,
-												value: password,
-												onChange: (e) => setPassword(e.target.value),
-												placeholder: "••••••••",
-												className: "ringo-input w-full pr-10 pl-10 py-3.5 rounded-xl text-sm"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => setShowPass(!showPass),
-												"aria-label": showPass ? "إخفاء كلمة المرور" : "إظهار كلمة المرور",
-												className: "absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#991B1B] dark:hover:text-[#F59E0B] transition-colors cursor-pointer",
-												children: showPass ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-4 h-4" })
-											})
-										]
-									})] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center justify-between gap-2 pt-0.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-											className: "inline-flex items-center gap-2 cursor-pointer select-none",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												role: "checkbox",
-												"aria-checked": rememberMe,
-												onClick: () => setRememberMe((v) => !v),
-												className: `w-5 h-5 rounded-md border flex items-center justify-center transition-colors cursor-pointer ${rememberMe ? "bg-[#15803D] border-[#15803D] text-white" : "bg-[#F9FAFB] dark:bg-[#14171F] border-[#D1D5DB] dark:border-[#374151]"}`,
+										className: "space-y-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block font-bold text-[#111318] dark:text-[#E5E7EB] text-xs",
+											children: isAdmin ? "البريد الإلكتروني أو رقم الهاتف" : "رقم هاتف المروج"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "relative",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "w-9 h-9 rounded-lg bg-[#FEF2F2] dark:bg-[#991B1B]/20 text-[#991B1B] dark:text-[#F87171] flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Phone, { className: "w-4 h-4" })
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "text",
+												dir: "ltr",
+												required: true,
+												autoComplete: "username",
+												value: identifier,
+												onChange: (e) => setIdentifier(e.target.value),
+												placeholder: isAdmin ? "admin@ringo.app" : "785737088",
+												className: "ringo-input w-full pr-13 pl-4 py-3.5 min-h-[50px] rounded-xl text-sm text-left font-mono-nums"
+											})]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block font-bold text-[#111318] dark:text-[#E5E7EB] text-xs",
+											children: "كلمة المرور"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "relative",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "w-9 h-9 rounded-lg bg-[#FEF2F2] dark:bg-[#991B1B]/20 text-[#991B1B] dark:text-[#F87171] flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4" })
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													type: showPass ? "text" : "password",
+													required: true,
+													autoComplete: "current-password",
+													value: password,
+													onChange: (e) => setPassword(e.target.value),
+													placeholder: "••••••••",
+													className: "ringo-input w-full pr-13 pl-11 py-3.5 min-h-[50px] rounded-xl text-sm"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													onClick: () => setShowPass(!showPass),
+													"aria-label": showPass ? "إخفاء كلمة المرور" : "إظهار كلمة المرور",
+													className: "w-9 h-9 rounded-lg flex items-center justify-center absolute left-2 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#991B1B] dark:hover:text-[#F87171] transition-colors cursor-pointer",
+													children: showPass ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-4 h-4" })
+												})
+											]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-3 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] flex flex-wrap items-center justify-between gap-2.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											onClick: () => setRememberMe((v) => !v),
+											role: "checkbox",
+											"aria-checked": rememberMe,
+											tabIndex: 0,
+											onKeyDown: (e) => {
+												if (e.key === " " || e.key === "Enter") {
+													e.preventDefault();
+													setRememberMe((v) => !v);
+												}
+											},
+											className: "inline-flex items-center gap-2.5 cursor-pointer select-none py-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: `w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${rememberMe ? "bg-[#991B1B] border-[#991B1B] text-white" : "bg-white dark:bg-[#171A21] border-[#D1D5DB] dark:border-[#374151]"}`,
 												children: rememberMe && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5" })
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "text-xs font-semibold text-[#374151] dark:text-[#D1D5DB]",
-												children: "تذكّر وحفظ بيانات التسجيل تلقائياً"
+												children: "تذكّر بيانات الدخول تلقائياً"
 											})]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "flex items-center gap-1.5",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 												type: "button",
 												onClick: handleSaveNow,
-												className: "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/35 text-[#B45309] dark:text-[#F59E0B] text-[11px] font-bold hover:bg-[#FEF3C7] dark:hover:bg-[#D97706]/25 transition-colors cursor-pointer",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookmarkCheck, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "حفظ بيانات التسجيل" })]
+												className: "inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/20 border border-[#FECACA] dark:border-[#991B1B]/35 text-[#991B1B] dark:text-[#FCA5A5] text-[11px] font-bold hover:bg-[#FEE2E2] transition-colors cursor-pointer whitespace-nowrap shrink-0",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookmarkCheck, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "حفظ البيانات" })]
 											}), hasSavedForPortal && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 												type: "button",
 												onClick: handleClearSaved,
 												title: "مسح البيانات المحفوظة",
-												className: "p-1.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-[#6B7280] hover:text-[#991B1B] cursor-pointer",
+												className: "p-2 min-h-[36px] min-w-[36px] rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-[#6B7280] hover:text-[#991B1B] hover:border-[#FECACA] flex items-center justify-center cursor-pointer transition-colors",
 												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
 											})]
 										})]
 									}),
 									savedNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "px-3 py-2 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/15 border border-[#BBF7D0] dark:border-[#15803D]/30 text-[11px] font-bold text-[#15803D] dark:text-[#22C55E]",
+										className: "px-3.5 py-2.5 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/35 text-[11px] font-bold text-[#991B1B] dark:text-[#FCA5A5]",
 										children: savedNotice
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "submit",
 										disabled: loading,
-										className: `${isAdmin ? "ringo-btn-crimson" : "ringo-btn-emerald"} w-full py-3.5 min-h-[50px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50`,
+										className: "ringo-btn-crimson w-full py-3.5 min-h-[52px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50",
 										children: [
 											loading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isAdmin ? "الدخول إلى لوحة الإدارة" : "الدخول إلى تطبيق المروج" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isAdmin ? "الدخول إلى لوحة الإدارة" : "تسجيل الدخول إلى تطبيق المروج" }),
 											!loading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "w-4 h-4" })
 										]
 									})
 								]
 							}),
-							!isAdmin && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] text-center leading-5",
-								children: "تُكتب بيانات الدخول لأول مرة فقط، ويمكنك تفعيل الدخول ببصمة الهاتف من إعدادات التطبيق للمرات القادمة (تسجيل الدخول لا يسجل حضوراً تلقائياً)."
+							!isAdmin && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "pt-2 border-t border-[#F3F4F6] dark:border-[#2A2F3A] flex items-center justify-center gap-2 text-[11px] text-[#525866] dark:text-[#9CA3AF] text-center leading-5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-4 h-4 text-[#991B1B] dark:text-[#F87171] shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تُحفظ بيانات الدخول لسهولة الوصول، ويمكنك تفعيل الدخول السريع ببصمة الهاتف من الإعدادات." })]
 							})
 						]
 					})]
@@ -145287,14 +145305,156 @@ function MapPickerInner({ initialCoords, initialAreaText, onConfirm, onClose }) 
 		]
 	});
 }
+function KeylessInteractiveMapFallback({ initialCoords, initialAreaText, onConfirm, onClose }) {
+	const [pinPos, setPinPos] = (0, import_react.useState)(initialCoords || SANAA_CENTER);
+	const [resolvedArea, setResolvedArea] = (0, import_react.useState)(initialAreaText || "");
+	const [resolving, setResolving] = (0, import_react.useState)(false);
+	const [locatingGps, setLocatingGps] = (0, import_react.useState)(false);
+	const [gpsError, setGpsError] = (0, import_react.useState)(null);
+	const reverseGeocodeCoords = (0, import_react.useCallback)(async (lat, lng) => {
+		setResolving(true);
+		try {
+			const res = await apiRequest(`/api/maps/reverse-geocode?lat=${encodeURIComponent(lat.toFixed(6))}&lng=${encodeURIComponent(lng.toFixed(6))}`);
+			if (res.areaText) setResolvedArea(res.areaText);
+		} catch {
+			setResolvedArea(`صنعاء (${lat.toFixed(5)}, ${lng.toFixed(5)})`);
+		} finally {
+			setResolving(false);
+		}
+	}, []);
+	const handleLocateMe = () => {
+		setGpsError(null);
+		if (!navigator.geolocation) {
+			setGpsError("الجهاز لا يدعم تحديد الموقع التلقائي (GPS).");
+			return;
+		}
+		setLocatingGps(true);
+		navigator.geolocation.getCurrentPosition((pos) => {
+			setLocatingGps(false);
+			const next = {
+				lat: pos.coords.latitude,
+				lng: pos.coords.longitude
+			};
+			setPinPos(next);
+			reverseGeocodeCoords(next.lat, next.lng);
+		}, () => {
+			setLocatingGps(false);
+			setGpsError("يرجى تفعيل الموقع (GPS) في الهاتف ومنح الإذن للتطبيق.");
+		}, {
+			enableHighAccuracy: true,
+			timeout: 1e4,
+			maximumAge: 15e3
+		});
+	};
+	(0, import_react.useEffect)(() => {
+		if (!initialCoords) handleLocateMe();
+	}, []);
+	const handleConfirm = () => {
+		onConfirm({
+			areaText: resolvedArea.trim() || `صنعاء (${pinPos.lat.toFixed(5)}, ${pinPos.lng.toFixed(5)})`,
+			lat: pinPos.lat,
+			lng: pinPos.lng
+		});
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-3.5 text-xs",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-[#FEF2F2] dark:bg-[#C81E1E]/10 border border-[#C81E1E]/25",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-0.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "font-extrabold text-[#991B1B] dark:text-[#FCA5A5]",
+						children: "تحديد موقع المنفذ عبر GPS والخريطة"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "text-[11px] text-[#525866] dark:text-[#D1D5DB]",
+						children: [
+							"اضغط «موقعي الحالي (GPS)» لالتقاط إحداثيات المنفذ بدقة أو أضف مفتاح",
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
+								className: "font-mono text-[10px]",
+								children: "VITE_GOOGLE_MAPS_API_KEY"
+							}),
+							" في Netlify."
+						]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: handleLocateMe,
+					disabled: locatingGps,
+					className: "ringo-btn-crimson inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-60",
+					children: [locatingGps ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crosshair, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "موقعي الحالي (GPS)" })]
+				})]
+			}),
+			gpsError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "p-2.5 rounded-xl bg-[#C81E1E]/10 border border-[#C81E1E]/30 text-[#A51717] dark:text-[#FCA5A5] text-[11px]",
+				children: gpsError
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "relative w-full h-[290px] sm:h-[330px] rounded-2xl overflow-hidden border border-[#D97706]/30 shadow-inner bg-[#F3F4F6] dark:bg-[#14171F]",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("iframe", {
+					title: "خريطة موقع المنفذ",
+					src: `https://maps.google.com/maps?q=${pinPos.lat.toFixed(6)},${pinPos.lng.toFixed(6)}&z=16&hl=ar&output=embed`,
+					className: "w-full h-full border-0",
+					loading: "lazy",
+					referrerPolicy: "no-referrer-when-downgrade"
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-3.5 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "inline-flex items-center gap-1.5 font-bold text-[#111318] dark:text-[#F3F4F6]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigation, { className: "w-3.5 h-3.5 text-[#C81E1E]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "الموقع الملتقط على الخريطة" })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "font-mono-nums text-[11px] text-[#B45309] dark:text-[#F59E0B]",
+						dir: "ltr",
+						children: [
+							pinPos.lat.toFixed(5),
+							", ",
+							pinPos.lng.toFixed(5)
+						]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-between gap-2 text-xs text-[#374151] dark:text-[#D1D5DB]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: resolvedArea || `صنعاء (${pinPos.lat.toFixed(5)}, ${pinPos.lng.toFixed(5)})` }), resolving && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin text-[#D97706]" })]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-center justify-end gap-2 pt-1",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: onClose,
+					className: "px-4 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] text-xs font-bold text-[#374151] dark:text-[#E5E7EB] cursor-pointer",
+					children: "إلغاء"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: handleConfirm,
+					className: "ringo-btn-crimson inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "اعتماد موقع المنفذ" })]
+				})]
+			})
+		]
+	});
+}
 function GoogleMapAreaPickerModal({ open, initialCoords, initialAreaText, onConfirm, onClose }) {
+	const buildTimeKey = "AIzaSyDEdUaUiwElDFjUUP4xNLYXZG8dQr6v1D0";
+	const [runtimeKey, setRuntimeKey] = (0, import_react.useState)(buildTimeKey);
+	const [checkingKey, setCheckingKey] = (0, import_react.useState)(false);
+	(0, import_react.useEffect)(() => {
+		if (!open) return;
+		setRuntimeKey(buildTimeKey);
+		setCheckingKey(false);
+	}, [open, buildTimeKey]);
 	if (!open) return null;
+	const apiKey = runtimeKey.trim();
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		className: "fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0F1115]/70 backdrop-blur-md",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "w-full max-w-2xl rounded-3xl ringo-card shadow-2xl overflow-hidden max-h-[94vh] flex flex-col",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-1 w-full bg-gradient-to-l from-[#C81E1E] via-[#D97706] to-[#15803D]" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-1 w-full bg-gradient-to-l from-[#C81E1E] via-[#D97706] to-[#991B1B]" }),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex items-center justify-between px-5 py-3.5 border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -145304,10 +145464,10 @@ function GoogleMapAreaPickerModal({ open, initialCoords, initialAreaText, onConf
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-4 h-4" })
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 							className: "text-sm font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
-							children: "تحديد المنطقة عبر خرائط جوجل (صنعاء)"
+							children: "تحديد موقع المنفذ من الخريطة"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "text-[11px] text-[#525866] dark:text-[#9CA3AF]",
-							children: "اختر الموقع بالبحث أو النقر على الخريطة أو زر GPS"
+							children: "اختر موقع المنفذ بالبحث أو النقر على الخريطة أو زر GPS"
 						})] })]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
@@ -145319,8 +145479,16 @@ function GoogleMapAreaPickerModal({ open, initialCoords, initialAreaText, onConf
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "p-4 sm:p-5 overflow-y-auto flex-1",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(APIProvider, {
-						apiKey: "AIzaSyDEdUaUiwElDFjUUP4xNLYXZG8dQr6v1D0",
+					children: checkingKey ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-8 flex items-center justify-center gap-2 text-xs text-[#525866] dark:text-[#D1D5DB]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin text-[#C81E1E]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "جاري تحميل الخريطة..." })]
+					}) : !apiKey ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeylessInteractiveMapFallback, {
+						initialCoords,
+						initialAreaText,
+						onConfirm,
+						onClose
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(APIProvider, {
+						apiKey,
 						language: "ar",
 						region: "YE",
 						libraries: ["places", "marker"],
@@ -145415,6 +145583,7 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 	const [areaText, setAreaText] = (0, import_react.useState)(lastDefaultsRef.current.areaText);
 	const [googleMapsUrl, setGoogleMapsUrl] = (0, import_react.useState)("");
 	const [coords, setCoords] = (0, import_react.useState)(null);
+	const [mapPickedLabel, setMapPickedLabel] = (0, import_react.useState)("");
 	const [mapPickerOpen, setMapPickerOpen] = (0, import_react.useState)(false);
 	const [note, setNote] = (0, import_react.useState)("");
 	const [photoBase64, setPhotoBase64] = (0, import_react.useState)(null);
@@ -145425,21 +145594,6 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 			delete next[key];
 			return next;
 		});
-	};
-	const handleMapsUrlChange = (val) => {
-		setGoogleMapsUrl(val);
-		clearFieldError("googleMapsUrl");
-		const parsed = parseGoogleMapsUrl(val);
-		if (parsed.valid && parsed.lat !== null && parsed.lng !== null) setCoords({
-			lat: parsed.lat,
-			lng: parsed.lng
-		});
-	};
-	const handlePasteMapsUrl = async () => {
-		try {
-			const txt = await navigator.clipboard.readText();
-			if (txt) handleMapsUrlChange(txt.trim());
-		} catch {}
 	};
 	const applyDatePreset = (0, import_react.useCallback)((preset) => {
 		setDatePreset(preset);
@@ -145472,6 +145626,7 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 		setAreaText(lastDefaultsRef.current.areaText || user?.areaName || "");
 		setGoogleMapsUrl("");
 		setCoords(null);
+		setMapPickedLabel("");
 		setNote("");
 		setPhotoBase64(null);
 		setError(null);
@@ -145597,10 +145752,12 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 		setGoogleMapsUrl(visit.googleMapsUrl || String(snap.googleMapsUrl || ""));
 		const latNum = visit.latitude ? Number(visit.latitude) : Number(snap.latitude);
 		const lngNum = visit.longitude ? Number(visit.longitude) : Number(snap.longitude);
-		setCoords(Number.isFinite(latNum) && Number.isFinite(lngNum) ? {
+		const validEditCoords = Number.isFinite(latNum) && Number.isFinite(lngNum) ? {
 			lat: latNum,
 			lng: lngNum
-		} : null);
+		} : null;
+		setCoords(validEditCoords);
+		setMapPickedLabel(validEditCoords ? `تم تحديد الموقع (${validEditCoords.lat.toFixed(5)}, ${validEditCoords.lng.toFixed(5)})` : "");
 		setNote(visit.note || "");
 		setPhotoBase64(null);
 		setError(null);
@@ -145671,10 +145828,12 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 		setGoogleMapsUrl(outlet.googleMapsUrl || "");
 		const parsedLat = outlet.latitude ? Number(outlet.latitude) : NaN;
 		const parsedLng = outlet.longitude ? Number(outlet.longitude) : NaN;
-		setCoords(Number.isFinite(parsedLat) && Number.isFinite(parsedLng) ? {
+		const validOutletCoords = Number.isFinite(parsedLat) && Number.isFinite(parsedLng) ? {
 			lat: parsedLat,
 			lng: parsedLng
-		} : null);
+		} : null;
+		setCoords(validOutletCoords);
+		setMapPickedLabel(validOutletCoords ? `تم تحديد الموقع (${validOutletCoords.lat.toFixed(5)}, ${validOutletCoords.lng.toFixed(5)})` : "");
 		setNote("");
 		setPhotoBase64(null);
 		setError(null);
@@ -145758,8 +145917,7 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 		if (competitorName.trim().length < 1) add("competitorName", "اكتب اسم المنافس الأكثر كمية في المنفذ", secCompRef);
 		if (distributorName.trim().length < 2) add("distributorName", "اكتب اسم الموزع يدوياً", secDistRef);
 		if (supervisorName.trim().length < 2) add("supervisorName", "اكتب اسم المشرف يدوياً", secDistRef);
-		if (areaText.trim().length < 2) add("areaText", "أدخل اسم المنطقة أو حددها من خرائط جوجل", secDistRef);
-		if (googleMapsUrl.trim() && !parsedMapPreview.valid) add("googleMapsUrl", "الرابط غير صالح — يرجى لصق رابط صحيح من خرائط جوجل", secDistRef);
+		if (areaText.trim().length < 2) add("areaText", "اكتب اسم المنطقة يدوياً", secDistRef);
 		if (note.trim().length < 1) add("note", "أدخل الملاحظات أو اضغط «لا توجد ملاحظات»", secPhotoRef);
 		return {
 			errors: errs,
@@ -147266,39 +147424,22 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "sm:col-span-2 space-y-2",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 										className: "flex flex-wrap items-center justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 											className: "inline-flex items-center gap-1 font-semibold text-[#374151] dark:text-[#D1D5DB]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-3.5 h-3.5 text-[#D97706]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "المنطقة (كتابة يدوية أو تحديد عبر خرائط جوجل) *" })]
-										}), coords && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "inline-flex items-center gap-1 text-[11px] font-mono-nums text-[#15803D] dark:text-[#22C55E]",
-											dir: "ltr",
-											children: [
-												"GPS: ",
-												coords.lat.toFixed(5),
-												", ",
-												coords.lng.toFixed(5)
-											]
-										})]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-3.5 h-3.5 text-[#C81E1E]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "المنطقة (كتابة يدوية) *" })]
+										})
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-col sm:flex-row gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "text",
-											value: areaText,
-											onChange: (e) => {
-												setAreaText(e.target.value);
-												clearFieldError("areaText");
-											},
-											placeholder: "مثال: صنعاء — حدة — شارع الستين",
-											className: `ringo-input flex-1 px-3.5 py-2.5 rounded-xl text-sm ${fieldErrors.areaText ? "!border-[#991B1B]" : ""}`
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => setMapPickerOpen(true),
-											className: "ringo-btn-gold inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-extrabold whitespace-nowrap cursor-pointer",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تحديد من الخريطة" })]
-										})]
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										value: areaText,
+										onChange: (e) => {
+											setAreaText(e.target.value);
+											clearFieldError("areaText");
+										},
+										placeholder: "اكتب اسم المنطقة والشارع يدوياً (مثال: صنعاء — حدة — شارع الستين)",
+										className: `ringo-input w-full px-3.5 py-2.5 rounded-xl text-sm ${fieldErrors.areaText ? "!border-[#991B1B]" : ""}`
 									}),
 									fieldErrors.areaText && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 										className: "text-[11px] text-[#991B1B] dark:text-[#F87171] mt-1",
@@ -147308,48 +147449,56 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "sm:col-span-2 space-y-2 pt-2 border-t border-[#F3F4F6] dark:border-[#2A2F3A]",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-											className: "inline-flex items-center gap-1.5 font-semibold text-[#374151] dark:text-[#D1D5DB]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link2, { className: "w-3.5 h-3.5 text-[#15803D] dark:text-[#22C55E]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "رابط موقع المنفذ من خرائط جوجل (اختياري)" })]
-										}), parsedMapPreview.valid && parsedMapPreview.normalizedUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-											href: parsedMapPreview.normalizedUrl,
-											target: "_blank",
-											rel: "noopener noreferrer",
-											className: "inline-flex items-center gap-1 text-[11px] font-bold text-[#15803D] dark:text-[#22C55E] hover:underline",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "معاينة الرابط" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3 h-3" })]
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-col sm:flex-row gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "url",
-											dir: "ltr",
-											value: googleMapsUrl,
-											onChange: (e) => handleMapsUrlChange(e.target.value),
-											placeholder: "https://maps.app.goo.gl/... أو https://www.google.com/maps?q=15.3318,44.1910",
-											className: `ringo-input flex-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-left font-mono-nums ${fieldErrors.googleMapsUrl ? "!border-[#991B1B]" : ""}`
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: handlePasteMapsUrl,
-											className: "inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-[#15803D]/40 bg-[#ECFDF5] dark:bg-[#15803D]/15 text-[#15803D] dark:text-[#4ADE80] text-xs font-bold whitespace-nowrap cursor-pointer hover:bg-[#DCFCE7] transition-colors",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPaste, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "لصق الرابط" })]
-										})]
-									}),
-									googleMapsUrl.trim() && (parsedMapPreview.valid ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-[11px] text-[#15803D] dark:text-[#22C55E] font-semibold",
-										children: parsedMapPreview.lat !== null && parsedMapPreview.lng !== null ? `✓ تم التحقق من الرابط واستخراج الإحداثيات (${parsedMapPreview.lat.toFixed(5)}, ${parsedMapPreview.lng.toFixed(5)}).` : "✓ رابط خرائط جوجل صالح وسيتم ربطه بالمنفذ."
-									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-[11px] text-[#991B1B] dark:text-[#F87171] font-semibold",
-										children: "يرجى التأكد من لصق رابط صحيح من خرائط جوجل"
-									})),
-									fieldErrors.googleMapsUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-[11px] text-[#991B1B] dark:text-[#F87171]",
-										children: fieldErrors.googleMapsUrl
-									})
-								]
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										className: "inline-flex items-center gap-1.5 font-semibold text-[#374151] dark:text-[#D1D5DB]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigation, { className: "w-3.5 h-3.5 text-[#D97706]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "موقع المنفذ (تحديد من الخريطة)" })]
+									}), coords && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => {
+											setCoords(null);
+											setMapPickedLabel("");
+											setGoogleMapsUrl("");
+										},
+										className: "inline-flex items-center gap-1 text-[11px] font-bold text-[#C81E1E] dark:text-[#F87171] hover:underline cursor-pointer",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "إلغاء التحديد" })]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-col sm:flex-row gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										onClick: () => setMapPickerOpen(true),
+										className: `flex-1 px-3.5 py-2.5 min-h-[44px] rounded-xl border flex items-center justify-between gap-2 cursor-pointer transition-colors ${coords ? "border-[#C81E1E]/40 bg-[#FEF2F2]/60 dark:bg-[#C81E1E]/10 text-[#111318] dark:text-[#F3F4F6]" : "border-[#E5E7EB] dark:border-[#2A2F3A] bg-[#F9FAFB] dark:bg-[#14171F] text-[#6B7280] dark:text-[#9CA3AF]"}`,
+										children: coords ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5 min-w-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "inline-flex items-center gap-1.5 text-xs font-extrabold text-[#991B1B] dark:text-[#FCA5A5] truncate",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5 shrink-0 text-[#C81E1E]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "truncate",
+													children: mapPickedLabel || "تم تحديد موقع المنفذ من الخريطة"
+												})]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "text-[11px] font-mono-nums text-[#B45309] dark:text-[#F59E0B] shrink-0",
+												dir: "ltr",
+												children: [
+													"(",
+													coords.lat.toFixed(5),
+													", ",
+													coords.lng.toFixed(5),
+													")"
+												]
+											})]
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-xs",
+											children: "اضغط على «تحديد من الخريطة» لاختيار موقع المنفذ على الخريطة"
+										})
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setMapPickerOpen(true),
+										className: "ringo-btn-gold inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-extrabold whitespace-nowrap cursor-pointer",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: coords ? "تغيير الموقع من الخريطة" : "تحديد من الخريطة" })]
+									})]
+								})]
 							})
 						]
 					})
@@ -147465,16 +147614,15 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleMapAreaPickerModal, {
 				open: mapPickerOpen,
 				initialCoords: coords,
-				initialAreaText: areaText,
+				initialAreaText: mapPickedLabel || areaText,
 				onClose: () => setMapPickerOpen(false),
 				onConfirm: ({ areaText: pickedArea, lat, lng }) => {
-					setAreaText(pickedArea);
+					setMapPickedLabel(pickedArea);
 					setCoords({
 						lat,
 						lng
 					});
-					if (!googleMapsUrl.trim()) setGoogleMapsUrl(`https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`);
-					clearFieldError("areaText");
+					setGoogleMapsUrl(`https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`);
 					clearFieldError("googleMapsUrl");
 					setMapPickerOpen(false);
 				}
@@ -147695,8 +147843,6 @@ function PromoterScanHistoryView() {
 								] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنافس: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selectedVisit.competitorName) })] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنطقة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selectedVisit.areaText) })] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنفّذ: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selectedVisit.performedByName) })] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المالك الأصلي: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selectedVisit.originalOwnerName) })] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "sm:col-span-2",
 									children: ["الملاحظة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selectedVisit.note) })]

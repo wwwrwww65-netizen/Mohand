@@ -2243,7 +2243,12 @@ fieldRouter.post('/reports/preview', requireAuth, async (req: AuthRequest, res) 
   }
 });
 
-// ======================== GOOGLE MAPS REVERSE GEOCODE PROXY ========================
+// ======================== GOOGLE MAPS RUNTIME CONFIG & REVERSE GEOCODE PROXY ========================
+fieldRouter.get('/maps/config', async (_req, res) => {
+  const apiKey = process.env.VITE_GOOGLE_MAPS_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '';
+  return res.json({ apiKey });
+});
+
 fieldRouter.get('/maps/reverse-geocode', requireAuth, async (req: AuthRequest, res) => {
   try {
     const lat = Number(req.query.lat);
