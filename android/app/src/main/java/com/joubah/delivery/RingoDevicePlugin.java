@@ -417,14 +417,16 @@ public class RingoDevicePlugin extends Plugin {
             shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
             if ("whatsapp".equalsIgnoreCase(targetApp)) {
-                PackageManager pm = context.getPackageManager();
-                boolean hasWhatsApp = isPackageInstalled(pm, "com.whatsapp");
-                boolean hasWhatsAppBusiness = isPackageInstalled(pm, "com.whatsapp.w4b");
-                if (hasWhatsApp) {
-                    shareIntent.setPackage("com.whatsapp");
-                } else if (hasWhatsAppBusiness) {
-                    shareIntent.setPackage("com.whatsapp.w4b");
+                boolean launchedWhatsApp = tryStartPackageShare(context, shareIntent, "com.whatsapp")
+                    || tryStartPackageShare(context, shareIntent, "com.whatsapp.w4b");
+                if (launchedWhatsApp) {
+                    JSObject ret = new JSObject();
+                    ret.put("shared", true);
+                    ret.put("fileName", fileName);
+                    call.resolve(ret);
+                    return;
                 }
+                shareIntent.setPackage(null);
             }
 
             Intent chooser = Intent.createChooser(shareIntent, title);
@@ -441,9 +443,13 @@ public class RingoDevicePlugin extends Plugin {
         }
     }
 
-    private boolean isPackageInstalled(PackageManager pm, String packageName) {
+    private boolean tryStartPackageShare(Context context, Intent baseIntent, String packageName) {
         try {
-            pm.getPackageInfo(packageName, 0);
+            Intent pkgIntent = new Intent(baseIntent);
+            pkgIntent.setPackage(packageName);
+            pkgIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            pkgIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            context.startActivity(pkgIntent);
             return true;
         } catch (Exception e) {
             return false;
