@@ -30,6 +30,7 @@ import { useAuth } from '../context/AuthContext.tsx';
 import { apiRequest, ensureBackendMode, isLocalBackendMode } from '../lib/api.ts';
 import { authenticateWithPhoneBiometric } from '../lib/native-biometric.ts';
 import { useKeyboardOpen } from '../lib/use-keyboard-open.ts';
+import { useScrollToTop } from '../lib/scroll-top.ts';
 import {
   clearSyncedOutboxItems,
   enqueueOutboxItem,
@@ -96,6 +97,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
   const { user, logout } = useAuth();
   const keyboardOpen = useKeyboardOpen();
   const [activeTab, setActiveTab] = useState<PromoterTab>('home');
+  useScrollToTop([activeTab]);
   const [requestedScanMode, setRequestedScanMode] = useState<'MENU' | 'INITIAL' | 'RESCAN' | null>(null);
   const [evaluation, setEvaluation] = useState<AttendanceEvaluation | null>(null);
   const [todayRecord, setTodayRecord] = useState<Record<string, unknown> | null>(null);

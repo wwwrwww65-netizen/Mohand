@@ -19293,6 +19293,30 @@ function createInitialDb() {
 				accountStatus: "ACTIVE",
 				lastLoginAt: null,
 				createdAt: nowIso
+			},
+			{
+				id: 5,
+				uid: null,
+				phone: "785737088",
+				email: null,
+				fullName: "مروج تجريبي 1",
+				password: "0534143859",
+				role: "PROMOTER",
+				accountStatus: "ACTIVE",
+				lastLoginAt: null,
+				createdAt: nowIso
+			},
+			{
+				id: 6,
+				uid: null,
+				phone: "775945393",
+				email: null,
+				fullName: "مروج تجريبي 2",
+				password: "123456789",
+				role: "PROMOTER",
+				accountStatus: "ACTIVE",
+				lastLoginAt: null,
+				createdAt: nowIso
 			}
 		],
 		sessions: [],
@@ -19376,11 +19400,11 @@ function createInitialDb() {
 		],
 		schedules: [{
 			id: 1,
-			name: "الدوام الميداني المرن (تجريبي مفتوح)",
+			name: "دوام مفتوح طوال اليوم (24 ساعة - للتجربة)",
 			timezone: "Asia/Aden",
 			checkInOpenTime: "00:00",
-			shiftStartTime: "23:00",
-			graceMinutes: 55,
+			shiftStartTime: "23:55",
+			graceMinutes: 4,
 			checkOutAvailableTime: "00:00",
 			checkOutCloseTime: "23:59",
 			workDays: [
@@ -19420,35 +19444,70 @@ function createInitialDb() {
 			defaultRescanTarget: 20,
 			status: "ACTIVE"
 		}],
-		promoters: [{
-			id: 1,
-			userId: 3,
-			fullName: "أحمد العتيبي",
-			phone: "0551111111",
-			teamId: 1,
-			supervisorId: 1,
-			scheduleId: 1,
-			areaName: "صنعاء — حدة والستين",
-			defaultTarget: 20,
-			attendancePassword: "1234",
-			adminNotes: "حساب مروج تجريبي — قطاع حدة والستين",
-			status: "ACTIVE",
-			createdAt: nowIso
-		}, {
-			id: 2,
-			userId: 4,
-			fullName: "خالد الحربي",
-			phone: "0552222222",
-			teamId: 2,
-			supervisorId: 2,
-			scheduleId: 1,
-			areaName: "صنعاء — التحرير والسبعين",
-			defaultTarget: 20,
-			attendancePassword: "1234",
-			adminNotes: "حساب مروج تجريبي — قطاع التحرير والسبعين",
-			status: "ACTIVE",
-			createdAt: nowIso
-		}],
+		promoters: [
+			{
+				id: 1,
+				userId: 3,
+				fullName: "أحمد العتيبي",
+				phone: "0551111111",
+				teamId: 1,
+				supervisorId: 1,
+				scheduleId: 1,
+				areaName: "صنعاء — حدة والستين",
+				defaultTarget: 20,
+				attendancePassword: "1234",
+				adminNotes: "حساب مروج تجريبي — قطاع حدة والستين",
+				status: "ACTIVE",
+				createdAt: nowIso
+			},
+			{
+				id: 2,
+				userId: 4,
+				fullName: "خالد الحربي",
+				phone: "0552222222",
+				teamId: 2,
+				supervisorId: 2,
+				scheduleId: 1,
+				areaName: "صنعاء — التحرير والسبعين",
+				defaultTarget: 20,
+				attendancePassword: "1234",
+				adminNotes: "حساب مروج تجريبي — قطاع التحرير والسبعين",
+				status: "ACTIVE",
+				createdAt: nowIso
+			},
+			{
+				id: 3,
+				userId: 5,
+				fullName: "مروج تجريبي 1",
+				phone: "785737088",
+				teamId: 1,
+				supervisorId: 1,
+				scheduleId: 1,
+				areaName: "صنعاء",
+				defaultTarget: 20,
+				defaultRescanTarget: 20,
+				attendancePassword: "1234",
+				adminNotes: "حساب مروج مضاف للتجربة",
+				status: "ACTIVE",
+				createdAt: nowIso
+			},
+			{
+				id: 4,
+				userId: 6,
+				fullName: "مروج تجريبي 2",
+				phone: "775945393",
+				teamId: 1,
+				supervisorId: 1,
+				scheduleId: 1,
+				areaName: "صنعاء",
+				defaultTarget: 20,
+				defaultRescanTarget: 20,
+				attendancePassword: "1234",
+				adminNotes: "حساب مروج مضاف للتجربة",
+				status: "ACTIVE",
+				createdAt: nowIso
+			}
+		],
 		dailyTargets: [],
 		attendance: [],
 		outlets: [
@@ -19659,10 +19718,88 @@ function loadDb() {
 		const raw = localStorage.getItem(STORAGE_KEY);
 		if (raw) {
 			const parsed = JSON.parse(raw);
-			if (parsed && Array.isArray(parsed.users) && parsed.users.length > 0) return parsed;
+			if (parsed && Array.isArray(parsed.users) && parsed.users.length > 0) {
+				if (!parsed.seededCustomPromotersV1) {
+					const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+					let allDaySched = parsed.schedules.find((s) => s.checkInOpenTime === "00:00" && s.checkOutCloseTime === "23:59");
+					if (!allDaySched) {
+						allDaySched = {
+							id: nextId(parsed),
+							name: "دوام مفتوح طوال اليوم (24 ساعة - للتجربة)",
+							timezone: parsed.settings?.timezone || "Asia/Aden",
+							checkInOpenTime: "00:00",
+							shiftStartTime: "23:55",
+							graceMinutes: 4,
+							checkOutAvailableTime: "00:00",
+							checkOutCloseTime: "23:59",
+							workDays: [
+								0,
+								1,
+								2,
+								3,
+								4,
+								5,
+								6
+							],
+							checkInMethod: "BIOMETRIC_OR_PASSWORD",
+							checkOutMethod: "BIOMETRIC_OR_PASSWORD",
+							defaultTarget: 20,
+							defaultRescanTarget: 20,
+							status: "ACTIVE"
+						};
+						parsed.schedules.push(allDaySched);
+					}
+					for (const item of [{
+						phone: "785737088",
+						password: "0534143859",
+						fullName: "مروج تجريبي 1"
+					}, {
+						phone: "775945393",
+						password: "123456789",
+						fullName: "مروج تجريبي 2"
+					}]) {
+						let u = parsed.users.find((x) => x.phone === item.phone);
+						if (!u) {
+							u = {
+								id: nextId(parsed),
+								uid: null,
+								phone: item.phone,
+								email: null,
+								fullName: item.fullName,
+								password: item.password,
+								role: "PROMOTER",
+								accountStatus: "ACTIVE",
+								lastLoginAt: null,
+								createdAt: nowIso
+							};
+							parsed.users.push(u);
+						}
+						if (!parsed.promoters.find((p) => p.phone === item.phone)) parsed.promoters.push({
+							id: nextId(parsed),
+							userId: u.id,
+							fullName: item.fullName,
+							phone: item.phone,
+							teamId: parsed.teams[0]?.id ?? null,
+							supervisorId: parsed.supervisors[0]?.id ?? null,
+							scheduleId: allDaySched.id,
+							areaName: "صنعاء",
+							defaultTarget: 20,
+							defaultRescanTarget: 20,
+							attendancePassword: "1234",
+							adminNotes: "حساب مروج مضاف للتجربة",
+							status: "ACTIVE",
+							createdAt: nowIso
+						});
+					}
+					parsed.seededCustomPromotersV1 = true;
+					saveDb(parsed);
+				}
+				return parsed;
+			}
 		}
 	} catch {}
 	const initial = createInitialDb();
+	initial.seededCustomPromotersV1 = true;
 	saveDb(initial);
 	return initial;
 }
@@ -20296,6 +20433,22 @@ async function handleLocalApiRequest(rawPath, options = {}) {
 		addAudit(db, actor, "UPDATE_WORK_SCHEDULE", "SCHEDULE", sched.id);
 		saveDb(db);
 		return { schedule: sched };
+	}
+	if (scheduleUpdateMatch && method === "DELETE") {
+		const id = Number(scheduleUpdateMatch[1]);
+		const idx = db.schedules.findIndex((s) => s.id === id);
+		if (idx === -1) throw new LocalApiError("الجدول غير موجود", 404);
+		if (db.schedules.length <= 1) throw new LocalApiError("لا يمكن حذف جدول الدوام الوحيد في النظام — أنشئ جدولاً آخر أولاً", 400);
+		const fallback = db.schedules.find((s) => s.id !== id && s.status === "ACTIVE") || db.schedules.find((s) => s.id !== id);
+		for (const p of db.promoters) if (p.scheduleId === id) p.scheduleId = fallback.id;
+		db.schedules.splice(idx, 1);
+		addAudit(db, actor, "DELETE_WORK_SCHEDULE", "SCHEDULE", id);
+		saveDb(db);
+		return {
+			ok: true,
+			deletedId: id,
+			reassignedToScheduleId: fallback.id
+		};
 	}
 	if (pathname === "/api/targets" && method === "GET") {
 		const { workDate: today } = getOperationalDateAndTime(db.settings.timezone);
@@ -97830,7 +97983,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E$1.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-DBCUzU-E.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-D6EGZYpU.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -98997,7 +99150,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-C_wZvonU.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-CgtTVru1.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -104856,6 +105009,67 @@ async function authenticateWithPhoneBiometric(options) {
 		method: "WEB_PREVIEW_FALLBACK"
 	};
 }
+// src/lib/scroll-top.ts
+/**
+* Forces the viewport to the very top immediately across Web browsers and
+* Android Capacitor WebView, even right after keyboard dismissal or async layout.
+*/
+function scrollPageToTop(options = {}) {
+	if (typeof window === "undefined") return () => {};
+	if (options.blurActive && document.activeElement instanceof HTMLElement) {
+		const tag = document.activeElement.tagName.toUpperCase();
+		if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON") document.activeElement.blur();
+	}
+	const jumpTop = () => {
+		try {
+			window.scrollTo({
+				top: 0,
+				left: 0,
+				behavior: "instant"
+			});
+		} catch {
+			window.scrollTo(0, 0);
+		}
+		if (document.documentElement) document.documentElement.scrollTop = 0;
+		if (document.body) document.body.scrollTop = 0;
+		const scrollingEl = document.scrollingElement;
+		if (scrollingEl) scrollingEl.scrollTop = 0;
+	};
+	jumpTop();
+	let userTouched = false;
+	const markTouched = () => {
+		userTouched = true;
+	};
+	window.addEventListener("touchstart", markTouched, {
+		passive: true,
+		once: true
+	});
+	window.addEventListener("wheel", markTouched, {
+		passive: true,
+		once: true
+	});
+	const rafId = window.requestAnimationFrame(() => {
+		if (!userTouched) jumpTop();
+	});
+	const timerId = window.setTimeout(() => {
+		if (!userTouched) jumpTop();
+	}, 140);
+	return () => {
+		window.cancelAnimationFrame(rafId);
+		window.clearTimeout(timerId);
+		window.removeEventListener("touchstart", markTouched);
+		window.removeEventListener("wheel", markTouched);
+	};
+}
+/**
+* Automatically resets scroll position to the top whenever any dependency changes
+* (route switch, login/logout, tab change, sub-view change).
+*/
+function useScrollToTop(deps, blurActive = true) {
+	(0, import_react.useLayoutEffect)(() => {
+		return scrollPageToTop({ blurActive });
+	}, deps);
+}
 // src/auth/AuthScreens.tsx
 var ONBOARDING_SLIDES = [
 	{
@@ -105101,6 +105315,7 @@ function LoginScreen({ portal }) {
 				setError(auth.error || "لم يكتمل التحقق ببصمة الهاتف — يمكنك إعادة المحاولة أو الدخول بكلمة المرور");
 				return;
 			}
+			scrollPageToTop({ blurActive: true });
 			await loginWithCredentials({
 				identifier: saved.identifier,
 				password: saved.password,
@@ -105115,6 +105330,7 @@ function LoginScreen({ portal }) {
 	};
 	const handleLogin = async (e) => {
 		e.preventDefault();
+		scrollPageToTop({ blurActive: true });
 		setLoading(true);
 		setError(null);
 		try {
@@ -137548,6 +137764,8 @@ function AdminSchedulesPage({ onRefreshRef }) {
 	const [loading, setLoading] = (0, import_react.useState)(true);
 	const [showModal, setShowModal] = (0, import_react.useState)(false);
 	const [editingId, setEditingId] = (0, import_react.useState)(null);
+	const [deleteTarget, setDeleteTarget] = (0, import_react.useState)(null);
+	const [deleting, setDeleting] = (0, import_react.useState)(false);
 	const [saving, setSaving] = (0, import_react.useState)(false);
 	const [feedback, setFeedback] = (0, import_react.useState)(null);
 	const defaultForm = {
@@ -137622,6 +137840,23 @@ function AdminSchedulesPage({ onRefreshRef }) {
 			setFeedback(e.message);
 		} finally {
 			setSaving(false);
+		}
+	};
+	const handleConfirmDelete = async () => {
+		if (!deleteTarget) return;
+		setDeleting(true);
+		setFeedback(null);
+		try {
+			await apiRequest(`/api/schedules/${deleteTarget.id}`, { method: "DELETE" });
+			setFeedback(`تم حذف جدول الدوام «${deleteTarget.name}» بنجاح`);
+			setDeleteTarget(null);
+			await load();
+			onRefreshRef();
+		} catch (e) {
+			setFeedback(e.message);
+			setDeleteTarget(null);
+		} finally {
+			setDeleting(false);
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -137710,17 +137945,65 @@ function AdminSchedulesPage({ onRefreshRef }) {
 								})
 							]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] flex justify-end",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] flex flex-wrap items-center justify-end gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => openEditModal(s),
 								className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/30 text-[#B45309] dark:text-[#F59E0B] font-bold cursor-pointer hover:bg-[#FEF3C7] transition-colors",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pencil, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تعديل الجدول وبصمة المغادرة" })]
-							})
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pencil, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تعديل الجدول" })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: schedules.length <= 1,
+								onClick: () => setDeleteTarget({
+									id: Number(s.id),
+									name: String(s.name)
+								}),
+								className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/35 text-[#991B1B] dark:text-[#FCA5A5] font-bold cursor-pointer hover:bg-[#FEE2E2] transition-colors disabled:opacity-40 disabled:cursor-not-allowed",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "حذف" })]
+							})]
 						})
 					]
 				}, String(s.id)))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: deleteTarget !== null,
+				onClose: () => {
+					if (!deleting) setDeleteTarget(null);
+				},
+				title: "تأكيد حذف جدول الدوام",
+				children: deleteTarget && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-4 text-xs",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "text-[#374151] dark:text-[#D1D5DB] leading-6",
+						children: [
+							"هل أنت متأكد من حذف جدول الدوام ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [
+								"«",
+								deleteTarget.name,
+								"»"
+							] }),
+							"؟",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
+							"سيتم تحويل أي مروج مرتبط بهذا الجدول تلقائياً إلى جدول دوام نشط آخر دون فقدان أي بيانات."
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex justify-end gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							disabled: deleting,
+							onClick: () => setDeleteTarget(null),
+							className: "px-4 py-2 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] font-semibold cursor-pointer",
+							children: "إلغاء"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							disabled: deleting,
+							onClick: handleConfirmDelete,
+							className: "ringo-btn-crimson px-5 py-2 rounded-xl font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50",
+							children: [deleting ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تأكيد الحذف" })]
+						})]
+					})]
+				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
 				open: showModal,
@@ -140842,6 +141125,7 @@ function AdminLayout() {
 	const { user, logout } = useAuth();
 	const keyboardOpen = useKeyboardOpen();
 	const [activeTab, setActiveTab] = (0, import_react.useState)("dashboard");
+	useScrollToTop([activeTab]);
 	const [collapsed, setCollapsed] = (0, import_react.useState)(false);
 	const [moreSheetOpen, setMoreSheetOpen] = (0, import_react.useState)(false);
 	const [unreadCount, setUnreadCount] = (0, import_react.useState)(0);
@@ -140867,10 +141151,7 @@ function AdminLayout() {
 	const navigateTo = (id) => {
 		setActiveTab(id);
 		setMoreSheetOpen(false);
-		window.scrollTo({
-			top: 0,
-			behavior: "smooth"
-		});
+		scrollPageToTop({ blurActive: true });
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "min-h-screen ringo-canvas flex text-[#111318] dark:text-[#F3F4F6]",
@@ -145266,6 +145547,7 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 	const [error, setError] = (0, import_react.useState)(null);
 	const [fieldErrors, setFieldErrors] = (0, import_react.useState)({});
 	const [successInfo, setSuccessInfo] = (0, import_react.useState)(null);
+	useScrollToTop([mode, Boolean(successInfo)]);
 	const activeDistributors = (0, import_react.useMemo)(() => refData.distributors.filter((d) => d.status === "ACTIVE"), [refData.distributors]);
 	const activeSupervisors = (0, import_react.useMemo)(() => refData.supervisors.filter((s) => s.status === "ACTIVE"), [refData.supervisors]);
 	const lastDefaultsRef = (0, import_react.useRef)({
@@ -146581,8 +146863,7 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 									value: searchInput,
 									onChange: (e) => setSearchInput(e.target.value),
 									placeholder: "ابحث باسم المنفذ أو اسم المالك أو رقم الهاتف...",
-									className: "ringo-input w-full pr-10 pl-9 py-3 text-sm rounded-xl",
-									autoFocus: true
+									className: "ringo-input w-full pr-10 pl-9 py-3 text-sm rounded-xl"
 								}),
 								searchInput && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
@@ -147801,6 +148082,7 @@ function PromoterApp({ onReplayOnboarding }) {
 	const { user, logout } = useAuth();
 	const keyboardOpen = useKeyboardOpen();
 	const [activeTab, setActiveTab] = (0, import_react.useState)("home");
+	useScrollToTop([activeTab]);
 	const [requestedScanMode, setRequestedScanMode] = (0, import_react.useState)(null);
 	const [evaluation, setEvaluation] = (0, import_react.useState)(null);
 	const [todayRecord, setTodayRecord] = (0, import_react.useState)(null);
@@ -149620,6 +149902,13 @@ function RingoRouter() {
 		return () => window.removeEventListener("popstate", onPop);
 	}, []);
 	const adminPath = isAdminRoute(pathname);
+	useScrollToTop([
+		user?.id ?? null,
+		splashDone,
+		showOnboarding,
+		pathname,
+		loading
+	]);
 	(0, import_react.useEffect)(() => {
 		if (!user) return;
 		if (user.role === "PROMOTER" && adminPath) {

@@ -47,8 +47,12 @@
     font-family: var(--font-sans);
     font-weight: 400;
     direction: rtl;
-    scroll-behavior: smooth;
+    overflow-anchor: none;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overflow-anchor: none;
   }
 
   body, button, input, select, textarea {

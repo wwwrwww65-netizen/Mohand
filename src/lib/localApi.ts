@@ -253,6 +253,7 @@ interface LocalDatabase {
   photos: LocalPhoto[];
   notifications: LocalNotification[];
   auditLogs: LocalAuditLog[];
+  seededCustomPromotersV1?: boolean;
 }
 
 export class LocalApiError extends Error {
@@ -319,6 +320,30 @@ function createInitialDb(): LocalDatabase {
         lastLoginAt: null,
         createdAt: nowIso,
       },
+      {
+        id: 5,
+        uid: null,
+        phone: '785737088',
+        email: null,
+        fullName: 'مروج تجريبي 1',
+        password: '0534143859',
+        role: 'PROMOTER',
+        accountStatus: 'ACTIVE',
+        lastLoginAt: null,
+        createdAt: nowIso,
+      },
+      {
+        id: 6,
+        uid: null,
+        phone: '775945393',
+        email: null,
+        fullName: 'مروج تجريبي 2',
+        password: '123456789',
+        role: 'PROMOTER',
+        accountStatus: 'ACTIVE',
+        lastLoginAt: null,
+        createdAt: nowIso,
+      },
     ],
     sessions: [],
     teams: [
@@ -339,11 +364,11 @@ function createInitialDb(): LocalDatabase {
     schedules: [
       {
         id: 1,
-        name: 'الدوام الميداني المرن (تجريبي مفتوح)',
+        name: 'دوام مفتوح طوال اليوم (24 ساعة - للتجربة)',
         timezone: 'Asia/Aden',
         checkInOpenTime: '00:00',
-        shiftStartTime: '23:00',
-        graceMinutes: 55,
+        shiftStartTime: '23:55',
+        graceMinutes: 4,
         checkOutAvailableTime: '00:00',
         checkOutCloseTime: '23:59',
         workDays: [0, 1, 2, 3, 4, 5, 6],
@@ -398,6 +423,38 @@ function createInitialDb(): LocalDatabase {
         defaultTarget: 20,
         attendancePassword: '1234',
         adminNotes: 'حساب مروج تجريبي — قطاع التحرير والسبعين',
+        status: 'ACTIVE',
+        createdAt: nowIso,
+      },
+      {
+        id: 3,
+        userId: 5,
+        fullName: 'مروج تجريبي 1',
+        phone: '785737088',
+        teamId: 1,
+        supervisorId: 1,
+        scheduleId: 1,
+        areaName: 'صنعاء',
+        defaultTarget: 20,
+        defaultRescanTarget: 20,
+        attendancePassword: '1234',
+        adminNotes: 'حساب مروج مضاف للتجربة',
+        status: 'ACTIVE',
+        createdAt: nowIso,
+      },
+      {
+        id: 4,
+        userId: 6,
+        fullName: 'مروج تجريبي 2',
+        phone: '775945393',
+        teamId: 1,
+        supervisorId: 1,
+        scheduleId: 1,
+        areaName: 'صنعاء',
+        defaultTarget: 20,
+        defaultRescanTarget: 20,
+        attendancePassword: '1234',
+        adminNotes: 'حساب مروج مضاف للتجربة',
         status: 'ACTIVE',
         createdAt: nowIso,
       },
@@ -611,6 +668,75 @@ function loadDb(): LocalDatabase {
     if (raw) {
       const parsed = JSON.parse(raw) as LocalDatabase;
       if (parsed && Array.isArray(parsed.users) && parsed.users.length > 0) {
+        if (!parsed.seededCustomPromotersV1) {
+          const nowIso = new Date().toISOString();
+          let allDaySched = parsed.schedules.find(
+            (s) => s.checkInOpenTime === '00:00' && s.checkOutCloseTime === '23:59',
+          );
+          if (!allDaySched) {
+            allDaySched = {
+              id: nextId(parsed),
+              name: 'دوام مفتوح طوال اليوم (24 ساعة - للتجربة)',
+              timezone: parsed.settings?.timezone || 'Asia/Aden',
+              checkInOpenTime: '00:00',
+              shiftStartTime: '23:55',
+              graceMinutes: 4,
+              checkOutAvailableTime: '00:00',
+              checkOutCloseTime: '23:59',
+              workDays: [0, 1, 2, 3, 4, 5, 6],
+              checkInMethod: 'BIOMETRIC_OR_PASSWORD',
+              checkOutMethod: 'BIOMETRIC_OR_PASSWORD',
+              defaultTarget: 20,
+              defaultRescanTarget: 20,
+              status: 'ACTIVE',
+            };
+            parsed.schedules.push(allDaySched);
+          }
+
+          const seedPair = [
+            { phone: '785737088', password: '0534143859', fullName: 'مروج تجريبي 1' },
+            { phone: '775945393', password: '123456789', fullName: 'مروج تجريبي 2' },
+          ];
+          for (const item of seedPair) {
+            let u = parsed.users.find((x) => x.phone === item.phone);
+            if (!u) {
+              u = {
+                id: nextId(parsed),
+                uid: null,
+                phone: item.phone,
+                email: null,
+                fullName: item.fullName,
+                password: item.password,
+                role: 'PROMOTER',
+                accountStatus: 'ACTIVE',
+                lastLoginAt: null,
+                createdAt: nowIso,
+              };
+              parsed.users.push(u);
+            }
+            const existingP = parsed.promoters.find((p) => p.phone === item.phone);
+            if (!existingP) {
+              parsed.promoters.push({
+                id: nextId(parsed),
+                userId: u.id,
+                fullName: item.fullName,
+                phone: item.phone,
+                teamId: parsed.teams[0]?.id ?? null,
+                supervisorId: parsed.supervisors[0]?.id ?? null,
+                scheduleId: allDaySched.id,
+                areaName: 'صنعاء',
+                defaultTarget: 20,
+                defaultRescanTarget: 20,
+                attendancePassword: '1234',
+                adminNotes: 'حساب مروج مضاف للتجربة',
+                status: 'ACTIVE',
+                createdAt: nowIso,
+              });
+            }
+          }
+          parsed.seededCustomPromotersV1 = true;
+          saveDb(parsed);
+        }
         return parsed;
       }
     }
@@ -618,6 +744,7 @@ function loadDb(): LocalDatabase {
     // ignore storage errors
   }
   const initial = createInitialDb();
+  initial.seededCustomPromotersV1 = true;
   saveDb(initial);
   return initial;
 }
@@ -1443,6 +1570,25 @@ export async function handleLocalApiRequest<T = unknown>(
     addAudit(db, actor, 'UPDATE_WORK_SCHEDULE', 'SCHEDULE', sched.id);
     saveDb(db);
     return { schedule: sched } as T;
+  }
+
+  if (scheduleUpdateMatch && method === 'DELETE') {
+    const id = Number(scheduleUpdateMatch[1]);
+    const idx = db.schedules.findIndex((s) => s.id === id);
+    if (idx === -1) throw new LocalApiError('الجدول غير موجود', 404);
+    if (db.schedules.length <= 1) {
+      throw new LocalApiError('لا يمكن حذف جدول الدوام الوحيد في النظام — أنشئ جدولاً آخر أولاً', 400);
+    }
+    const fallback =
+      db.schedules.find((s) => s.id !== id && s.status === 'ACTIVE') ||
+      db.schedules.find((s) => s.id !== id)!;
+    for (const p of db.promoters) {
+      if (p.scheduleId === id) p.scheduleId = fallback.id;
+    }
+    db.schedules.splice(idx, 1);
+    addAudit(db, actor, 'DELETE_WORK_SCHEDULE', 'SCHEDULE', id);
+    saveDb(db);
+    return { ok: true, deletedId: id, reassignedToScheduleId: fallback.id } as T;
   }
 
   if (pathname === '/api/targets' && method === 'GET') {

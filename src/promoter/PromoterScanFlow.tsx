@@ -27,6 +27,7 @@ import {
 import { useAuth } from '../context/AuthContext.tsx';
 import { apiRequest, isLocalBackendMode } from '../lib/api.ts';
 import { enqueueOutboxItem } from '../lib/offline-outbox.ts';
+import { useScrollToTop } from '../lib/scroll-top.ts';
 import { ARABIC_LABELS, parseGoogleMapsUrl } from '../shared/business-rules.ts';
 import type {
   AttendanceEvaluation,
@@ -226,6 +227,8 @@ export function PromoterScanFlow({
     wasRescan: boolean;
     outletName: string;
   } | null>(null);
+
+  useScrollToTop([mode, Boolean(successInfo)]);
 
   const activeDistributors = useMemo(
     () => refData.distributors.filter((d) => d.status === 'ACTIVE'),
@@ -1640,7 +1643,6 @@ export function PromoterScanFlow({
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="ابحث باسم المنفذ أو اسم المالك أو رقم الهاتف..."
                 className="ringo-input w-full pr-10 pl-9 py-3 text-sm rounded-xl"
-                autoFocus
               />
               {searchInput && (
                 <button

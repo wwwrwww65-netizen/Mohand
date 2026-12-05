@@ -1113,6 +1113,59 @@ adminRouter.patch(
   },
 );
 
+adminRouter.delete(
+  '/schedules/:id',
+  requireAuth,
+  requirePermission('schedules:manage'),
+  async (req: AuthRequest, res) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id)) {
+        return res.status(400).json({ error: 'معرف الجدول غير صالح' });
+      }
+      const allSchedules = await db.select().from(workSchedules).orderBy(workSchedules.id);
+      const existing = allSchedules.find((s) => s.id === id);
+      if (!existing) {
+        return res.status(404).json({ error: 'جدول الدوام غير موجود' });
+      }
+      if (allSchedules.length <= 1) {
+        return res
+          .status(400)
+          .json({ error: 'لا يمكن حذف جدول الدوام الوحيد في النظام — أنشئ جدولاً آخر أولاً' });
+      }
+
+      const fallback = allSchedules.find((s) => s.id !== id && s.status === 'ACTIVE') || allSchedules.find((s) => s.id !== id)!;
+      await db
+        .update(promoters)
+        .set({ scheduleId: fallback.id })
+        .where(eq(promoters.scheduleId, id));
+
+      await db.delete(workSchedules).where(eq(workSchedules.id, id));
+
+      await recordAuditLog({
+        actor: req.authUser!,
+        action: 'DELETE_WORK_SCHEDULE',
+        entityType: 'schedule',
+        entityId: id,
+        oldValues: {
+          name: existing.name,
+          checkInOpenTime: existing.checkInOpenTime,
+          shiftStartTime: existing.shiftStartTime,
+          graceMinutes: existing.graceMinutes,
+          checkOutAvailableTime: existing.checkOutAvailableTime,
+          checkOutCloseTime: existing.checkOutCloseTime,
+        },
+        newValues: { reassignedPromotersToScheduleId: fallback.id },
+      });
+
+      return res.json({ ok: true, deletedId: id, reassignedToScheduleId: fallback.id });
+    } catch (error) {
+      console.error('Delete schedule error:', error);
+      return res.status(500).json({ error: 'تعذر حذف جدول الدوام' });
+    }
+  },
+);
+
 adminRouter.post(
   '/schedules/exceptions',
   requireAuth,

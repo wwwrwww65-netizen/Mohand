@@ -6,6 +6,7 @@ import { RingoLogo } from './components/CommonUI.tsx';
 import { LoginScreen, OnboardingScreen } from './auth/AuthScreens.tsx';
 import { AdminLayout } from './admin/AdminLayout.tsx';
 import { PromoterApp } from './promoter/PromoterApp.tsx';
+import { useScrollToTop } from './lib/scroll-top.ts';
 
 function isAdminRoute(pathname: string): boolean {
   const clean = pathname.toLowerCase();
@@ -32,6 +33,8 @@ function RingoRouter() {
   }, []);
 
   const adminPath = isAdminRoute(pathname);
+
+  useScrollToTop([user?.id ?? null, splashDone, showOnboarding, pathname, loading]);
 
   // Keep browser URL aligned with authenticated role
   useEffect(() => {

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Calendar, FileSpreadsheet, Loader2, Pencil, Plus, ShieldCheck } from 'lucide-react';
+import { Calendar, FileSpreadsheet, Loader2, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { apiRequest } from '../lib/api.ts';
 import { exportAttendanceToExcel } from '../lib/export-utils.ts';
 import { ARABIC_LABELS } from '../shared/business-rules.ts';
@@ -445,6 +445,8 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: number; name: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const defaultForm = {
@@ -523,6 +525,24 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
     }
   };
 
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setFeedback(null);
+    try {
+      await apiRequest(`/api/schedules/${deleteTarget.id}`, { method: 'DELETE' });
+      setFeedback(`تم حذف جدول الدوام «${deleteTarget.name}» بنجاح`);
+      setDeleteTarget(null);
+      await load();
+      onRefreshRef();
+    } catch (e) {
+      setFeedback((e as Error).message);
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
       {feedback && (
@@ -588,20 +608,66 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
                   منافذ إعادة المسح: <strong>{String(s.defaultRescanTarget ?? s.defaultTarget)} منفذ</strong>
                 </div>
               </div>
-              <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] flex justify-end">
+              <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] flex flex-wrap items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => openEditModal(s)}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/30 text-[#B45309] dark:text-[#F59E0B] font-bold cursor-pointer hover:bg-[#FEF3C7] transition-colors"
                 >
                   <Pencil className="w-3.5 h-3.5" />
-                  <span>تعديل الجدول وبصمة المغادرة</span>
+                  <span>تعديل الجدول</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={schedules.length <= 1}
+                  onClick={() => setDeleteTarget({ id: Number(s.id), name: String(s.name) })}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/35 text-[#991B1B] dark:text-[#FCA5A5] font-bold cursor-pointer hover:bg-[#FEE2E2] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>حذف</span>
                 </button>
               </div>
             </div>
           ))}
         </div>
       )}
+
+      <Modal
+        open={deleteTarget !== null}
+        onClose={() => {
+          if (!deleting) setDeleteTarget(null);
+        }}
+        title="تأكيد حذف جدول الدوام"
+      >
+        {deleteTarget && (
+          <div className="space-y-4 text-xs">
+            <p className="text-[#374151] dark:text-[#D1D5DB] leading-6">
+              هل أنت متأكد من حذف جدول الدوام <strong>«{deleteTarget.name}»</strong>؟
+              <br />
+              سيتم تحويل أي مروج مرتبط بهذا الجدول تلقائياً إلى جدول دوام نشط آخر دون فقدان أي بيانات.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+                className="px-4 py-2 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] font-semibold cursor-pointer"
+              >
+                إلغاء
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleConfirmDelete}
+                className="ringo-btn-crimson px-5 py-2 rounded-xl font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                <span>تأكيد الحذف</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
 
       <Modal
         open={showModal}

@@ -26,6 +26,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { apiRequest } from '../lib/api.ts';
 import { useKeyboardOpen } from '../lib/use-keyboard-open.ts';
+import { scrollPageToTop, useScrollToTop } from '../lib/scroll-top.ts';
 import { ARABIC_LABELS, DEFAULT_POLICY_SETTINGS } from '../shared/business-rules.ts';
 import type { SystemPolicySettings } from '../shared/types.ts';
 import { RingoLogo, ThemeSwitcher } from '../components/CommonUI.tsx';
@@ -99,6 +100,7 @@ export function AdminLayout() {
   const { user, logout } = useAuth();
   const keyboardOpen = useKeyboardOpen();
   const [activeTab, setActiveTab] = useState('dashboard');
+  useScrollToTop([activeTab]);
   const [collapsed, setCollapsed] = useState(false);
   const [moreSheetOpen, setMoreSheetOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -139,7 +141,7 @@ export function AdminLayout() {
   const navigateTo = (id: string) => {
     setActiveTab(id);
     setMoreSheetOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollPageToTop({ blurActive: true });
   };
 
   return (

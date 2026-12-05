@@ -441,10 +441,14 @@
 
   html {
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
+    overflow-anchor: none;
     -webkit-tap-highlight-color: transparent;
     direction: rtl;
     font-weight: 400;
+  }
+
+  body {
+    overflow-anchor: none;
   }
 
   body, button, input, select, textarea {
@@ -2906,6 +2910,10 @@
       background-color: #fafafa;
     }
 
+    .hover\:bg-\[\#FEE2E2\]:hover {
+      background-color: #fee2e2;
+    }
+
     .hover\:bg-\[\#FEF2F2\]:hover {
       background-color: #fef2f2;
     }
@@ -2966,6 +2974,14 @@
 
   .active\:scale-\[0\.99\]:active {
     scale: .99;
+  }
+
+  .disabled\:cursor-not-allowed:disabled {
+    cursor: not-allowed;
+  }
+
+  .disabled\:opacity-40:disabled {
+    opacity: .4;
   }
 
   .disabled\:opacity-50:disabled {
