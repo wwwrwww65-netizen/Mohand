@@ -29,6 +29,7 @@ import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { apiRequest, ensureBackendMode, isLocalBackendMode } from '../lib/api.ts';
 import { authenticateWithPhoneBiometric } from '../lib/native-biometric.ts';
+import { useBackHandler } from '../lib/back-navigation.ts';
 import { useKeyboardOpen } from '../lib/use-keyboard-open.ts';
 import { useScrollToTop } from '../lib/scroll-top.ts';
 import {
@@ -97,7 +98,31 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
   const { user, logout } = useAuth();
   const keyboardOpen = useKeyboardOpen();
   const [activeTab, setActiveTab] = useState<PromoterTab>('home');
+  const [tabHistory, setTabHistory] = useState<PromoterTab[]>([]);
   useScrollToTop([activeTab]);
+
+  useEffect(() => {
+    setTabHistory((prev) => {
+      if (activeTab === 'home') return [];
+      const filtered = prev.filter((t) => t !== activeTab);
+      return [...filtered, activeTab];
+    });
+  }, [activeTab]);
+
+  useBackHandler(() => {
+    if (activeTab !== 'home') {
+      if (tabHistory.length > 1) {
+        const prevTab = tabHistory[tabHistory.length - 2];
+        setTabHistory((h) => h.slice(0, -1));
+        setActiveTab(prevTab);
+      } else {
+        setTabHistory([]);
+        setActiveTab('home');
+      }
+      return true;
+    }
+    return false;
+  }, activeTab !== 'home');
   const [requestedScanMode, setRequestedScanMode] = useState<'MENU' | 'INITIAL' | 'RESCAN' | null>(null);
   const [evaluation, setEvaluation] = useState<AttendanceEvaluation | null>(null);
   const [todayRecord, setTodayRecord] = useState<Record<string, unknown> | null>(null);

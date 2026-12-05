@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, CalendarDays, ClipboardCheck, History, Loader2, RefreshCcw } from 'lucide-react';
 import { apiRequest } from '../lib/api.ts';
+import { useBackHandler } from '../lib/back-navigation.ts';
 import { ARABIC_LABELS } from '../shared/business-rules.ts';
 import type { ProductSize, ReportSummary } from '../shared/types.ts';
 import { Modal, ProtectedVisitPhoto, ReportResultView, StatusText } from '../components/CommonUI.tsx';
@@ -12,6 +13,18 @@ export function PromoterScanHistoryView() {
   const [selectedVisit, setSelectedVisit] = useState<Record<string, unknown> | null>(null);
   const [outletTimeline, setOutletTimeline] = useState<Array<Record<string, unknown>> | null>(null);
   const [loading, setLoading] = useState(true);
+
+  useBackHandler(() => {
+    if (selectedDay) {
+      setSelectedDay(null);
+      return true;
+    }
+    if (section !== 'MENU') {
+      setSection('MENU');
+      return true;
+    }
+    return false;
+  }, section !== 'MENU' || selectedDay !== null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -217,8 +230,36 @@ export function PromoterScanHistoryView() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
               <div>النوع: <strong>{ARABIC_LABELS.scanType[String(selectedVisit.scanType)]}</strong></div>
               <div>التاريخ: <strong className="font-mono-nums">{String(selectedVisit.workDate)}</strong></div>
-              <div>المنفذ: <strong>{String((selectedVisit.snapshotJson as Record<string, unknown>)?.outletName || '—')}</strong></div>
-              <div>المالك: <strong>{String((selectedVisit.snapshotJson as Record<string, unknown>)?.ownerName || '—')}</strong></div>
+              <div>
+                المنفذ:{' '}
+                <strong>
+                  {String(
+                    (selectedVisit.snapshotJson as Record<string, unknown>)?.outletName ||
+                      selectedVisit.outletName ||
+                      '—',
+                  )}
+                </strong>
+              </div>
+              <div>
+                المالك / المسؤول:{' '}
+                <strong>
+                  {String(
+                    (selectedVisit.snapshotJson as Record<string, unknown>)?.ownerName ||
+                      selectedVisit.ownerName ||
+                      '—',
+                  )}
+                </strong>
+              </div>
+              <div>
+                رقم هاتف المالك / المسؤول:{' '}
+                <strong className="font-mono-nums text-[#991B1B] dark:text-[#F59E0B]" dir="ltr">
+                  {String(
+                    (selectedVisit.snapshotJson as Record<string, unknown>)?.ownerPhone ||
+                      selectedVisit.ownerPhone ||
+                      '—',
+                  )}
+                </strong>
+              </div>
               <div>التوفر: <strong>{selectedVisit.availabilityStatus === 'AVAILABLE' ? 'متوفر' : 'غير متوفر'}</strong></div>
               <div>
                 الأصناف:{' '}
@@ -230,9 +271,9 @@ export function PromoterScanHistoryView() {
                     : '—'}
                 </strong>
               </div>
-              <div>المنافس: <strong>{String(selectedVisit.competitorName)}</strong></div>
-              <div>المنطقة: <strong>{String(selectedVisit.areaText)}</strong></div>
-              <div className="sm:col-span-2">الملاحظة: <strong>{String(selectedVisit.note)}</strong></div>
+              <div>المنافس: <strong>{String(selectedVisit.competitorName || '—')}</strong></div>
+              <div>المنطقة: <strong>{String(selectedVisit.areaText || '—')}</strong></div>
+              <div className="sm:col-span-2">الملاحظة: <strong>{String(selectedVisit.note || '—')}</strong></div>
             </div>
 
             <button

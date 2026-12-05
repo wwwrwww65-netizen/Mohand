@@ -38,6 +38,7 @@ import type {
   SystemPolicySettings,
 } from '../shared/types.ts';
 import { ProtectedVisitPhoto, StatusText } from '../components/CommonUI.tsx';
+import { useBackHandler } from '../lib/back-navigation.ts';
 import { CameraCapture } from './CameraCapture.tsx';
 import { GoogleMapAreaPickerModal } from './GoogleMapAreaPicker.tsx';
 
@@ -230,6 +231,40 @@ export function PromoterScanFlow({
   } | null>(null);
 
   useScrollToTop([mode, Boolean(successInfo)]);
+
+  useBackHandler(() => {
+    if (successInfo) {
+      const wasRescan = successInfo.wasRescan;
+      setSuccessInfo(null);
+      setMode(wasRescan ? 'RESCAN_TABLE' : 'INITIAL_TABLE');
+      return true;
+    }
+    if (mode === 'INITIAL_FORM' || mode === 'INITIAL_EDIT') {
+      setMode('INITIAL_TABLE');
+      return true;
+    }
+    if (mode === 'RESCAN_FORM') {
+      setMode('RESCAN_SEARCH');
+      return true;
+    }
+    if (mode === 'RESCAN_EDIT') {
+      setMode('RESCAN_TABLE');
+      return true;
+    }
+    if (mode === 'RESCAN_DETAIL') {
+      setMode(detailReturnMode);
+      return true;
+    }
+    if (mode === 'RESCAN_SEARCH') {
+      setMode('RESCAN_TABLE');
+      return true;
+    }
+    if (mode === 'INITIAL_TABLE' || mode === 'RESCAN_TABLE') {
+      setMode('MENU');
+      return true;
+    }
+    return false;
+  }, mode !== 'MENU' || Boolean(successInfo));
 
   const activeDistributors = useMemo(
     () => refData.distributors.filter((d) => d.status === 'ACTIVE'),

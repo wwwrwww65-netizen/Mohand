@@ -7,6 +7,7 @@ import {
   generateReportInsights,
 } from '../shared/business-rules.ts';
 import type { ProductSize, ReportSummary } from '../shared/types.ts';
+import { saveBlobToDeviceOrWeb, shareBlobViaNativeOrWeb } from './native-device.ts';
 
 const COLORS = {
   crimsonDark: 'FFA51717',
@@ -23,20 +24,6 @@ const COLORS = {
   border: 'FFE5E7EB',
   borderStrong: 'FFD1D5DB',
 };
-
-function triggerBlobDownload(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  a.style.display = 'none';
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => {
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }, 1500);
-}
 
 function applyThinBorder(cell: ExcelJS.Cell, color = COLORS.border) {
   cell.border = {
@@ -71,7 +58,12 @@ function reportTypeFileSuffix(type: string): string {
  * Generates a professionally styled, RTL, bordered, auto-filtered Excel (.xlsx) workbook
  * whose primary sheet matches the exact clean structured table shown in the Reports UI.
  */
-export async function exportReportToExcel(report: ReportSummary): Promise<void> {
+export async function buildReportExcelPayload(report: ReportSummary): Promise<{
+  blob: Blob;
+  fileName: string;
+  mimeType: string;
+  title: string;
+}> {
   const wb = new ExcelJS.Workbook();
   wb.creator = 'RINGO Field Management';
   wb.created = new Date();
@@ -466,13 +458,30 @@ export async function exportReportToExcel(report: ReportSummary): Promise<void> 
   wsSum.columns = [{ width: 42 }, { width: 18 }, { width: 38 }];
 
   const buffer = await wb.xlsx.writeBuffer();
-  const blob = new Blob([buffer], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  });
-  triggerBlobDownload(
+  const mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const blob = new Blob([buffer], { type: mimeType });
+  const fileName = `RINGO_${reportTypeFileSuffix(report.reportType)}_${report.dateFrom}_${report.dateTo}.xlsx`;
+  return {
     blob,
-    `RINGO_${reportTypeFileSuffix(report.reportType)}_${report.dateFrom}_${report.dateTo}.xlsx`,
-  );
+    fileName,
+    mimeType,
+    title: `${title} (${report.dateFrom} إلى ${report.dateTo})`,
+  };
+}
+
+export async function exportReportToExcel(
+  report: ReportSummary
+): Promise<{ saved: boolean; displayPath: string; isNative: boolean }> {
+  const { blob, fileName, mimeType } = await buildReportExcelPayload(report);
+  return saveBlobToDeviceOrWeb(blob, fileName, mimeType);
+}
+
+export async function shareReportAsExcel(
+  report: ReportSummary,
+  targetApp: 'whatsapp' | 'any' = 'any'
+): Promise<{ shared: boolean; displayPath?: string }> {
+  const { blob, fileName, mimeType, title } = await buildReportExcelPayload(report);
+  return shareBlobViaNativeOrWeb(blob, fileName, mimeType, title, targetApp);
 }
 
 /**
@@ -480,7 +489,12 @@ export async function exportReportToExcel(report: ReportSummary): Promise<void> 
  * with crisp Arabic font shaping, executive crimson/gold/emerald design,
  * KPI summary cards, and cleanly paginated visits table (no split rows).
  */
-export async function exportReportToPdf(report: ReportSummary): Promise<void> {
+export async function buildReportPdfPayload(report: ReportSummary): Promise<{
+  blob: Blob;
+  fileName: string;
+  mimeType: string;
+  title: string;
+}> {
   if (document.fonts && document.fonts.ready) {
     await document.fonts.ready;
   }
@@ -765,10 +779,30 @@ export async function exportReportToPdf(report: ReportSummary): Promise<void> {
 
     const fileName = `RINGO_${reportTypeFileSuffix(report.reportType)}_${report.dateFrom}_${report.dateTo}.pdf`;
     const pdfBlob = pdf.output('blob');
-    triggerBlobDownload(pdfBlob, fileName);
+    return {
+      blob: pdfBlob,
+      fileName,
+      mimeType: 'application/pdf',
+      title: `${title} (${report.dateFrom} إلى ${report.dateTo})`,
+    };
   } finally {
     document.body.removeChild(host);
   }
+}
+
+export async function exportReportToPdf(
+  report: ReportSummary
+): Promise<{ saved: boolean; displayPath: string; isNative: boolean }> {
+  const { blob, fileName, mimeType } = await buildReportPdfPayload(report);
+  return saveBlobToDeviceOrWeb(blob, fileName, mimeType);
+}
+
+export async function shareReportAsPdf(
+  report: ReportSummary,
+  targetApp: 'whatsapp' | 'any' = 'any'
+): Promise<{ shared: boolean; displayPath?: string }> {
+  const { blob, fileName, mimeType, title } = await buildReportPdfPayload(report);
+  return shareBlobViaNativeOrWeb(blob, fileName, mimeType, title, targetApp);
 }
 
 /**
@@ -866,10 +900,9 @@ export async function exportAttendanceToExcel(
   ws.columns = [6, 22, 15, 13, 14, 18, 10, 12, 12, 13, 11, 14, 16].map((width) => ({ width }));
 
   const buffer = await wb.xlsx.writeBuffer();
-  const blob = new Blob([buffer], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  });
-  triggerBlobDownload(blob, `RINGO_Attendance_${workDate}.xlsx`);
+  const mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const blob = new Blob([buffer], { type: mimeType });
+  await saveBlobToDeviceOrWeb(blob, `RINGO_Attendance_${workDate}.xlsx`, mimeType);
 }
 
 /**
@@ -953,10 +986,9 @@ export async function exportPromotersToExcel(
   ws.columns = [6, 24, 15, 24, 22, 14, 13, 20, 14].map((width) => ({ width }));
 
   const buffer = await wb.xlsx.writeBuffer();
-  const blob = new Blob([buffer], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  });
-  triggerBlobDownload(blob, 'RINGO_Promoters.xlsx');
+  const mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const blob = new Blob([buffer], { type: mimeType });
+  await saveBlobToDeviceOrWeb(blob, 'RINGO_Promoters.xlsx', mimeType);
 }
 
 export async function copyTextToClipboard(text: string): Promise<boolean> {

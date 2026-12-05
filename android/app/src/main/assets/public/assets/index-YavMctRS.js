@@ -12745,6 +12745,19 @@ var Plus = createLucideIcon("plus", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Power = createLucideIcon("power", [["path", {
+	d: "M12 2v10",
+	key: "mnfbl"
+}], ["path", {
+	d: "M18.4 6.6a9 9 0 1 1-12.77.04",
+	key: "obofu9"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var RefreshCcw = createLucideIcon("refresh-ccw", [
 	["path", {
 		d: "M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8",
@@ -12891,6 +12904,46 @@ var Settings = createLucideIcon("settings", [["path", {
 	r: "3",
 	key: "1v7zrd"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Share2 = createLucideIcon("share-2", [
+	["circle", {
+		cx: "18",
+		cy: "5",
+		r: "3",
+		key: "gq8acd"
+	}],
+	["circle", {
+		cx: "6",
+		cy: "12",
+		r: "3",
+		key: "w7nqdw"
+	}],
+	["circle", {
+		cx: "18",
+		cy: "19",
+		r: "3",
+		key: "1xt0gg"
+	}],
+	["line", {
+		x1: "8.59",
+		x2: "15.42",
+		y1: "13.51",
+		y2: "17.49",
+		key: "47mynk"
+	}],
+	["line", {
+		x1: "15.41",
+		x2: "8.59",
+		y1: "6.51",
+		y2: "10.49",
+		key: "1n3mei"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -97988,7 +98041,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E$1.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-kS4FRTXt.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-MPlGflli.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -99155,7 +99208,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-Bu65sZzo.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-dni8kgOO.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -102349,6 +102402,668 @@ E$1.API.PDFObject = function() {
 		return "" + r;
 	}, e;
 }();
+// node_modules/@capacitor/core/dist/index.js
+/*! Capacitor: https://capacitorjs.com/ - MIT License */
+var ExceptionCode;
+(function(ExceptionCode) {
+	/**
+	* API is not implemented.
+	*
+	* This usually means the API can't be used because it is not implemented for
+	* the current platform.
+	*/
+	ExceptionCode["Unimplemented"] = "UNIMPLEMENTED";
+	/**
+	* API is not available.
+	*
+	* This means the API can't be used right now because:
+	*   - it is currently missing a prerequisite, such as network connectivity
+	*   - it requires a particular platform or browser version
+	*/
+	ExceptionCode["Unavailable"] = "UNAVAILABLE";
+})(ExceptionCode || (ExceptionCode = {}));
+var CapacitorException = class extends Error {
+	constructor(message, code, data) {
+		super(message);
+		this.message = message;
+		this.code = code;
+		this.data = data;
+	}
+};
+var getPlatformId = (win) => {
+	var _a, _b;
+	if (win === null || win === void 0 ? void 0 : win.androidBridge) return "android";
+	else if ((_b = (_a = win === null || win === void 0 ? void 0 : win.webkit) === null || _a === void 0 ? void 0 : _a.messageHandlers) === null || _b === void 0 ? void 0 : _b.bridge) return "ios";
+	else return "web";
+};
+var createCapacitor = (win) => {
+	const capCustomPlatform = win.CapacitorCustomPlatform || null;
+	const cap = win.Capacitor || {};
+	const Plugins = cap.Plugins = cap.Plugins || {};
+	const getPlatform = () => {
+		return capCustomPlatform !== null ? capCustomPlatform.name : getPlatformId(win);
+	};
+	const isNativePlatform = () => getPlatform() !== "web";
+	const isPluginAvailable = (pluginName) => {
+		const plugin = registeredPlugins.get(pluginName);
+		if (plugin === null || plugin === void 0 ? void 0 : plugin.platforms.has(getPlatform())) return true;
+		if (getPluginHeader(pluginName)) return true;
+		return false;
+	};
+	const getPluginHeader = (pluginName) => {
+		var _a;
+		return (_a = cap.PluginHeaders) === null || _a === void 0 ? void 0 : _a.find((h) => h.name === pluginName);
+	};
+	const handleError = (err) => win.console.error(err);
+	const registeredPlugins = /* @__PURE__ */ new Map();
+	const registerPlugin = (pluginName, jsImplementations = {}) => {
+		const registeredPlugin = registeredPlugins.get(pluginName);
+		if (registeredPlugin) {
+			console.warn(`Capacitor plugin "${pluginName}" already registered. Cannot register plugins twice.`);
+			return registeredPlugin.proxy;
+		}
+		const platform = getPlatform();
+		const pluginHeader = getPluginHeader(pluginName);
+		let jsImplementation;
+		const loadPluginImplementation = async () => {
+			if (!jsImplementation && platform in jsImplementations) jsImplementation = typeof jsImplementations[platform] === "function" ? jsImplementation = await jsImplementations[platform]() : jsImplementation = jsImplementations[platform];
+			else if (capCustomPlatform !== null && !jsImplementation && "web" in jsImplementations) jsImplementation = typeof jsImplementations["web"] === "function" ? jsImplementation = await jsImplementations["web"]() : jsImplementation = jsImplementations["web"];
+			return jsImplementation;
+		};
+		const createPluginMethod = (impl, prop) => {
+			var _a, _b;
+			if (pluginHeader) {
+				const methodHeader = pluginHeader === null || pluginHeader === void 0 ? void 0 : pluginHeader.methods.find((m) => prop === m.name);
+				if (methodHeader) {
+					if (methodHeader.rtype === "promise") return (options) => cap.nativePromise(pluginName, prop.toString(), options);
+					else return (options, callback) => cap.nativeCallback(pluginName, prop.toString(), options, callback);
+				} else if (impl) return (_a = impl[prop]) === null || _a === void 0 ? void 0 : _a.bind(impl);
+			} else if (impl) return (_b = impl[prop]) === null || _b === void 0 ? void 0 : _b.bind(impl);
+			else throw new CapacitorException(`"${pluginName}" plugin is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+		};
+		const createPluginMethodWrapper = (prop) => {
+			let remove;
+			const wrapper = (...args) => {
+				const p = loadPluginImplementation().then((impl) => {
+					const fn = createPluginMethod(impl, prop);
+					if (fn) {
+						const p = fn(...args);
+						remove = p === null || p === void 0 ? void 0 : p.remove;
+						return p;
+					} else throw new CapacitorException(`"${pluginName}.${prop}()" is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+				});
+				if (prop === "addListener") p.remove = async () => remove();
+				return p;
+			};
+			wrapper.toString = () => `${prop.toString()}() { [capacitor code] }`;
+			Object.defineProperty(wrapper, "name", {
+				value: prop,
+				writable: false,
+				configurable: false
+			});
+			return wrapper;
+		};
+		const addListener = createPluginMethodWrapper("addListener");
+		const removeListener = createPluginMethodWrapper("removeListener");
+		const addListenerNative = (eventName, callback) => {
+			const call = addListener({ eventName }, callback);
+			const remove = async () => {
+				const callbackId = await call;
+				removeListener({
+					eventName,
+					callbackId
+				}, callback);
+			};
+			const p = new Promise((resolve) => call.then(() => resolve({ remove })));
+			p.remove = async () => {
+				console.warn(`Using addListener() without 'await' is deprecated.`);
+				await remove();
+			};
+			return p;
+		};
+		const proxy = new Proxy({}, { get(_, prop) {
+			switch (prop) {
+				case "$$typeof": return;
+				case "toJSON": return () => ({});
+				case "addListener": return pluginHeader ? addListenerNative : addListener;
+				case "removeListener": return removeListener;
+				default: return createPluginMethodWrapper(prop);
+			}
+		} });
+		Plugins[pluginName] = proxy;
+		registeredPlugins.set(pluginName, {
+			name: pluginName,
+			proxy,
+			platforms: /* @__PURE__ */ new Set([...Object.keys(jsImplementations), ...pluginHeader ? [platform] : []])
+		});
+		return proxy;
+	};
+	if (!cap.convertFileSrc) cap.convertFileSrc = (filePath) => filePath;
+	cap.getPlatform = getPlatform;
+	cap.handleError = handleError;
+	cap.isNativePlatform = isNativePlatform;
+	cap.isPluginAvailable = isPluginAvailable;
+	cap.registerPlugin = registerPlugin;
+	cap.Exception = CapacitorException;
+	cap.DEBUG = !!cap.DEBUG;
+	cap.isLoggingEnabled = !!cap.isLoggingEnabled;
+	return cap;
+};
+var initCapacitorGlobal = (win) => win.Capacitor = createCapacitor(win);
+var Capacitor = /*#__PURE__*/ initCapacitorGlobal(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
+var registerPlugin = Capacitor.registerPlugin;
+/**
+* Base class web plugins should extend.
+*/
+var WebPlugin = class {
+	constructor() {
+		this.listeners = {};
+		this.retainedEventArguments = {};
+		this.windowListeners = {};
+	}
+	addListener(eventName, listenerFunc) {
+		let firstListener = false;
+		if (!this.listeners[eventName]) {
+			this.listeners[eventName] = [];
+			firstListener = true;
+		}
+		this.listeners[eventName].push(listenerFunc);
+		const windowListener = this.windowListeners[eventName];
+		if (windowListener && !windowListener.registered) this.addWindowListener(windowListener);
+		if (firstListener) this.sendRetainedArgumentsForEvent(eventName);
+		const remove = async () => this.removeListener(eventName, listenerFunc);
+		return Promise.resolve({ remove });
+	}
+	async removeAllListeners() {
+		this.listeners = {};
+		for (const listener in this.windowListeners) this.removeWindowListener(this.windowListeners[listener]);
+		this.windowListeners = {};
+	}
+	notifyListeners(eventName, data, retainUntilConsumed) {
+		const listeners = this.listeners[eventName];
+		if (!listeners) {
+			if (retainUntilConsumed) {
+				let args = this.retainedEventArguments[eventName];
+				if (!args) args = [];
+				args.push(data);
+				this.retainedEventArguments[eventName] = args;
+			}
+			return;
+		}
+		listeners.forEach((listener) => listener(data));
+	}
+	hasListeners(eventName) {
+		var _a;
+		return !!((_a = this.listeners[eventName]) === null || _a === void 0 ? void 0 : _a.length);
+	}
+	registerWindowListener(windowEventName, pluginEventName) {
+		this.windowListeners[pluginEventName] = {
+			registered: false,
+			windowEventName,
+			pluginEventName,
+			handler: (event) => {
+				this.notifyListeners(pluginEventName, event);
+			}
+		};
+	}
+	unimplemented(msg = "not implemented") {
+		return new Capacitor.Exception(msg, ExceptionCode.Unimplemented);
+	}
+	unavailable(msg = "not available") {
+		return new Capacitor.Exception(msg, ExceptionCode.Unavailable);
+	}
+	async removeListener(eventName, listenerFunc) {
+		const listeners = this.listeners[eventName];
+		if (!listeners) return;
+		const index = listeners.indexOf(listenerFunc);
+		this.listeners[eventName].splice(index, 1);
+		if (!this.listeners[eventName].length) this.removeWindowListener(this.windowListeners[eventName]);
+	}
+	addWindowListener(handle) {
+		window.addEventListener(handle.windowEventName, handle.handler);
+		handle.registered = true;
+	}
+	removeWindowListener(handle) {
+		if (!handle) return;
+		window.removeEventListener(handle.windowEventName, handle.handler);
+		handle.registered = false;
+	}
+	sendRetainedArgumentsForEvent(eventName) {
+		const args = this.retainedEventArguments[eventName];
+		if (!args) return;
+		delete this.retainedEventArguments[eventName];
+		args.forEach((arg) => {
+			this.notifyListeners(eventName, arg);
+		});
+	}
+};
+/******** END WEB VIEW PLUGIN ********/
+/******** COOKIES PLUGIN ********/
+/**
+* Safely web encode a string value (inspired by js-cookie)
+* @param str The string value to encode
+*/
+var encode = (str) => encodeURIComponent(str).replace(/%(2[346B]|5E|60|7C)/g, decodeURIComponent).replace(/[()]/g, escape);
+/**
+* Safely web decode a string value (inspired by js-cookie)
+* @param str The string value to decode
+*/
+var decode = (str) => str.replace(/(%[\dA-F]{2})+/gi, decodeURIComponent);
+var CapacitorCookiesPluginWeb = class extends WebPlugin {
+	async getCookies() {
+		const cookies = document.cookie;
+		const cookieMap = {};
+		cookies.split(";").forEach((cookie) => {
+			if (cookie.length <= 0) return;
+			let [key, value] = cookie.replace(/=/, "CAP_COOKIE").split("CAP_COOKIE");
+			key = decode(key).trim();
+			value = decode(value).trim();
+			cookieMap[key] = value;
+		});
+		return cookieMap;
+	}
+	async setCookie(options) {
+		try {
+			const encodedKey = encode(options.key);
+			const encodedValue = encode(options.value);
+			const expires = options.expires ? `; expires=${options.expires.replace("expires=", "")}` : "";
+			const path = (options.path || "/").replace("path=", "");
+			const domain = options.url != null && options.url.length > 0 ? `domain=${options.url}` : "";
+			document.cookie = `${encodedKey}=${encodedValue || ""}${expires}; path=${path}; ${domain};`;
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async deleteCookie(options) {
+		try {
+			document.cookie = `${options.key}=; Max-Age=0`;
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async clearCookies() {
+		try {
+			const cookies = document.cookie.split(";") || [];
+			for (const cookie of cookies) document.cookie = cookie.replace(/^ +/, "").replace(/=.*/, `=;expires=${(/* @__PURE__ */ new Date()).toUTCString()};path=/`);
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async clearAllCookies() {
+		try {
+			await this.clearCookies();
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+};
+registerPlugin("CapacitorCookies", { web: () => new CapacitorCookiesPluginWeb() });
+/**
+* Read in a Blob value and return it as a base64 string
+* @param blob The blob value to convert to a base64 string
+*/
+var readBlobAsBase64 = async (blob) => new Promise((resolve, reject) => {
+	const reader = new FileReader();
+	reader.onload = () => {
+		const base64String = reader.result;
+		resolve(base64String.indexOf(",") >= 0 ? base64String.split(",")[1] : base64String);
+	};
+	reader.onerror = (error) => reject(error);
+	reader.readAsDataURL(blob);
+});
+/**
+* Normalize an HttpHeaders map by lowercasing all of the values
+* @param headers The HttpHeaders object to normalize
+*/
+var normalizeHttpHeaders = (headers = {}) => {
+	const originalKeys = Object.keys(headers);
+	return Object.keys(headers).map((k) => k.toLocaleLowerCase()).reduce((acc, key, index) => {
+		acc[key] = headers[originalKeys[index]];
+		return acc;
+	}, {});
+};
+/**
+* Builds a string of url parameters that
+* @param params A map of url parameters
+* @param shouldEncode true if you should encodeURIComponent() the values (true by default)
+*/
+var buildUrlParams = (params, shouldEncode = true) => {
+	if (!params) return null;
+	return Object.entries(params).reduce((accumulator, entry) => {
+		const [key, value] = entry;
+		let encodedValue;
+		let item;
+		if (Array.isArray(value)) {
+			item = "";
+			value.forEach((str) => {
+				encodedValue = shouldEncode ? encodeURIComponent(str) : str;
+				item += `${key}=${encodedValue}&`;
+			});
+			item.slice(0, -1);
+		} else {
+			encodedValue = shouldEncode ? encodeURIComponent(value) : value;
+			item = `${key}=${encodedValue}`;
+		}
+		return `${accumulator}&${item}`;
+	}, "").substr(1);
+};
+/**
+* Build the RequestInit object based on the options passed into the initial request
+* @param options The Http plugin options
+* @param extra Any extra RequestInit values
+*/
+var buildRequestInit = (options, extra = {}) => {
+	const output = Object.assign({
+		method: options.method || "GET",
+		headers: options.headers
+	}, extra);
+	const type = normalizeHttpHeaders(options.headers)["content-type"] || "";
+	if (typeof options.data === "string") output.body = options.data;
+	else if (type.includes("application/x-www-form-urlencoded")) {
+		const params = new URLSearchParams();
+		for (const [key, value] of Object.entries(options.data || {})) params.set(key, value);
+		output.body = params.toString();
+	} else if (type.includes("multipart/form-data") || options.data instanceof FormData) {
+		const form = new FormData();
+		if (options.data instanceof FormData) options.data.forEach((value, key) => {
+			form.append(key, value);
+		});
+		else for (const key of Object.keys(options.data)) form.append(key, options.data[key]);
+		output.body = form;
+		const headers = new Headers(output.headers);
+		headers.delete("content-type");
+		output.headers = headers;
+	} else if (type.includes("application/json") || typeof options.data === "object") output.body = JSON.stringify(options.data);
+	return output;
+};
+var CapacitorHttpPluginWeb = class extends WebPlugin {
+	/**
+	* Perform an Http request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async request(options) {
+		const requestInit = buildRequestInit(options, options.webFetchExtra);
+		const urlParams = buildUrlParams(options.params, options.shouldEncodeUrlParams);
+		const url = urlParams ? `${options.url}?${urlParams}` : options.url;
+		const response = await fetch(url, requestInit);
+		const contentType = response.headers.get("content-type") || "";
+		let { responseType = "text" } = response.ok ? options : {};
+		if (contentType.includes("application/json")) responseType = "json";
+		let data;
+		let blob;
+		switch (responseType) {
+			case "arraybuffer":
+			case "blob":
+				blob = await response.blob();
+				data = await readBlobAsBase64(blob);
+				break;
+			case "json":
+				data = await response.json();
+				break;
+			default: data = await response.text();
+		}
+		const headers = {};
+		response.headers.forEach((value, key) => {
+			headers[key] = value;
+		});
+		return {
+			data,
+			headers,
+			status: response.status,
+			url: response.url
+		};
+	}
+	/**
+	* Perform an Http GET request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async get(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "GET" }));
+	}
+	/**
+	* Perform an Http POST request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async post(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "POST" }));
+	}
+	/**
+	* Perform an Http PUT request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async put(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "PUT" }));
+	}
+	/**
+	* Perform an Http PATCH request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async patch(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "PATCH" }));
+	}
+	/**
+	* Perform an Http DELETE request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async delete(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "DELETE" }));
+	}
+};
+registerPlugin("CapacitorHttp", { web: () => new CapacitorHttpPluginWeb() });
+// src/lib/native-device.ts
+var RingoDevice = registerPlugin("RingoDevice");
+function isNativeAndroidApp() {
+	try {
+		return Capacitor.isNativePlatform();
+	} catch {
+		return false;
+	}
+}
+async function checkNativeLocationStatus() {
+	if (isNativeAndroidApp()) try {
+		return {
+			...await RingoDevice.checkLocationStatus(),
+			isNative: true
+		};
+	} catch {
+		return {
+			permissionGranted: false,
+			gpsEnabled: false,
+			networkEnabled: false,
+			locationEnabled: false,
+			isNative: true
+		};
+	}
+	return {
+		permissionGranted: true,
+		gpsEnabled: true,
+		networkEnabled: true,
+		locationEnabled: true,
+		isNative: false
+	};
+}
+async function requestNativeLocationPermission() {
+	if (isNativeAndroidApp()) try {
+		return {
+			...await RingoDevice.requestLocationPermission(),
+			isNative: true
+		};
+	} catch {
+		return {
+			permissionGranted: false,
+			gpsEnabled: false,
+			networkEnabled: false,
+			locationEnabled: false,
+			isNative: true
+		};
+	}
+	return {
+		permissionGranted: true,
+		gpsEnabled: true,
+		networkEnabled: true,
+		locationEnabled: true,
+		isNative: false
+	};
+}
+async function openNativeLocationSettings() {
+	if (isNativeAndroidApp()) try {
+		return {
+			...await RingoDevice.openLocationSettings(),
+			isNative: true
+		};
+	} catch {
+		return checkNativeLocationStatus();
+	}
+	return checkNativeLocationStatus();
+}
+async function getNativeCurrentLocation() {
+	if (isNativeAndroidApp()) {
+		const status = await requestNativeLocationPermission();
+		if (!status.permissionGranted) return {
+			ok: false,
+			reason: "PERMISSION_DENIED",
+			message: "يرجى السماح بصلاحية الوصول للموقع الجغرافي من الهاتف لتحديد موقعك."
+		};
+		if (!status.locationEnabled) return {
+			ok: false,
+			reason: "GPS_DISABLED",
+			message: "خدمة الموقع (GPS) غير مفعلة في هاتفك حالياً. اضغط على زر «تفعيل الـ GPS» لتشغيلها."
+		};
+		try {
+			const pos = await RingoDevice.getCurrentLocation();
+			if (pos && Number.isFinite(pos.lat) && Number.isFinite(pos.lng)) return {
+				ok: true,
+				lat: Number(pos.lat.toFixed(6)),
+				lng: Number(pos.lng.toFixed(6))
+			};
+		} catch {}
+	}
+	if (typeof navigator === "undefined" || !navigator.geolocation) return {
+		ok: false,
+		reason: "ERROR",
+		message: "خدمة تحديد الموقع غير مدعومة في هذا الجهاز."
+	};
+	return new Promise((resolve) => {
+		navigator.geolocation.getCurrentPosition((pos) => {
+			resolve({
+				ok: true,
+				lat: Number(pos.coords.latitude.toFixed(6)),
+				lng: Number(pos.coords.longitude.toFixed(6))
+			});
+		}, (err) => {
+			if (err.code === 1) resolve({
+				ok: false,
+				reason: "PERMISSION_DENIED",
+				message: "يرجى السماح بصلاحية الوصول للموقع (GPS) لتحديد موقع المنفذ."
+			});
+			else if (err.code === 2) resolve({
+				ok: false,
+				reason: "GPS_DISABLED",
+				message: "خدمة الموقع (GPS) غير مفعلة في هاتفك. يرجى تفعيل الـ GPS للمتابعة."
+			});
+			else resolve({
+				ok: false,
+				reason: "TIMEOUT",
+				message: "استغرق تحديد الموقع وقتاً طويلاً — تأكد من تفعيل الـ GPS أو حرك المؤشر يدوياً."
+			});
+		}, {
+			enableHighAccuracy: true,
+			timeout: 1e4,
+			maximumAge: 0
+		});
+	});
+}
+function blobToBase64(blob) {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onloadend = () => {
+			const res = reader.result;
+			if (typeof res === "string") {
+				const comma = res.indexOf(",");
+				resolve(comma >= 0 ? res.slice(comma + 1) : res);
+			} else reject(/* @__PURE__ */ new Error("تعذر تحويل الملف"));
+		};
+		reader.onerror = () => reject(/* @__PURE__ */ new Error("فشل قراءة بيانات الملف"));
+		reader.readAsDataURL(blob);
+	});
+}
+async function saveBlobToDeviceOrWeb(blob, fileName, mimeType) {
+	if (isNativeAndroidApp()) {
+		const base64Data = await blobToBase64(blob);
+		const res = await RingoDevice.saveFileToStorage({
+			fileName,
+			base64Data,
+			mimeType,
+			subFolder: "RINGO_Reports"
+		});
+		return {
+			saved: Boolean(res?.saved),
+			displayPath: res?.displayPath || `Download/RINGO_Reports/${fileName}`,
+			isNative: true
+		};
+	}
+	const url = URL.createObjectURL(blob);
+	const a = document.createElement("a");
+	a.href = url;
+	a.download = fileName;
+	a.style.display = "none";
+	document.body.appendChild(a);
+	a.click();
+	setTimeout(() => {
+		document.body.removeChild(a);
+		URL.revokeObjectURL(url);
+	}, 1500);
+	return {
+		saved: true,
+		displayPath: fileName,
+		isNative: false
+	};
+}
+async function shareBlobViaNativeOrWeb(blob, fileName, mimeType, title, targetApp = "any") {
+	if (isNativeAndroidApp()) {
+		const base64Data = await blobToBase64(blob);
+		const res = await RingoDevice.shareFile({
+			fileName,
+			base64Data,
+			mimeType,
+			title,
+			targetApp,
+			subFolder: "RINGO_Reports"
+		});
+		return {
+			shared: Boolean(res?.shared),
+			displayPath: `Download/RINGO_Reports/${fileName}`
+		};
+	}
+	try {
+		const file = new File([blob], fileName, { type: mimeType });
+		if (typeof navigator !== "undefined" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+			await navigator.share({
+				title,
+				text: title,
+				files: [file]
+			});
+			return { shared: true };
+		}
+	} catch (err) {
+		if (err?.name === "AbortError") return { shared: false };
+	}
+	await saveBlobToDeviceOrWeb(blob, fileName, mimeType);
+	if (targetApp === "whatsapp") {
+		const waUrl = `https://wa.me/?text=${encodeURIComponent(`${title} — تم تنزيل الملف (${fileName}) لإرفاقه`)}`;
+		window.open(waUrl, "_blank", "noopener,noreferrer");
+	}
+	return {
+		shared: true,
+		displayPath: fileName
+	};
+}
+async function exitNativeApp() {
+	if (isNativeAndroidApp()) try {
+		await RingoDevice.exitApp();
+		return;
+	} catch {}
+}
 // src/lib/export-utils.ts
 var COLORS = {
 	crimsonDark: "FFA51717",
@@ -102365,19 +103080,6 @@ var COLORS = {
 	border: "FFE5E7EB",
 	borderStrong: "FFD1D5DB"
 };
-function triggerBlobDownload(blob, fileName) {
-	const url = URL.createObjectURL(blob);
-	const a = document.createElement("a");
-	a.href = url;
-	a.download = fileName;
-	a.style.display = "none";
-	document.body.appendChild(a);
-	a.click();
-	setTimeout(() => {
-		document.body.removeChild(a);
-		URL.revokeObjectURL(url);
-	}, 1500);
-}
 function applyThinBorder(cell, color = COLORS.border) {
 	cell.border = {
 		top: {
@@ -102415,7 +103117,7 @@ function reportTypeFileSuffix(type) {
 * Generates a professionally styled, RTL, bordered, auto-filtered Excel (.xlsx) workbook
 * whose primary sheet matches the exact clean structured table shown in the Reports UI.
 */
-async function exportReportToExcel(report) {
+async function buildReportExcelPayload(report) {
 	const wb = new import_exceljs_min.default.Workbook();
 	wb.creator = "RINGO Field Management";
 	wb.created = /* @__PURE__ */ new Date();
@@ -103028,14 +103730,28 @@ async function exportReportToExcel(report) {
 		{ width: 38 }
 	];
 	const buffer = await wb.xlsx.writeBuffer();
-	triggerBlobDownload(new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), `RINGO_${reportTypeFileSuffix(report.reportType)}_${report.dateFrom}_${report.dateTo}.xlsx`);
+	const mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+	return {
+		blob: new Blob([buffer], { type: mimeType }),
+		fileName: `RINGO_${reportTypeFileSuffix(report.reportType)}_${report.dateFrom}_${report.dateTo}.xlsx`,
+		mimeType,
+		title: `${title} (${report.dateFrom} إلى ${report.dateTo})`
+	};
+}
+async function exportReportToExcel(report) {
+	const { blob, fileName, mimeType } = await buildReportExcelPayload(report);
+	return saveBlobToDeviceOrWeb(blob, fileName, mimeType);
+}
+async function shareReportAsExcel(report, targetApp = "any") {
+	const { blob, fileName, mimeType, title } = await buildReportExcelPayload(report);
+	return shareBlobViaNativeOrWeb(blob, fileName, mimeType, title, targetApp);
 }
 /**
 * Generates a real, downloadable, multi-page RTL Arabic PDF document
 * with crisp Arabic font shaping, executive crimson/gold/emerald design,
 * KPI summary cards, and cleanly paginated visits table (no split rows).
 */
-async function exportReportToPdf(report) {
+async function buildReportPdfPayload(report) {
 	if (document.fonts && document.fonts.ready) await document.fonts.ready;
 	const title = reportTypeLabel(report.reportType);
 	const generatedStr = new Date(report.generatedAt).toLocaleString("ar-YE");
@@ -103255,10 +103971,23 @@ async function exportReportToPdf(report) {
 			pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, renderHeight, void 0, "FAST");
 		}
 		const fileName = `RINGO_${reportTypeFileSuffix(report.reportType)}_${report.dateFrom}_${report.dateTo}.pdf`;
-		triggerBlobDownload(pdf.output("blob"), fileName);
+		return {
+			blob: pdf.output("blob"),
+			fileName,
+			mimeType: "application/pdf",
+			title: `${title} (${report.dateFrom} إلى ${report.dateTo})`
+		};
 	} finally {
 		document.body.removeChild(host);
 	}
+}
+async function exportReportToPdf(report) {
+	const { blob, fileName, mimeType } = await buildReportPdfPayload(report);
+	return saveBlobToDeviceOrWeb(blob, fileName, mimeType);
+}
+async function shareReportAsPdf(report, targetApp = "any") {
+	const { blob, fileName, mimeType, title } = await buildReportPdfPayload(report);
+	return shareBlobViaNativeOrWeb(blob, fileName, mimeType, title, targetApp);
 }
 /**
 * Styled RTL Excel export for Admin Attendance table
@@ -103387,7 +104116,8 @@ async function exportAttendanceToExcel(workDate, records) {
 		16
 	].map((width) => ({ width }));
 	const buffer = await wb.xlsx.writeBuffer();
-	triggerBlobDownload(new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), `RINGO_Attendance_${workDate}.xlsx`);
+	const mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+	await saveBlobToDeviceOrWeb(new Blob([buffer], { type: mimeType }), `RINGO_Attendance_${workDate}.xlsx`, mimeType);
 }
 /**
 * Styled RTL Excel export for Promoters list
@@ -103503,7 +104233,8 @@ async function exportPromotersToExcel(promoters) {
 		14
 	].map((width) => ({ width }));
 	const buffer = await wb.xlsx.writeBuffer();
-	triggerBlobDownload(new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), "RINGO_Promoters.xlsx");
+	const mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+	await saveBlobToDeviceOrWeb(new Blob([buffer], { type: mimeType }), "RINGO_Promoters.xlsx", mimeType);
 }
 async function copyTextToClipboard(text) {
 	try {
@@ -103520,6 +104251,49 @@ async function copyTextToClipboard(text) {
 		document.body.removeChild(textarea);
 		return ok;
 	}
+}
+// src/lib/back-navigation.ts
+var nextHandlerId = 1;
+var handlersStack = [];
+var rootExitPromptOpenCallback = null;
+var lastBackTimestamp = 0;
+function registerRootExitPromptCallback(cb) {
+	rootExitPromptOpenCallback = cb;
+}
+function triggerAppBackNavigation() {
+	const now = Date.now();
+	if (now - lastBackTimestamp < 120) return true;
+	lastBackTimestamp = now;
+	for (let i = handlersStack.length - 1; i >= 0; i--) try {
+		if (handlersStack[i].fn()) return true;
+	} catch {}
+	if (rootExitPromptOpenCallback) {
+		rootExitPromptOpenCallback();
+		return true;
+	}
+	return false;
+}
+/**
+* Registers a LIFO back-button handler while `enabled` is true.
+* Return `true` from `handler` if the back action was consumed (e.g. closed modal or stepped back),
+* or `false` to pass to the parent screen.
+*/
+function useBackHandler(handler, enabled = true) {
+	const handlerRef = (0, import_react.useRef)(handler);
+	handlerRef.current = handler;
+	(0, import_react.useEffect)(() => {
+		if (!enabled) return;
+		const id = nextHandlerId++;
+		const entry = {
+			id,
+			fn: () => handlerRef.current()
+		};
+		handlersStack.push(entry);
+		return () => {
+			const idx = handlersStack.findIndex((h) => h.id === id);
+			if (idx !== -1) handlersStack.splice(idx, 1);
+		};
+	}, [enabled]);
 }
 // src/components/CommonUI.tsx
 function RingoLogo({ size = "md", inverted = false }) {
@@ -103638,6 +104412,10 @@ function ProtectedVisitPhoto({ photoId, alt = "صورة إثبات الزيار�
 * - Desktop (sm+): Centered studio modal dialog
 */
 function Modal({ open, onClose, title, maxWidth = "max-w-2xl", children }) {
+	useBackHandler(() => {
+		onClose();
+		return true;
+	}, open);
 	if (!open) return null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		className: "fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#111318]/60 backdrop-blur-sm no-print",
@@ -103698,6 +104476,9 @@ function ReportResultView({ report }) {
 	const [excelDone, setExcelDone] = (0, import_react.useState)(false);
 	const [pdfLoading, setPdfLoading] = (0, import_react.useState)(false);
 	const [pdfDone, setPdfDone] = (0, import_react.useState)(false);
+	const [sharePdfLoading, setSharePdfLoading] = (0, import_react.useState)(false);
+	const [shareExcelLoading, setShareExcelLoading] = (0, import_react.useState)(false);
+	const [savedFilePath, setSavedFilePath] = (0, import_react.useState)(null);
 	const [exportError, setExportError] = (0, import_react.useState)(null);
 	const [showCopyPreview, setShowCopyPreview] = (0, import_react.useState)(true);
 	const [customRecommendation, setCustomRecommendation] = (0, import_react.useState)("");
@@ -103789,10 +104570,12 @@ function ReportResultView({ report }) {
 	const handleExportExcel = async () => {
 		setExcelLoading(true);
 		setExportError(null);
+		setSavedFilePath(null);
 		try {
-			await exportReportToExcel(reportWithCustomRec);
+			const res = await exportReportToExcel(reportWithCustomRec);
 			setExcelDone(true);
-			setTimeout(() => setExcelDone(false), 2400);
+			if (res?.displayPath) setSavedFilePath(res.displayPath);
+			setTimeout(() => setExcelDone(false), 3200);
 		} catch (err) {
 			setExportError(`تعذر تصدير ملف Excel: ${err.message}`);
 		} finally {
@@ -103802,14 +104585,40 @@ function ReportResultView({ report }) {
 	const handleExportPdf = async () => {
 		setPdfLoading(true);
 		setExportError(null);
+		setSavedFilePath(null);
 		try {
-			await exportReportToPdf(reportWithCustomRec);
+			const res = await exportReportToPdf(reportWithCustomRec);
 			setPdfDone(true);
-			setTimeout(() => setPdfDone(false), 2400);
+			if (res?.displayPath) setSavedFilePath(res.displayPath);
+			setTimeout(() => setPdfDone(false), 3200);
 		} catch (err) {
 			setExportError(`تعذر تصدير ملف PDF: ${err.message}`);
 		} finally {
 			setPdfLoading(false);
+		}
+	};
+	const handleSharePdf = async (targetApp = "any") => {
+		setSharePdfLoading(true);
+		setExportError(null);
+		try {
+			const res = await shareReportAsPdf(reportWithCustomRec, targetApp);
+			if (res?.displayPath) setSavedFilePath(res.displayPath);
+		} catch (err) {
+			setExportError(`تعذر مشاركة ملف PDF: ${err.message}`);
+		} finally {
+			setSharePdfLoading(false);
+		}
+	};
+	const handleShareExcel = async (targetApp = "any") => {
+		setShareExcelLoading(true);
+		setExportError(null);
+		try {
+			const res = await shareReportAsExcel(reportWithCustomRec, targetApp);
+			if (res?.displayPath) setSavedFilePath(res.displayPath);
+		} catch (err) {
+			setExportError(`تعذر مشاركة ملف Excel: ${err.message}`);
+		} finally {
+			setShareExcelLoading(false);
 		}
 	};
 	const availPct = report.uniqueOutletsCount > 0 ? Math.round(report.availableUniqueOutlets / report.uniqueOutletsCount * 100) : 0;
@@ -103821,53 +104630,82 @@ function ReportResultView({ report }) {
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "p-4 sm:p-5 rounded-2xl ringo-card space-y-4 no-print",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-col md:flex-row md:items-center justify-between gap-4",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "min-w-0 space-y-1",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-							className: "text-base sm:text-lg font-display font-extrabold text-[#111318] dark:text-[#F3F4F6] break-words",
-							children: reportHeaderTitle
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "text-xs text-[#525866] dark:text-[#9CA3AF] tabular-nums leading-6 break-words",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col md:flex-row md:items-center justify-between gap-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0 space-y-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "text-base sm:text-lg font-display font-extrabold text-[#111318] dark:text-[#F3F4F6] break-words",
+								children: reportHeaderTitle
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "text-xs text-[#525866] dark:text-[#9CA3AF] tabular-nums leading-6 break-words",
+								children: [
+									"الفترة: ",
+									report.dateFrom,
+									" إلى ",
+									report.dateTo,
+									report.promoterName ? ` · المروج: ${report.promoterName}` : " · جميع المروجين",
+									report.reportType === "INITIAL" ? " · خاص بعمليات المسح الأولي فقط" : report.reportType === "RESCAN" ? " · خاص بعمليات إعادة المسح فقط" : " · يشمل المسح الأولي وإعادة المسح معاً"
+								]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0",
 							children: [
-								"الفترة: ",
-								report.dateFrom,
-								" إلى ",
-								report.dateTo,
-								report.promoterName ? ` · المروج: ${report.promoterName}` : " · جميع المروجين",
-								report.reportType === "INITIAL" ? " · خاص بعمليات المسح الأولي فقط" : report.reportType === "RESCAN" ? " · خاص بعمليات إعادة المسح فقط" : " · يشمل المسح الأولي وإعادة المسح معاً"
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									disabled: excelLoading,
+									onClick: handleExportExcel,
+									className: "ringo-btn-emerald inline-flex items-center justify-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap disabled:opacity-60",
+									children: [excelLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : excelDone ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileSpreadsheet, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: excelLoading ? "جاري الحفظ..." : excelDone ? "تم الحفظ في الهاتف" : "تنزيل Excel" })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									disabled: pdfLoading,
+									onClick: handleExportPdf,
+									className: "ringo-btn-crimson inline-flex items-center justify-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap disabled:opacity-60",
+									children: [pdfLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : pdfDone ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pdfLoading ? "جاري الإنشاء..." : pdfDone ? "تم الحفظ في الهاتف" : "تنزيل PDF" })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									disabled: sharePdfLoading,
+									onClick: () => handleSharePdf("any"),
+									className: "inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-extrabold bg-[#991B1B]/10 dark:bg-[#991B1B]/25 text-[#991B1B] dark:text-[#FCA5A5] border border-[#991B1B]/30 hover:bg-[#991B1B]/20 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60",
+									children: [sharePdfLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Share2, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "مشاركة PDF (واتساب / تطبيقات)" })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									disabled: shareExcelLoading,
+									onClick: () => handleShareExcel("any"),
+									className: "inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-extrabold bg-[#15803D]/10 dark:bg-[#15803D]/25 text-[#15803D] dark:text-[#4ADE80] border border-[#15803D]/30 hover:bg-[#15803D]/20 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60",
+									children: [shareExcelLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Share2, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "مشاركة Excel (واتساب / تطبيقات)" })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: handleCopyFull,
+									className: "col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-bold border border-[#FDE68A] dark:border-[#D97706]/35 bg-[#FFFBEB] dark:bg-[#D97706]/15 text-[#B45309] dark:text-[#F59E0B] hover:bg-[#FEF3C7] dark:hover:bg-[#D97706]/25 transition-colors cursor-pointer whitespace-nowrap",
+									children: [copied ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 text-[#15803D] dark:text-[#22C55E]" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: copied ? "تم نسخ التقرير والملخص" : "نسخ التقرير كاملاً" })]
+								})
 							]
 						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								disabled: excelLoading,
-								onClick: handleExportExcel,
-								className: "ringo-btn-emerald inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap disabled:opacity-60",
-								children: [excelLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : excelDone ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileSpreadsheet, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: excelLoading ? "جاري التجهيز..." : excelDone ? "تم تنزيل Excel" : "تصدير Excel" })]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								disabled: pdfLoading,
-								onClick: handleExportPdf,
-								className: "ringo-btn-crimson inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap disabled:opacity-60",
-								children: [pdfLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : pdfDone ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pdfLoading ? "جاري الإنشاء..." : pdfDone ? "تم تنزيل PDF" : "تصدير PDF" })]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: handleCopyFull,
-								className: "col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold border border-[#FDE68A] dark:border-[#D97706]/35 bg-[#FFFBEB] dark:bg-[#D97706]/15 text-[#B45309] dark:text-[#F59E0B] hover:bg-[#FEF3C7] dark:hover:bg-[#D97706]/25 transition-colors cursor-pointer whitespace-nowrap",
-								children: [copied ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 text-[#15803D] dark:text-[#22C55E]" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: copied ? "تم نسخ التقرير والملخص" : "نسخ التقرير كاملاً" })]
-							})
-						]
-					})]
-				}), exportError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "p-3 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/30 text-xs font-semibold text-[#991B1B] dark:text-[#FCA5A5] leading-6",
-					children: exportError
-				})]
+					}),
+					savedFilePath && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-3 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/20 border border-[#BBF7D0] dark:border-[#15803D]/40 text-xs font-bold text-[#15803D] dark:text-[#4ADE80] flex items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["تم حفظ التقرير بنجاح في ذاكرة الهاتف (مجلد التطبيق): ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							dir: "ltr",
+							children: savedFilePath
+						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setSavedFilePath(null),
+							className: "p-1 rounded-lg hover:bg-black/5 cursor-pointer",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-3.5 h-3.5" })
+						})]
+					}),
+					exportError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "p-3 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/30 text-xs font-semibold text-[#991B1B] dark:text-[#FCA5A5] leading-6",
+						children: exportError
+					})
+				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5",
@@ -104478,454 +105316,6 @@ function ReportResultView({ report }) {
 		]
 	});
 }
-// node_modules/@capacitor/core/dist/index.js
-/*! Capacitor: https://capacitorjs.com/ - MIT License */
-var ExceptionCode;
-(function(ExceptionCode) {
-	/**
-	* API is not implemented.
-	*
-	* This usually means the API can't be used because it is not implemented for
-	* the current platform.
-	*/
-	ExceptionCode["Unimplemented"] = "UNIMPLEMENTED";
-	/**
-	* API is not available.
-	*
-	* This means the API can't be used right now because:
-	*   - it is currently missing a prerequisite, such as network connectivity
-	*   - it requires a particular platform or browser version
-	*/
-	ExceptionCode["Unavailable"] = "UNAVAILABLE";
-})(ExceptionCode || (ExceptionCode = {}));
-var CapacitorException = class extends Error {
-	constructor(message, code, data) {
-		super(message);
-		this.message = message;
-		this.code = code;
-		this.data = data;
-	}
-};
-var getPlatformId = (win) => {
-	var _a, _b;
-	if (win === null || win === void 0 ? void 0 : win.androidBridge) return "android";
-	else if ((_b = (_a = win === null || win === void 0 ? void 0 : win.webkit) === null || _a === void 0 ? void 0 : _a.messageHandlers) === null || _b === void 0 ? void 0 : _b.bridge) return "ios";
-	else return "web";
-};
-var createCapacitor = (win) => {
-	const capCustomPlatform = win.CapacitorCustomPlatform || null;
-	const cap = win.Capacitor || {};
-	const Plugins = cap.Plugins = cap.Plugins || {};
-	const getPlatform = () => {
-		return capCustomPlatform !== null ? capCustomPlatform.name : getPlatformId(win);
-	};
-	const isNativePlatform = () => getPlatform() !== "web";
-	const isPluginAvailable = (pluginName) => {
-		const plugin = registeredPlugins.get(pluginName);
-		if (plugin === null || plugin === void 0 ? void 0 : plugin.platforms.has(getPlatform())) return true;
-		if (getPluginHeader(pluginName)) return true;
-		return false;
-	};
-	const getPluginHeader = (pluginName) => {
-		var _a;
-		return (_a = cap.PluginHeaders) === null || _a === void 0 ? void 0 : _a.find((h) => h.name === pluginName);
-	};
-	const handleError = (err) => win.console.error(err);
-	const registeredPlugins = /* @__PURE__ */ new Map();
-	const registerPlugin = (pluginName, jsImplementations = {}) => {
-		const registeredPlugin = registeredPlugins.get(pluginName);
-		if (registeredPlugin) {
-			console.warn(`Capacitor plugin "${pluginName}" already registered. Cannot register plugins twice.`);
-			return registeredPlugin.proxy;
-		}
-		const platform = getPlatform();
-		const pluginHeader = getPluginHeader(pluginName);
-		let jsImplementation;
-		const loadPluginImplementation = async () => {
-			if (!jsImplementation && platform in jsImplementations) jsImplementation = typeof jsImplementations[platform] === "function" ? jsImplementation = await jsImplementations[platform]() : jsImplementation = jsImplementations[platform];
-			else if (capCustomPlatform !== null && !jsImplementation && "web" in jsImplementations) jsImplementation = typeof jsImplementations["web"] === "function" ? jsImplementation = await jsImplementations["web"]() : jsImplementation = jsImplementations["web"];
-			return jsImplementation;
-		};
-		const createPluginMethod = (impl, prop) => {
-			var _a, _b;
-			if (pluginHeader) {
-				const methodHeader = pluginHeader === null || pluginHeader === void 0 ? void 0 : pluginHeader.methods.find((m) => prop === m.name);
-				if (methodHeader) {
-					if (methodHeader.rtype === "promise") return (options) => cap.nativePromise(pluginName, prop.toString(), options);
-					else return (options, callback) => cap.nativeCallback(pluginName, prop.toString(), options, callback);
-				} else if (impl) return (_a = impl[prop]) === null || _a === void 0 ? void 0 : _a.bind(impl);
-			} else if (impl) return (_b = impl[prop]) === null || _b === void 0 ? void 0 : _b.bind(impl);
-			else throw new CapacitorException(`"${pluginName}" plugin is not implemented on ${platform}`, ExceptionCode.Unimplemented);
-		};
-		const createPluginMethodWrapper = (prop) => {
-			let remove;
-			const wrapper = (...args) => {
-				const p = loadPluginImplementation().then((impl) => {
-					const fn = createPluginMethod(impl, prop);
-					if (fn) {
-						const p = fn(...args);
-						remove = p === null || p === void 0 ? void 0 : p.remove;
-						return p;
-					} else throw new CapacitorException(`"${pluginName}.${prop}()" is not implemented on ${platform}`, ExceptionCode.Unimplemented);
-				});
-				if (prop === "addListener") p.remove = async () => remove();
-				return p;
-			};
-			wrapper.toString = () => `${prop.toString()}() { [capacitor code] }`;
-			Object.defineProperty(wrapper, "name", {
-				value: prop,
-				writable: false,
-				configurable: false
-			});
-			return wrapper;
-		};
-		const addListener = createPluginMethodWrapper("addListener");
-		const removeListener = createPluginMethodWrapper("removeListener");
-		const addListenerNative = (eventName, callback) => {
-			const call = addListener({ eventName }, callback);
-			const remove = async () => {
-				const callbackId = await call;
-				removeListener({
-					eventName,
-					callbackId
-				}, callback);
-			};
-			const p = new Promise((resolve) => call.then(() => resolve({ remove })));
-			p.remove = async () => {
-				console.warn(`Using addListener() without 'await' is deprecated.`);
-				await remove();
-			};
-			return p;
-		};
-		const proxy = new Proxy({}, { get(_, prop) {
-			switch (prop) {
-				case "$$typeof": return;
-				case "toJSON": return () => ({});
-				case "addListener": return pluginHeader ? addListenerNative : addListener;
-				case "removeListener": return removeListener;
-				default: return createPluginMethodWrapper(prop);
-			}
-		} });
-		Plugins[pluginName] = proxy;
-		registeredPlugins.set(pluginName, {
-			name: pluginName,
-			proxy,
-			platforms: /* @__PURE__ */ new Set([...Object.keys(jsImplementations), ...pluginHeader ? [platform] : []])
-		});
-		return proxy;
-	};
-	if (!cap.convertFileSrc) cap.convertFileSrc = (filePath) => filePath;
-	cap.getPlatform = getPlatform;
-	cap.handleError = handleError;
-	cap.isNativePlatform = isNativePlatform;
-	cap.isPluginAvailable = isPluginAvailable;
-	cap.registerPlugin = registerPlugin;
-	cap.Exception = CapacitorException;
-	cap.DEBUG = !!cap.DEBUG;
-	cap.isLoggingEnabled = !!cap.isLoggingEnabled;
-	return cap;
-};
-var initCapacitorGlobal = (win) => win.Capacitor = createCapacitor(win);
-var Capacitor = /*#__PURE__*/ initCapacitorGlobal(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
-var registerPlugin = Capacitor.registerPlugin;
-/**
-* Base class web plugins should extend.
-*/
-var WebPlugin = class {
-	constructor() {
-		this.listeners = {};
-		this.retainedEventArguments = {};
-		this.windowListeners = {};
-	}
-	addListener(eventName, listenerFunc) {
-		let firstListener = false;
-		if (!this.listeners[eventName]) {
-			this.listeners[eventName] = [];
-			firstListener = true;
-		}
-		this.listeners[eventName].push(listenerFunc);
-		const windowListener = this.windowListeners[eventName];
-		if (windowListener && !windowListener.registered) this.addWindowListener(windowListener);
-		if (firstListener) this.sendRetainedArgumentsForEvent(eventName);
-		const remove = async () => this.removeListener(eventName, listenerFunc);
-		return Promise.resolve({ remove });
-	}
-	async removeAllListeners() {
-		this.listeners = {};
-		for (const listener in this.windowListeners) this.removeWindowListener(this.windowListeners[listener]);
-		this.windowListeners = {};
-	}
-	notifyListeners(eventName, data, retainUntilConsumed) {
-		const listeners = this.listeners[eventName];
-		if (!listeners) {
-			if (retainUntilConsumed) {
-				let args = this.retainedEventArguments[eventName];
-				if (!args) args = [];
-				args.push(data);
-				this.retainedEventArguments[eventName] = args;
-			}
-			return;
-		}
-		listeners.forEach((listener) => listener(data));
-	}
-	hasListeners(eventName) {
-		var _a;
-		return !!((_a = this.listeners[eventName]) === null || _a === void 0 ? void 0 : _a.length);
-	}
-	registerWindowListener(windowEventName, pluginEventName) {
-		this.windowListeners[pluginEventName] = {
-			registered: false,
-			windowEventName,
-			pluginEventName,
-			handler: (event) => {
-				this.notifyListeners(pluginEventName, event);
-			}
-		};
-	}
-	unimplemented(msg = "not implemented") {
-		return new Capacitor.Exception(msg, ExceptionCode.Unimplemented);
-	}
-	unavailable(msg = "not available") {
-		return new Capacitor.Exception(msg, ExceptionCode.Unavailable);
-	}
-	async removeListener(eventName, listenerFunc) {
-		const listeners = this.listeners[eventName];
-		if (!listeners) return;
-		const index = listeners.indexOf(listenerFunc);
-		this.listeners[eventName].splice(index, 1);
-		if (!this.listeners[eventName].length) this.removeWindowListener(this.windowListeners[eventName]);
-	}
-	addWindowListener(handle) {
-		window.addEventListener(handle.windowEventName, handle.handler);
-		handle.registered = true;
-	}
-	removeWindowListener(handle) {
-		if (!handle) return;
-		window.removeEventListener(handle.windowEventName, handle.handler);
-		handle.registered = false;
-	}
-	sendRetainedArgumentsForEvent(eventName) {
-		const args = this.retainedEventArguments[eventName];
-		if (!args) return;
-		delete this.retainedEventArguments[eventName];
-		args.forEach((arg) => {
-			this.notifyListeners(eventName, arg);
-		});
-	}
-};
-/******** END WEB VIEW PLUGIN ********/
-/******** COOKIES PLUGIN ********/
-/**
-* Safely web encode a string value (inspired by js-cookie)
-* @param str The string value to encode
-*/
-var encode = (str) => encodeURIComponent(str).replace(/%(2[346B]|5E|60|7C)/g, decodeURIComponent).replace(/[()]/g, escape);
-/**
-* Safely web decode a string value (inspired by js-cookie)
-* @param str The string value to decode
-*/
-var decode = (str) => str.replace(/(%[\dA-F]{2})+/gi, decodeURIComponent);
-var CapacitorCookiesPluginWeb = class extends WebPlugin {
-	async getCookies() {
-		const cookies = document.cookie;
-		const cookieMap = {};
-		cookies.split(";").forEach((cookie) => {
-			if (cookie.length <= 0) return;
-			let [key, value] = cookie.replace(/=/, "CAP_COOKIE").split("CAP_COOKIE");
-			key = decode(key).trim();
-			value = decode(value).trim();
-			cookieMap[key] = value;
-		});
-		return cookieMap;
-	}
-	async setCookie(options) {
-		try {
-			const encodedKey = encode(options.key);
-			const encodedValue = encode(options.value);
-			const expires = options.expires ? `; expires=${options.expires.replace("expires=", "")}` : "";
-			const path = (options.path || "/").replace("path=", "");
-			const domain = options.url != null && options.url.length > 0 ? `domain=${options.url}` : "";
-			document.cookie = `${encodedKey}=${encodedValue || ""}${expires}; path=${path}; ${domain};`;
-		} catch (error) {
-			return Promise.reject(error);
-		}
-	}
-	async deleteCookie(options) {
-		try {
-			document.cookie = `${options.key}=; Max-Age=0`;
-		} catch (error) {
-			return Promise.reject(error);
-		}
-	}
-	async clearCookies() {
-		try {
-			const cookies = document.cookie.split(";") || [];
-			for (const cookie of cookies) document.cookie = cookie.replace(/^ +/, "").replace(/=.*/, `=;expires=${(/* @__PURE__ */ new Date()).toUTCString()};path=/`);
-		} catch (error) {
-			return Promise.reject(error);
-		}
-	}
-	async clearAllCookies() {
-		try {
-			await this.clearCookies();
-		} catch (error) {
-			return Promise.reject(error);
-		}
-	}
-};
-registerPlugin("CapacitorCookies", { web: () => new CapacitorCookiesPluginWeb() });
-/**
-* Read in a Blob value and return it as a base64 string
-* @param blob The blob value to convert to a base64 string
-*/
-var readBlobAsBase64 = async (blob) => new Promise((resolve, reject) => {
-	const reader = new FileReader();
-	reader.onload = () => {
-		const base64String = reader.result;
-		resolve(base64String.indexOf(",") >= 0 ? base64String.split(",")[1] : base64String);
-	};
-	reader.onerror = (error) => reject(error);
-	reader.readAsDataURL(blob);
-});
-/**
-* Normalize an HttpHeaders map by lowercasing all of the values
-* @param headers The HttpHeaders object to normalize
-*/
-var normalizeHttpHeaders = (headers = {}) => {
-	const originalKeys = Object.keys(headers);
-	return Object.keys(headers).map((k) => k.toLocaleLowerCase()).reduce((acc, key, index) => {
-		acc[key] = headers[originalKeys[index]];
-		return acc;
-	}, {});
-};
-/**
-* Builds a string of url parameters that
-* @param params A map of url parameters
-* @param shouldEncode true if you should encodeURIComponent() the values (true by default)
-*/
-var buildUrlParams = (params, shouldEncode = true) => {
-	if (!params) return null;
-	return Object.entries(params).reduce((accumulator, entry) => {
-		const [key, value] = entry;
-		let encodedValue;
-		let item;
-		if (Array.isArray(value)) {
-			item = "";
-			value.forEach((str) => {
-				encodedValue = shouldEncode ? encodeURIComponent(str) : str;
-				item += `${key}=${encodedValue}&`;
-			});
-			item.slice(0, -1);
-		} else {
-			encodedValue = shouldEncode ? encodeURIComponent(value) : value;
-			item = `${key}=${encodedValue}`;
-		}
-		return `${accumulator}&${item}`;
-	}, "").substr(1);
-};
-/**
-* Build the RequestInit object based on the options passed into the initial request
-* @param options The Http plugin options
-* @param extra Any extra RequestInit values
-*/
-var buildRequestInit = (options, extra = {}) => {
-	const output = Object.assign({
-		method: options.method || "GET",
-		headers: options.headers
-	}, extra);
-	const type = normalizeHttpHeaders(options.headers)["content-type"] || "";
-	if (typeof options.data === "string") output.body = options.data;
-	else if (type.includes("application/x-www-form-urlencoded")) {
-		const params = new URLSearchParams();
-		for (const [key, value] of Object.entries(options.data || {})) params.set(key, value);
-		output.body = params.toString();
-	} else if (type.includes("multipart/form-data") || options.data instanceof FormData) {
-		const form = new FormData();
-		if (options.data instanceof FormData) options.data.forEach((value, key) => {
-			form.append(key, value);
-		});
-		else for (const key of Object.keys(options.data)) form.append(key, options.data[key]);
-		output.body = form;
-		const headers = new Headers(output.headers);
-		headers.delete("content-type");
-		output.headers = headers;
-	} else if (type.includes("application/json") || typeof options.data === "object") output.body = JSON.stringify(options.data);
-	return output;
-};
-var CapacitorHttpPluginWeb = class extends WebPlugin {
-	/**
-	* Perform an Http request given a set of options
-	* @param options Options to build the HTTP request
-	*/
-	async request(options) {
-		const requestInit = buildRequestInit(options, options.webFetchExtra);
-		const urlParams = buildUrlParams(options.params, options.shouldEncodeUrlParams);
-		const url = urlParams ? `${options.url}?${urlParams}` : options.url;
-		const response = await fetch(url, requestInit);
-		const contentType = response.headers.get("content-type") || "";
-		let { responseType = "text" } = response.ok ? options : {};
-		if (contentType.includes("application/json")) responseType = "json";
-		let data;
-		let blob;
-		switch (responseType) {
-			case "arraybuffer":
-			case "blob":
-				blob = await response.blob();
-				data = await readBlobAsBase64(blob);
-				break;
-			case "json":
-				data = await response.json();
-				break;
-			default: data = await response.text();
-		}
-		const headers = {};
-		response.headers.forEach((value, key) => {
-			headers[key] = value;
-		});
-		return {
-			data,
-			headers,
-			status: response.status,
-			url: response.url
-		};
-	}
-	/**
-	* Perform an Http GET request given a set of options
-	* @param options Options to build the HTTP request
-	*/
-	async get(options) {
-		return this.request(Object.assign(Object.assign({}, options), { method: "GET" }));
-	}
-	/**
-	* Perform an Http POST request given a set of options
-	* @param options Options to build the HTTP request
-	*/
-	async post(options) {
-		return this.request(Object.assign(Object.assign({}, options), { method: "POST" }));
-	}
-	/**
-	* Perform an Http PUT request given a set of options
-	* @param options Options to build the HTTP request
-	*/
-	async put(options) {
-		return this.request(Object.assign(Object.assign({}, options), { method: "PUT" }));
-	}
-	/**
-	* Perform an Http PATCH request given a set of options
-	* @param options Options to build the HTTP request
-	*/
-	async patch(options) {
-		return this.request(Object.assign(Object.assign({}, options), { method: "PATCH" }));
-	}
-	/**
-	* Perform an Http DELETE request given a set of options
-	* @param options Options to build the HTTP request
-	*/
-	async delete(options) {
-		return this.request(Object.assign(Object.assign({}, options), { method: "DELETE" }));
-	}
-};
-registerPlugin("CapacitorHttp", { web: () => new CapacitorHttpPluginWeb() });
 // src/lib/native-biometric.ts
 var RingoBiometric = registerPlugin("RingoBiometric");
 function isRunningNativeApp() {
@@ -147373,6 +147763,17 @@ function AdminLayout() {
 	useScrollToTop([activeTab]);
 	const [collapsed, setCollapsed] = (0, import_react.useState)(false);
 	const [moreSheetOpen, setMoreSheetOpen] = (0, import_react.useState)(false);
+	useBackHandler(() => {
+		if (moreSheetOpen) {
+			setMoreSheetOpen(false);
+			return true;
+		}
+		if (activeTab !== "dashboard") {
+			setActiveTab("dashboard");
+			return true;
+		}
+		return false;
+	}, moreSheetOpen || activeTab !== "dashboard");
 	const [unreadCount, setUnreadCount] = (0, import_react.useState)(0);
 	const [refData, setRefData] = (0, import_react.useState)({
 		teams: [],
@@ -148077,6 +148478,43 @@ var SANAA_CENTER = {
 	lat: 15.3694,
 	lng: 44.191
 };
+function GpsActivationPromptBanner({ gpsOff, permissionDenied, errorMessage, onActivateGps, onRequestPermission, activating }) {
+	if (!gpsOff && !permissionDenied && !errorMessage) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "p-3.5 rounded-2xl bg-[#FEF2F2] dark:bg-[#991B1B]/20 border-2 border-[#DC2626]/45 space-y-2.5 shadow-sm",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex items-start gap-2.5",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "w-8 h-8 rounded-xl bg-[#DC2626] text-white flex items-center justify-center shrink-0 mt-0.5",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-4 h-4" })
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex-1 min-w-0 space-y-1",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-xs font-extrabold text-[#991B1B] dark:text-[#FCA5A5]",
+					children: gpsOff ? "خدمة تحديد الموقع (GPS) غير مفعلة في الهاتف" : permissionDenied ? "صلاحية الوصول للموقع (GPS) غير ممنوحة" : "تنبيه تحديد الموقع الجغرافي"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-[11px] text-[#525866] dark:text-[#E5E7EB] leading-relaxed",
+					children: errorMessage || "يرجى تفعيل خدمة الموقع (GPS) في هاتفك لالتقاط موقع المنفذ بدقة على الخريطة."
+				})]
+			})]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex flex-wrap items-center gap-2 pt-0.5",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				onClick: onActivateGps,
+				disabled: activating,
+				className: "flex-1 min-h-[42px] px-4 py-2 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-60",
+				children: [activating ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Power, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تفعيل وتشغيل الـ GPS الآن" })]
+			}), permissionDenied && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				onClick: onRequestPermission,
+				disabled: activating,
+				className: "min-h-[42px] px-4 py-2 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "السماح بإذن الموقع" })]
+			})]
+		})]
+	});
+}
 function usePlaceAutocomplete(query) {
 	const placesLib = useMapsLibrary("places");
 	const sessionTokenRef = (0, import_react.useRef)(null);
@@ -148171,11 +148609,12 @@ function MapPickerInner({ initialCoords, initialAreaText, onConfirm, onClose }) 
 	const [resolving, setResolving] = (0, import_react.useState)(false);
 	const [locatingGps, setLocatingGps] = (0, import_react.useState)(false);
 	const [gpsError, setGpsError] = (0, import_react.useState)(null);
+	const [gpsOff, setGpsOff] = (0, import_react.useState)(false);
+	const [permissionDenied, setPermissionDenied] = (0, import_react.useState)(false);
 	const [searchQuery, setSearchQuery] = (0, import_react.useState)("");
 	const { suggestions, loading: searching, error: searchError, resetSession, retry } = usePlaceAutocomplete(searchQuery);
 	const reverseGeocodeCoords = (0, import_react.useCallback)(async (lat, lng) => {
 		setResolving(true);
-		setGpsError(null);
 		try {
 			const res = await apiRequest(`/api/maps/reverse-geocode?lat=${encodeURIComponent(lat.toFixed(6))}&lng=${encodeURIComponent(lng.toFixed(6))}`);
 			if (res.quotaExceeded) window.dispatchEvent(new CustomEvent("gmp-quota-exceeded"));
@@ -148204,25 +148643,59 @@ function MapPickerInner({ initialCoords, initialAreaText, onConfirm, onClose }) 
 		if (!ll) return;
 		selectPoint(ll.lat, ll.lng, false);
 	}, [selectPoint]);
-	const handleLocateMe = () => {
+	const handleLocateMe = (0, import_react.useCallback)(async () => {
 		setGpsError(null);
-		if (!navigator.geolocation) {
-			setGpsError("متصفحك لا يدعم تحديد الموقع التلقائي — انقر على الخريطة لتحديد المنطقة.");
-			return;
-		}
 		setLocatingGps(true);
-		navigator.geolocation.getCurrentPosition((pos) => {
+		try {
+			const res = await getNativeCurrentLocation();
+			if (res.ok) {
+				setGpsOff(false);
+				setPermissionDenied(false);
+				setGpsError(null);
+				selectPoint(res.lat, res.lng, true);
+			} else {
+				setGpsOff(res.reason === "GPS_DISABLED");
+				setPermissionDenied(res.reason === "PERMISSION_DENIED");
+				setGpsError(res.message);
+			}
+		} finally {
 			setLocatingGps(false);
-			selectPoint(pos.coords.latitude, pos.coords.longitude, true);
-		}, () => {
+		}
+	}, [selectPoint]);
+	const handleActivateGps = async () => {
+		setLocatingGps(true);
+		try {
+			if ((await openNativeLocationSettings()).locationEnabled) {
+				setGpsOff(false);
+				setGpsError(null);
+				await handleLocateMe();
+			} else {
+				setGpsOff(true);
+				setGpsError("لا يزال الـ GPS مغلقاً — يرجى تفعيل زر الموقع من شاشة الإعدادات ثم المحاولة.");
+			}
+		} finally {
 			setLocatingGps(false);
-			setGpsError("تعذر الوصول لموقعك الحالي (تأكد من تفعيل GPS ومنح الإذن)، يمكنك تحديد النقطة يدوياً على الخريطة.");
-		}, {
-			enableHighAccuracy: true,
-			timeout: 1e4,
-			maximumAge: 15e3
-		});
+		}
 	};
+	const handleRequestPermission = async () => {
+		setLocatingGps(true);
+		try {
+			if ((await requestNativeLocationPermission()).permissionGranted) {
+				setPermissionDenied(false);
+				await handleLocateMe();
+			} else setPermissionDenied(true);
+		} finally {
+			setLocatingGps(false);
+		}
+	};
+	(0, import_react.useEffect)(() => {
+		checkNativeLocationStatus().then((st) => {
+			if (!st.locationEnabled) {
+				setGpsOff(true);
+				setGpsError("خدمة الموقع (GPS) غير مفعلة في هاتفك — اضغط على «تفعيل وتشغيل الـ GPS الآن».");
+			} else if (!initialCoords) handleLocateMe();
+		});
+	}, []);
 	const handleSuggestionPick = async (suggestion) => {
 		if (!placesLib || !suggestion.placePrediction) return;
 		const place = suggestion.placePrediction.toPlace();
@@ -148270,6 +148743,14 @@ function MapPickerInner({ initialCoords, initialAreaText, onConfirm, onClose }) 
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-3.5 text-xs",
 		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GpsActivationPromptBanner, {
+				gpsOff,
+				permissionDenied,
+				errorMessage: gpsError,
+				onActivateGps: handleActivateGps,
+				onRequestPermission: handleRequestPermission,
+				activating: locatingGps
+			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex flex-col sm:flex-row gap-2",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -148303,9 +148784,9 @@ function MapPickerInner({ initialCoords, initialAreaText, onConfirm, onClose }) 
 					]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
-					onClick: handleLocateMe,
+					onClick: () => void handleLocateMe(),
 					disabled: locatingGps,
-					className: "ringo-btn-emerald inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-60",
+					className: "ringo-btn-crimson inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-60",
 					children: [locatingGps ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crosshair, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "موقعي الحالي (GPS)" })]
 				})]
 			}),
@@ -148317,10 +148798,6 @@ function MapPickerInner({ initialCoords, initialAreaText, onConfirm, onClose }) 
 					className: "underline font-bold cursor-pointer",
 					children: "إعادة المحاولة"
 				})]
-			}),
-			gpsError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "p-2.5 rounded-xl bg-[#C81E1E]/10 border border-[#C81E1E]/30 text-[#A51717] dark:text-[#FCA5A5] text-[11px]",
-				children: gpsError
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "relative w-full h-[330px] sm:h-[370px] rounded-2xl overflow-hidden border border-[#D97706]/30 shadow-inner",
@@ -148360,37 +148837,24 @@ function MapPickerInner({ initialCoords, initialAreaText, onConfirm, onClose }) 
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "p-3.5 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2.5",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-wrap items-center justify-between gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "inline-flex items-center gap-1.5 font-bold text-[#111318] dark:text-[#F3F4F6]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigation, { className: "w-3.5 h-3.5 text-[#15803D] dark:text-[#22C55E]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "اسم المنطقة المحدد (قابل للتعديل يدوياً)" })]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "font-mono-nums text-[11px] text-[#B45309] dark:text-[#F59E0B]",
-							dir: "ltr",
-							children: [
-								pinPos.lat.toFixed(5),
-								", ",
-								pinPos.lng.toFixed(5)
-							]
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "relative",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "text",
-							value: resolvedArea,
-							onChange: (e) => setResolvedArea(e.target.value),
-							placeholder: "مثال: صنعاء — حدة — شارع الستين",
-							className: "ringo-input w-full px-3.5 py-2.5 rounded-xl text-sm"
-						}), resolving && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin text-[#D97706] absolute left-3 top-1/2 -translate-y-1/2" })]
-					}),
-					formattedAddress && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-						className: "text-[11px] text-[#525866] dark:text-[#9CA3AF]",
-						children: ["العنوان من خرائط جوجل: ", formattedAddress]
-					})
-				]
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "inline-flex items-center gap-1.5 font-bold text-[#111318] dark:text-[#F3F4F6]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigation, { className: "w-3.5 h-3.5 text-[#991B1B] dark:text-[#F59E0B]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "الإحداثيات الجغرافية المحددة" })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "font-mono-nums text-[11px] text-[#B45309] dark:text-[#F59E0B]",
+						dir: "ltr",
+						children: [
+							pinPos.lat.toFixed(5),
+							", ",
+							pinPos.lng.toFixed(5)
+						]
+					})]
+				}), formattedAddress && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					className: "text-[11px] text-[#525866] dark:text-[#9CA3AF]",
+					children: ["العنوان من خرائط جوجل: ", formattedAddress]
+				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex items-center justify-end gap-2 pt-1",
@@ -148403,7 +148867,7 @@ function MapPickerInner({ initialCoords, initialAreaText, onConfirm, onClose }) 
 					type: "button",
 					onClick: handleConfirm,
 					className: "ringo-btn-crimson inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "اعتماد الموقع والمنطقة" })]
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "اعتماد موقع المنفذ" })]
 				})]
 			})
 		]
@@ -148415,6 +148879,8 @@ function KeylessInteractiveMapFallback({ initialCoords, initialAreaText, onConfi
 	const [resolving, setResolving] = (0, import_react.useState)(false);
 	const [locatingGps, setLocatingGps] = (0, import_react.useState)(false);
 	const [gpsError, setGpsError] = (0, import_react.useState)(null);
+	const [gpsOff, setGpsOff] = (0, import_react.useState)(false);
+	const [permissionDenied, setPermissionDenied] = (0, import_react.useState)(false);
 	const reverseGeocodeCoords = (0, import_react.useCallback)(async (lat, lng) => {
 		setResolving(true);
 		try {
@@ -148426,32 +148892,62 @@ function KeylessInteractiveMapFallback({ initialCoords, initialAreaText, onConfi
 			setResolving(false);
 		}
 	}, []);
-	const handleLocateMe = () => {
+	const handleLocateMe = (0, import_react.useCallback)(async () => {
 		setGpsError(null);
-		if (!navigator.geolocation) {
-			setGpsError("الجهاز لا يدعم تحديد الموقع التلقائي (GPS).");
-			return;
-		}
 		setLocatingGps(true);
-		navigator.geolocation.getCurrentPosition((pos) => {
+		try {
+			const res = await getNativeCurrentLocation();
+			if (res.ok) {
+				setGpsOff(false);
+				setPermissionDenied(false);
+				setGpsError(null);
+				setPinPos({
+					lat: res.lat,
+					lng: res.lng
+				});
+				reverseGeocodeCoords(res.lat, res.lng);
+			} else {
+				setGpsOff(res.reason === "GPS_DISABLED");
+				setPermissionDenied(res.reason === "PERMISSION_DENIED");
+				setGpsError(res.message);
+			}
+		} finally {
 			setLocatingGps(false);
-			const next = {
-				lat: pos.coords.latitude,
-				lng: pos.coords.longitude
-			};
-			setPinPos(next);
-			reverseGeocodeCoords(next.lat, next.lng);
-		}, () => {
+		}
+	}, [reverseGeocodeCoords]);
+	const handleActivateGps = async () => {
+		setLocatingGps(true);
+		try {
+			if ((await openNativeLocationSettings()).locationEnabled) {
+				setGpsOff(false);
+				setGpsError(null);
+				await handleLocateMe();
+			} else {
+				setGpsOff(true);
+				setGpsError("لا يزال الـ GPS مغلقاً — يرجى تفعيل زر الموقع من شاشة الإعدادات ثم المحاولة.");
+			}
+		} finally {
 			setLocatingGps(false);
-			setGpsError("يرجى تفعيل الموقع (GPS) في الهاتف ومنح الإذن للتطبيق.");
-		}, {
-			enableHighAccuracy: true,
-			timeout: 1e4,
-			maximumAge: 15e3
-		});
+		}
+	};
+	const handleRequestPermission = async () => {
+		setLocatingGps(true);
+		try {
+			if ((await requestNativeLocationPermission()).permissionGranted) {
+				setPermissionDenied(false);
+				await handleLocateMe();
+			} else setPermissionDenied(true);
+		} finally {
+			setLocatingGps(false);
+		}
 	};
 	(0, import_react.useEffect)(() => {
-		if (!initialCoords) handleLocateMe();
+		checkNativeLocationStatus().then((st) => {
+			if (!st.locationEnabled) {
+				setGpsOff(true);
+				setGpsError("خدمة الموقع (GPS) غير مفعلة في هاتفك — اضغط على «تفعيل وتشغيل الـ GPS الآن».");
+			} else if (!initialCoords) handleLocateMe();
+		});
 	}, []);
 	const handleConfirm = () => {
 		onConfirm({
@@ -148463,6 +148959,14 @@ function KeylessInteractiveMapFallback({ initialCoords, initialAreaText, onConfi
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-3.5 text-xs",
 		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GpsActivationPromptBanner, {
+				gpsOff,
+				permissionDenied,
+				errorMessage: gpsError,
+				onActivateGps: handleActivateGps,
+				onRequestPermission: handleRequestPermission,
+				activating: locatingGps
+			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-[#FEF2F2] dark:bg-[#C81E1E]/10 border border-[#C81E1E]/25",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -148470,29 +148974,26 @@ function KeylessInteractiveMapFallback({ initialCoords, initialAreaText, onConfi
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "font-extrabold text-[#991B1B] dark:text-[#FCA5A5]",
 						children: "تحديد موقع المنفذ عبر GPS والخريطة"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "text-[11px] text-[#525866] dark:text-[#D1D5DB]",
-						children: [
-							"اضغط «موقعي الحالي (GPS)» لالتقاط إحداثيات المنفذ بدقة أو أضف مفتاح",
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-								className: "font-mono text-[10px]",
-								children: "VITE_GOOGLE_MAPS_API_KEY"
-							}),
-							" في Netlify."
-						]
+						children: "اضغط «موقعي الحالي (GPS)» لالتقاط إحداثيات المنفذ بدقة على الخريطة."
 					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: handleLocateMe,
-					disabled: locatingGps,
-					className: "ringo-btn-crimson inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-60",
-					children: [locatingGps ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crosshair, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "موقعي الحالي (GPS)" })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: handleActivateGps,
+						disabled: locatingGps,
+						className: "px-3 py-2.5 min-h-[42px] rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Power, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تشغيل GPS" })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => void handleLocateMe(),
+						disabled: locatingGps,
+						className: "ringo-btn-crimson inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-60",
+						children: [locatingGps ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crosshair, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "موقعي الحالي (GPS)" })]
+					})]
 				})]
-			}),
-			gpsError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "p-2.5 rounded-xl bg-[#C81E1E]/10 border border-[#C81E1E]/30 text-[#A51717] dark:text-[#FCA5A5] text-[11px]",
-				children: gpsError
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "relative w-full h-[290px] sm:h-[330px] rounded-2xl overflow-hidden border border-[#D97706]/30 shadow-inner bg-[#F3F4F6] dark:bg-[#14171F]",
@@ -148546,6 +149047,10 @@ function GoogleMapAreaPickerModal({ open, initialCoords, initialAreaText, onConf
 	const buildTimeKey = "AIzaSyDEdUaUiwElDFjUUP4xNLYXZG8dQr6v1D0";
 	const [runtimeKey, setRuntimeKey] = (0, import_react.useState)(buildTimeKey);
 	const [checkingKey, setCheckingKey] = (0, import_react.useState)(false);
+	useBackHandler(() => {
+		onClose();
+		return true;
+	}, open);
 	(0, import_react.useEffect)(() => {
 		if (!open) return;
 		setRuntimeKey(buildTimeKey);
@@ -148660,6 +149165,39 @@ function PromoterScanFlow({ refData, evaluation, isOffline, isCheckedIn = true, 
 	const [fieldErrors, setFieldErrors] = (0, import_react.useState)({});
 	const [successInfo, setSuccessInfo] = (0, import_react.useState)(null);
 	useScrollToTop([mode, Boolean(successInfo)]);
+	useBackHandler(() => {
+		if (successInfo) {
+			const wasRescan = successInfo.wasRescan;
+			setSuccessInfo(null);
+			setMode(wasRescan ? "RESCAN_TABLE" : "INITIAL_TABLE");
+			return true;
+		}
+		if (mode === "INITIAL_FORM" || mode === "INITIAL_EDIT") {
+			setMode("INITIAL_TABLE");
+			return true;
+		}
+		if (mode === "RESCAN_FORM") {
+			setMode("RESCAN_SEARCH");
+			return true;
+		}
+		if (mode === "RESCAN_EDIT") {
+			setMode("RESCAN_TABLE");
+			return true;
+		}
+		if (mode === "RESCAN_DETAIL") {
+			setMode(detailReturnMode);
+			return true;
+		}
+		if (mode === "RESCAN_SEARCH") {
+			setMode("RESCAN_TABLE");
+			return true;
+		}
+		if (mode === "INITIAL_TABLE" || mode === "RESCAN_TABLE") {
+			setMode("MENU");
+			return true;
+		}
+		return false;
+	}, mode !== "MENU" || Boolean(successInfo));
 	const activeDistributors = (0, import_react.useMemo)(() => refData.distributors.filter((d) => d.status === "ACTIVE"), [refData.distributors]);
 	const activeSupervisors = (0, import_react.useMemo)(() => refData.supervisors.filter((s) => s.status === "ACTIVE"), [refData.supervisors]);
 	const lastDefaultsRef = (0, import_react.useRef)({
@@ -150742,6 +151280,17 @@ function PromoterScanHistoryView() {
 	const [selectedVisit, setSelectedVisit] = (0, import_react.useState)(null);
 	const [outletTimeline, setOutletTimeline] = (0, import_react.useState)(null);
 	const [loading, setLoading] = (0, import_react.useState)(true);
+	useBackHandler(() => {
+		if (selectedDay) {
+			setSelectedDay(null);
+			return true;
+		}
+		if (section !== "MENU") {
+			setSection("MENU");
+			return true;
+		}
+		return false;
+	}, section !== "MENU" || selectedDay !== null);
 	const load = (0, import_react.useCallback)(async () => {
 		setLoading(true);
 		try {
@@ -150937,19 +151486,36 @@ function PromoterScanHistoryView() {
 									className: "font-mono-nums",
 									children: String(selectedVisit.workDate)
 								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنفذ: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selectedVisit.snapshotJson?.outletName || "—") })] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المالك: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selectedVisit.snapshotJson?.ownerName || "—") })] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									"المنفذ:",
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selectedVisit.snapshotJson?.outletName || selectedVisit.outletName || "—") })
+								] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									"المالك / المسؤول:",
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selectedVisit.snapshotJson?.ownerName || selectedVisit.ownerName || "—") })
+								] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									"رقم هاتف المالك / المسؤول:",
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "font-mono-nums text-[#991B1B] dark:text-[#F59E0B]",
+										dir: "ltr",
+										children: String(selectedVisit.snapshotJson?.ownerPhone || selectedVisit.ownerPhone || "—")
+									})
+								] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["التوفر: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: selectedVisit.availabilityStatus === "AVAILABLE" ? "متوفر" : "غير متوفر" })] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 									"الأصناف:",
 									" ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: Array.isArray(selectedVisit.productSizes) && selectedVisit.productSizes.length > 0 ? selectedVisit.productSizes.map((s) => ARABIC_LABELS.sizes[s]).join(" · ") : "—" })
 								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنافس: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selectedVisit.competitorName) })] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنطقة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selectedVisit.areaText) })] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنافس: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selectedVisit.competitorName || "—") })] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنطقة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selectedVisit.areaText || "—") })] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "sm:col-span-2",
-									children: ["الملاحظة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selectedVisit.note) })]
+									children: ["الملاحظة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selectedVisit.note || "—") })]
 								})
 							]
 						}),
@@ -151173,7 +151739,28 @@ function PromoterApp({ onReplayOnboarding }) {
 	const { user, logout } = useAuth();
 	const keyboardOpen = useKeyboardOpen();
 	const [activeTab, setActiveTab] = (0, import_react.useState)("home");
+	const [tabHistory, setTabHistory] = (0, import_react.useState)([]);
 	useScrollToTop([activeTab]);
+	(0, import_react.useEffect)(() => {
+		setTabHistory((prev) => {
+			if (activeTab === "home") return [];
+			return [...prev.filter((t) => t !== activeTab), activeTab];
+		});
+	}, [activeTab]);
+	useBackHandler(() => {
+		if (activeTab !== "home") {
+			if (tabHistory.length > 1) {
+				const prevTab = tabHistory[tabHistory.length - 2];
+				setTabHistory((h) => h.slice(0, -1));
+				setActiveTab(prevTab);
+			} else {
+				setTabHistory([]);
+				setActiveTab("home");
+			}
+			return true;
+		}
+		return false;
+	}, activeTab !== "home");
 	const [requestedScanMode, setRequestedScanMode] = (0, import_react.useState)(null);
 	const [evaluation, setEvaluation] = (0, import_react.useState)(null);
 	const [todayRecord, setTodayRecord] = (0, import_react.useState)(null);
@@ -152991,7 +153578,7 @@ function RingoRouter() {
 		}
 	}, [user, adminPath]);
 	if (!splashDone || loading) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: `min-h-screen flex flex-col items-center justify-center gap-4 ${adminPath ? "ringo-hero-sovereign" : "ringo-hero-emerald"} text-white border-0`,
+		className: "min-h-screen flex flex-col items-center justify-center gap-4 ringo-hero-sovereign text-white border-0",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RingoLogo, {
 				size: "lg",
@@ -153057,27 +153644,93 @@ var AppErrorBoundary = class extends import_react.Component {
 };
 function App() {
 	const [mapsQuotaExceeded, setMapsQuotaExceeded] = (0, import_react.useState)(false);
+	const [exitModalOpen, setExitModalOpen] = (0, import_react.useState)(false);
 	(0, import_react.useEffect)(() => {
 		const onQuota = () => setMapsQuotaExceeded(true);
 		window.addEventListener("gmp-quota-exceeded", onQuota);
 		return () => window.removeEventListener("gmp-quota-exceeded", onQuota);
 	}, []);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppErrorBoundary, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ThemeProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AuthProvider, { children: [mapsQuotaExceeded && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-			"Google Maps Platform quota reached. If you are the app owner, visit",
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-				href: "https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors",
-				target: "_blank",
-				rel: "noopener noreferrer",
-				className: "underline font-semibold text-amber-950 hover:text-amber-800",
-				children: "maps developer site"
-			}),
-			" ",
-			"for instructions to update your account."
-		] })
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RingoRouter, {})] }) }) });
+	(0, import_react.useEffect)(() => {
+		registerRootExitPromptCallback(() => {
+			setExitModalOpen(true);
+		});
+		const onNativeBack = () => {
+			triggerAppBackNavigation();
+		};
+		window.addEventListener("ringo-native-back", onNativeBack);
+		return () => {
+			registerRootExitPromptCallback(null);
+			window.removeEventListener("ringo-native-back", onNativeBack);
+		};
+	}, []);
+	useBackHandler(() => {
+		setExitModalOpen(false);
+		return true;
+	}, exitModalOpen);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppErrorBoundary, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ThemeProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AuthProvider, { children: [
+		mapsQuotaExceeded && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+				"Google Maps Platform quota reached. If you are the app owner, visit",
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					href: "https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors",
+					target: "_blank",
+					rel: "noopener noreferrer",
+					className: "underline font-semibold text-amber-950 hover:text-amber-800",
+					children: "maps developer site"
+				}),
+				" ",
+				"for instructions to update your account."
+			] })
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RingoRouter, {}),
+		exitModalOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			dir: "rtl",
+			className: "fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#0F1115]/70 backdrop-blur-sm",
+			onClick: () => setExitModalOpen(false),
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "w-full max-w-sm rounded-3xl bg-white dark:bg-[#171A21] border border-[#E5E7EB] dark:border-[#2A2F3A] shadow-2xl overflow-hidden",
+				onClick: (e) => e.stopPropagation(),
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-1.5 w-full ringo-brand-stripe" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "p-6 text-center space-y-4",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "w-12 h-12 rounded-2xl bg-[#FEF2F2] dark:bg-[#991B1B]/25 text-[#991B1B] dark:text-[#F87171] flex items-center justify-center mx-auto ring-1 ring-[#991B1B]/20",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "w-6 h-6" })
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "text-base font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
+								children: "هل تريد الخروج من التطبيق؟"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-[#525866] dark:text-[#9CA3AF] leading-relaxed",
+								children: "اضغط «نعم» لإغلاق التطبيق والخروج منه، أو «لا» للبقاء والمتابعة."
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-2 gap-2.5 pt-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setExitModalOpen(false),
+								className: "min-h-[44px] py-2.5 px-4 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] bg-[#F9FAFB] dark:bg-[#14171F] text-xs font-extrabold text-[#111318] dark:text-[#F3F4F6] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] cursor-pointer",
+								children: "لا، البقاء"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => {
+									setExitModalOpen(false);
+									exitNativeApp();
+								},
+								className: "min-h-[44px] py-2.5 px-4 rounded-xl ringo-btn-crimson text-xs font-extrabold cursor-pointer",
+								children: "نعم، خروج"
+							})]
+						})
+					]
+				})]
+			})
+		})
+	] }) }) });
 }
 // src/main.tsx
 window.gm_authFailure = () => {

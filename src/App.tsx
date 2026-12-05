@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, LogOut } from 'lucide-react';
 import { ThemeProvider } from './context/ThemeContext.tsx';
 import { AuthProvider, useAuth } from './context/AuthContext.tsx';
 import { RingoLogo } from './components/CommonUI.tsx';
@@ -7,6 +7,12 @@ import { LoginScreen, OnboardingScreen } from './auth/AuthScreens.tsx';
 import { AdminLayout } from './admin/AdminLayout.tsx';
 import { PromoterApp } from './promoter/PromoterApp.tsx';
 import { useScrollToTop } from './lib/scroll-top.ts';
+import {
+  registerRootExitPromptCallback,
+  triggerAppBackNavigation,
+  useBackHandler,
+} from './lib/back-navigation.ts';
+import { exitNativeApp } from './lib/native-device.ts';
 
 function isAdminRoute(pathname: string): boolean {
   const clean = pathname.toLowerCase();
@@ -50,11 +56,7 @@ function RingoRouter() {
 
   if (!splashDone || loading) {
     return (
-      <div
-        className={`min-h-screen flex flex-col items-center justify-center gap-4 ${
-          adminPath ? 'ringo-hero-sovereign' : 'ringo-hero-emerald'
-        } text-white border-0`}
-      >
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 ringo-hero-sovereign text-white border-0">
         <RingoLogo size="lg" inverted />
         <p className="text-xs text-[#FDE68A] font-semibold">
           {adminPath ? 'مركز القيادة ولوحة إدارة RINGO' : 'منظومة إدارة المروجين والمسح الميداني والتقارير'}
@@ -137,12 +139,34 @@ class AppErrorBoundary extends React.Component<
 
 export default function App() {
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
+  const [exitModalOpen, setExitModalOpen] = useState(false);
 
   useEffect(() => {
     const onQuota = () => setMapsQuotaExceeded(true);
     window.addEventListener('gmp-quota-exceeded', onQuota);
     return () => window.removeEventListener('gmp-quota-exceeded', onQuota);
   }, []);
+
+  // Register root exit confirmation prompt and global hardware back listener
+  useEffect(() => {
+    registerRootExitPromptCallback(() => {
+      setExitModalOpen(true);
+    });
+    const onNativeBack = () => {
+      triggerAppBackNavigation();
+    };
+    window.addEventListener('ringo-native-back', onNativeBack);
+    return () => {
+      registerRootExitPromptCallback(null);
+      window.removeEventListener('ringo-native-back', onNativeBack);
+    };
+  }, []);
+
+  // If the Exit Confirmation modal is open and the user presses Back again, close the modal
+  useBackHandler(() => {
+    setExitModalOpen(false);
+    return true;
+  }, exitModalOpen);
 
   return (
     <AppErrorBoundary>
@@ -165,9 +189,56 @@ export default function App() {
             </div>
           )}
           <RingoRouter />
+
+          {/* Modern Exit Confirmation Modal when pressing Back on the root screen */}
+          {exitModalOpen && (
+            <div
+              dir="rtl"
+              className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#0F1115]/70 backdrop-blur-sm"
+              onClick={() => setExitModalOpen(false)}
+            >
+              <div
+                className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#171A21] border border-[#E5E7EB] dark:border-[#2A2F3A] shadow-2xl overflow-hidden"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="h-1.5 w-full ringo-brand-stripe" />
+                <div className="p-6 text-center space-y-4">
+                  <div className="w-12 h-12 rounded-2xl bg-[#FEF2F2] dark:bg-[#991B1B]/25 text-[#991B1B] dark:text-[#F87171] flex items-center justify-center mx-auto ring-1 ring-[#991B1B]/20">
+                    <LogOut className="w-6 h-6" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="text-base font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+                      هل تريد الخروج من التطبيق؟
+                    </h3>
+                    <p className="text-xs text-[#525866] dark:text-[#9CA3AF] leading-relaxed">
+                      اضغط «نعم» لإغلاق التطبيق والخروج منه، أو «لا» للبقاء والمتابعة.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setExitModalOpen(false)}
+                      className="min-h-[44px] py-2.5 px-4 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] bg-[#F9FAFB] dark:bg-[#14171F] text-xs font-extrabold text-[#111318] dark:text-[#F3F4F6] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] cursor-pointer"
+                    >
+                      لا، البقاء
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExitModalOpen(false);
+                        void exitNativeApp();
+                      }}
+                      className="min-h-[44px] py-2.5 px-4 rounded-xl ringo-btn-crimson text-xs font-extrabold cursor-pointer"
+                    >
+                      نعم، خروج
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </AuthProvider>
       </ThemeProvider>
     </AppErrorBoundary>
   );
 }
-

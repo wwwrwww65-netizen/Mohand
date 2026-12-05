@@ -493,10 +493,6 @@
     pointer-events: none;
   }
 
-  .collapse {
-    visibility: collapse;
-  }
-
   .absolute {
     position: absolute;
   }
@@ -627,6 +623,10 @@
 
   .z-50 {
     z-index: 50;
+  }
+
+  .z-\[100\] {
+    z-index: 100;
   }
 
   .col-span-2 {
@@ -1574,6 +1574,10 @@
     border-color: oklab(44.3687% .143867 .0729859 / .2);
   }
 
+  .border-\[\#991B1B\]\/30 {
+    border-color: oklab(44.3687% .143867 .0729859 / .3);
+  }
+
   .border-\[\#991B1B\]\/40 {
     border-color: oklab(44.3687% .143867 .0729859 / .4);
   }
@@ -1644,6 +1648,10 @@
 
   .border-\[\#DC2626\] {
     border-color: #dc2626;
+  }
+
+  .border-\[\#DC2626\]\/45 {
+    border-color: oklab(57.7099% .191149 .0987651 / .45);
   }
 
   .border-\[\#E5E7EB\] {
@@ -2487,10 +2495,6 @@
     vertical-align: top;
   }
 
-  .font-mono {
-    font-family: var(--font-mono);
-  }
-
   .font-sans {
     font-family: var(--font-sans);
   }
@@ -2996,6 +3000,10 @@
     --tw-ring-color: oklab(62.7052% -.145969 .0869672 / .2);
   }
 
+  .ring-\[\#991B1B\]\/20 {
+    --tw-ring-color: oklab(44.3687% .143867 .0729859 / .2);
+  }
+
   .ring-\[\#991B1B\]\/45 {
     --tw-ring-color: oklab(44.3687% .143867 .0729859 / .45);
   }
@@ -3234,12 +3242,20 @@
       background-color: #7f1d1d;
     }
 
+    .hover\:bg-\[\#991B1B\]\/20:hover {
+      background-color: oklab(44.3687% .143867 .0729859 / .2);
+    }
+
     .hover\:bg-\[\#15803D\]\/20:hover {
       background-color: oklab(52.7299% -.118817 .0684077 / .2);
     }
 
     .hover\:bg-\[\#166534\]:hover {
       background-color: #166534;
+    }
+
+    .hover\:bg-\[\#B91C1C\]:hover {
+      background-color: #b91c1c;
     }
 
     .hover\:bg-\[\#B45309\]:hover {

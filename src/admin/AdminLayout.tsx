@@ -26,6 +26,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { apiRequest } from '../lib/api.ts';
+import { useBackHandler } from '../lib/back-navigation.ts';
 import { useKeyboardOpen } from '../lib/use-keyboard-open.ts';
 import { scrollPageToTop, useScrollToTop } from '../lib/scroll-top.ts';
 import { ARABIC_LABELS, DEFAULT_POLICY_SETTINGS } from '../shared/business-rules.ts';
@@ -106,6 +107,18 @@ export function AdminLayout() {
   useScrollToTop([activeTab]);
   const [collapsed, setCollapsed] = useState(false);
   const [moreSheetOpen, setMoreSheetOpen] = useState(false);
+
+  useBackHandler(() => {
+    if (moreSheetOpen) {
+      setMoreSheetOpen(false);
+      return true;
+    }
+    if (activeTab !== 'dashboard') {
+      setActiveTab('dashboard');
+      return true;
+    }
+    return false;
+  }, moreSheetOpen || activeTab !== 'dashboard');
   const [unreadCount, setUnreadCount] = useState(0);
   const [refData, setRefData] = useState<{
     teams: Array<{ id: number; name: string; areaName: string; status: string }>;

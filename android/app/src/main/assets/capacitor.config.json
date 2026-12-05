@@ -3,7 +3,15 @@
 	"appName": "RINGO",
 	"webDir": "dist",
 	"bundledWebRuntime": false,
+	"backgroundColor": "#8B0F1A",
 	"server": {
 		"androidScheme": "https"
+	},
+	"plugins": {
+		"SplashScreen": {
+			"backgroundColor": "#8B0F1A",
+			"launchShowDuration": 800,
+			"launchAutoHide": true
+		}
 	}
 }

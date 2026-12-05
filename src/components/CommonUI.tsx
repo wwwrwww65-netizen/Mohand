@@ -15,6 +15,7 @@ import {
   Monitor,
   Moon,
   Search,
+  Share2,
   Sparkles,
   Sun,
   X,
@@ -26,6 +27,8 @@ import {
   copyTextToClipboard,
   exportReportToExcel,
   exportReportToPdf,
+  shareReportAsExcel,
+  shareReportAsPdf,
 } from '../lib/export-utils.ts';
 import {
   ARABIC_LABELS,
@@ -33,6 +36,7 @@ import {
   generateReportInsights,
 } from '../shared/business-rules.ts';
 import type { ProductSize, ReportSummary } from '../shared/types.ts';
+import { useBackHandler } from '../lib/back-navigation.ts';
 
 export function RingoLogo({
   size = 'md',
@@ -203,6 +207,11 @@ export function Modal({
   maxWidth?: string;
   children: React.ReactNode;
 }) {
+  useBackHandler(() => {
+    onClose();
+    return true;
+  }, open);
+
   if (!open) return null;
   return (
     <div
@@ -246,6 +255,9 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
   const [excelDone, setExcelDone] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [pdfDone, setPdfDone] = useState(false);
+  const [sharePdfLoading, setSharePdfLoading] = useState(false);
+  const [shareExcelLoading, setShareExcelLoading] = useState(false);
+  const [savedFilePath, setSavedFilePath] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
   const [showCopyPreview, setShowCopyPreview] = useState(true);
   const [customRecommendation, setCustomRecommendation] = useState('');
@@ -356,10 +368,14 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
   const handleExportExcel = async () => {
     setExcelLoading(true);
     setExportError(null);
+    setSavedFilePath(null);
     try {
-      await exportReportToExcel(reportWithCustomRec);
+      const res = await exportReportToExcel(reportWithCustomRec);
       setExcelDone(true);
-      setTimeout(() => setExcelDone(false), 2400);
+      if (res?.displayPath) {
+        setSavedFilePath(res.displayPath);
+      }
+      setTimeout(() => setExcelDone(false), 3200);
     } catch (err) {
       setExportError(`تعذر تصدير ملف Excel: ${(err as Error).message}`);
     } finally {
@@ -370,14 +386,48 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
   const handleExportPdf = async () => {
     setPdfLoading(true);
     setExportError(null);
+    setSavedFilePath(null);
     try {
-      await exportReportToPdf(reportWithCustomRec);
+      const res = await exportReportToPdf(reportWithCustomRec);
       setPdfDone(true);
-      setTimeout(() => setPdfDone(false), 2400);
+      if (res?.displayPath) {
+        setSavedFilePath(res.displayPath);
+      }
+      setTimeout(() => setPdfDone(false), 3200);
     } catch (err) {
       setExportError(`تعذر تصدير ملف PDF: ${(err as Error).message}`);
     } finally {
       setPdfLoading(false);
+    }
+  };
+
+  const handleSharePdf = async (targetApp: 'whatsapp' | 'any' = 'any') => {
+    setSharePdfLoading(true);
+    setExportError(null);
+    try {
+      const res = await shareReportAsPdf(reportWithCustomRec, targetApp);
+      if (res?.displayPath) {
+        setSavedFilePath(res.displayPath);
+      }
+    } catch (err) {
+      setExportError(`تعذر مشاركة ملف PDF: ${(err as Error).message}`);
+    } finally {
+      setSharePdfLoading(false);
+    }
+  };
+
+  const handleShareExcel = async (targetApp: 'whatsapp' | 'any' = 'any') => {
+    setShareExcelLoading(true);
+    setExportError(null);
+    try {
+      const res = await shareReportAsExcel(reportWithCustomRec, targetApp);
+      if (res?.displayPath) {
+        setSavedFilePath(res.displayPath);
+      }
+    } catch (err) {
+      setExportError(`تعذر مشاركة ملف Excel: ${(err as Error).message}`);
+    } finally {
+      setShareExcelLoading(false);
     }
   };
 
@@ -391,7 +441,7 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
 
   return (
     <div className="space-y-5 leading-relaxed">
-      {/* Executive Header & Real Export Controls */}
+      {/* Executive Header & Real Export + Share Controls */}
       <div className="p-4 sm:p-5 rounded-2xl ringo-card space-y-4 no-print">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="min-w-0 space-y-1">
@@ -414,7 +464,7 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
               type="button"
               disabled={excelLoading}
               onClick={handleExportExcel}
-              className="ringo-btn-emerald inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap disabled:opacity-60"
+              className="ringo-btn-emerald inline-flex items-center justify-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap disabled:opacity-60"
             >
               {excelLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -423,14 +473,14 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
               ) : (
                 <FileSpreadsheet className="w-4 h-4" />
               )}
-              <span>{excelLoading ? 'جاري التجهيز...' : excelDone ? 'تم تنزيل Excel' : 'تصدير Excel'}</span>
+              <span>{excelLoading ? 'جاري الحفظ...' : excelDone ? 'تم الحفظ في الهاتف' : 'تنزيل Excel'}</span>
             </button>
 
             <button
               type="button"
               disabled={pdfLoading}
               onClick={handleExportPdf}
-              className="ringo-btn-crimson inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap disabled:opacity-60"
+              className="ringo-btn-crimson inline-flex items-center justify-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap disabled:opacity-60"
             >
               {pdfLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -439,13 +489,41 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
               ) : (
                 <Download className="w-4 h-4" />
               )}
-              <span>{pdfLoading ? 'جاري الإنشاء...' : pdfDone ? 'تم تنزيل PDF' : 'تصدير PDF'}</span>
+              <span>{pdfLoading ? 'جاري الإنشاء...' : pdfDone ? 'تم الحفظ في الهاتف' : 'تنزيل PDF'}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={sharePdfLoading}
+              onClick={() => handleSharePdf('any')}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-extrabold bg-[#991B1B]/10 dark:bg-[#991B1B]/25 text-[#991B1B] dark:text-[#FCA5A5] border border-[#991B1B]/30 hover:bg-[#991B1B]/20 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
+            >
+              {sharePdfLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Share2 className="w-4 h-4" />
+              )}
+              <span>مشاركة PDF (واتساب / تطبيقات)</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={shareExcelLoading}
+              onClick={() => handleShareExcel('any')}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-extrabold bg-[#15803D]/10 dark:bg-[#15803D]/25 text-[#15803D] dark:text-[#4ADE80] border border-[#15803D]/30 hover:bg-[#15803D]/20 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
+            >
+              {shareExcelLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Share2 className="w-4 h-4" />
+              )}
+              <span>مشاركة Excel (واتساب / تطبيقات)</span>
             </button>
 
             <button
               type="button"
               onClick={handleCopyFull}
-              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold border border-[#FDE68A] dark:border-[#D97706]/35 bg-[#FFFBEB] dark:bg-[#D97706]/15 text-[#B45309] dark:text-[#F59E0B] hover:bg-[#FEF3C7] dark:hover:bg-[#D97706]/25 transition-colors cursor-pointer whitespace-nowrap"
+              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-bold border border-[#FDE68A] dark:border-[#D97706]/35 bg-[#FFFBEB] dark:bg-[#D97706]/15 text-[#B45309] dark:text-[#F59E0B] hover:bg-[#FEF3C7] dark:hover:bg-[#D97706]/25 transition-colors cursor-pointer whitespace-nowrap"
             >
               {copied ? (
                 <Check className="w-4 h-4 text-[#15803D] dark:text-[#22C55E]" />
@@ -456,6 +534,21 @@ export function ReportResultView({ report }: { report: ReportSummary }) {
             </button>
           </div>
         </div>
+
+        {savedFilePath && (
+          <div className="p-3 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/20 border border-[#BBF7D0] dark:border-[#15803D]/40 text-xs font-bold text-[#15803D] dark:text-[#4ADE80] flex items-center justify-between gap-2">
+            <span>
+              تم حفظ التقرير بنجاح في ذاكرة الهاتف (مجلد التطبيق): <strong dir="ltr">{savedFilePath}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => setSavedFilePath(null)}
+              className="p-1 rounded-lg hover:bg-black/5 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
 
         {exportError && (
           <div className="p-3 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/30 text-xs font-semibold text-[#991B1B] dark:text-[#FCA5A5] leading-6">
