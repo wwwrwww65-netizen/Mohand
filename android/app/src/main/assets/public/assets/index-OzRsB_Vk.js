@@ -11635,6 +11635,23 @@ var BookmarkCheck = createLucideIcon("bookmark-check", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Briefcase = createLucideIcon("briefcase", [["path", {
+	d: "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16",
+	key: "jecpp"
+}], ["rect", {
+	width: "20",
+	height: "14",
+	x: "2",
+	y: "6",
+	rx: "2",
+	key: "i6l2r4"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Building2 = createLucideIcon("building-2", [
 	["path", {
 		d: "M10 12h4",
@@ -12022,6 +12039,21 @@ var CloudOff = createLucideIcon("cloud-off", [
 		key: "jlfiyv"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Compass = createLucideIcon("compass", [["path", {
+	d: "m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z",
+	key: "9ktpf1"
+}], ["circle", {
+	cx: "12",
+	cy: "12",
+	r: "10",
+	key: "1mglay"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -13265,6 +13297,19 @@ var Users = createLucideIcon("users", [
 		key: "nufk8"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Wallet = createLucideIcon("wallet", [["path", {
+	d: "M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1",
+	key: "18etb6"
+}], ["path", {
+	d: "M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4",
+	key: "xoc0q4"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -19159,6 +19204,35 @@ var ARABIC_LABELS = {
 		PENDING_REVIEW: "يحتاج مراجعة",
 		REJECTED: "مرفوض",
 		VOIDED: "مبطل إدارياً"
+	},
+	permissions: {
+		"dashboard:view": "عرض لوحة القيادة والإحصائيات",
+		"promoters:manage": "إدارة المروجين والرواتب والإجازات والملفات الوظيفية",
+		"promoters:view_team": "عرض بيانات المروجين",
+		"attendance:view": "عرض سجلات الحضور والانصراف",
+		"attendance:view_team": "متابعة الحضور والانصراف الميداني",
+		"attendance:adjust": "معالجة وتعديل استثناءات الدوام والحضور",
+		"schedules:manage": "إدارة وتحرير وحذف جداول وأوقات الدوام والمهل",
+		"targets:manage": "تحديد وتعديل أهداف المنافذ اليومية للمروجين",
+		"outlets:view": "عرض سجل المنافذ التجارية وخريطة التغطية",
+		"outlets:view_team": "استعراض المنافذ الميدانية",
+		"outlets:edit": "تعديل بيانات المنافذ التجارية المعتمدة",
+		"scans:view": "عرض ومراجعة عمليات المسح الأولي وإعادة المسح",
+		"scans:view_team": "متابعة عمليات المسح الميداني",
+		"scans:void": "اعتماد أو رفض أو إبطال عمليات المسح",
+		"delegations:manage": "إدارة وإصدار تكليفات إعادة المسح للمروجين",
+		"reference:manage": "إدارة قوائم الموزعين والمشرفين الميدانيين",
+		"reports:all": "إصدار وتصدير التقارير الشاملة وتقارير المروجين",
+		"reports:team": "عرض التقارير الميدانية",
+		"users:manage": "إدارة المستخدمين والأدوار وتخصيص الصلاحيات",
+		"audit:view": "عرض سجل التدقيق والنشاط الرقابي",
+		"settings:manage": "إدارة السياسات والإعدادات العامة للنظام",
+		"promoter:home": "الدخول لواجهة تطبيق المروج الرئيسية",
+		"promoter:attendance": "تسجيل بصمة الحضور والانصراف اليومية",
+		"promoter:scan_initial": "إجراء المسح الأولي وإضافة المنافذ الجديدة",
+		"promoter:rescan_allowed": "إجراء إعادة المسح للمنافذ المسموحة والمكلفة",
+		"promoter:history_self": "عرض سجل العمليات الشخصي للمروج",
+		"promoter:reports_self": "عرض التقارير اليومية والشهرية للمروج"
 	}
 };
 // src/lib/localApi.ts
@@ -97914,7 +97988,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E$1.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-D6tFr6KE.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-kS4FRTXt.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -99081,7 +99155,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-Cy9cGoVj.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-Bu65sZzo.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -103200,8 +103274,6 @@ async function exportAttendanceToExcel(workDate, records) {
 		"#",
 		"المروج",
 		"الهاتف",
-		"الفريق",
-		"المشرف",
 		"بداية الدوام",
 		"وقت الحضور",
 		"حالة الحضور",
@@ -103213,7 +103285,7 @@ async function exportAttendanceToExcel(workDate, records) {
 		"وقت المغادرة",
 		"النتيجة النهائية"
 	];
-	ws.mergeCells("A1:O1");
+	ws.mergeCells("A1:M1");
 	const titleCell = ws.getCell("A1");
 	titleCell.value = `منظومة RINGO — سجل الحضور والانصراف بتاريخ ${workDate}`;
 	titleCell.font = {
@@ -103259,7 +103331,7 @@ async function exportAttendanceToExcel(workDate, records) {
 			color: { argb: COLORS.gold }
 		} };
 	});
-	ws.autoFilter = "A3:O3";
+	ws.autoFilter = "A3:M3";
 	records.forEach((r, idx) => {
 		const row = ws.getRow(4 + idx);
 		row.height = 24;
@@ -103268,8 +103340,6 @@ async function exportAttendanceToExcel(workDate, records) {
 			idx + 1,
 			r.promoterName,
 			r.phone,
-			r.teamName,
-			r.supervisorName,
 			r.shiftStartTime,
 			r.checkInAt ? new Date(r.checkInAt).toLocaleTimeString("ar-YE") : "—",
 			ARABIC_LABELS.checkInStatus[r.checkInStatus] || r.checkInStatus,
@@ -103286,7 +103356,7 @@ async function exportAttendanceToExcel(workDate, records) {
 			cell.font = {
 				name: "Arial",
 				size: 10,
-				bold: cIdx === 1 || cIdx === 12,
+				bold: cIdx === 1 || cIdx === 10,
 				color: { argb: COLORS.charcoal }
 			};
 			cell.fill = {
@@ -103305,8 +103375,6 @@ async function exportAttendanceToExcel(workDate, records) {
 		6,
 		22,
 		15,
-		18,
-		18,
 		13,
 		14,
 		18,
@@ -103335,15 +103403,14 @@ async function exportPromotersToExcel(promoters) {
 		"#",
 		"الاسم الكامل",
 		"رقم الهاتف",
-		"الفريق",
-		"المشرف",
-		"المنطقة",
+		"نطاق العمل",
+		"جدول الدوام",
 		"الهدف اليومي",
 		"حالة الحساب",
 		"حالة الدوام اليوم",
 		"نسبة الإنجاز"
 	];
-	ws.mergeCells("A1:J1");
+	ws.mergeCells("A1:I1");
 	const titleCell = ws.getCell("A1");
 	titleCell.value = "منظومة RINGO — قائمة المروجين الميدانيين";
 	titleCell.font = {
@@ -103388,7 +103455,7 @@ async function exportPromotersToExcel(promoters) {
 			color: { argb: COLORS.gold }
 		} };
 	});
-	ws.autoFilter = "A3:J3";
+	ws.autoFilter = "A3:I3";
 	promoters.forEach((p, idx) => {
 		const row = ws.getRow(4 + idx);
 		row.height = 24;
@@ -103397,9 +103464,8 @@ async function exportPromotersToExcel(promoters) {
 			idx + 1,
 			p.fullName,
 			p.phone,
-			p.teamName,
-			p.supervisorName,
 			p.areaName,
+			p.scheduleName || "جدول الدوام الرسمي",
 			p.defaultTarget,
 			p.accountStatus === "ACTIVE" ? "نشط" : "معطل",
 			ARABIC_LABELS.checkInStatus[p.todayStatus] || p.todayStatus,
@@ -103410,7 +103476,7 @@ async function exportPromotersToExcel(promoters) {
 			cell.font = {
 				name: "Arial",
 				size: 10,
-				bold: cIdx === 1 || cIdx === 9,
+				bold: cIdx === 1 || cIdx === 8,
 				color: { argb: COLORS.charcoal }
 			};
 			cell.fill = {
@@ -103420,7 +103486,7 @@ async function exportPromotersToExcel(promoters) {
 			};
 			cell.alignment = {
 				vertical: "middle",
-				horizontal: cIdx === 1 || cIdx === 5 ? "right" : "center"
+				horizontal: cIdx === 1 || cIdx === 3 ? "right" : "center"
 			};
 			applyThinBorder(cell, COLORS.border);
 		});
@@ -103429,9 +103495,8 @@ async function exportPromotersToExcel(promoters) {
 		6,
 		24,
 		15,
-		20,
-		20,
 		24,
+		22,
 		14,
 		13,
 		20,
@@ -135765,18 +135830,27 @@ function AdminDashboardPage({ refData, onNavigate }) {
 							})
 						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => onNavigate("reports"),
-							className: "ringo-btn-gold inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChartColumn, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "التقارير" })]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => onNavigate("promoters"),
-							className: "ringo-btn-hero-light inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "w-4 h-4 text-[#991B1B]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "المروجون" })]
-						})]
+						className: "grid grid-cols-3 sm:flex items-center gap-2.5 shrink-0",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => onNavigate("coverage_map"),
+								className: "ringo-btn-gold inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "خريطة التغطية" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => onNavigate("reports"),
+								className: "ringo-btn-hero-light inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChartColumn, { className: "w-4 h-4 text-[#991B1B]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "التقارير" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => onNavigate("promoters"),
+								className: "ringo-btn-hero-light inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "w-4 h-4 text-[#991B1B]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "المروجون" })]
+							})
+						]
 					})]
 				})]
 			}),
@@ -135798,49 +135872,22 @@ function AdminDashboardPage({ refData, onNavigate }) {
 					}, id))
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2",
-					children: [
-						preset === "custom" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "date",
-							value: dateFrom || data.dateFrom,
-							onChange: (e) => setDateFrom(e.target.value),
-							className: "ringo-input px-3 py-2 min-h-[42px] text-xs rounded-xl"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "date",
-							value: dateTo || data.dateTo,
-							onChange: (e) => setDateTo(e.target.value),
-							className: "ringo-input px-3 py-2 min-h-[42px] text-xs rounded-xl"
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: teamId,
-							onChange: (e) => setTeamId(e.target.value),
-							className: "ringo-input px-3 py-2 min-h-[42px] text-xs rounded-xl",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "",
-								children: "كل الفرق"
-							}), refData.teams.map((t) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: t.id,
-								children: t.name
-							}, t.id))]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: supervisorId,
-							onChange: (e) => setSupervisorId(e.target.value),
-							className: "ringo-input px-3 py-2 min-h-[42px] text-xs rounded-xl",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "",
-								children: "كل المشرفين"
-							}), refData.supervisors.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: s.id,
-								children: s.name
-							}, s.id))]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: loadDashboard,
-							className: "col-span-2 sm:col-span-1 ringo-btn-crimson inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[42px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${loading ? "animate-spin" : ""}` }), "تحديث"]
-						})
-					]
+					children: [preset === "custom" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "date",
+						value: dateFrom || data.dateFrom,
+						onChange: (e) => setDateFrom(e.target.value),
+						className: "ringo-input px-3 py-2 min-h-[42px] text-xs rounded-xl"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "date",
+						value: dateTo || data.dateTo,
+						onChange: (e) => setDateTo(e.target.value),
+						className: "ringo-input px-3 py-2 min-h-[42px] text-xs rounded-xl"
+					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: loadDashboard,
+						className: "col-span-2 sm:col-span-1 ringo-btn-crimson inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[42px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${loading ? "animate-spin" : ""}` }), "تحديث"]
+					})]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -135975,21 +136022,21 @@ function AdminDashboardPage({ refData, onNavigate }) {
 						className: "p-5 rounded-2xl ringo-card",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 							className: "text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6] mb-4",
-							children: "المسح الأولي مقابل إعادة المسح حسب الفريق"
+							children: "المسح الأولي مقابل إعادة المسح يومياً"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "h-64",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ResponsiveContainer, {
 								width: "100%",
 								height: "100%",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(BarChart, {
-									data: data.charts.teamPerformance,
+									data: data.charts.dailyTrend,
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CartesianGrid, {
 											strokeDasharray: "3 3",
 											opacity: .12
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(XAxis, {
-											dataKey: "teamName",
+											dataKey: "date",
 											tick: { fontSize: 11 }
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(YAxis, {
@@ -136062,7 +136109,7 @@ function AdminDashboardPage({ refData, onNavigate }) {
 								children: p.fullName
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								className: "text-[#525866] dark:text-[#9CA3AF]",
-								children: p.teamName
+								children: "مروج ميداني"
 							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "text-left tabular-nums",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -136145,20 +136192,10 @@ function AdminDashboardPage({ refData, onNavigate }) {
 						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A] text-xs",
 						children: data.quickTables.belowHalfPromoters.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "py-3 flex items-center justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
-									children: p.fullName
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[#9CA3AF] mx-1.5",
-									children: "·"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[#525866] dark:text-[#9CA3AF]",
-									children: p.teamName
-								})
-							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+								children: p.fullName
+							}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 								className: "font-mono-nums font-bold text-[#C81E1E] dark:text-[#F87171]",
 								children: [
 									p.percentage,
@@ -136220,41 +136257,183 @@ function AdminDashboardPage({ refData, onNavigate }) {
 	});
 }
 // src/admin/AdminPromotersPage.tsx
+var HR_STORAGE_KEY = "ringo_promoter_hr_payroll_leaves_v1";
+var DEFAULT_HR_RECORD = {
+	jobTitle: "مروج ميداني ومسح منافذ",
+	workEnvironment: "ميداني — منافذ التجزئة والجملة والأسواق",
+	contractType: "دوام كامل",
+	joinDate: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+	baseSalary: 12e4,
+	currency: "ر.ي",
+	shiftStartTime: "08:00",
+	checkInOpenTime: "07:30",
+	graceMinutes: 30,
+	firstOutletTargetTime: "08:45",
+	firstOutletGraceMinutes: 15,
+	firstOutletDeadlineTime: "09:30",
+	checkOutAvailableTime: "15:00",
+	checkOutCloseTime: "16:00"
+};
+var FINANCIAL_TYPE_LABELS = {
+	WITHDRAWAL: {
+		label: "سحب / سُلفة من الراتب",
+		tone: "warning"
+	},
+	BONUS: {
+		label: "مكافأة / حافز أداء",
+		tone: "success"
+	},
+	DEDUCTION: {
+		label: "خصم إداري / جزاء",
+		tone: "danger"
+	},
+	SALARY_PAYOUT: {
+		label: "صرف راتب مستحق",
+		tone: "info"
+	}
+};
+var LEAVE_TYPE_LABELS = {
+	ANNUAL: "إجازة اعتيادية / سنوية",
+	SICK: "إجازة مرضية",
+	EMERGENCY: "إجازة طارئة بعذر",
+	UNPAID: "إجازة بدون راتب",
+	MISSION: "مهمة عمل ميدانية خاصة"
+};
+function getArabicDayName$1(ymd) {
+	if (!ymd) return "—";
+	try {
+		return (/* @__PURE__ */ new Date(`${ymd.slice(0, 10)}T12:00:00`)).toLocaleDateString("ar-YE", { weekday: "long" });
+	} catch {
+		return "—";
+	}
+}
+function calcDaysBetween(start, end) {
+	try {
+		const s = (/* @__PURE__ */ new Date(`${start}T00:00:00`)).getTime();
+		const e = (/* @__PURE__ */ new Date(`${end}T00:00:00`)).getTime();
+		if (Number.isNaN(s) || Number.isNaN(e) || e < s) return 1;
+		return Math.round((e - s) / 864e5) + 1;
+	} catch {
+		return 1;
+	}
+}
 function AdminPromotersPage({ refData }) {
 	const [list, setList] = (0, import_react.useState)([]);
+	const [schedulesList, setSchedulesList] = (0, import_react.useState)([]);
 	const [loading, setLoading] = (0, import_react.useState)(true);
 	const [search, setSearch] = (0, import_react.useState)("");
 	const [statusFilter, setStatusFilter] = (0, import_react.useState)("");
-	const [teamFilter, setTeamFilter] = (0, import_react.useState)("");
 	const [showCreate, setShowCreate] = (0, import_react.useState)(false);
 	const [selectedId, setSelectedId] = (0, import_react.useState)(null);
 	const [profile, setProfile] = (0, import_react.useState)(null);
-	const [profileTab, setProfileTab] = (0, import_react.useState)("overview");
+	const [profileTab, setProfileTab] = (0, import_react.useState)("hr_profile");
 	const [actionMsg, setActionMsg] = (0, import_react.useState)(null);
 	const [errorMsg, setErrorMsg] = (0, import_react.useState)(null);
+	const [extendedMap, setExtendedMap] = (0, import_react.useState)(() => {
+		try {
+			const raw = localStorage.getItem(HR_STORAGE_KEY);
+			return raw ? JSON.parse(raw) : {};
+		} catch {
+			return {};
+		}
+	});
+	const saveExtendedForPromoter = (0, import_react.useCallback)((promoterId, updater) => {
+		setExtendedMap((prevMap) => {
+			const key = String(promoterId);
+			const updated = updater(prevMap[key] || {
+				hr: { ...DEFAULT_HR_RECORD },
+				financials: [],
+				leaves: []
+			});
+			const nextMap = {
+				...prevMap,
+				[key]: updated
+			};
+			try {
+				localStorage.setItem(HR_STORAGE_KEY, JSON.stringify(nextMap));
+			} catch {}
+			return nextMap;
+		});
+	}, []);
+	const getPromoterExtended = (0, import_react.useCallback)((promoterId) => {
+		return extendedMap[String(promoterId)] || {
+			hr: { ...DEFAULT_HR_RECORD },
+			financials: [],
+			leaves: []
+		};
+	}, [extendedMap]);
 	const [form, setForm] = (0, import_react.useState)({
 		fullName: "",
 		phone: "",
 		password: "",
 		attendancePassword: "",
-		teamId: "",
-		supervisorId: "",
 		scheduleId: "",
 		areaName: "صنعاء — حدة والستين",
 		defaultTarget: 20,
+		baseSalary: 12e4,
+		jobTitle: "مروج ميداني ومسح منافذ",
+		workEnvironment: "ميداني — منافذ التجزئة والجملة والأسواق",
+		shiftStartTime: "08:00",
+		graceMinutes: 30,
+		firstOutletTargetTime: "08:45",
+		firstOutletGraceMinutes: 15,
+		firstOutletDeadlineTime: "09:30",
+		checkOutAvailableTime: "15:00",
+		checkOutCloseTime: "16:00",
 		status: "ACTIVE",
 		adminNotes: ""
 	});
 	const [submitting, setSubmitting] = (0, import_react.useState)(false);
+	const [editProfileForm, setEditProfileForm] = (0, import_react.useState)({
+		fullName: "",
+		phone: "",
+		areaName: "",
+		scheduleId: "",
+		defaultTarget: 20,
+		adminNotes: "",
+		jobTitle: DEFAULT_HR_RECORD.jobTitle,
+		workEnvironment: DEFAULT_HR_RECORD.workEnvironment,
+		contractType: DEFAULT_HR_RECORD.contractType,
+		joinDate: DEFAULT_HR_RECORD.joinDate,
+		baseSalary: DEFAULT_HR_RECORD.baseSalary,
+		currency: DEFAULT_HR_RECORD.currency,
+		checkInOpenTime: DEFAULT_HR_RECORD.checkInOpenTime,
+		shiftStartTime: DEFAULT_HR_RECORD.shiftStartTime,
+		graceMinutes: DEFAULT_HR_RECORD.graceMinutes,
+		firstOutletTargetTime: DEFAULT_HR_RECORD.firstOutletTargetTime,
+		firstOutletGraceMinutes: DEFAULT_HR_RECORD.firstOutletGraceMinutes,
+		firstOutletDeadlineTime: DEFAULT_HR_RECORD.firstOutletDeadlineTime,
+		checkOutAvailableTime: DEFAULT_HR_RECORD.checkOutAvailableTime,
+		checkOutCloseTime: DEFAULT_HR_RECORD.checkOutCloseTime
+	});
+	const [savingProfile, setSavingProfile] = (0, import_react.useState)(false);
+	const [finForm, setFinForm] = (0, import_react.useState)({
+		type: "WITHDRAWAL",
+		amount: "",
+		date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+		note: ""
+	});
+	const [leaveForm, setLeaveForm] = (0, import_react.useState)({
+		leaveType: "ANNUAL",
+		startDate: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+		endDate: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+		status: "APPROVED",
+		reason: ""
+	});
+	const [repType, setRepType] = (0, import_react.useState)("COMPREHENSIVE");
+	const [repFrom, setRepFrom] = (0, import_react.useState)((/* @__PURE__ */ new Date()).toISOString().slice(0, 10));
+	const [repTo, setRepTo] = (0, import_react.useState)((/* @__PURE__ */ new Date()).toISOString().slice(0, 10));
+	const [repData, setRepData] = (0, import_react.useState)(null);
+	const [repLoading, setRepLoading] = (0, import_react.useState)(false);
+	const [editingScheduleModal, setEditingScheduleModal] = (0, import_react.useState)(null);
 	const [resetModal, setResetModal] = (0, import_react.useState)(null);
 	const [newSecret, setNewSecret] = (0, import_react.useState)("");
-	const [editTarget, setEditTarget] = (0, import_react.useState)(20);
-	const [savingTargets, setSavingTargets] = (0, import_react.useState)(false);
 	const loadPromoters = (0, import_react.useCallback)(async () => {
 		setLoading(true);
 		try {
-			const res = await apiRequest("/api/promoters");
+			const [res, schedRes] = await Promise.all([apiRequest("/api/promoters"), apiRequest("/api/schedules").catch(() => ({ schedules: [] }))]);
 			setList(res.promoters);
+			setSchedulesList(schedRes.schedules || []);
 		} catch (e) {
 			setErrorMsg(e.message);
 		} finally {
@@ -136264,65 +136443,243 @@ function AdminPromotersPage({ refData }) {
 	(0, import_react.useEffect)(() => {
 		loadPromoters();
 	}, [loadPromoters]);
-	const loadProfile = async (id) => {
+	const loadProfile = async (id, initialTab = "hr_profile") => {
 		setSelectedId(id);
-		setProfileTab("overview");
+		setProfileTab(initialTab);
 		setProfile(null);
+		setRepData(null);
 		try {
 			const res = await apiRequest(`/api/promoters/${id}`);
 			setProfile(res);
 			const pd = res.promoter;
-			if (pd) setEditTarget(Number(pd.defaultTarget ?? 20));
+			const ext = getPromoterExtended(id);
+			if (pd) setEditProfileForm({
+				fullName: pd.fullName || "",
+				phone: pd.phone || "",
+				areaName: pd.areaName || "",
+				scheduleId: pd.scheduleId ? String(pd.scheduleId) : String(refData.schedules[0]?.id || ""),
+				defaultTarget: Number(pd.defaultTarget ?? 20),
+				adminNotes: pd.adminNotes || "",
+				jobTitle: ext.hr.jobTitle,
+				workEnvironment: ext.hr.workEnvironment,
+				contractType: ext.hr.contractType,
+				joinDate: ext.hr.joinDate || (pd.createdAt ? pd.createdAt.slice(0, 10) : (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)),
+				baseSalary: ext.hr.baseSalary,
+				currency: ext.hr.currency,
+				checkInOpenTime: ext.hr.checkInOpenTime,
+				shiftStartTime: ext.hr.shiftStartTime,
+				graceMinutes: ext.hr.graceMinutes,
+				firstOutletTargetTime: ext.hr.firstOutletTargetTime,
+				firstOutletGraceMinutes: ext.hr.firstOutletGraceMinutes,
+				firstOutletDeadlineTime: ext.hr.firstOutletDeadlineTime,
+				checkOutAvailableTime: ext.hr.checkOutAvailableTime,
+				checkOutCloseTime: ext.hr.checkOutCloseTime
+			});
 		} catch (e) {
 			setErrorMsg(e.message);
 		}
 	};
-	const handleSavePromoterTargets = async (promoterId) => {
-		setSavingTargets(true);
-		setErrorMsg(null);
+	const generatePromoterReport = (0, import_react.useCallback)(async (promoterId) => {
+		setRepLoading(true);
 		try {
-			const unified = Math.max(1, Number(editTarget) || 1);
-			await apiRequest(`/api/promoters/${promoterId}`, {
-				method: "PATCH",
+			const res = await apiRequest("/api/reports/preview", {
+				method: "POST",
 				body: {
-					defaultTarget: unified,
-					reason: "تحديد عدد المنافذ المطلوبة يومياً من ملف المروج"
+					reportType: repType,
+					dateFrom: repFrom,
+					dateTo: repTo,
+					promoterId
 				}
 			});
-			setActionMsg("تم تحديث عدد المنافذ المطلوبة يومياً للمروج بنجاح");
-			await Promise.all([loadPromoters(), loadProfile(promoterId)]);
+			setRepData(res.report);
 		} catch (e) {
 			setErrorMsg(e.message);
 		} finally {
-			setSavingTargets(false);
+			setRepLoading(false);
 		}
+	}, [
+		repType,
+		repFrom,
+		repTo
+	]);
+	(0, import_react.useEffect)(() => {
+		if (selectedId && profileTab === "reports") generatePromoterReport(selectedId);
+	}, [
+		selectedId,
+		profileTab,
+		generatePromoterReport
+	]);
+	const handleSaveFullPromoterProfile = async (promoterId) => {
+		setSavingProfile(true);
+		setErrorMsg(null);
+		try {
+			const unified = Math.max(1, Number(editProfileForm.defaultTarget) || 1);
+			await apiRequest(`/api/promoters/${promoterId}`, {
+				method: "PATCH",
+				body: {
+					fullName: editProfileForm.fullName.trim(),
+					phone: editProfileForm.phone.trim(),
+					areaName: editProfileForm.areaName.trim(),
+					teamId: null,
+					supervisorId: null,
+					scheduleId: editProfileForm.scheduleId ? Number(editProfileForm.scheduleId) : null,
+					defaultTarget: unified,
+					adminNotes: editProfileForm.adminNotes.trim(),
+					reason: "تحديث السجل الوظيفي وبيئة العمل وإعدادات الدوام والراتب للمروج"
+				}
+			});
+			saveExtendedForPromoter(promoterId, (prev) => ({
+				...prev,
+				hr: {
+					jobTitle: editProfileForm.jobTitle.trim() || DEFAULT_HR_RECORD.jobTitle,
+					workEnvironment: editProfileForm.workEnvironment.trim() || DEFAULT_HR_RECORD.workEnvironment,
+					contractType: editProfileForm.contractType,
+					joinDate: editProfileForm.joinDate,
+					baseSalary: Math.max(0, Number(editProfileForm.baseSalary) || 0),
+					currency: editProfileForm.currency || "ر.ي",
+					checkInOpenTime: editProfileForm.checkInOpenTime,
+					shiftStartTime: editProfileForm.shiftStartTime,
+					graceMinutes: Math.max(0, Number(editProfileForm.graceMinutes) || 0),
+					firstOutletTargetTime: editProfileForm.firstOutletTargetTime,
+					firstOutletGraceMinutes: Math.max(0, Number(editProfileForm.firstOutletGraceMinutes) || 0),
+					firstOutletDeadlineTime: editProfileForm.firstOutletDeadlineTime,
+					checkOutAvailableTime: editProfileForm.checkOutAvailableTime,
+					checkOutCloseTime: editProfileForm.checkOutCloseTime
+				}
+			}));
+			setActionMsg("تم حفظ السجل الوظيفي وبيئة العمل وأوقات الدوام وأول منفذ والراتب للمروج بنجاح");
+			await Promise.all([loadPromoters(), loadProfile(promoterId, profileTab)]);
+		} catch (e) {
+			setErrorMsg(e.message);
+		} finally {
+			setSavingProfile(false);
+		}
+	};
+	const handleAddFinancialEntry = (promoterId) => {
+		const amt = Number(finForm.amount);
+		if (!Number.isFinite(amt) || amt <= 0) {
+			setErrorMsg("يرجى إدخال مبلغ صحيح أكبر من صفر");
+			return;
+		}
+		const entry = {
+			id: `fin_${Date.now()}`,
+			type: finForm.type,
+			amount: amt,
+			date: finForm.date || (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+			note: finForm.note.trim() || FINANCIAL_TYPE_LABELS[finForm.type].label,
+			createdAt: (/* @__PURE__ */ new Date()).toISOString()
+		};
+		saveExtendedForPromoter(promoterId, (prev) => ({
+			...prev,
+			financials: [entry, ...prev.financials]
+		}));
+		setFinForm({
+			type: "WITHDRAWAL",
+			amount: "",
+			date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+			note: ""
+		});
+		setActionMsg(`تم تسجيل عملية «${FINANCIAL_TYPE_LABELS[entry.type].label}» بمبلغ ${amt.toLocaleString()} بنجاح`);
+	};
+	const handleDeleteFinancialEntry = (promoterId, entryId) => {
+		saveExtendedForPromoter(promoterId, (prev) => ({
+			...prev,
+			financials: prev.financials.filter((f) => f.id !== entryId)
+		}));
+		setActionMsg("تم حذف القيد المالي من سجل المروج");
+	};
+	const handleAddLeaveEntry = (promoterId) => {
+		if (!leaveForm.startDate || !leaveForm.endDate) {
+			setErrorMsg("يرجى تحديد تاريخ بداية ونهاية الإجازة");
+			return;
+		}
+		const daysCount = calcDaysBetween(leaveForm.startDate, leaveForm.endDate);
+		const entry = {
+			id: `lv_${Date.now()}`,
+			leaveType: leaveForm.leaveType,
+			startDate: leaveForm.startDate,
+			endDate: leaveForm.endDate,
+			daysCount,
+			status: leaveForm.status,
+			reason: leaveForm.reason.trim() || LEAVE_TYPE_LABELS[leaveForm.leaveType],
+			createdAt: (/* @__PURE__ */ new Date()).toISOString()
+		};
+		saveExtendedForPromoter(promoterId, (prev) => ({
+			...prev,
+			leaves: [entry, ...prev.leaves]
+		}));
+		setLeaveForm({
+			leaveType: "ANNUAL",
+			startDate: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+			endDate: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+			status: "APPROVED",
+			reason: ""
+		});
+		setActionMsg(`تم تسجيل إجازة للمروج (${daysCount} يوم) بنجاح`);
+	};
+	const handleDeleteLeaveEntry = (promoterId, leaveId) => {
+		saveExtendedForPromoter(promoterId, (prev) => ({
+			...prev,
+			leaves: prev.leaves.filter((l) => l.id !== leaveId)
+		}));
+		setActionMsg("تم حذف سجل الإجازة");
 	};
 	const handleCreate = async (keepOpen) => {
 		setSubmitting(true);
 		setErrorMsg(null);
 		try {
 			const unifiedTarget = Math.max(1, Number(form.defaultTarget) || 20);
-			await apiRequest("/api/promoters", {
+			const createdId = (await apiRequest("/api/promoters", {
 				method: "POST",
 				body: {
-					...form,
-					teamId: form.teamId ? Number(form.teamId) : null,
-					supervisorId: form.supervisorId ? Number(form.supervisorId) : null,
+					fullName: form.fullName,
+					phone: form.phone,
+					password: form.password,
+					attendancePassword: form.attendancePassword,
+					teamId: null,
+					supervisorId: null,
 					scheduleId: form.scheduleId ? Number(form.scheduleId) : refData.schedules[0]?.id ?? null,
-					defaultTarget: unifiedTarget
+					areaName: form.areaName,
+					defaultTarget: unifiedTarget,
+					status: form.status,
+					adminNotes: form.adminNotes
 				}
-			});
-			setActionMsg(`تم إنشاء حساب المروج «${form.fullName}» بنجاح`);
+			}))?.promoter?.id;
+			if (createdId) saveExtendedForPromoter(createdId, (prev) => ({
+				...prev,
+				hr: {
+					...prev.hr,
+					jobTitle: form.jobTitle,
+					workEnvironment: form.workEnvironment,
+					baseSalary: Number(form.baseSalary) || 12e4,
+					shiftStartTime: form.shiftStartTime,
+					graceMinutes: Number(form.graceMinutes) || 30,
+					firstOutletTargetTime: form.firstOutletTargetTime,
+					firstOutletGraceMinutes: Number(form.firstOutletGraceMinutes) || 15,
+					firstOutletDeadlineTime: form.firstOutletDeadlineTime,
+					checkOutAvailableTime: form.checkOutAvailableTime,
+					checkOutCloseTime: form.checkOutCloseTime
+				}
+			}));
+			setActionMsg(`تم إنشاء حساب المروج «${form.fullName}» وسجله الوظيفي بنجاح`);
 			setForm({
 				fullName: "",
 				phone: "",
 				password: "",
 				attendancePassword: "",
-				teamId: "",
-				supervisorId: "",
 				scheduleId: "",
 				areaName: "صنعاء — حدة والستين",
 				defaultTarget: 20,
+				baseSalary: 12e4,
+				jobTitle: "مروج ميداني ومسح منافذ",
+				workEnvironment: "ميداني — منافذ التجزئة والجملة والأسواق",
+				shiftStartTime: "08:00",
+				graceMinutes: 30,
+				firstOutletTargetTime: "08:45",
+				firstOutletGraceMinutes: 15,
+				firstOutletDeadlineTime: "09:30",
+				checkOutAvailableTime: "15:00",
+				checkOutCloseTime: "16:00",
 				status: "ACTIVE",
 				adminNotes: ""
 			});
@@ -136332,6 +136689,31 @@ function AdminPromotersPage({ refData }) {
 			setErrorMsg(e.message);
 		} finally {
 			setSubmitting(false);
+		}
+	};
+	const handleSaveScheduleEditInline = async () => {
+		if (!editingScheduleModal) return;
+		try {
+			await apiRequest(`/api/schedules/${editingScheduleModal.id}`, {
+				method: "PATCH",
+				body: editingScheduleModal
+			});
+			setActionMsg("تم تحرير جدول الدوام بنجاح");
+			setEditingScheduleModal(null);
+			await loadPromoters();
+			if (selectedId) await loadProfile(selectedId, profileTab);
+		} catch (e) {
+			setErrorMsg(e.message);
+		}
+	};
+	const handleDeleteScheduleInline = async (schedId, schedName) => {
+		try {
+			await apiRequest(`/api/schedules/${schedId}`, { method: "DELETE" });
+			setActionMsg(`تم حذف جدول الدوام «${schedName}» بنجاح`);
+			await loadPromoters();
+			if (selectedId) await loadProfile(selectedId, profileTab);
+		} catch (e) {
+			setErrorMsg(e.message);
 		}
 	};
 	const handleToggleStatus = async (p) => {
@@ -136346,7 +136728,7 @@ function AdminPromotersPage({ refData }) {
 			});
 			setActionMsg(next === "DISABLED" ? "تم تعطيل الحساب وإنهاء جلساته" : "تم تفعيل الحساب");
 			await loadPromoters();
-			if (selectedId === p.id) await loadProfile(p.id);
+			if (selectedId === p.id) await loadProfile(p.id, profileTab);
 		} catch (e) {
 			setErrorMsg(e.message);
 		}
@@ -136361,7 +136743,7 @@ function AdminPromotersPage({ refData }) {
 			setActionMsg(resetModal === "account" ? "تمت إعادة تعيين كلمة مرور الحساب بنجاح" : "تمت إعادة تعيين كلمة مرور الحضور المستقلة بنجاح");
 			setResetModal(null);
 			setNewSecret("");
-			await loadProfile(selectedId);
+			await loadProfile(selectedId, profileTab);
 		} catch (e) {
 			setErrorMsg(e.message);
 		}
@@ -136373,7 +136755,7 @@ function AdminPromotersPage({ refData }) {
 				body: {}
 			});
 			setActionMsg("تم إلغاء جميع جلسات الأجهزة النشطة للمروج");
-			await loadProfile(id);
+			await loadProfile(id, profileTab);
 		} catch (e) {
 			setErrorMsg(e.message);
 		}
@@ -136388,7 +136770,6 @@ function AdminPromotersPage({ refData }) {
 	};
 	const filtered = list.filter((p) => {
 		if (statusFilter && p.accountStatus !== statusFilter) return false;
-		if (teamFilter && String(p.teamId || "") !== teamFilter) return false;
 		if (search.trim()) {
 			const q = search.trim().toLowerCase();
 			return p.fullName.toLowerCase().includes(q) || p.phone.toLowerCase().includes(q) || p.areaName.toLowerCase().includes(q);
@@ -136396,6 +136777,22 @@ function AdminPromotersPage({ refData }) {
 		return true;
 	});
 	const pDetail = profile?.promoter;
+	const activeExt = selectedId ? getPromoterExtended(selectedId) : null;
+	const computeFinancialTotals = (ext) => {
+		const base = Number(ext.hr.baseSalary) || 0;
+		const withdrawals = ext.financials.filter((f) => f.type === "WITHDRAWAL").reduce((acc, f) => acc + f.amount, 0);
+		const bonuses = ext.financials.filter((f) => f.type === "BONUS").reduce((acc, f) => acc + f.amount, 0);
+		const deductions = ext.financials.filter((f) => f.type === "DEDUCTION").reduce((acc, f) => acc + f.amount, 0);
+		const payouts = ext.financials.filter((f) => f.type === "SALARY_PAYOUT").reduce((acc, f) => acc + f.amount, 0);
+		return {
+			base,
+			withdrawals,
+			bonuses,
+			deductions,
+			payouts,
+			netRemaining: Math.max(0, base + bonuses - withdrawals - deductions - payouts)
+		};
+	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-4",
 		children: [
@@ -136418,52 +136815,82 @@ function AdminPromotersPage({ refData }) {
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-4 rounded-2xl ringo-card",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-[#525866] dark:text-[#9CA3AF]",
+							children: "إجمالي المروجين المسجلين"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-2xl font-extrabold font-mono-nums text-[#111318] dark:text-white mt-1",
+							children: list.length
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-4 rounded-2xl ringo-card",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-[#525866] dark:text-[#9CA3AF]",
+							children: "المروجون النشطون"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-2xl font-extrabold font-mono-nums text-[#15803D] dark:text-[#4ADE80] mt-1",
+							children: list.filter((p) => p.accountStatus === "ACTIVE").length
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-4 rounded-2xl ringo-card",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-[#525866] dark:text-[#9CA3AF]",
+							children: "حاضرون في الدوام اليوم"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-2xl font-extrabold font-mono-nums text-[#D97706] dark:text-[#F59E0B] mt-1",
+							children: list.filter((p) => p.todayStatus === "ON_TIME" || p.todayStatus === "LATE_IN_GRACE").length
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-4 rounded-2xl ringo-card",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-[#525866] dark:text-[#9CA3AF]",
+							children: "إجمالي إنجاز المنافذ اليوم"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "text-2xl font-extrabold font-mono-nums text-[#C81E1E] dark:text-[#F87171] mt-1",
+							children: [list.reduce((acc, p) => acc + (p.todayAchievementCount || 0), 0), " منفذ"]
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "p-3.5 sm:p-4 rounded-2xl ringo-card flex flex-col lg:flex-row lg:items-center justify-between gap-3",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 flex-1",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "col-span-2 sm:flex-1 sm:max-w-xs relative",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "text",
-								placeholder: "بحث بالاسم أو الهاتف أو المنطقة...",
-								value: search,
-								onChange: (e) => setSearch(e.target.value),
-								className: "ringo-input w-full pr-10 pl-3 py-2.5 min-h-[42px] text-xs rounded-xl"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: statusFilter,
-							onChange: (e) => setStatusFilter(e.target.value),
-							className: "ringo-input px-3 py-2.5 min-h-[42px] text-xs rounded-xl",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "",
-									children: "كل الحالات"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "ACTIVE",
-									children: "نشط"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "DISABLED",
-									children: "معطل"
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: teamFilter,
-							onChange: (e) => setTeamFilter(e.target.value),
-							className: "ringo-input px-3 py-2.5 min-h-[42px] text-xs rounded-xl",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+					className: "grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 flex-1",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "sm:flex-1 sm:max-w-sm relative",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "text",
+							placeholder: "بحث باسم المروج أو رقم الهاتف أو نطاق العمل...",
+							value: search,
+							onChange: (e) => setSearch(e.target.value),
+							className: "ringo-input w-full pr-10 pl-3 py-2.5 min-h-[42px] text-xs rounded-xl"
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						value: statusFilter,
+						onChange: (e) => setStatusFilter(e.target.value),
+						className: "ringo-input px-3.5 py-2.5 min-h-[42px] text-xs rounded-xl",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 								value: "",
-								children: "كل الفرق"
-							}), refData.teams.map((t) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: t.id,
-								children: t.name
-							}, t.id))]
-						})
-					]
+								children: "كل حالات الحساب"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "ACTIVE",
+								children: "نشط"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "DISABLED",
+								children: "معطل"
+							})
+						]
+					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "grid grid-cols-2 sm:flex items-center gap-2 shrink-0",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -136475,7 +136902,7 @@ function AdminPromotersPage({ refData }) {
 						type: "button",
 						onClick: () => setShowCreate(true),
 						className: "ringo-btn-crimson inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), "إضافة مروج"]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), "إضافة مروج جديد"]
 					})]
 				})]
 			}),
@@ -136486,66 +136913,109 @@ function AdminPromotersPage({ refData }) {
 				className: "md:hidden space-y-3",
 				children: filtered.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "p-8 rounded-2xl ringo-card text-center text-xs text-[#525866]",
-					children: "لا يوجد مروجون مطابقون — اضغط على «إضافة مروج» للبدء."
-				}) : filtered.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "p-4 rounded-2xl ringo-card space-y-3 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-start justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "font-display font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate",
-									children: p.fullName
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-[11px] font-mono-nums text-[#525866] mt-0.5",
-									dir: "ltr",
-									children: p.phone
+					children: "لا يوجد مروجون مطابقون — اضغط على «إضافة مروج جديد» للبدء."
+				}) : filtered.map((p) => {
+					const ext = getPromoterExtended(p.id);
+					const fin = computeFinancialTotals(ext);
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-4 rounded-2xl ringo-card space-y-3 text-xs",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-start justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "font-display font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate",
+										children: p.fullName
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] font-mono-nums text-[#525866] mt-0.5",
+										dir: "ltr",
+										children: p.phone
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+									tone: p.accountStatus === "ACTIVE" ? "success" : "danger",
+									label: p.accountStatus === "ACTIVE" ? "نشط" : "معطل"
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-								tone: p.accountStatus === "ACTIVE" ? "success" : "danger",
-								label: p.accountStatus === "ACTIVE" ? "نشط" : "معطل"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "text-[11px] text-[#525866] dark:text-[#9CA3AF]",
-							children: [
-								p.teamName,
-								" · ",
-								p.supervisorName,
-								" · ",
-								p.areaName
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between pt-2.5 border-t border-[#F3F4F6] dark:border-[#2A2F3A]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-0.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-									tone: p.todayStatus === "ON_TIME" ? "success" : p.todayStatus === "LATE_IN_GRACE" ? "warning" : p.todayStatus === "ABSENT_AUTO" ? "danger" : "neutral",
-									label: ARABIC_LABELS.checkInStatus[p.todayStatus] || p.todayStatus
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "text-[11px] font-mono-nums text-[#525866]",
-									children: [
-										"الإنجاز: ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-											className: "text-[#111318] dark:text-white",
-											children: [p.todayPercentage, "%"]
-										}),
-										" · المطلوب: ",
-										p.defaultTarget,
-										" منفذ"
-									]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px]",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#9CA3AF] block",
+										children: "بيئة ونطاق العمل"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-semibold text-[#111318] dark:text-[#E5E7EB]",
+										children: p.areaName
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#9CA3AF] block",
+										children: "الراتب / السحوبات"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono-nums font-bold text-[#991B1B] dark:text-[#F59E0B]",
+										children: [
+											fin.base.toLocaleString(),
+											" ",
+											ext.hr.currency,
+											" (سحب: ",
+											fin.withdrawals.toLocaleString(),
+											")"
+										]
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#9CA3AF] block",
+										children: "الدوام وأول منفذ"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono-nums",
+										children: [
+											ext.hr.shiftStartTime,
+											" (أول منفذ: ",
+											ext.hr.firstOutletTargetTime,
+											")"
+										]
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#9CA3AF] block",
+										children: "الهدف اليومي الموحد"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono-nums font-bold",
+										children: [p.defaultTarget, " منفذ"]
+									})] })
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between pt-2 border-t border-[#F3F4F6] dark:border-[#2A2F3A]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-0.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+										tone: p.todayStatus === "ON_TIME" ? "success" : p.todayStatus === "LATE_IN_GRACE" ? "warning" : p.todayStatus === "ABSENT_AUTO" ? "danger" : "neutral",
+										label: ARABIC_LABELS.checkInStatus[p.todayStatus] || p.todayStatus
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-[11px] font-mono-nums text-[#525866]",
+										children: [
+											"إنجاز اليوم: ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+												className: "text-[#111318] dark:text-white",
+												children: [
+													p.todayAchievementCount || 0,
+													" / ",
+													p.defaultTarget
+												]
+											}),
+											" (",
+											p.todayPercentage,
+											"%)"
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => loadProfile(p.id),
+									className: "px-4 py-2 min-h-[40px] rounded-xl ringo-btn-crimson font-bold cursor-pointer",
+									children: "ملف المروج الشامل"
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => loadProfile(p.id),
-								className: "px-4 py-2 min-h-[40px] rounded-xl bg-[#C81E1E]/10 dark:bg-[#F59E0B]/15 text-[#C81E1E] dark:text-[#F59E0B] font-bold cursor-pointer",
-								children: "فتح الملف"
-							})]
-						})
-					]
-				}, p.id))
+							})
+						]
+					}, p.id);
+				})
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
@@ -136559,11 +137029,15 @@ function AdminPromotersPage({ refData }) {
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 								className: "py-3.5 px-4 font-bold",
-								children: "الفريق والمشرف"
+								children: "السجل الوظيفي وبيئة العمل"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 								className: "py-3.5 px-4 font-bold",
-								children: "حالة الحساب"
+								children: "الدوام ومهلة أول منفذ"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "الراتب والسحوبات"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 								className: "py-3.5 px-4 font-bold",
@@ -136575,10 +137049,6 @@ function AdminPromotersPage({ refData }) {
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 								className: "py-3.5 px-4 font-bold",
-								children: "آخر نشاط"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
 								children: "إجراءات"
 							})
 						] })
@@ -136587,93 +137057,157 @@ function AdminPromotersPage({ refData }) {
 						children: filtered.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 							colSpan: 7,
 							className: "py-12 text-center text-[#525866] dark:text-[#9CA3AF]",
-							children: "لا يوجد مروجون مطابقون — اضغط على «إضافة مروج» لإنشاء أول حساب مروج ميداني."
-						}) }) : filtered.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-							className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-									className: "py-3 px-4",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
-										children: p.fullName
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[11px] font-mono-nums text-[#525866] dark:text-[#9CA3AF]",
-										dir: "ltr",
-										children: p.phone
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-									className: "py-3 px-4",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[#111318] dark:text-[#E5E7EB]",
-										children: p.teamName
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-[11px] text-[#525866] dark:text-[#9CA3AF]",
+							children: "لا يوجد مروجون مطابقون — اضغط على «إضافة مروج جديد» لإنشاء حساب مروج ميداني."
+						}) }) : filtered.map((p) => {
+							const ext = getPromoterExtended(p.id);
+							const fin = computeFinancialTotals(ext);
+							const activeLeaves = ext.leaves.filter((l) => l.status === "APPROVED").length;
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+								className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-4",
 										children: [
-											p.supervisorName,
-											" · ",
-											p.areaName
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+												children: p.fullName
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-[11px] font-mono-nums text-[#525866] dark:text-[#9CA3AF]",
+												dir: "ltr",
+												children: p.phone
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "mt-1",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+													tone: p.accountStatus === "ACTIVE" ? "success" : "danger",
+													label: p.accountStatus === "ACTIVE" ? "حساب نشط" : "حساب معطل"
+												})
+											})
 										]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-										tone: p.accountStatus === "ACTIVE" ? "success" : "danger",
-										label: p.accountStatus === "ACTIVE" ? "نشط" : "معطل"
-									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-										tone: p.todayStatus === "ON_TIME" ? "success" : p.todayStatus === "LATE_IN_GRACE" ? "warning" : p.todayStatus === "ABSENT_AUTO" ? "danger" : "neutral",
-										label: ARABIC_LABELS.checkInStatus[p.todayStatus] || p.todayStatus
-									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-									className: "py-3 px-4 font-mono-nums",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
-										children: [p.todayPercentage, "%"]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-[11px] text-[#525866] dark:text-[#9CA3AF]",
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-4",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-bold text-[#111318] dark:text-[#E5E7EB]",
+											children: ext.hr.jobTitle
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
+											children: [
+												p.areaName,
+												" · ",
+												ext.hr.workEnvironment
+											]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-4 font-mono-nums text-[11px]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+											children: [
+												"الدوام: ",
+												ext.hr.shiftStartTime,
+												" ← ",
+												ext.hr.checkOutAvailableTime,
+												" (مهلة ",
+												ext.hr.graceMinutes,
+												"د)"
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-[#B45309] dark:text-[#F59E0B] mt-0.5",
+											children: [
+												"أول منفذ: ",
+												ext.hr.firstOutletTargetTime,
+												" · مهلة ",
+												ext.hr.firstOutletGraceMinutes,
+												"د · ينتهي ",
+												ext.hr.firstOutletDeadlineTime
+											]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-4 font-mono-nums text-[11px]",
 										children: [
-											"المطلوب يومياً: ",
-											p.defaultTarget,
-											" منفذ"
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+												children: [
+													"الراتب: ",
+													fin.base.toLocaleString(),
+													" ",
+													ext.hr.currency
+												]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-[#C81E1E] dark:text-[#F87171]",
+												children: [
+													"السحوبات: ",
+													fin.withdrawals.toLocaleString(),
+													" · الصافي: ",
+													fin.netRemaining.toLocaleString()
+												]
+											}),
+											activeLeaves > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-[10px] text-[#15803D] dark:text-[#4ADE80] font-sans",
+												children: ["سجلات الإجازات: ", activeLeaves]
+											})
 										]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4 font-mono-nums text-[#525866] dark:text-[#9CA3AF] whitespace-nowrap",
-									children: p.lastLoginAt ? new Date(p.lastLoginAt).toLocaleDateString("ar-YE") : "لم يسجل بعد"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4 whitespace-nowrap",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => loadProfile(p.id),
-										className: "text-[#C81E1E] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer",
-										children: "فتح الملف"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-3 px-4",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+											tone: p.todayStatus === "ON_TIME" ? "success" : p.todayStatus === "LATE_IN_GRACE" ? "warning" : p.todayStatus === "ABSENT_AUTO" ? "danger" : "neutral",
+											label: ARABIC_LABELS.checkInStatus[p.todayStatus] || p.todayStatus
+										})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-4 font-mono-nums",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+											children: [
+												p.todayAchievementCount || 0,
+												" / ",
+												p.defaultTarget,
+												" منفذ (",
+												p.todayPercentage,
+												"%)"
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-[11px] text-[#525866] dark:text-[#9CA3AF]",
+											children: [
+												"المطلوب يومياً: ",
+												p.defaultTarget,
+												" منفذ"
+											]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-3 px-4 whitespace-nowrap",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => loadProfile(p.id),
+											className: "px-3.5 py-2 rounded-xl ringo-btn-crimson text-xs font-bold cursor-pointer",
+											children: "فتح الملف الشامل"
+										})
 									})
-								})
-							]
-						}, p.id))
+								]
+							}, p.id);
+						})
 					})]
 				})
 			})] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
 				open: showCreate,
 				onClose: () => setShowCreate(false),
-				title: "إضافة مروج ميداني جديد",
+				title: "إضافة مروج ميداني جديد وتحديد سجله الوظيفي ودوامه وراتبه",
+				maxWidth: "max-w-2xl",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "space-y-4 text-xs",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1",
-								children: "الاسم الكامل *"
+								className: "block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1",
+								children: "اسم المروج الكامل *"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 								type: "text",
 								value: form.fullName,
@@ -136682,10 +137216,10 @@ function AdminPromotersPage({ refData }) {
 									fullName: e.target.value
 								}),
 								placeholder: "مثال: أحمد محمد الشمري",
-								className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
+								className: "w-full px-3.5 py-2.5 rounded-xl ringo-input"
 							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1",
+								className: "block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1",
 								children: "رقم الهاتف الفريد *"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 								type: "tel",
@@ -136696,10 +137230,10 @@ function AdminPromotersPage({ refData }) {
 									phone: e.target.value
 								}),
 								placeholder: "777123456",
-								className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6] text-left"
+								className: "w-full px-3.5 py-2.5 rounded-xl ringo-input text-left font-mono-nums"
 							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1",
+								className: "block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1",
 								children: "كلمة مرور الحساب الأولية *"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 								type: "password",
@@ -136709,10 +137243,10 @@ function AdminPromotersPage({ refData }) {
 									password: e.target.value
 								}),
 								placeholder: "6 أحرف فأكثر",
-								className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
+								className: "w-full px-3.5 py-2.5 rounded-xl ringo-input"
 							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1",
+								className: "block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1",
 								children: "كلمة مرور الحضور المستقلة *"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 								type: "password",
@@ -136722,61 +137256,74 @@ function AdminPromotersPage({ refData }) {
 									attendancePassword: e.target.value
 								}),
 								placeholder: "منفصلة عن كلمة مرور الحساب (4+ أحرف)",
-								className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
+								className: "w-full px-3.5 py-2.5 rounded-xl ringo-input"
 							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1",
-								children: "الفريق"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-								value: form.teamId,
+								className: "block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1",
+								children: "المسمى الوظيفي للمروج"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: form.jobTitle,
 								onChange: (e) => setForm({
 									...form,
-									teamId: e.target.value
+									jobTitle: e.target.value
 								}),
-								className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "",
-									children: "اختر الفريق"
-								}), refData.teams.map((t) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: t.id,
-									children: t.name
-								}, t.id))]
+								className: "w-full px-3.5 py-2.5 rounded-xl ringo-input"
 							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1",
-								children: "المشرف المباشر"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-								value: form.supervisorId,
+								className: "block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1",
+								children: "بيئة العمل الميدانية"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: form.workEnvironment,
 								onChange: (e) => setForm({
 									...form,
-									supervisorId: e.target.value
+									workEnvironment: e.target.value
 								}),
-								className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "",
-									children: "اختر المشرف"
-								}), refData.supervisors.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: s.id,
-									children: s.name
-								}, s.id))]
+								className: "w-full px-3.5 py-2.5 rounded-xl ringo-input"
 							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1",
-								children: "جدول الدوام"
+								className: "block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1",
+								children: "نطاق العمل / المنطقة *"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: form.areaName,
+								onChange: (e) => setForm({
+									...form,
+									areaName: e.target.value
+								}),
+								className: "w-full px-3.5 py-2.5 rounded-xl ringo-input"
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1",
+								children: "الراتب الأساسي الشهري (ر.ي)"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "number",
+								min: 0,
+								value: form.baseSalary,
+								onChange: (e) => setForm({
+									...form,
+									baseSalary: Number(e.target.value)
+								}),
+								className: "w-full px-3.5 py-2.5 rounded-xl ringo-input font-mono-nums"
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1",
+								children: "جدول الدوام المرتبط"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
 								value: form.scheduleId,
 								onChange: (e) => setForm({
 									...form,
 									scheduleId: e.target.value
 								}),
-								className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]",
+								className: "w-full px-3.5 py-2.5 rounded-xl ringo-input",
 								children: refData.schedules.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 									value: s.id,
 									children: s.name
 								}, s.id))
 							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1",
+								className: "block font-bold text-[#991B1B] dark:text-[#FCA5A5] mb-1",
 								children: "عدد المنافذ المطلوبة يومياً *"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 								type: "number",
@@ -136787,27 +137334,97 @@ function AdminPromotersPage({ refData }) {
 									...form,
 									defaultTarget: Number(e.target.value)
 								}),
-								className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
+								className: "w-full px-3.5 py-2.5 rounded-xl ringo-input font-mono-nums"
 							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "sm:col-span-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1",
-									children: "المنطقة / نطاق العمل *"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "text",
-									value: form.areaName,
-									onChange: (e) => setForm({
-										...form,
-										areaName: e.target.value
-									}),
-									className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
+								className: "sm:col-span-2 p-3.5 rounded-2xl bg-[#FFFBEB]/80 dark:bg-[#D97706]/10 border border-[#FDE68A] dark:border-[#D97706]/35 space-y-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "font-extrabold text-[#92400E] dark:text-[#FDE68A]",
+									children: "توقيت دوام المروج ومهلته وأوقات إضافة أول منفذ:"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-2 sm:grid-cols-3 gap-2.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block mb-1 font-semibold",
+											children: "وقت بداية الدوام"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "time",
+											value: form.shiftStartTime,
+											onChange: (e) => setForm({
+												...form,
+												shiftStartTime: e.target.value
+											}),
+											className: "w-full px-2.5 py-2 rounded-lg ringo-input font-mono-nums"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block mb-1 font-semibold",
+											children: "مهلة الحضور (دقيقة)"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "number",
+											min: 0,
+											value: form.graceMinutes,
+											onChange: (e) => setForm({
+												...form,
+												graceMinutes: Number(e.target.value)
+											}),
+											className: "w-full px-2.5 py-2 rounded-lg ringo-input font-mono-nums"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block mb-1 font-semibold",
+											children: "وقت الانصراف"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "time",
+											value: form.checkOutAvailableTime,
+											onChange: (e) => setForm({
+												...form,
+												checkOutAvailableTime: e.target.value
+											}),
+											className: "w-full px-2.5 py-2 rounded-lg ringo-input font-mono-nums"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block mb-1 font-semibold",
+											children: "وقت إضافة أول منفذ"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "time",
+											value: form.firstOutletTargetTime,
+											onChange: (e) => setForm({
+												...form,
+												firstOutletTargetTime: e.target.value
+											}),
+											className: "w-full px-2.5 py-2 rounded-lg ringo-input font-mono-nums"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block mb-1 font-semibold",
+											children: "مهلة أول منفذ (دقيقة)"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "number",
+											min: 0,
+											value: form.firstOutletGraceMinutes,
+											onChange: (e) => setForm({
+												...form,
+												firstOutletGraceMinutes: Number(e.target.value)
+											}),
+											className: "w-full px-2.5 py-2 rounded-lg ringo-input font-mono-nums"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block mb-1 font-semibold",
+											children: "انتهاء مدة أول منفذ"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "time",
+											value: form.firstOutletDeadlineTime,
+											onChange: (e) => setForm({
+												...form,
+												firstOutletDeadlineTime: e.target.value
+											}),
+											className: "w-full px-2.5 py-2 rounded-lg ringo-input font-mono-nums"
+										})] })
+									]
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "sm:col-span-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block font-medium text-[#374151] dark:text-[#D1D5DB] mb-1",
+									className: "block font-bold text-[#374151] dark:text-[#D1D5DB] mb-1",
 									children: "ملاحظات إدارية"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
 									rows: 2,
@@ -136816,7 +137433,7 @@ function AdminPromotersPage({ refData }) {
 										...form,
 										adminNotes: e.target.value
 									}),
-									className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 text-[#111318] dark:text-[#F3F4F6]"
+									className: "w-full px-3.5 py-2.5 rounded-xl ringo-input"
 								})]
 							})
 						]
@@ -136826,22 +137443,22 @@ function AdminPromotersPage({ refData }) {
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: () => setShowCreate(false),
-								className: "px-4 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] text-[#525866] dark:text-[#D1D5DB] cursor-pointer",
+								className: "px-4 py-2 rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] text-[#525866] dark:text-[#D1D5DB] cursor-pointer",
 								children: "إلغاء"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								disabled: submitting,
 								onClick: () => handleCreate(true),
-								className: "px-4 py-2 rounded-lg border border-[#D97706] text-[#C81E1E] dark:text-[#F59E0B] font-semibold cursor-pointer disabled:opacity-50",
+								className: "px-4 py-2 rounded-xl border border-[#D97706] text-[#C81E1E] dark:text-[#F59E0B] font-semibold cursor-pointer disabled:opacity-50",
 								children: "حفظ وإضافة مروج آخر"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								disabled: submitting,
 								onClick: () => handleCreate(false),
-								className: "px-4 py-2 rounded-lg ringo-btn-crimson font-semibold cursor-pointer disabled:opacity-50",
-								children: submitting ? "جاري الحفظ..." : "حفظ وإنشاء الحساب"
+								className: "px-5 py-2 rounded-xl ringo-btn-crimson font-bold cursor-pointer disabled:opacity-50",
+								children: submitting ? "جاري الحفظ..." : "حفظ وإنشاء حساب المروج"
 							})
 						]
 					})]
@@ -136850,371 +137467,1196 @@ function AdminPromotersPage({ refData }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
 				open: selectedId !== null,
 				onClose: () => setSelectedId(null),
-				title: pDetail ? `ملف المروج — ${pDetail.fullName}` : "جاري تحميل ملف المروج...",
-				maxWidth: "max-w-4xl",
-				children: !profile || !pDetail ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				title: pDetail ? `الملف الشامل للمروج — ${pDetail.fullName}` : "جاري تحميل ملف المروج...",
+				maxWidth: "max-w-5xl",
+				children: !profile || !pDetail || !activeExt ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "py-12 flex justify-center",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
 				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "space-y-4 text-xs",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "text-sm font-bold text-[#111318] dark:text-[#F3F4F6]",
-								children: pDetail.fullName
+							className: "p-4 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] flex flex-wrap items-center justify-between gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-base font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
+										children: pDetail.fullName
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+										tone: pDetail.accountStatus === "ACTIVE" ? "success" : "danger",
+										label: pDetail.accountStatus === "ACTIVE" ? "نشط" : "معطل"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "text-[#525866] dark:text-[#9CA3AF] flex flex-wrap items-center gap-2",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											dir: "ltr",
+											className: "font-mono-nums font-bold text-[#991B1B] dark:text-[#F59E0B]",
+											children: pDetail.phone
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "·" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: activeExt.hr.jobTitle }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "·" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["نطاق العمل: ", pDetail.areaName] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "·" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+											"المطلوب يومياً: ",
+											pDetail.defaultTarget,
+											" منفذ"
+										] })
+									]
+								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "text-[#525866] dark:text-[#9CA3AF]",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										dir: "ltr",
-										className: "font-mono-nums",
-										children: pDetail.phone
-									}),
-									" · ",
-									pDetail.teamName,
-									" · ",
-									pDetail.supervisorName
-								]
-							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex flex-wrap items-center gap-1.5",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: () => handleToggleStatus(pDetail),
-										className: `inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-medium cursor-pointer ${pDetail.accountStatus === "ACTIVE" ? "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-400" : "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400"}`,
+										className: `inline-flex items-center gap-1 px-3 py-1.5 rounded-xl font-bold cursor-pointer ${pDetail.accountStatus === "ACTIVE" ? "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800/50" : "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50"}`,
 										children: pDetail.accountStatus === "ACTIVE" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserX, { className: "w-3.5 h-3.5" }), " تعطيل الحساب"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserCheck, { className: "w-3.5 h-3.5" }), " تفعيل الحساب"] })
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
 										onClick: () => setResetModal("account"),
-										className: "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] text-[#374151] dark:text-[#E5E7EB] cursor-pointer",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyRound, { className: "w-3.5 h-3.5" }), " إعادة كلمة المرور"]
+										className: "inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] text-[#374151] dark:text-[#E5E7EB] font-semibold cursor-pointer",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyRound, { className: "w-3.5 h-3.5" }), " كلمة مرور الحساب"]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
 										onClick: () => setResetModal("attendance"),
-										className: "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] text-[#374151] dark:text-[#E5E7EB] cursor-pointer",
+										className: "inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] text-[#374151] dark:text-[#E5E7EB] font-semibold cursor-pointer",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "w-3.5 h-3.5" }), " كلمة مرور الحضور"]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => handleRevokeSessions(pDetail.id),
-										className: "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 cursor-pointer",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "w-3.5 h-3.5" }), " إلغاء الجلسات"]
 									})
 								]
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex flex-wrap gap-1 border-b border-[#E5E7EB] dark:border-[#2A2F3A] pb-2",
+							className: "flex flex-wrap gap-1.5 border-b border-[#E5E7EB] dark:border-[#2A2F3A] pb-2.5",
 							children: [
-								["overview", "نظرة عامة"],
-								["account", "بيانات الحساب"],
-								["attendance", "الحضور والانصراف"],
-								["outlets", "المنافذ المملوكة"],
-								["initial", "المسح الأولي"],
-								["rescan", "إعادة المسح"],
-								["delegations", "التكليفات"],
-								["sessions", "الأجهزة النشطة"],
-								["audits", "سجل التعديلات"]
-							].map(([id, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								[
+									"hr_profile",
+									"السجل الوظيفي وبيئة العمل",
+									Briefcase
+								],
+								[
+									"schedule_timing",
+									"الدوام ومهلة الحضور وأول منفذ",
+									CalendarClock
+								],
+								[
+									"payroll",
+									"الرواتب والسحوبات",
+									Wallet
+								],
+								[
+									"leaves",
+									"الإجازات والأذونات",
+									Calendar
+								],
+								[
+									"attendance",
+									"سجل الحضور والانصراف بالتاريخ واليوم",
+									Clock
+								],
+								[
+									"reports",
+									"إصدار تقارير المروج",
+									ChartColumn
+								],
+								[
+									"outlets_scans",
+									"المنافذ وعمليات المسح",
+									PenLine
+								],
+								[
+									"security",
+									"الأجهزة وسجل التعديلات",
+									ShieldAlert
+								]
+							].map(([id, label, Icon]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => setProfileTab(id),
-								className: `px-3 py-1.5 rounded-lg font-medium cursor-pointer transition-colors ${profileTab === id ? "ringo-btn-crimson" : "text-[#525866] dark:text-[#9CA3AF] hover:bg-slate-100 dark:hover:bg-neutral-800"}`,
-								children: label
+								className: `inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-bold cursor-pointer transition-all ${profileTab === id ? "ringo-btn-crimson shadow-xs" : "bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] text-[#525866] dark:text-[#9CA3AF] hover:text-[#111318] dark:hover:text-white"}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: label })]
 							}, id))
 						}),
-						profileTab === "overview" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						profileTab === "hr_profile" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "space-y-4",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-2 sm:grid-cols-5 gap-3",
+								className: "grid grid-cols-2 sm:grid-cols-4 gap-3",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
+										className: "p-3.5 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "text-[#525866]",
-											children: "المنافذ المملوكة"
+											children: "المنافذ المضافة"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-xl font-bold mt-1 tabular-nums",
+											className: "text-xl font-extrabold font-mono-nums mt-1",
 											children: profile.ownedOutlets.length
 										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
+										className: "p-3.5 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "text-[#525866]",
 											children: "عمليات المسح الأولي"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-xl font-bold mt-1 tabular-nums text-[#991B1B] dark:text-[#F59E0B]",
+											className: "text-xl font-extrabold font-mono-nums text-[#991B1B] dark:text-[#F59E0B] mt-1",
 											children: profile.initialScans.length
 										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
+										className: "p-3.5 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "text-[#525866]",
 											children: "عمليات إعادة المسح"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-xl font-bold mt-1 tabular-nums text-[#15803D] dark:text-[#4ADE80]",
+											className: "text-xl font-extrabold font-mono-nums text-[#15803D] dark:text-[#4ADE80] mt-1",
 											children: profile.rescanVisits.length
 										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
+										className: "p-3.5 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "text-[#525866]",
-											children: "المنافذ المطلوبة يومياً"
+											children: "الهدف اليومي الموحد"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-xl font-bold mt-1 tabular-nums text-[#991B1B] dark:text-[#FCA5A5]",
-											children: [pDetail.defaultTarget, " منفذ"]
+											className: "text-xl font-extrabold font-mono-nums text-[#C81E1E] dark:text-[#FCA5A5] mt-1",
+											children: [editProfileForm.defaultTarget, " منفذ"]
 										})]
 									})
 								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-4 rounded-xl bg-[#FFFBEB]/70 dark:bg-[#14171F] border border-[#FDE68A] dark:border-[#D97706]/30 space-y-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
-									children: "تحديد عدد المنافذ المطلوبة يومياً (للمسح الأولي أو إعادة المسح)"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "grid grid-cols-1 sm:grid-cols-3 gap-3 items-end",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "sm:col-span-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-											className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
-											children: "عدد المنافذ المطلوبة في اليوم"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "number",
-											min: 1,
-											max: 500,
-											value: editTarget,
-											onChange: (e) => setEditTarget(Number(e.target.value)),
-											className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
+								className: "p-4 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-3.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+										className: "font-extrabold text-sm text-[#111318] dark:text-[#F3F4F6]",
+										children: "بيانات السجل الوظيفي للمروج وبيئة عمله وأهدافه"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-1 sm:grid-cols-3 gap-3",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-bold",
+												children: "اسم المروج الكامل *"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "text",
+												value: editProfileForm.fullName,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													fullName: e.target.value
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-bold",
+												children: "رقم الهاتف *"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "tel",
+												dir: "ltr",
+												value: editProfileForm.phone,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													phone: e.target.value
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input text-left font-mono-nums"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-bold",
+												children: "المسمى الوظيفي"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "text",
+												value: editProfileForm.jobTitle,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													jobTitle: e.target.value
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-bold",
+												children: "بيئة العمل الميدانية"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "text",
+												value: editProfileForm.workEnvironment,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													workEnvironment: e.target.value
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-bold",
+												children: "نطاق العمل والمنطقة *"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "text",
+												value: editProfileForm.areaName,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													areaName: e.target.value
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-bold",
+												children: "نوع التعاقد الوظيفي"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+												value: editProfileForm.contractType,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													contractType: e.target.value
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+														value: "دوام كامل",
+														children: "دوام كامل"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+														value: "تعاقد ميداني",
+														children: "تعاقد ميداني"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+														value: "دوام جزئي",
+														children: "دوام جزئي"
+													})
+												]
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-bold",
+												children: "تاريخ المباشرة"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "date",
+												value: editProfileForm.joinDate,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													joinDate: e.target.value
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
+												children: "عدد المنافذ المطلوبة يومياً (خانة موحدة) *"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "number",
+												min: 1,
+												max: 500,
+												value: editProfileForm.defaultTarget,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													defaultTarget: Number(e.target.value)
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+												className: "block mb-1 font-bold",
+												children: [
+													"الراتب الأساسي الشهري (",
+													editProfileForm.currency,
+													")"
+												]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "number",
+												min: 0,
+												value: editProfileForm.baseSalary,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													baseSalary: Number(e.target.value)
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "sm:col-span-3",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+													className: "block mb-1 font-bold",
+													children: "ملاحظات السجل الوظيفي"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+													rows: 2,
+													value: editProfileForm.adminNotes,
+													onChange: (e) => setEditProfileForm({
+														...editProfileForm,
+														adminNotes: e.target.value
+													}),
+													className: "w-full px-3 py-2 rounded-xl ringo-input"
+												})]
+											})
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex justify-end",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											disabled: savingProfile,
+											onClick: () => handleSaveFullPromoterProfile(pDetail.id),
+											className: "px-5 py-2.5 rounded-xl ringo-btn-crimson font-bold cursor-pointer disabled:opacity-50",
+											children: savingProfile ? "جاري الحفظ..." : "حفظ السجل الوظيفي وبيئة العمل"
+										})
+									})
+								]
+							})]
+						}),
+						profileTab === "schedule_timing" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-4 rounded-2xl bg-[#FFFBEB]/80 dark:bg-[#14171F] border border-[#FDE68A] dark:border-[#D97706]/35 space-y-3.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+										className: "font-extrabold text-sm text-[#111318] dark:text-[#F3F4F6]",
+										children: "تحديد أوقات دوام المروج ومهلته وانصرافه وتوقيت إضافة أول منفذ ومهلته وانتهاء مدته"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-1 sm:grid-cols-3 gap-3",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-bold",
+												children: "جدول الدوام المعتمد للمروج"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+												value: editProfileForm.scheduleId,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													scheduleId: e.target.value
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input",
+												children: refData.schedules.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: s.id,
+													children: s.name
+												}, s.id))
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-bold",
+												children: "وقت فتح بصمة الحضور"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "time",
+												value: editProfileForm.checkInOpenTime,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													checkInOpenTime: e.target.value
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-bold",
+												children: "وقت بداية دوام المروج"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "time",
+												value: editProfileForm.shiftStartTime,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													shiftStartTime: e.target.value
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-bold",
+												children: "مهلة الحضور (دقائق السماح)"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "number",
+												min: 0,
+												value: editProfileForm.graceMinutes,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													graceMinutes: Number(e.target.value)
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-bold text-[#15803D] dark:text-[#4ADE80]",
+												children: "وقت فتح بصمة الانصراف"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "time",
+												value: editProfileForm.checkOutAvailableTime,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													checkOutAvailableTime: e.target.value
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
+												children: "وقت إغلاق بصمة الانصراف"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "time",
+												value: editProfileForm.checkOutCloseTime,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													checkOutCloseTime: e.target.value
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-extrabold text-[#B45309] dark:text-[#F59E0B]",
+												children: "وقت إضافة أول منفذ"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "time",
+												value: editProfileForm.firstOutletTargetTime,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													firstOutletTargetTime: e.target.value
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-extrabold text-[#B45309] dark:text-[#F59E0B]",
+												children: "مهلة إضافة أول منفذ (دقيقة)"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "number",
+												min: 0,
+												value: editProfileForm.firstOutletGraceMinutes,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													firstOutletGraceMinutes: Number(e.target.value)
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-extrabold text-[#B45309] dark:text-[#F59E0B]",
+												children: "انتهاء مدة إضافة أول منفذ"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "time",
+												value: editProfileForm.firstOutletDeadlineTime,
+												onChange: (e) => setEditProfileForm({
+													...editProfileForm,
+													firstOutletDeadlineTime: e.target.value
+												}),
+												className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
+											})] })
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex justify-end",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											disabled: savingProfile,
+											onClick: () => handleSaveFullPromoterProfile(pDetail.id),
+											className: "px-5 py-2.5 rounded-xl ringo-btn-crimson font-bold cursor-pointer disabled:opacity-50",
+											children: savingProfile ? "جاري الحفظ..." : "حفظ إعدادات الدوام وأوقات أول منفذ للمروج"
+										})
+									})
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-4 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+									className: "font-extrabold text-sm text-[#111318] dark:text-[#F3F4F6]",
+									children: "تحرير أو حذف جداول الدوام المعتمدة"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+									children: schedulesList.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-3.5 rounded-xl bg-white dark:bg-[#1E222B] border border-[#E5E7EB] dark:border-[#2A2F3A] flex items-center justify-between gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+											children: String(s.name)
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-[11px] font-mono-nums text-[#525866] dark:text-[#9CA3AF]",
+											children: [
+												"الدوام: ",
+												String(s.shiftStartTime),
+												" · مهلة: ",
+												String(s.graceMinutes),
+												"د · الانصراف:",
+												" ",
+												String(s.checkOutAvailableTime)
+											]
+										})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => setEditingScheduleModal({ ...s }),
+												className: "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] text-[#B45309] dark:text-[#F59E0B] font-bold cursor-pointer",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pencil, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تحرير" })]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => handleDeleteScheduleInline(Number(s.id), String(s.name)),
+												className: "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] text-[#991B1B] dark:text-[#FCA5A5] font-bold cursor-pointer",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "حذف" })]
+											})]
 										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										disabled: savingTargets,
-										onClick: () => handleSavePromoterTargets(pDetail.id),
-										className: "px-4 py-2.5 rounded-lg ringo-btn-crimson font-bold cursor-pointer disabled:opacity-50",
-										children: savingTargets ? "جاري الحفظ..." : "حفظ عدد المنافذ"
-									})]
+									}, String(s.id)))
 								})]
 							})]
 						}),
-						profileTab === "account" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-2 gap-3 p-4 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#525866]",
-										children: "الاسم:"
-									}),
-									" ",
-									pDetail.fullName
-								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#525866]",
-										children: "الهاتف:"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										dir: "ltr",
-										children: pDetail.phone
-									})
-								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#525866]",
-										children: "الفريق:"
-									}),
-									" ",
-									pDetail.teamName
-								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#525866]",
-										children: "المشرف:"
-									}),
-									" ",
-									pDetail.supervisorName
-								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#525866]",
-										children: "جدول الدوام:"
-									}),
-									" ",
-									pDetail.scheduleName
-								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#525866]",
-										children: "المنطقة:"
-									}),
-									" ",
-									pDetail.areaName
-								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "col-span-2",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[#525866]",
-											children: "عدد المنافذ المطلوبة يومياً:"
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-											className: "font-mono-nums",
-											children: [pDetail.defaultTarget, " منفذ"]
-										})
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "col-span-2",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[#525866]",
-											children: "ملاحظات إدارية:"
-										}),
-										" ",
-										pDetail.adminNotes || "—"
-									]
-								})
-							]
-						}),
-						profileTab === "attendance" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-							children: profile.attendance.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "py-6 text-center text-[#525866]",
-								children: "لا توجد سجلات حضور بعد"
-							}) : profile.attendance.map((a) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "py-2.5 flex items-center justify-between",
+						profileTab === "payroll" && (() => {
+							const fin = computeFinancialTotals(activeExt);
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-4",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-mono-nums font-semibold",
-										children: String(a.workDate)
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-2 sm:grid-cols-5 gap-2.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "p-3.5 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "text-[11px] text-[#525866]",
+													children: "الراتب الأساسي"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "text-base font-extrabold font-mono-nums mt-1",
+													children: [
+														fin.base.toLocaleString(),
+														" ",
+														activeExt.hr.currency
+													]
+												})]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "p-3.5 rounded-2xl bg-[#FFFBEB] dark:bg-[#D97706]/10 border border-[#FDE68A] dark:border-[#D97706]/35",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "text-[11px] text-[#B45309] dark:text-[#F59E0B]",
+													children: "إجمالي السحوبات"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "text-base font-extrabold font-mono-nums text-[#B45309] dark:text-[#F59E0B] mt-1",
+													children: [
+														fin.withdrawals.toLocaleString(),
+														" ",
+														activeExt.hr.currency
+													]
+												})]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "p-3.5 rounded-2xl bg-[#ECFDF5] dark:bg-[#15803D]/15 border border-[#BBF7D0] dark:border-[#15803D]/35",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "text-[11px] text-[#15803D] dark:text-[#4ADE80]",
+													children: "المكافآت والحوافز"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "text-base font-extrabold font-mono-nums text-[#15803D] dark:text-[#4ADE80] mt-1",
+													children: [
+														fin.bonuses.toLocaleString(),
+														" ",
+														activeExt.hr.currency
+													]
+												})]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "p-3.5 rounded-2xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/35",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "text-[11px] text-[#991B1B] dark:text-[#FCA5A5]",
+													children: "الخصومات والجزاءات"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "text-base font-extrabold font-mono-nums text-[#991B1B] dark:text-[#FCA5A5] mt-1",
+													children: [
+														fin.deductions.toLocaleString(),
+														" ",
+														activeExt.hr.currency
+													]
+												})]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-gradient-to-l from-[#991B1B] to-[#7F1D1D] text-white",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "text-[11px] text-[#FDE68A]",
+													children: "صافي المستحق للصرف"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "text-base font-extrabold font-mono-nums mt-1",
+													children: [
+														fin.netRemaining.toLocaleString(),
+														" ",
+														activeExt.hr.currency
+													]
+												})]
+											})
+										]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: ARABIC_LABELS.checkInStatus[String(a.checkInStatus)] || String(a.checkInStatus) }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "font-mono-nums",
-										children: [String(a.achievementPercentage), "%"]
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-4 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-3",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+												className: "font-extrabold text-sm text-[#111318] dark:text-[#F3F4F6]",
+												children: "تسجيل سحب (سُلفة) أو مكافأة أو خصم أو صرف راتب للمروج"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "grid grid-cols-1 sm:grid-cols-4 gap-2.5",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+														value: finForm.type,
+														onChange: (e) => setFinForm({
+															...finForm,
+															type: e.target.value
+														}),
+														className: "px-3 py-2.5 rounded-xl ringo-input font-bold",
+														children: [
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+																value: "WITHDRAWAL",
+																children: "سحب / سُلفة من الراتب"
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+																value: "BONUS",
+																children: "مكافأة / حافز أداء"
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+																value: "DEDUCTION",
+																children: "خصم إداري / جزاء"
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+																value: "SALARY_PAYOUT",
+																children: "صرف راتب مستحق"
+															})
+														]
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+														type: "number",
+														min: 1,
+														value: finForm.amount,
+														onChange: (e) => setFinForm({
+															...finForm,
+															amount: e.target.value
+														}),
+														placeholder: "المبلغ *",
+														className: "px-3 py-2.5 rounded-xl ringo-input font-mono-nums"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+														type: "date",
+														value: finForm.date,
+														onChange: (e) => setFinForm({
+															...finForm,
+															date: e.target.value
+														}),
+														className: "px-3 py-2.5 rounded-xl ringo-input font-mono-nums"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+														type: "text",
+														value: finForm.note,
+														onChange: (e) => setFinForm({
+															...finForm,
+															note: e.target.value
+														}),
+														placeholder: "البيان / السبب...",
+														className: "px-3 py-2.5 rounded-xl ringo-input"
+													})
+												]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "flex justify-end",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													onClick: () => handleAddFinancialEntry(pDetail.id),
+													className: "inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl ringo-btn-crimson font-bold cursor-pointer",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "إضافة القيد المالي" })]
+												})
+											})
+										]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-semibold",
-										children: ARABIC_LABELS.attendanceResult[String(a.attendanceResult)] || String(a.attendanceResult)
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "rounded-2xl border border-[#E5E7EB] dark:border-[#2A2F3A] overflow-hidden",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "px-4 py-2.5 bg-[#F9FAFB] dark:bg-[#14171F] border-b border-[#E5E7EB] dark:border-[#2A2F3A] font-bold",
+											children: [
+												"سجل الرواتب والسحوبات والمستحقات بالتاريخ واليوم (",
+												activeExt.financials.length,
+												")"
+											]
+										}), activeExt.financials.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "p-6 text-center text-[#525866]",
+											children: "لا توجد سحوبات أو قيود مالية مسجلة لهذا المروج بعد."
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
+											children: activeExt.financials.map((f) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "p-3.5 flex flex-wrap items-center justify-between gap-2 hover:bg-[#F9FAFB] dark:hover:bg-white/[0.02]",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "space-y-0.5",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "flex items-center gap-2",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+															tone: FINANCIAL_TYPE_LABELS[f.type].tone,
+															label: FINANCIAL_TYPE_LABELS[f.type].label
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+															className: "font-mono-nums font-bold text-[#111318] dark:text-white",
+															children: [
+																f.amount.toLocaleString(),
+																" ",
+																activeExt.hr.currency
+															]
+														})]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "text-[11px] text-[#525866] dark:text-[#9CA3AF]",
+														children: f.note
+													})]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center gap-3",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "font-mono-nums text-[11px] text-[#525866]",
+														children: [
+															f.date,
+															" (",
+															getArabicDayName$1(f.date),
+															")"
+														]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => handleDeleteFinancialEntry(pDetail.id, f.id),
+														className: "p-1.5 rounded-lg text-[#C81E1E] hover:bg-[#FEF2F2] cursor-pointer",
+														title: "حذف القيد",
+														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" })
+													})]
+												})]
+											}, f.id))
+										})]
 									})
 								]
-							}, String(a.id)))
-						}),
-						profileTab === "outlets" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-							children: profile.ownedOutlets.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "py-6 text-center text-[#525866]",
-								children: "لا توجد منافذ مسجلة باسم هذا المروج"
-							}) : profile.ownedOutlets.map((o) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "py-2.5 flex items-center justify-between",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-semibold",
-										children: String(o.currentName)
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#9CA3AF] mx-1.5",
-										children: "·"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#525866]",
-										children: String(o.currentAreaText)
-									})
-								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-mono-nums text-[#525866]",
-									children: String(o.outletCode)
+							});
+						})(),
+						profileTab === "leaves" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-4 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+									className: "font-extrabold text-sm text-[#111318] dark:text-[#F3F4F6]",
+									children: "تسجيل إجازة أو إذن للمروج"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-1 sm:grid-cols-4 gap-2.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block mb-1 font-semibold",
+											children: "نوع الإجازة"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+											value: leaveForm.leaveType,
+											onChange: (e) => setLeaveForm({
+												...leaveForm,
+												leaveType: e.target.value
+											}),
+											className: "w-full px-3 py-2 rounded-xl ringo-input",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "ANNUAL",
+													children: "إجازة اعتيادية / سنوية"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "SICK",
+													children: "إجازة مرضية"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "EMERGENCY",
+													children: "إجازة طارئة بعذر"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "UNPAID",
+													children: "إجازة بدون راتب"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "MISSION",
+													children: "مهمة عمل ميدانية خاصة"
+												})
+											]
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block mb-1 font-semibold",
+											children: "من تاريخ"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "date",
+											value: leaveForm.startDate,
+											onChange: (e) => setLeaveForm({
+												...leaveForm,
+												startDate: e.target.value
+											}),
+											className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block mb-1 font-semibold",
+											children: "إلى تاريخ"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "date",
+											value: leaveForm.endDate,
+											onChange: (e) => setLeaveForm({
+												...leaveForm,
+												endDate: e.target.value
+											}),
+											className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block mb-1 font-semibold",
+											children: "الحالة"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+											value: leaveForm.status,
+											onChange: (e) => setLeaveForm({
+												...leaveForm,
+												status: e.target.value
+											}),
+											className: "w-full px-3 py-2 rounded-xl ringo-input",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "APPROVED",
+													children: "معتمدة"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "PENDING",
+													children: "قيد المراجعة"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "REJECTED",
+													children: "مرفوضة"
+												})
+											]
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "sm:col-span-3",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "text",
+												value: leaveForm.reason,
+												onChange: (e) => setLeaveForm({
+													...leaveForm,
+													reason: e.target.value
+												}),
+												placeholder: "سبب الإجازة أو الملاحظات الإدارية...",
+												className: "w-full px-3 py-2 rounded-xl ringo-input"
+											})
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => handleAddLeaveEntry(pDetail.id),
+											className: "inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl ringo-btn-crimson font-bold cursor-pointer",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تسجيل الإجازة" })]
+										})
+									]
 								})]
-							}, String(o.id)))
-						}),
-						(profileTab === "initial" || profileTab === "rescan") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-							children: (profileTab === "initial" ? profile.initialScans : profile.rescanVisits).length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "py-6 text-center text-[#525866]",
-								children: "لا توجد عمليات مسجلة"
-							}) : (profileTab === "initial" ? profile.initialScans : profile.rescanVisits).map((v) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "py-2.5 flex items-center justify-between",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-mono-nums font-semibold",
-										children: String(v.visitCode)
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#9CA3AF] mx-1.5",
-										children: "·"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: String(v.areaText) })
-								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-mono-nums text-[#525866]",
-									children: String(v.workDate)
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "rounded-2xl border border-[#E5E7EB] dark:border-[#2A2F3A] overflow-hidden",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "px-4 py-2.5 bg-[#F9FAFB] dark:bg-[#14171F] border-b border-[#E5E7EB] dark:border-[#2A2F3A] font-bold",
+									children: [
+										"سجل إجازات المروج بالتاريخ واليوم (",
+										activeExt.leaves.length,
+										")"
+									]
+								}), activeExt.leaves.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "p-6 text-center text-[#525866]",
+									children: "لا توجد إجازات مسجلة لهذا المروج حتى الآن."
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
+									children: activeExt.leaves.map((lv) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-3.5 flex flex-wrap items-center justify-between gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-0.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center gap-2",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "font-bold text-[#111318] dark:text-white",
+														children: LEAVE_TYPE_LABELS[lv.leaveType]
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "px-2 py-0.5 rounded-lg bg-[#991B1B]/10 text-[#991B1B] dark:text-[#F59E0B] font-mono-nums font-bold",
+														children: [lv.daysCount, " يوم"]
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+														tone: lv.status === "APPROVED" ? "success" : lv.status === "PENDING" ? "warning" : "danger",
+														label: lv.status === "APPROVED" ? "معتمدة" : lv.status === "PENDING" ? "قيد المراجعة" : "مرفوضة"
+													})
+												]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-[11px] text-[#525866] dark:text-[#9CA3AF]",
+												children: lv.reason
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-3",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-mono-nums text-[11px] text-[#525866]",
+												children: [
+													"من ",
+													lv.startDate,
+													" (",
+													getArabicDayName$1(lv.startDate),
+													") إلى ",
+													lv.endDate,
+													" (",
+													getArabicDayName$1(lv.endDate),
+													")"
+												]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => handleDeleteLeaveEntry(pDetail.id, lv.id),
+												className: "p-1.5 rounded-lg text-[#C81E1E] hover:bg-[#FEF2F2] cursor-pointer",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" })
+											})]
+										})]
+									}, lv.id))
 								})]
-							}, String(v.id)))
+							})]
 						}),
-						profileTab === "delegations" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-							children: profile.delegations.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "py-6 text-center text-[#525866]",
-								children: "لا توجد تكليفات مسندة لهذا المروج"
-							}) : profile.delegations.map((d) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "py-2.5 flex items-center justify-between",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-mono-nums font-semibold",
-										children: String(d.delegationCode)
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#9CA3AF] mx-1.5",
-										children: "·"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: String(d.reason) })
-								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: ARABIC_LABELS.delegationStatus[String(d.status)] || String(d.status) })]
-							}, String(d.id)))
+						profileTab === "attendance" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-2xl border border-[#E5E7EB] dark:border-[#2A2F3A] overflow-hidden",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "px-4 py-2.5 bg-[#F9FAFB] dark:bg-[#14171F] border-b border-[#E5E7EB] dark:border-[#2A2F3A] flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-bold",
+									children: "سجل الحضور والانصراف وأول منفذ بالتاريخ واليوم"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-[11px] font-mono-nums text-[#525866]",
+									children: [
+										"بداية الدوام: ",
+										activeExt.hr.shiftStartTime,
+										" · مهلة أول منفذ:",
+										" ",
+										activeExt.hr.firstOutletTargetTime,
+										" (+",
+										activeExt.hr.firstOutletGraceMinutes,
+										"د)"
+									]
+								})]
+							}), profile.attendance.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "py-8 text-center text-[#525866]",
+								children: "لا توجد سجلات حضور وانصراف بعد"
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "overflow-x-auto",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+									className: "w-full text-right text-xs",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
+										className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "py-2.5 px-3 font-bold",
+												children: "التاريخ واليوم"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "py-2.5 px-3 font-bold",
+												children: "وقت الحضور"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "py-2.5 px-3 font-bold",
+												children: "حالة الحضور"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "py-2.5 px-3 font-bold",
+												children: "وقت الانصراف"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "py-2.5 px-3 font-bold",
+												children: "إنجاز المنافذ"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "py-2.5 px-3 font-bold",
+												children: "النتيجة"
+											})
+										] })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+										className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
+										children: profile.attendance.map((a) => {
+											const wDate = String(a.workDate || "");
+											const checkInTime = a.checkInAt ? new Date(String(a.checkInAt)).toLocaleTimeString("ar-YE", {
+												hour: "2-digit",
+												minute: "2-digit"
+											}) : "—";
+											const checkOutTime = a.checkOutAt ? new Date(String(a.checkOutAt)).toLocaleTimeString("ar-YE", {
+												hour: "2-digit",
+												minute: "2-digit"
+											}) : "—";
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+													className: "py-2.5 px-3 font-mono-nums font-bold",
+													children: [
+														wDate,
+														" · ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "font-sans text-[#991B1B] dark:text-[#F59E0B]",
+															children: getArabicDayName$1(wDate)
+														})
+													]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+													className: "py-2.5 px-3 font-mono-nums",
+													children: checkInTime
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+													className: "py-2.5 px-3",
+													children: ARABIC_LABELS.checkInStatus[String(a.checkInStatus)] || String(a.checkInStatus)
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+													className: "py-2.5 px-3 font-mono-nums",
+													children: checkOutTime
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+													className: "py-2.5 px-3 font-mono-nums font-bold",
+													children: [
+														String(a.achievementCount ?? 0),
+														" / ",
+														String(a.targetSnapshot ?? pDetail.defaultTarget),
+														" منفذ (",
+														String(a.achievementPercentage ?? 0),
+														"%)"
+													]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+													className: "py-2.5 px-3 font-bold",
+													children: ARABIC_LABELS.attendanceResult[String(a.attendanceResult)] || String(a.attendanceResult)
+												})
+											] }, String(a.id || wDate));
+										})
+									})]
+								})
+							})]
 						}),
-						profileTab === "sessions" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-							children: profile.activeSessions.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "py-6 text-center text-[#525866]",
-								children: "لا توجد جلسات نشطة حالياً"
-							}) : profile.activeSessions.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "py-2.5 flex items-center justify-between",
+						profileTab === "reports" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-4 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h4", {
+									className: "font-extrabold text-sm text-[#111318] dark:text-[#F3F4F6]",
+									children: [
+										"إصدار وتصدير تقارير الأداء الميداني للمروج «",
+										pDetail.fullName,
+										"»"
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block mb-1 font-semibold",
+											children: "نوع التقرير"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+											value: repType,
+											onChange: (e) => setRepType(e.target.value),
+											className: "w-full px-3 py-2 rounded-xl ringo-input",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "COMPREHENSIVE",
+													children: "التقرير الشامل للمروج"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "INITIAL",
+													children: "تقرير المسح الأولي فقط"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "RESCAN",
+													children: "تقرير إعادة المسح فقط"
+												})
+											]
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block mb-1 font-semibold",
+											children: "من تاريخ"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "date",
+											value: repFrom,
+											onChange: (e) => setRepFrom(e.target.value),
+											className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block mb-1 font-semibold",
+											children: "إلى تاريخ"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "date",
+											value: repTo,
+											onChange: (e) => setRepTo(e.target.value),
+											className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											disabled: repLoading,
+											onClick: () => generatePromoterReport(pDetail.id),
+											className: "px-4 py-2.5 rounded-xl ringo-btn-crimson font-bold cursor-pointer",
+											children: repLoading ? "جاري التوليد..." : "توليد تقرير المروج"
+										})
+									]
+								})]
+							}), repLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "py-10 flex justify-center",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
+							}) : repData ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReportResultView, { report: repData }) : null]
+						}),
+						profileTab === "outlets_scans" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 md:grid-cols-2 gap-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h5", {
+									className: "font-extrabold text-[#111318] dark:text-white",
+									children: [
+										"المنافذ المضافة بواسطة المروج (",
+										profile.ownedOutlets.length,
+										")"
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A] max-h-64 overflow-y-auto",
+									children: profile.ownedOutlets.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "py-4 text-center text-[#525866]",
+										children: "لا توجد منافذ مسجلة"
+									}) : profile.ownedOutlets.map((o) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "py-2 flex items-center justify-between",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-semibold",
+												children: String(o.currentName)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[#9CA3AF] mx-1",
+												children: "·"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[#525866]",
+												children: String(o.currentAreaText)
+											})
+										] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-mono-nums text-[#D97706]",
+											children: String(o.outletCode)
+										})]
+									}, String(o.id)))
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h5", {
+									className: "font-extrabold text-[#111318] dark:text-white",
+									children: "آخر عمليات المسح الأولي وإعادة المسح"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A] max-h-64 overflow-y-auto",
+									children: [...profile.initialScans || [], ...profile.rescanVisits || []].length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "py-4 text-center text-[#525866]",
+										children: "لا توجد عمليات مسح مسجلة"
+									}) : [...profile.initialScans || [], ...profile.rescanVisits || []].map((v) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "py-2 flex items-center justify-between",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-mono-nums font-bold",
+												children: String(v.visitCode)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[#9CA3AF] mx-1",
+												children: "·"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: String(v.areaText) })
+										] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "font-mono-nums text-[#525866]",
+											children: [
+												String(v.workDate),
+												" (",
+												getArabicDayName$1(String(v.workDate)),
+												")"
+											]
+										})]
+									}, String(v.id)))
+								})]
+							})]
+						}),
+						profileTab === "security" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between p-3.5 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-									String(s.deviceName),
-									" (",
-									String(s.platform),
+									"الأجهزة والجلسات النشطة (",
+									profile.activeSessions.length,
 									")"
-								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-mono-nums text-[#525866]",
-									children: new Date(String(s.lastSeenAt)).toLocaleString("ar-YE")
+								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => handleRevokeSessions(pDetail.id),
+									className: "inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-amber-300 text-amber-700 dark:text-amber-400 font-bold cursor-pointer",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "w-3.5 h-3.5" }), " إلغاء جميع الجلسات"]
 								})]
-							}, String(s.id)))
-						}),
-						profileTab === "audits" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-							children: profile.audits.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "py-6 text-center text-[#525866]",
-								children: "لا توجد تعديلات مسجلة"
-							}) : profile.audits.map((a) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "py-2.5 flex items-center justify-between",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-semibold",
-										children: String(a.action)
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#9CA3AF] mx-1.5",
-										children: "·"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: String(a.actorName) })
-								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-mono-nums text-[#525866]",
-									children: new Date(String(a.createdAt)).toLocaleString("ar-YE")
-								})]
-							}, String(a.id)))
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
+								children: profile.audits.map((a) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "py-2.5 flex items-center justify-between",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-semibold",
+											children: String(a.action)
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[#9CA3AF] mx-1.5",
+											children: "·"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: String(a.actorName) })
+									] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono-nums text-[#525866]",
+										children: new Date(String(a.createdAt)).toLocaleString("ar-YE")
+									})]
+								}, String(a.id)))
+							})]
 						}),
 						resetModal && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-2",
@@ -137251,4435 +138693,96 @@ function AdminPromotersPage({ refData }) {
 						})
 					]
 				})
-			})
-		]
-	});
-}
-// src/admin/AdminAttendanceSchedulesPage.tsx
-function AdminAttendancePage() {
-	const [workDate, setWorkDate] = (0, import_react.useState)("");
-	const [records, setRecords] = (0, import_react.useState)([]);
-	const [loading, setLoading] = (0, import_react.useState)(true);
-	const [selected, setSelected] = (0, import_react.useState)(null);
-	const [adjStatus, setAdjStatus] = (0, import_react.useState)("ON_TIME");
-	const [adjResult, setAdjResult] = (0, import_react.useState)("EXCUSED_LEAVE");
-	const [adjReason, setAdjReason] = (0, import_react.useState)("");
-	const [msg, setMsg] = (0, import_react.useState)(null);
-	const load = (0, import_react.useCallback)(async () => {
-		setLoading(true);
-		try {
-			const res = await apiRequest(`/api/attendance${workDate ? `?workDate=${workDate}` : ""}`);
-			setWorkDate(res.workDate);
-			setRecords(res.records);
-		} catch (e) {
-			setMsg(e.message);
-		} finally {
-			setLoading(false);
-		}
-	}, [workDate]);
-	(0, import_react.useEffect)(() => {
-		load();
-	}, [load]);
-	const submitAdjustment = async () => {
-		if (!selected) return;
-		try {
-			await apiRequest("/api/attendance/admin-adjustment", {
-				method: "POST",
-				body: {
-					promoterId: selected.promoterId,
-					workDate: selected.workDate,
-					checkInStatus: adjStatus,
-					attendanceResult: adjResult,
-					reason: adjReason
-				}
-			});
-			setMsg("تم حفظ المعالجة الإدارية الاستثنائية وتوثيقها في سجل التدقيق");
-			setSelected(null);
-			setAdjReason("");
-			await load();
-		} catch (e) {
-			setMsg(e.message);
-		}
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4",
-		children: [
-			msg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 dark:border-[#F59E0B]/30 text-xs text-[#B45309] dark:text-[#F59E0B] flex justify-between",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: msg }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: () => setMsg(null),
-					className: "underline cursor-pointer",
-					children: "إغلاق"
-				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-3.5 sm:p-4 rounded-2xl ringo-card flex flex-wrap items-center justify-between gap-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center gap-2 flex-1 min-w-[200px]",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: editingScheduleModal !== null,
+				onClose: () => setEditingScheduleModal(null),
+				title: "تحرير جدول الدوام",
+				children: editingScheduleModal && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-3 text-xs",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calendar, { className: "w-4 h-4 text-[#D97706] shrink-0" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "text-xs font-semibold text-[#525866] dark:text-[#D1D5DB] whitespace-nowrap",
-							children: "تاريخ الدوام:"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "date",
-							value: workDate,
-							onChange: (e) => setWorkDate(e.target.value),
-							className: "ringo-input px-3 py-2 min-h-[40px] text-xs rounded-xl flex-1 sm:flex-none"
-						})
-					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => {
-						exportAttendanceToExcel(workDate, records).catch((e) => setMsg(e.message));
-					},
-					className: "ringo-btn-emerald inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-bold cursor-pointer w-full sm:w-auto",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileSpreadsheet, { className: "w-4 h-4" }), "تصدير Excel منسّق"]
-				})]
-			}),
-			loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "py-12 flex justify-center rounded-2xl ringo-card",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "md:hidden space-y-3",
-				children: records.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "p-8 rounded-2xl ringo-card text-center text-xs text-[#525866]",
-					children: "لا توجد سجلات حضور لهذا التاريخ"
-				}) : records.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "p-4 rounded-2xl ringo-card space-y-3 text-xs",
-					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block mb-1 font-bold",
+							children: "اسم الجدول"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "text",
+							value: String(editingScheduleModal.name || ""),
+							onChange: (e) => setEditingScheduleModal({
+								...editingScheduleModal,
+								name: e.target.value
+							}),
+							className: "w-full px-3 py-2 rounded-xl ringo-input"
+						})] }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-start justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "font-display font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate",
-									children: r.promoterName
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "text-[11px] text-[#525866]",
-									children: [
-										r.teamName,
-										" · ",
-										r.supervisorName
-									]
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-								tone: r.attendanceResult === "FULL_DAY" ? "success" : r.attendanceResult === "HALF_DAY" ? "warning" : r.attendanceResult === "ABSENT" ? "danger" : "info",
-								label: ARABIC_LABELS.attendanceResult[r.attendanceResult] || r.attendanceResult
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px] font-mono-nums text-center",
+							className: "grid grid-cols-2 gap-2.5",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-[10px] text-[#9CA3AF] font-sans",
-									children: "الحضور"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "font-bold mt-0.5",
-									children: r.checkInAt ? new Date(r.checkInAt).toLocaleTimeString("ar-YE") : "—"
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block mb-1 font-bold",
+									children: "بداية الدوام"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "time",
+									value: String(editingScheduleModal.shiftStartTime || "08:00"),
+									onChange: (e) => setEditingScheduleModal({
+										...editingScheduleModal,
+										shiftStartTime: e.target.value
+									}),
+									className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
 								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-[10px] text-[#9CA3AF] font-sans",
-									children: r.dailyTaskMode === "INITIAL" ? "المسح الأولي" : r.dailyTaskMode === "RESCAN" ? "إعادة المسح" : "الإنجاز اليومي"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "font-bold text-[#991B1B] dark:text-[#F59E0B] mt-0.5",
-									children: [
-										r.achievementCount,
-										"/",
-										r.targetSnapshot,
-										" منفذ"
-									]
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block mb-1 font-bold",
+									children: "مهلة الحضور (دقيقة)"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "number",
+									min: 0,
+									value: Number(editingScheduleModal.graceMinutes ?? 30),
+									onChange: (e) => setEditingScheduleModal({
+										...editingScheduleModal,
+										graceMinutes: Number(e.target.value)
+									}),
+									className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
 								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-[10px] text-[#9CA3AF] font-sans",
-									children: "المغادرة"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "font-bold mt-0.5",
-									children: r.checkOutAt ? new Date(r.checkOutAt).toLocaleTimeString("ar-YE") : "—"
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block mb-1 font-bold",
+									children: "فتح الانصراف"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "time",
+									value: String(editingScheduleModal.checkOutAvailableTime || "15:00"),
+									onChange: (e) => setEditingScheduleModal({
+										...editingScheduleModal,
+										checkOutAvailableTime: e.target.value
+									}),
+									className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block mb-1 font-bold",
+									children: "إغلاق الانصراف"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "time",
+									value: String(editingScheduleModal.checkOutCloseTime || "16:00"),
+									onChange: (e) => setEditingScheduleModal({
+										...editingScheduleModal,
+										checkOutCloseTime: e.target.value
+									}),
+									className: "w-full px-3 py-2 rounded-xl ringo-input font-mono-nums"
 								})] })
 							]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between pt-1",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-								tone: r.checkInStatus === "ON_TIME" ? "success" : r.checkInStatus === "LATE_IN_GRACE" || r.checkInStatus === "PENDING_VERIFICATION" ? "warning" : r.checkInStatus === "ABSENT_AUTO" ? "danger" : "neutral",
-								label: ARABIC_LABELS.checkInStatus[r.checkInStatus] || r.checkInStatus
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => {
-									setSelected(r);
-									setAdjStatus(r.checkInStatus === "PENDING_VERIFICATION" ? "ON_TIME" : r.checkInStatus);
-									setAdjResult(r.attendanceResult === "PENDING" ? "EXCUSED_LEAVE" : r.attendanceResult);
-								},
-								className: "px-3.5 py-2 min-h-[38px] rounded-xl bg-[#C81E1E]/10 dark:bg-[#F59E0B]/15 text-[#C81E1E] dark:text-[#F59E0B] font-bold cursor-pointer",
-								children: "تفاصيل / استثناء"
-							})]
-						})
-					]
-				}, r.promoterId))
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-					className: "w-full text-right text-xs",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
-						className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "المروج"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "الحضور الفعلي"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "حالة الحضور"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "المهمة وإنجاز المنافذ"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "النسبة"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "المغادرة"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "النتيجة"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "إجراء"
-							})
-						] })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
-						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-						children: records.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-							colSpan: 8,
-							className: "py-10 text-center text-[#525866]",
-							children: "لا توجد سجلات حضور لهذا التاريخ"
-						}) }) : records.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-							className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-									className: "py-3 px-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
-										children: r.promoterName
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-[11px] text-[#525866]",
-										children: [
-											r.teamName,
-											" · ",
-											r.supervisorName
-										]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-									className: "py-3 px-3 font-mono-nums",
-									children: [r.checkInAt ? new Date(r.checkInAt).toLocaleTimeString("ar-YE") : "—", r.offlineSubmitted && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[10px] text-amber-600",
-										children: "مسجل دون اتصال"
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-3",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-										tone: r.checkInStatus === "ON_TIME" ? "success" : r.checkInStatus === "LATE_IN_GRACE" || r.checkInStatus === "PENDING_VERIFICATION" ? "warning" : r.checkInStatus === "ABSENT_AUTO" ? "danger" : "neutral",
-										label: ARABIC_LABELS.checkInStatus[r.checkInStatus] || r.checkInStatus
-									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-3 font-mono-nums",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-col gap-0.5 text-[11px]",
-										children: [r.dailyTaskMode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: `font-sans font-bold text-[10px] ${r.dailyTaskMode === "INITIAL" ? "text-[#991B1B] dark:text-[#F87171]" : "text-[#15803D] dark:text-[#4ADE80]"}`,
-											children: ["مهمة اليوم: ", r.dailyTaskMode === "INITIAL" ? "المسح الأولي" : "إعادة المسح"]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-											"الإنجاز: ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-												className: "text-[#111318] dark:text-white",
-												children: [
-													r.achievementCount,
-													" / ",
-													r.targetSnapshot
-												]
-											}),
-											" منفذ"
-										] })]
-									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-									className: "py-3 px-3 font-mono-nums font-bold",
-									children: [r.achievementPercentage, "%"]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-3 font-mono-nums",
-									children: r.checkOutAt ? new Date(r.checkOutAt).toLocaleTimeString("ar-YE") : "—"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-3",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-										tone: r.attendanceResult === "FULL_DAY" ? "success" : r.attendanceResult === "HALF_DAY" ? "warning" : r.attendanceResult === "ABSENT" ? "danger" : "info",
-										label: ARABIC_LABELS.attendanceResult[r.attendanceResult] || r.attendanceResult
-									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-3 whitespace-nowrap",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => {
-											setSelected(r);
-											setAdjStatus(r.checkInStatus === "PENDING_VERIFICATION" ? "ON_TIME" : r.checkInStatus);
-											setAdjResult(r.attendanceResult === "PENDING" ? "EXCUSED_LEAVE" : r.attendanceResult);
-										},
-										className: "text-[#C81E1E] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer",
-										children: "تفاصيل / استثناء"
-									})
-								})
-							]
-						}, r.promoterId))
-					})]
-				})
-			})] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: selected !== null,
-				onClose: () => setSelected(null),
-				title: selected ? `تفاصيل دوام ${selected.promoterName} — ${selected.workDate}` : "",
-				children: selected && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-4 text-xs",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-2 gap-3 p-4 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["بداية الدوام: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-								className: "font-mono-nums",
-								children: selected.shiftStartTime
-							})] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								"بصمة المغادرة:",
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-									className: "font-mono-nums",
-									children: [
-										selected.checkOutAvailableTime,
-										" - ",
-										selected.checkOutCloseTime || "16:00"
-									]
-								})
-							] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["الحضور: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-								className: "font-mono-nums",
-								children: selected.checkInAt ? new Date(selected.checkInAt).toLocaleTimeString("ar-YE") : "لم يسجل"
-							})] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["الوسيلة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: selected.checkInMethod || "—" })] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								"إنجاز المنافذ اليومي:",
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-									className: "font-mono-nums text-[#991B1B] dark:text-[#F59E0B]",
-									children: [
-										selected.achievementCount,
-										" / ",
-										selected.targetSnapshot,
-										" منفذ"
-									]
-								})
-							] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								"التفصيل:",
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-									className: "font-mono-nums text-[#111318] dark:text-[#F3F4F6]",
-									children: [
-										"أولي: ",
-										selected.initialCount,
-										" · إعادة: ",
-										selected.rescanCount
-									]
-								})
-							] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["نسبة الأداء المعتمدة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-								className: "font-mono-nums",
-								children: [selected.achievementPercentage, "%"]
-							})] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المغادرة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-								className: "font-mono-nums",
-								children: selected.checkOutAt ? new Date(selected.checkOutAt).toLocaleTimeString("ar-YE") : "—"
-							})] }),
-							selected.adminNote && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "col-span-2 text-amber-700 dark:text-amber-400",
-								children: ["ملاحظة إدارية: ", selected.adminNote]
-							})
-						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-3 pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A]",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h4", {
-								className: "font-bold text-[#111318] dark:text-[#F3F4F6] flex items-center gap-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-4 h-4 text-[#D97706]" }), "معالجة استثناء إداري موثّق (لا يمحو السجل الأصلي)"]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-2 gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block mb-1 text-[#525866] dark:text-[#D1D5DB]",
-									children: "حالة الحضور"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-									value: adjStatus,
-									onChange: (e) => setAdjStatus(e.target.value),
-									className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "ON_TIME",
-											children: "حضور في الوقت (اعتماد)"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "LATE_IN_GRACE",
-											children: "حضور متأخر ضمن المهلة"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "ABSENT_AUTO",
-											children: "غياب"
-										})
-									]
-								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block mb-1 text-[#525866] dark:text-[#D1D5DB]",
-									children: "النتيجة المعتمدة"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-									value: adjResult,
-									onChange: (e) => setAdjResult(e.target.value),
-									className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "FULL_DAY",
-											children: "دوام كامل"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "HALF_DAY",
-											children: "نصف يوم"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "ABSENT",
-											children: "غياب"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "EXCUSED_LEAVE",
-											children: "إجازة معتمدة"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "FIELD_MISSION",
-											children: "مهمة ميدانية"
-										})
-									]
-								})] })]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "block mb-1 text-[#525866] dark:text-[#D1D5DB]",
-								children: "سبب التعديل الإداري (إلزامي لسجل التدقيق) *"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "text",
-								value: adjReason,
-								onChange: (e) => setAdjReason(e.target.value),
-								placeholder: "مثال: مهمة ميدانية معتمدة / عطل تقني / اعتماد حضور أوفلاين",
-								className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
-							})] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex justify-end gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setSelected(null),
-									className: "px-4 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] cursor-pointer",
-									children: "إلغاء"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: submitAdjustment,
-									className: "px-4 py-2 rounded-lg ringo-btn-crimson font-semibold cursor-pointer",
-									children: "اعتماد وتوثيق الاستثناء"
-								})]
-							})
-						]
-					})]
-				})
-			})
-		]
-	});
-}
-function AdminSchedulesPage({ onRefreshRef }) {
-	const [schedules, setSchedules] = (0, import_react.useState)([]);
-	const [loading, setLoading] = (0, import_react.useState)(true);
-	const [showModal, setShowModal] = (0, import_react.useState)(false);
-	const [editingId, setEditingId] = (0, import_react.useState)(null);
-	const [deleteTarget, setDeleteTarget] = (0, import_react.useState)(null);
-	const [deleting, setDeleting] = (0, import_react.useState)(false);
-	const [saving, setSaving] = (0, import_react.useState)(false);
-	const [feedback, setFeedback] = (0, import_react.useState)(null);
-	const defaultForm = {
-		name: "",
-		checkInOpenTime: "07:30",
-		shiftStartTime: "08:00",
-		graceMinutes: 30,
-		checkOutAvailableTime: "15:00",
-		checkOutCloseTime: "16:00",
-		defaultTarget: 20,
-		checkInMethod: "BIOMETRIC_OR_PASSWORD",
-		checkOutMethod: "BIOMETRIC_OR_PASSWORD"
-	};
-	const [form, setForm] = (0, import_react.useState)(defaultForm);
-	const load = (0, import_react.useCallback)(async () => {
-		setLoading(true);
-		try {
-			const res = await apiRequest("/api/schedules");
-			setSchedules(res.schedules);
-		} finally {
-			setLoading(false);
-		}
-	}, []);
-	(0, import_react.useEffect)(() => {
-		load();
-	}, [load]);
-	const openCreateModal = () => {
-		setEditingId(null);
-		setForm(defaultForm);
-		setShowModal(true);
-	};
-	const openEditModal = (s) => {
-		setEditingId(Number(s.id));
-		setForm({
-			name: String(s.name || ""),
-			checkInOpenTime: String(s.checkInOpenTime || "07:30"),
-			shiftStartTime: String(s.shiftStartTime || "08:00"),
-			graceMinutes: Number(s.graceMinutes ?? 30),
-			checkOutAvailableTime: String(s.checkOutAvailableTime || "15:00"),
-			checkOutCloseTime: String(s.checkOutCloseTime || (s.checkOutAvailableTime === "00:00" ? "23:59" : "16:00")),
-			defaultTarget: Number(s.defaultTarget ?? 20),
-			checkInMethod: String(s.checkInMethod || "BIOMETRIC_OR_PASSWORD"),
-			checkOutMethod: String(s.checkOutMethod || "BIOMETRIC_OR_PASSWORD")
-		});
-		setShowModal(true);
-	};
-	const handleSave = async () => {
-		setSaving(true);
-		setFeedback(null);
-		try {
-			if (editingId) {
-				await apiRequest(`/api/schedules/${editingId}`, {
-					method: "PATCH",
-					body: form
-				});
-				setFeedback("تم تحديث جدول الدوام وأوقات بصمة المغادرة وعدد المنافذ المطلوبة بنجاح");
-			} else {
-				await apiRequest("/api/schedules", {
-					method: "POST",
-					body: form
-				});
-				setFeedback("تم إنشاء جدول الدوام الجديد بنجاح");
-			}
-			setShowModal(false);
-			setEditingId(null);
-			setForm(defaultForm);
-			await load();
-			onRefreshRef();
-		} catch (e) {
-			setFeedback(e.message);
-		} finally {
-			setSaving(false);
-		}
-	};
-	const handleConfirmDelete = async () => {
-		if (!deleteTarget) return;
-		setDeleting(true);
-		setFeedback(null);
-		try {
-			await apiRequest(`/api/schedules/${deleteTarget.id}`, { method: "DELETE" });
-			setFeedback(`تم حذف جدول الدوام «${deleteTarget.name}» بنجاح`);
-			setDeleteTarget(null);
-			await load();
-			onRefreshRef();
-		} catch (e) {
-			setFeedback(e.message);
-			setDeleteTarget(null);
-		} finally {
-			setDeleting(false);
-		}
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4",
-		children: [
-			feedback && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-3 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/15 border border-[#BBF7D0] dark:border-[#15803D]/30 text-xs text-[#15803D] dark:text-[#4ADE80] flex items-center justify-between gap-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "font-semibold",
-					children: feedback
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: () => setFeedback(null),
-					className: "underline cursor-pointer",
-					children: "إغلاق"
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-wrap items-center justify-between gap-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-xs text-[#525866] dark:text-[#9CA3AF] leading-5",
-					children: "إدارة جداول الدوام، وأوقات فتح وإغلاق بصمة المغادرة (مع شرط 50%)، وعدد المنافذ المطلوبة يومياً (بخانة موحدة للمسح الأولي أو إعادة المسح)"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: openCreateModal,
-					className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold ringo-btn-crimson cursor-pointer",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), " إنشاء جدول دوام"]
-				})]
-			}),
-			loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "py-12 flex justify-center",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "grid grid-cols-1 md:grid-cols-2 gap-4",
-				children: schedules.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "p-5 rounded-2xl ringo-card space-y-3.5 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-start justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-								className: "text-sm font-bold text-[#111318] dark:text-[#F3F4F6]",
-								children: String(s.name)
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-								tone: s.status === "ACTIVE" ? "success" : "neutral",
-								label: s.status === "ACTIVE" ? "نشط" : "موقوف"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-2 gap-2.5 text-[#525866] dark:text-[#D1D5DB] font-mono-nums",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["فتح الحضور: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-									className: "text-[#111318] dark:text-[#F3F4F6]",
-									children: String(s.checkInOpenTime)
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["بداية الدوام: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-									className: "text-[#111318] dark:text-[#F3F4F6]",
-									children: String(s.shiftStartTime)
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["مهلة السماح: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-									className: "text-[#111318] dark:text-[#F3F4F6]",
-									children: [String(s.graceMinutes), " دقيقة"]
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنطقة الزمنية: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-									className: "text-[#111318] dark:text-[#F3F4F6]",
-									children: String(s.timezone)
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-2 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/15 border border-[#BBF7D0] dark:border-[#15803D]/30 text-[#15803D] dark:text-[#4ADE80]",
-									children: ["فتح بصمة المغادرة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(s.checkOutAvailableTime) })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-2 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/30 text-[#991B1B] dark:text-[#FCA5A5]",
-									children: [
-										"إغلاق بصمة المغادرة:",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(s.checkOutCloseTime || (s.checkOutAvailableTime === "00:00" ? "23:59" : "16:00")) })
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "col-span-2 p-2.5 rounded-xl bg-[#991B1B]/[0.06] dark:bg-[#991B1B]/15 border border-[#991B1B]/20 text-[#991B1B] dark:text-[#FCA5A5]",
-									children: [
-										"عدد المنافذ المطلوبة يومياً: ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [String(s.defaultTarget), " منفذ"] }),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "font-sans text-[11px] opacity-85",
-											children: "(للمسح الأولي أو إعادة المسح)"
-										})
-									]
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] flex flex-wrap items-center justify-end gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => openEditModal(s),
-								className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/30 text-[#B45309] dark:text-[#F59E0B] font-bold cursor-pointer hover:bg-[#FEF3C7] transition-colors",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pencil, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تعديل الجدول" })]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								disabled: schedules.length <= 1,
-								onClick: () => setDeleteTarget({
-									id: Number(s.id),
-									name: String(s.name)
-								}),
-								className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/35 text-[#991B1B] dark:text-[#FCA5A5] font-bold cursor-pointer hover:bg-[#FEE2E2] transition-colors disabled:opacity-40 disabled:cursor-not-allowed",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "حذف" })]
-							})]
-						})
-					]
-				}, String(s.id)))
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: deleteTarget !== null,
-				onClose: () => {
-					if (!deleting) setDeleteTarget(null);
-				},
-				title: "تأكيد حذف جدول الدوام",
-				children: deleteTarget && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-4 text-xs",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-						className: "text-[#374151] dark:text-[#D1D5DB] leading-6",
-						children: [
-							"هل أنت متأكد من حذف جدول الدوام ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [
-								"«",
-								deleteTarget.name,
-								"»"
-							] }),
-							"؟",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
-							"سيتم تحويل أي مروج مرتبط بهذا الجدول تلقائياً إلى جدول دوام نشط آخر دون فقدان أي بيانات."
-						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex justify-end gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							disabled: deleting,
-							onClick: () => setDeleteTarget(null),
-							className: "px-4 py-2 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] font-semibold cursor-pointer",
-							children: "إلغاء"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							disabled: deleting,
-							onClick: handleConfirmDelete,
-							className: "ringo-btn-crimson px-5 py-2 rounded-xl font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50",
-							children: [deleting ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تأكيد الحذف" })]
-						})]
-					})]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: showModal,
-				onClose: () => {
-					setShowModal(false);
-					setEditingId(null);
-				},
-				title: editingId ? "تعديل جدول الدوام وبصمة المغادرة والأهداف" : "إنشاء جدول دوام جديد",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-3.5 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block mb-1 font-medium",
-							children: "اسم الجدول *"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "text",
-							value: form.name,
-							onChange: (e) => setForm({
-								...form,
-								name: e.target.value
-							}),
-							placeholder: "مثال: جدول الفترة الصباحية",
-							className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-2 gap-3",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block mb-1 font-medium",
-									children: "وقت فتح بصمة الحضور"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "time",
-									value: form.checkInOpenTime,
-									onChange: (e) => setForm({
-										...form,
-										checkInOpenTime: e.target.value
-									}),
-									className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block mb-1 font-medium",
-									children: "وقت بداية الدوام"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "time",
-									value: form.shiftStartTime,
-									onChange: (e) => setForm({
-										...form,
-										shiftStartTime: e.target.value
-									}),
-									className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "col-span-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "block mb-1 font-medium",
-										children: "مهلة السماح للتأخير (دقائق)"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "number",
-										min: 0,
-										value: form.graceMinutes,
-										onChange: (e) => setForm({
-											...form,
-											graceMinutes: Number(e.target.value)
-										}),
-										className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block mb-1 font-bold text-[#15803D] dark:text-[#4ADE80]",
-									children: "وقت فتح بصمة المغادرة *"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "time",
-									value: form.checkOutAvailableTime,
-									onChange: (e) => setForm({
-										...form,
-										checkOutAvailableTime: e.target.value
-									}),
-									className: "w-full px-3 py-2 rounded-lg border border-[#BBF7D0] dark:border-[#15803D]/40 bg-white dark:bg-neutral-950"
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
-									children: "وقت إغلاق بصمة المغادرة *"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "time",
-									value: form.checkOutCloseTime,
-									onChange: (e) => setForm({
-										...form,
-										checkOutCloseTime: e.target.value
-									}),
-									className: "w-full px-3 py-2 rounded-lg border border-[#FECACA] dark:border-[#991B1B]/40 bg-white dark:bg-neutral-950"
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "col-span-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
-										children: "عدد المنافذ المطلوبة يومياً (للمسح الأولي أو إعادة المسح) *"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "number",
-										min: 1,
-										value: form.defaultTarget,
-										onChange: (e) => setForm({
-											...form,
-											defaultTarget: Number(e.target.value)
-										}),
-										className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
-									})]
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] p-2.5 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/12 border border-[#FDE68A] dark:border-[#D97706]/30",
-							children: "ملاحظة: لا تُفتح بصمة المغادرة في وقتها المحدد إلا عند بلوغ المروج 50% على الأقل من عدد المنافذ المطلوب، وتُغلق تلقائياً عند وقت الإغلاق المحدد."
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex justify-end gap-2 pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A]",
+							className: "flex justify-end gap-2 pt-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: () => {
-									setShowModal(false);
-									setEditingId(null);
-								},
-								className: "px-4 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] cursor-pointer",
+								onClick: () => setEditingScheduleModal(null),
+								className: "px-4 py-2 rounded-xl border border-[#E5E7EB] cursor-pointer",
 								children: "إلغاء"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								disabled: saving,
-								onClick: handleSave,
-								className: "px-4 py-2 rounded-lg ringo-btn-crimson font-semibold cursor-pointer disabled:opacity-50",
-								children: saving ? "جاري الحفظ..." : editingId ? "حفظ التعديلات" : "حفظ الجدول"
+								onClick: handleSaveScheduleEditInline,
+								className: "px-5 py-2 rounded-xl ringo-btn-crimson font-bold cursor-pointer",
+								children: "حفظ التعديلات"
 							})]
 						})
 					]
 				})
-			})
-		]
-	});
-}
-function AdminTargetsPage() {
-	const [workDate, setWorkDate] = (0, import_react.useState)("");
-	const [rows, setRows] = (0, import_react.useState)([]);
-	const [loading, setLoading] = (0, import_react.useState)(true);
-	const [editing, setEditing] = (0, import_react.useState)(null);
-	const [updateDefault, setUpdateDefault] = (0, import_react.useState)(true);
-	const load = (0, import_react.useCallback)(async () => {
-		setLoading(true);
-		try {
-			const res = await apiRequest(`/api/targets${workDate ? `?workDate=${workDate}` : ""}`);
-			setWorkDate(res.workDate);
-			setRows(res.targets);
-		} finally {
-			setLoading(false);
-		}
-	}, [workDate]);
-	(0, import_react.useEffect)(() => {
-		load();
-	}, [load]);
-	const saveTarget = async () => {
-		if (!editing) return;
-		await apiRequest("/api/targets", {
-			method: "POST",
-			body: {
-				promoterId: editing.promoterId,
-				workDate,
-				targetCount: Math.max(1, Number(editing.target) || 1),
-				updateDefault
-			}
-		});
-		setEditing(null);
-		await load();
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-3.5 sm:p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center justify-between gap-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "text-xs text-[#525866] dark:text-[#D1D5DB] leading-5",
-					children: [
-						"تحديد ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "عدد المنافذ المطلوبة يومياً" }),
-						" لكل مروج في خانة واحدة موحدة — سواء قام المروج بالمسح الأولي أو بإعادة المسح يُحتسب كل منفذ ضمن العدد المطلوب لليوم."
-					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-					type: "date",
-					value: workDate,
-					onChange: (e) => setWorkDate(e.target.value),
-					className: "ringo-input px-3 py-2 min-h-[40px] text-xs rounded-xl shrink-0"
-				})]
-			}),
-			loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "py-12 flex justify-center rounded-2xl ringo-card",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "md:hidden space-y-3",
-				children: rows.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "p-4 rounded-2xl ringo-card space-y-3 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "font-display font-bold text-sm text-[#111318] dark:text-[#F3F4F6]",
-								children: String(r.promoterName)
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "font-mono-nums font-extrabold text-[#991B1B] dark:text-[#F59E0B]",
-								children: [String(r.percentage), "%"]
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] flex items-center justify-between font-mono-nums",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "text-[10px] text-[#525866] dark:text-[#9CA3AF] font-sans",
-								children: "الإنجاز / المطلوب يومياً"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "text-base font-extrabold text-[#111318] dark:text-white mt-0.5",
-								children: [
-									String(r.totalAchievement),
-									" / ",
-									String(r.effectiveTarget),
-									" منفذ"
-								]
-							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "text-[11px] text-left text-[#525866] dark:text-[#D1D5DB]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["مسح أولي: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(r.initialCount) })] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["إعادة مسح: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(r.rescanCount) })] })]
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-[#525866]",
-								children: ARABIC_LABELS.attendanceResult[String(r.expectedResult)] || String(r.expectedResult)
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setEditing({
-									promoterId: Number(r.promoterId),
-									name: String(r.promoterName),
-									target: Number(r.effectiveTarget)
-								}),
-								className: "px-3.5 py-2 min-h-[38px] rounded-xl bg-[#991B1B]/10 dark:bg-[#F59E0B]/15 text-[#991B1B] dark:text-[#F59E0B] font-bold cursor-pointer",
-								children: "تعديل عدد المنافذ"
-							})]
-						})
-					]
-				}, String(r.promoterId)))
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-					className: "w-full text-right text-xs",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
-						className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "المروج"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "المنافذ المطلوبة"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "مسح أولي"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "إعادة مسح"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "إجمالي الإنجاز"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "النسبة"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "تعديل"
-							})
-						] })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
-						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-						children: rows.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-							className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4 font-bold text-[#111318] dark:text-[#F3F4F6]",
-									children: String(r.promoterName)
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-									className: "py-3 px-4 font-mono-nums font-bold text-[#991B1B] dark:text-[#FCA5A5]",
-									children: [String(r.effectiveTarget), " منفذ"]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4 font-mono-nums",
-									children: String(r.initialCount)
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4 font-mono-nums",
-									children: String(r.rescanCount)
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-									className: "py-3 px-4 font-mono-nums font-bold text-[#111318] dark:text-white",
-									children: [
-										String(r.totalAchievement),
-										" / ",
-										String(r.effectiveTarget)
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-									className: "py-3 px-4 font-mono-nums font-bold text-[#D97706] dark:text-[#F59E0B]",
-									children: [String(r.percentage), "%"]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => setEditing({
-											promoterId: Number(r.promoterId),
-											name: String(r.promoterName),
-											target: Number(r.effectiveTarget)
-										}),
-										className: "text-[#991B1B] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer",
-										children: "تعديل عدد المنافذ"
-									})
-								})
-							]
-						}, String(r.promoterId)))
-					})]
-				})
-			})] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: editing !== null,
-				onClose: () => setEditing(null),
-				title: editing ? `تحديد عدد المنافذ المطلوبة — ${editing.name}` : "",
-				children: editing && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-4 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
-							children: "عدد المنافذ المطلوبة يومياً (للمسح الأولي أو إعادة المسح)"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "number",
-							min: 1,
-							value: editing.target,
-							onChange: (e) => setEditing({
-								...editing,
-								target: Number(e.target.value)
-							}),
-							className: "w-full px-3 py-2.5 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: "flex items-center gap-2 cursor-pointer",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "checkbox",
-								checked: updateDefault,
-								onChange: (e) => setUpdateDefault(e.target.checked)
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تحديث العدد الافتراضي الدائم للمروج أيضاً (دون التأثير على سجلات الأيام السابقة)" })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex justify-end gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setEditing(null),
-								className: "px-4 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] cursor-pointer",
-								children: "إلغاء"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: saveTarget,
-								className: "px-4 py-2 rounded-lg ringo-btn-crimson font-semibold cursor-pointer",
-								children: "حفظ عدد المنافذ"
-							})]
-						})
-					]
-				})
-			})
-		]
-	});
-}
-// src/admin/AdminOutletsScansPage.tsx
-function AdminOutletsPage() {
-	const [outletsList, setOutletsList] = (0, import_react.useState)([]);
-	const [loading, setLoading] = (0, import_react.useState)(true);
-	const [search, setSearch] = (0, import_react.useState)("");
-	const [availability, setAvailability] = (0, import_react.useState)("");
-	const [detail, setDetail] = (0, import_react.useState)(null);
-	const [detailOpen, setDetailOpen] = (0, import_react.useState)(false);
-	const [detailTab, setDetailTab] = (0, import_react.useState)("current");
-	const [editName, setEditName] = (0, import_react.useState)("");
-	const [editOwner, setEditOwner] = (0, import_react.useState)("");
-	const [editPhone, setEditPhone] = (0, import_react.useState)("");
-	const [editArea, setEditArea] = (0, import_react.useState)("");
-	const [editReason, setEditReason] = (0, import_react.useState)("");
-	const [msg, setMsg] = (0, import_react.useState)(null);
-	const load = (0, import_react.useCallback)(async () => {
-		setLoading(true);
-		try {
-			const q = new URLSearchParams();
-			if (search) q.set("search", search);
-			if (availability) q.set("availability", availability);
-			const res = await apiRequest(`/api/outlets?${q.toString()}`);
-			setOutletsList(res.outlets);
-		} finally {
-			setLoading(false);
-		}
-	}, [search, availability]);
-	(0, import_react.useEffect)(() => {
-		load();
-	}, [load]);
-	const openDetail = async (id) => {
-		setDetailOpen(true);
-		setDetail(null);
-		setDetailTab("current");
-		const res = await apiRequest(`/api/outlets/${id}`);
-		setDetail(res);
-		const o = res.outlet;
-		setEditName(o.currentName);
-		setEditOwner(o.currentOwnerName);
-		setEditPhone(o.currentOwnerPhone);
-		setEditArea(o.currentAreaText);
-		setEditReason("");
-	};
-	const handleAdminEdit = async () => {
-		if (!detail) return;
-		const o = detail.outlet;
-		try {
-			await apiRequest(`/api/outlets/${o.id}`, {
-				method: "PATCH",
-				body: {
-					currentName: editName,
-					currentOwnerName: editOwner,
-					currentOwnerPhone: editPhone,
-					currentAreaText: editArea,
-					reason: editReason
-				}
-			});
-			setMsg("تم تعديل البيانات الحالية للمنفذ وتوثيق ذلك في سجل التدقيق دون تغيير السجلات التاريخية");
-			await openDetail(o.id);
-			await load();
-		} catch (e) {
-			setMsg(e.message);
-		}
-	};
-	const outletObj = detail?.outlet;
-	const historyList = detail?.history || [];
-	const delList = detail?.delegations || [];
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4",
-		children: [
-			msg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 dark:border-[#F59E0B]/30 text-xs text-[#B45309] dark:text-[#F59E0B] flex justify-between",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: msg }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: () => setMsg(null),
-					className: "underline cursor-pointer",
-					children: "إغلاق"
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-3.5 sm:p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center gap-2.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "relative flex-1 min-w-0 sm:max-w-sm",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "text",
-						placeholder: "بحث باسم المنفذ أو المالك أو الهاتف أو الكود...",
-						value: search,
-						onChange: (e) => setSearch(e.target.value),
-						className: "w-full pr-10 pl-3.5 py-2.5 min-h-[42px] text-xs rounded-xl ringo-input"
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-					value: availability,
-					onChange: (e) => setAvailability(e.target.value),
-					className: "px-3.5 py-2.5 min-h-[42px] text-xs rounded-xl ringo-input sm:w-44",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "",
-							children: "كل حالات التوفر"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "AVAILABLE",
-							children: "متوفر"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "UNAVAILABLE",
-							children: "غير متوفر"
-						})
-					]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "md:hidden space-y-2.5",
-				children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "py-12 flex justify-center rounded-2xl ringo-card",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
-				}) : outletsList.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "py-12 text-center text-xs text-[#525866] rounded-2xl ringo-card",
-					children: "لا توجد منافذ مسجلة بعد"
-				}) : outletsList.map((o) => {
-					const mapsHref = buildGoogleMapsLink(o.googleMapsUrl, o.latitude, o.longitude);
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "p-4 rounded-2xl ringo-card space-y-3 text-xs",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-start justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "min-w-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate",
-										children: o.currentName
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-[11px] font-mono-nums text-[#9CA3AF] mt-0.5",
-										children: [
-											o.outletCode,
-											" · ",
-											o.currentAreaText
-										]
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-									tone: o.currentAvailabilityStatus === "AVAILABLE" ? "success" : "danger",
-									label: o.currentAvailabilityStatus === "AVAILABLE" ? "متوفر" : "غير متوفر"
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-2 gap-2 pt-2.5 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px]",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#9CA3AF] block",
-										children: "المالك"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-semibold text-[#374151] dark:text-[#E5E7EB]",
-										children: o.currentOwnerName
-									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#9CA3AF] block",
-										children: "المروج المالك الأصلي"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-bold text-[#991B1B] dark:text-[#F59E0B]",
-										children: o.ownerPromoterName
-									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#9CA3AF] block",
-										children: "الموزع"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#525866] dark:text-[#D1D5DB]",
-										children: o.distributorName
-									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#9CA3AF] block",
-										children: "المشرف"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#525866] dark:text-[#D1D5DB]",
-										children: o.supervisorName
-									})] })
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => openDetail(o.id),
-									className: "flex-1 min-h-[42px] rounded-xl border border-[#D97706]/35 dark:border-[#F59E0B]/30 bg-[#D97706]/[0.07] dark:bg-[#F59E0B]/[0.08] text-[#991B1B] dark:text-[#F59E0B] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-4 h-4" }), " التفاصيل والتاريخ"]
-								}), mapsHref && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-									href: mapsHref,
-									target: "_blank",
-									rel: "noopener noreferrer",
-									className: "min-h-[42px] px-3.5 rounded-xl bg-[#15803D]/12 text-[#15803D] dark:text-[#4ADE80] border border-[#15803D]/25 font-bold inline-flex items-center justify-center gap-1.5 shrink-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-4 h-4" }), " الخريطة"]
-								})]
-							})
-						]
-					}, o.id);
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
-				children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "py-12 flex justify-center",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-					className: "w-full text-right text-xs",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
-						className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "المنفذ"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "المالك والهاتف"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "المروج المالك الأصلي"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "آخر مسح"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "حالة التوفر"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "المنطقة والموزع"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "التاريخ"
-							})
-						] })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
-						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-						children: outletsList.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-							colSpan: 7,
-							className: "py-12 text-center text-[#525866]",
-							children: "لا توجد منافذ مسجلة بعد"
-						}) }) : outletsList.map((o) => {
-							const mapsHref = buildGoogleMapsLink(o.googleMapsUrl, o.latitude, o.longitude);
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-								className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-										className: "py-3 px-4",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
-											children: o.currentName
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[11px] font-mono-nums text-[#9CA3AF]",
-											children: o.outletCode
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-										className: "py-3 px-4",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: o.currentOwnerName }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[11px] font-mono-nums text-[#525866]",
-											dir: "ltr",
-											children: o.currentOwnerPhone
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "py-3 px-4 font-bold text-[#991B1B] dark:text-[#F59E0B]",
-										children: o.ownerPromoterName
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-										className: "py-3 px-4",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: o.lastScannedByName }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[11px] font-mono-nums text-[#525866]",
-											children: o.lastScannedAt ? new Date(o.lastScannedAt).toLocaleDateString("ar-YE") : "—"
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "py-3 px-4",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-											tone: o.currentAvailabilityStatus === "AVAILABLE" ? "success" : "danger",
-											label: o.currentAvailabilityStatus === "AVAILABLE" ? "متوفر" : "غير متوفر"
-										})
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-										className: "py-3 px-4",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: o.currentAreaText }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-[11px] text-[#525866]",
-											children: [
-												o.distributorName,
-												" · ",
-												o.supervisorName
-											]
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "py-3 px-4",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center gap-2.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => openDetail(o.id),
-												className: "inline-flex items-center gap-1 text-[#991B1B] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-3.5 h-3.5" }), " التفاصيل"]
-											}), mapsHref && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-												href: mapsHref,
-												target: "_blank",
-												rel: "noopener noreferrer",
-												title: "تحديد الموقع على خرائط جوجل",
-												className: "inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#15803D]/10 text-[#15803D] dark:text-[#4ADE80] font-bold hover:bg-[#15803D]/20 transition-colors",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-3.5 h-3.5" }), " الموقع"]
-											})]
-										})
-									})
-								]
-							}, o.id);
-						})
-					})]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: detailOpen,
-				onClose: () => setDetailOpen(false),
-				title: outletObj ? `${outletObj.currentName} (${outletObj.outletCode})` : "تفاصيل المنفذ",
-				maxWidth: "max-w-4xl",
-				children: !outletObj ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "py-12 flex justify-center",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-4 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "p-3.5 rounded-xl bg-[#D97706]/8 dark:bg-[#F59E0B]/10 border border-[#D97706]/30 dark:border-[#F59E0B]/25 flex flex-wrap items-center justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								"المالك الأصلي الثابت للمنفذ:",
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-									className: "text-[#A51717] dark:text-[#F59E0B]",
-									children: outletObj.ownerPromoterName
-								}),
-								" ",
-								"(لا تتغير الملكية بإعادة المسح أو التكليف)"
-							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "font-mono-nums text-[#525866] font-semibold",
-								children: ["إجمالي الزيارات التاريخية: ", historyList.length]
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex overflow-x-auto no-scrollbar gap-1.5 border-b border-[#E5E7EB] dark:border-[#2A2F3A] pb-2.5",
-							children: [
-								["current", "المعلومات الحالية"],
-								["initial", "المسح الأولي"],
-								["rescans", "سجل إعادة المسح"],
-								["photos", "الصور التاريخية"],
-								["delegations", "التكليفات"],
-								["edit", "تعديل إداري موثق"]
-							].map(([id, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setDetailTab(id),
-								className: `px-3.5 py-2 rounded-xl font-bold whitespace-nowrap cursor-pointer transition-all ${detailTab === id ? "ringo-btn-crimson" : "text-[#525866] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B]"}`,
-								children: label
-							}, id))
-						}),
-						detailTab === "current" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["اسم المنفذ: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: outletObj.currentName })] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["اسم المالك: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: outletObj.currentOwnerName })] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["رقم المالك: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-										dir: "ltr",
-										children: outletObj.currentOwnerPhone
-									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنطقة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: outletObj.currentAreaText })] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["الموزع: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: outletObj.distributorName })] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المشرف: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: outletObj.supervisorName })] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنافس الأكثر كمية: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: outletObj.currentCompetitorName })] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-										"الأصناف:",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: outletObj.currentAvailabilityStatus === "UNAVAILABLE" ? "غير متوفر" : outletObj.currentProductSizes.map((s) => ARABIC_LABELS.sizes[s] || s).join("، ") })
-									] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "sm:col-span-2",
-										children: ["آخر ملاحظة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: outletObj.currentNote })]
-									})
-								]
-							}), (() => {
-								const mapsHref = buildGoogleMapsLink(outletObj.googleMapsUrl, outletObj.latitude, outletObj.longitude);
-								if (!mapsHref) return null;
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-3.5 rounded-xl bg-[#15803D]/8 dark:bg-[#15803D]/15 border border-[#15803D]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "font-bold text-[#15803D] dark:text-[#4ADE80] flex items-center gap-1.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-4 h-4 shrink-0" }), "موقع المنفذ على خرائط جوجل"]
-										}), outletObj.googleMapsUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[11px] text-[#525866] dark:text-[#D1D5DB] truncate mt-0.5",
-											dir: "ltr",
-											children: outletObj.googleMapsUrl
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-										href: mapsHref,
-										target: "_blank",
-										rel: "noopener noreferrer",
-										className: "ringo-btn-emerald inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl font-bold shrink-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3.5 h-3.5" }), "تحديد الموقع على الخريطة"]
-									})]
-								});
-							})()]
-						}),
-						(detailTab === "initial" || detailTab === "rescans") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "space-y-3",
-							children: historyList.filter((h) => h.scanType === (detailTab === "initial" ? "INITIAL" : "RESCAN")).map((v) => {
-								const snap = v.snapshotJson || {};
-								const visitMapsHref = buildGoogleMapsLink(v.googleMapsUrl || snap.googleMapsUrl, v.latitude, v.longitude);
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-4 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex flex-wrap items-center justify-between gap-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "font-mono-nums font-bold text-[#991B1B] dark:text-[#F59E0B]",
-												children: [
-													String(v.visitCode),
-													" · ",
-													String(v.workDate)
-												]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "text-[#525866]",
-												children: [
-													"المنفّذ: ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(v.performedByName) }),
-													v.delegationId ? " (بتكليف إداري)" : ""
-												]
-											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "grid grid-cols-1 sm:grid-cols-2 gap-2 text-[#525866] dark:text-[#D1D5DB]",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["اسم المنفذ وقت الزيارة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(snap.outletName || "—") })] }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["التوفر: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: v.availabilityStatus === "AVAILABLE" ? "متوفر" : "غير متوفر" })] }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنافس: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(v.competitorName) })] }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنطقة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(v.areaText) })] }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["الموزع: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(v.distributorName || v.distributorNameText || "—") })] }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المشرف: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(v.supervisorName || v.supervisorNameText || "—") })] }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "sm:col-span-2",
-													children: ["الملاحظة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(v.note) })]
-												})
-											]
-										}),
-										visitMapsHref && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "pt-1",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-												href: visitMapsHref,
-												target: "_blank",
-												rel: "noopener noreferrer",
-												className: "inline-flex items-center gap-1.5 text-[11px] font-bold text-[#15803D] dark:text-[#4ADE80] hover:underline",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-3.5 h-3.5" }),
-													"فتح موقع هذه الزيارة على خرائط جوجل",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3 h-3" })
-												]
-											})
-										})
-									]
-								}, String(v.id));
-							})
-						}),
-						detailTab === "photos" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
-							children: historyList.map((v) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-3 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProtectedVisitPhoto, { photoId: v.photoId }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex justify-between text-[11px] text-[#525866]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-										ARABIC_LABELS.scanType[String(v.scanType)],
-										" · ",
-										String(v.visitCode)
-									] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-mono-nums",
-										children: String(v.workDate)
-									})]
-								})]
-							}, String(v.id)))
-						}),
-						detailTab === "delegations" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-							children: delList.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "py-6 text-center text-[#525866]",
-								children: "لا توجد تكليفات على هذا المنفذ"
-							}) : delList.map((d) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "py-3 flex flex-wrap items-center justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-mono-nums font-bold",
-										children: String(d.delegationCode)
-									}),
-									" · المكلف:",
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(d.assignedPromoterName) }),
-									" · السبب: ",
-									String(d.reason)
-								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-semibold",
-									children: ARABIC_LABELS.delegationStatus[String(d.status)] || String(d.status)
-								})]
-							}, String(d.id)))
-						}),
-						detailTab === "edit" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-3",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[#525866]",
-									children: "التعديل الإداري يحدّث البيانات الحالية المرجعية للمنفذ فقط، ولا يغير أبداً نسخ Snapshot المحفوظة في الزيارات السابقة."
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "text",
-											value: editName,
-											onChange: (e) => setEditName(e.target.value),
-											placeholder: "اسم المنفذ",
-											className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "text",
-											value: editOwner,
-											onChange: (e) => setEditOwner(e.target.value),
-											placeholder: "اسم المالك",
-											className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "tel",
-											dir: "ltr",
-											value: editPhone,
-											onChange: (e) => setEditPhone(e.target.value),
-											placeholder: "رقم الهاتف",
-											className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input text-left"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "text",
-											value: editArea,
-											onChange: (e) => setEditArea(e.target.value),
-											placeholder: "المنطقة",
-											className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-										})
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "text",
-									value: editReason,
-									onChange: (e) => setEditReason(e.target.value),
-									placeholder: "سبب التعديل الإداري (إلزامي لسجل التدقيق) *",
-									className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex justify-end",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: handleAdminEdit,
-										className: "w-full sm:w-auto px-5 py-2.5 min-h-[44px] rounded-xl ringo-btn-crimson font-bold cursor-pointer",
-										children: "حفظ التعديل وتوثيقه"
-									})
-								})
-							]
-						})
-					]
-				})
-			})
-		]
-	});
-}
-function AdminScansPage() {
-	const [tab, setTab] = (0, import_react.useState)("ALL");
-	const [visits, setVisits] = (0, import_react.useState)([]);
-	const [loading, setLoading] = (0, import_react.useState)(true);
-	const [selected, setSelected] = (0, import_react.useState)(null);
-	const [voidReason, setVoidReason] = (0, import_react.useState)("");
-	const [msg, setMsg] = (0, import_react.useState)(null);
-	const load = (0, import_react.useCallback)(async () => {
-		setLoading(true);
-		try {
-			const res = await apiRequest(`/api/scans${tab === "ALL" ? "" : `?scanType=${tab}`}`);
-			setVisits(res.visits);
-		} finally {
-			setLoading(false);
-		}
-	}, [tab]);
-	(0, import_react.useEffect)(() => {
-		load();
-	}, [load]);
-	const handleStatusAction = async (id, action) => {
-		try {
-			await apiRequest(`/api/scans/${id}/void`, {
-				method: "POST",
-				body: {
-					action,
-					reason: voidReason
-				}
-			});
-			setMsg(action === "VOID" ? "تم إبطال العملية إدارياً مع بقاء السجل محفوظاً" : "تم اعتماد العملية");
-			setSelected(null);
-			setVoidReason("");
-			await load();
-		} catch (e) {
-			setMsg(e.message);
-		}
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4",
-		children: [
-			msg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 dark:border-[#F59E0B]/30 text-xs text-[#B45309] dark:text-[#F59E0B] flex justify-between",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: msg }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: () => setMsg(null),
-					className: "underline cursor-pointer",
-					children: "إغلاق"
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "flex items-center gap-1 p-1 rounded-xl ringo-seg w-full sm:w-fit overflow-x-auto no-scrollbar",
-				children: [
-					["ALL", "كل العمليات"],
-					["INITIAL", "المسح الأولي"],
-					["RESCAN", "إعادة المسح"]
-				].map(([id, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: () => setTab(id),
-					className: `flex-1 sm:flex-none px-4 py-2 min-h-[38px] rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${tab === id ? "bg-white dark:bg-[#1E222B] text-[#C81E1E] dark:text-[#F59E0B] shadow-xs" : "text-[#525866] dark:text-[#9CA3AF]"}`,
-					children: label
-				}, id))
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "md:hidden space-y-2.5",
-				children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "py-12 flex justify-center rounded-2xl ringo-card",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
-				}) : visits.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "py-12 text-center text-xs text-[#525866] rounded-2xl ringo-card",
-					children: "لا توجد عمليات مسح مسجلة"
-				}) : visits.map((v) => {
-					const snap = v.snapshotJson || {};
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "p-4 rounded-2xl ringo-card space-y-3 text-xs",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-start justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "min-w-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate",
-										children: String(snap.outletName || "—")
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-[11px] font-mono-nums text-[#9CA3AF] mt-0.5",
-										children: [
-											String(v.visitCode),
-											" · ",
-											String(v.workDate)
-										]
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-									tone: v.approvalStatus === "APPROVED" ? "success" : v.approvalStatus === "PENDING_REVIEW" ? "warning" : "danger",
-									label: ARABIC_LABELS.approvalStatus[String(v.approvalStatus)] || String(v.approvalStatus)
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-2 gap-2 pt-2.5 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px]",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#9CA3AF] block",
-										children: "نوع المسح"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "font-semibold text-[#374151] dark:text-[#E5E7EB]",
-										children: [ARABIC_LABELS.scanType[String(v.scanType)], Boolean(v.isDelegated) && " (تكليف)"]
-									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#9CA3AF] block",
-										children: "المنطقة"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#525866] dark:text-[#D1D5DB]",
-										children: String(v.areaText)
-									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#9CA3AF] block",
-										children: "المروج المنفذ"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-semibold text-[#374151] dark:text-[#E5E7EB]",
-										children: String(v.performedByName)
-									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#9CA3AF] block",
-										children: "المالك الأصلي"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#525866] dark:text-[#D1D5DB]",
-										children: String(v.originalOwnerName)
-									})] })
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => setSelected(v),
-								className: "w-full min-h-[42px] rounded-xl border border-[#D97706]/35 dark:border-[#F59E0B]/30 bg-[#D97706]/[0.07] dark:bg-[#F59E0B]/[0.08] text-[#A51717] dark:text-[#F59E0B] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-4 h-4" }), " عرض التفاصيل والصورة"]
-							})
-						]
-					}, String(v.id));
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
-				children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "py-12 flex justify-center",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-					className: "w-full text-right text-xs",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
-						className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "رقم العملية"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "المنفذ"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "النوع"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "المروج المنفذ"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "المالك الأصلي"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "التاريخ"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "الحالة"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "إجراء"
-							})
-						] })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
-						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-						children: visits.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-							colSpan: 8,
-							className: "py-10 text-center text-[#525866]",
-							children: "لا توجد عمليات مسح مسجلة"
-						}) }) : visits.map((v) => {
-							const snap = v.snapshotJson || {};
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-								className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "py-3 px-3 font-mono-nums font-bold",
-										children: String(v.visitCode)
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-										className: "py-3 px-3",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
-											children: String(snap.outletName || "—")
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[11px] text-[#525866]",
-											children: String(v.areaText)
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-										className: "py-3 px-3",
-										children: [ARABIC_LABELS.scanType[String(v.scanType)], Boolean(v.isDelegated) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[10px] text-amber-600",
-											children: "بتكليف إداري"
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "py-3 px-3",
-										children: String(v.performedByName)
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "py-3 px-3",
-										children: String(v.originalOwnerName)
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "py-3 px-3 font-mono-nums",
-										children: String(v.workDate)
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "py-3 px-3",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-											tone: v.approvalStatus === "APPROVED" ? "success" : v.approvalStatus === "PENDING_REVIEW" ? "warning" : "danger",
-											label: ARABIC_LABELS.approvalStatus[String(v.approvalStatus)] || String(v.approvalStatus)
-										})
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "py-3 px-3",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => setSelected(v),
-											className: "text-[#C81E1E] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer",
-											children: "تفاصيل وصورة"
-										})
-									})
-								]
-							}, String(v.id));
-						})
-					})]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: selected !== null,
-				onClose: () => setSelected(null),
-				title: selected ? `تفاصيل العملية ${String(selected.visitCode)}` : "",
-				children: selected && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-4 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProtectedVisitPhoto, {
-							photoId: selected.photoId,
-							className: "w-full h-56 sm:h-60 object-cover rounded-xl"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنفذ: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selected.snapshotJson?.outletName || "—") })] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المالك: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selected.snapshotJson?.ownerName || "—") })] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنفّذ: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selected.performedByName) })] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المالك الأصلي: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selected.originalOwnerName) })] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["التوفر: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: selected.availabilityStatus === "AVAILABLE" ? "متوفر" : "غير متوفر" })] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنافس: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selected.competitorName) })] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["الموزع: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selected.distributorName || selected.distributorNameText || "—") })] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المشرف: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selected.supervisorName || selected.supervisorNameText || "—") })] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "sm:col-span-2",
-									children: ["الملاحظة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selected.note) })]
-								})
-							]
-						}),
-						(() => {
-							const snap = selected.snapshotJson || {};
-							const href = buildGoogleMapsLink(selected.googleMapsUrl || snap.googleMapsUrl, selected.latitude, selected.longitude);
-							if (!href) return null;
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-								href,
-								target: "_blank",
-								rel: "noopener noreferrer",
-								className: "w-full min-h-[42px] px-4 rounded-xl bg-[#15803D]/10 text-[#15803D] dark:text-[#4ADE80] border border-[#15803D]/25 font-bold inline-flex items-center justify-center gap-2",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-4 h-4" }),
-									"تحديد موقع المنفذ على خرائط جوجل",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3.5 h-3.5" })
-								]
-							});
-						})(),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-2.5 pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "text",
-								value: voidReason,
-								onChange: (e) => setVoidReason(e.target.value),
-								placeholder: "سبب الإجراء الإداري (إبطال / اعتماد) — إلزامي...",
-								className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-col sm:flex-row justify-end gap-2",
-								children: [selected.approvalStatus !== "APPROVED" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => handleStatusAction(Number(selected.id), "APPROVE"),
-									className: "px-4 py-2.5 min-h-[44px] rounded-xl ringo-btn-emerald font-bold cursor-pointer",
-									children: "اعتماد العملية"
-								}), selected.approvalStatus !== "VOIDED" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => handleStatusAction(Number(selected.id), "VOID"),
-									className: "px-4 py-2.5 min-h-[44px] rounded-xl bg-red-600 text-white font-bold cursor-pointer",
-									children: "إبطال إداري (دون حذف السجل)"
-								})]
-							})]
-						})
-					]
-				})
-			})
-		]
-	});
-}
-function AdminDelegationsPage() {
-	const [delegations, setDelegations] = (0, import_react.useState)([]);
-	const [outletsList, setOutletsList] = (0, import_react.useState)([]);
-	const [promotersList, setPromotersList] = (0, import_react.useState)([]);
-	const [loading, setLoading] = (0, import_react.useState)(true);
-	const [showCreate, setShowCreate] = (0, import_react.useState)(false);
-	const [cancelTarget, setCancelTarget] = (0, import_react.useState)(null);
-	const [cancelReason, setCancelReason] = (0, import_react.useState)("");
-	const [msg, setMsg] = (0, import_react.useState)(null);
-	const todayIso = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-	const nextWeekIso = new Date(Date.now() + 6048e5).toISOString().slice(0, 10);
-	const [form, setForm] = (0, import_react.useState)({
-		outletId: "",
-		assignedPromoterId: "",
-		reason: "",
-		validFrom: todayIso,
-		validUntil: nextWeekIso,
-		notes: ""
-	});
-	const load = (0, import_react.useCallback)(async () => {
-		setLoading(true);
-		try {
-			const [delRes, outRes, promRes] = await Promise.all([
-				apiRequest("/api/delegations"),
-				apiRequest("/api/outlets"),
-				apiRequest("/api/promoters")
-			]);
-			setDelegations(delRes.delegations);
-			setOutletsList(outRes.outlets);
-			setPromotersList(promRes.promoters);
-		} finally {
-			setLoading(false);
-		}
-	}, []);
-	(0, import_react.useEffect)(() => {
-		load();
-	}, [load]);
-	const selectedOutlet = outletsList.find((o) => String(o.id) === form.outletId);
-	const handleCreate = async () => {
-		try {
-			await apiRequest("/api/delegations", {
-				method: "POST",
-				body: {
-					outletId: Number(form.outletId),
-					assignedPromoterId: Number(form.assignedPromoterId),
-					reason: form.reason,
-					validFrom: `${form.validFrom}T00:00:00Z`,
-					validUntil: `${form.validUntil}T23:59:59Z`,
-					notes: form.notes
-				}
-			});
-			setMsg("تم إنشاء التكليف الإداري مع الحفاظ الكامل على المالك الأصلي للمنفذ");
-			setShowCreate(false);
-			setForm({
-				outletId: "",
-				assignedPromoterId: "",
-				reason: "",
-				validFrom: todayIso,
-				validUntil: nextWeekIso,
-				notes: ""
-			});
-			await load();
-		} catch (e) {
-			setMsg(e.message);
-		}
-	};
-	const handleCancel = async () => {
-		if (!cancelTarget) return;
-		try {
-			await apiRequest(`/api/delegations/${cancelTarget}/cancel`, {
-				method: "POST",
-				body: { reason: cancelReason }
-			});
-			setMsg("تم إلغاء التكليف وتوثيق السبب");
-			setCancelTarget(null);
-			setCancelReason("");
-			await load();
-		} catch (e) {
-			setMsg(e.message);
-		}
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4",
-		children: [
-			msg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 dark:border-[#F59E0B]/30 text-xs text-[#B45309] dark:text-[#F59E0B] flex justify-between",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: msg }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: () => setMsg(null),
-					className: "underline cursor-pointer",
-					children: "إغلاق"
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center justify-between gap-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-xs text-[#525866] dark:text-[#9CA3AF]",
-					children: "تسمح هذه الصلاحية للإدارة فقط بتكليف مروج بإعادة مسح منفذ مملوك لمروج آخر لفترة محددة دون نقل الملكية."
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => setShowCreate(true),
-					className: "inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-bold ringo-btn-crimson cursor-pointer shrink-0",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), " إنشاء تكليف إعادة مسح"]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "md:hidden space-y-2.5",
-				children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "py-12 flex justify-center rounded-2xl ringo-card",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
-				}) : delegations.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "py-12 text-center text-xs text-[#525866] rounded-2xl ringo-card",
-					children: "لا توجد تكليفات إعادة مسح حالياً"
-				}) : delegations.map((d) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "p-4 rounded-2xl ringo-card space-y-3 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-start justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate",
-									children: String(d.outletName)
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-[11px] font-mono-nums text-[#9CA3AF] mt-0.5",
-									children: String(d.delegationCode)
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-								tone: d.status === "ACTIVE" ? "success" : d.status === "CANCELLED" ? "danger" : "neutral",
-								label: ARABIC_LABELS.delegationStatus[String(d.status)] || String(d.status)
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-2 gap-2 pt-2.5 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px]",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[#9CA3AF] block",
-									children: "المالك الأصلي"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-semibold text-[#374151] dark:text-[#E5E7EB]",
-									children: String(d.ownerPromoterName)
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[#9CA3AF] block",
-									children: "المروج المكلف"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-bold text-[#C81E1E] dark:text-[#F59E0B]",
-									children: String(d.assignedPromoterName)
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "col-span-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#9CA3AF] block",
-										children: "فترة الصلاحية"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "font-mono-nums text-[#525866] dark:text-[#D1D5DB]",
-										children: [
-											new Date(String(d.validFrom)).toLocaleDateString("ar-YE"),
-											" —",
-											" ",
-											new Date(String(d.validUntil)).toLocaleDateString("ar-YE")
-										]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "col-span-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#9CA3AF] block",
-										children: "السبب"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[#525866] dark:text-[#D1D5DB]",
-										children: String(d.reason)
-									})]
-								})
-							]
-						}),
-						(d.status === "ACTIVE" || d.status === "SCHEDULED") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => setCancelTarget(Number(d.id)),
-							className: "w-full min-h-[40px] rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50/70 dark:bg-red-950/30 text-red-600 dark:text-red-400 font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ban, { className: "w-3.5 h-3.5" }), " إلغاء التكليف"]
-						})
-					]
-				}, String(d.id)))
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
-				children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "py-12 flex justify-center",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-					className: "w-full text-right text-xs",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
-						className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "رقم التكليف"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "المنفذ"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "المروج المالك الأصلي"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "المروج المكلف"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "الصلاحية"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "السبب"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "الحالة"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "إجراء"
-							})
-						] })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
-						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-						children: delegations.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-							colSpan: 8,
-							className: "py-10 text-center text-[#525866]",
-							children: "لا توجد تكليفات إعادة مسح حالياً"
-						}) }) : delegations.map((d) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-							className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-3 font-mono-nums font-bold",
-									children: String(d.delegationCode)
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-3 font-bold text-[#111318] dark:text-[#F3F4F6]",
-									children: String(d.outletName)
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-3",
-									children: String(d.ownerPromoterName)
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-3 font-bold text-[#C81E1E] dark:text-[#F59E0B]",
-									children: String(d.assignedPromoterName)
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-									className: "py-3 px-3 font-mono-nums text-[11px]",
-									children: [
-										new Date(String(d.validFrom)).toLocaleDateString("ar-YE"),
-										" —",
-										" ",
-										new Date(String(d.validUntil)).toLocaleDateString("ar-YE")
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-3",
-									children: String(d.reason)
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-3",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-										tone: d.status === "ACTIVE" ? "success" : d.status === "CANCELLED" ? "danger" : "neutral",
-										label: ARABIC_LABELS.delegationStatus[String(d.status)] || String(d.status)
-									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-3",
-									children: (d.status === "ACTIVE" || d.status === "SCHEDULED") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => setCancelTarget(Number(d.id)),
-										className: "inline-flex items-center gap-1 text-red-600 font-bold hover:underline cursor-pointer",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ban, { className: "w-3.5 h-3.5" }), " إلغاء"]
-									})
-								})
-							]
-						}, String(d.id)))
-					})]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: showCreate,
-				onClose: () => setShowCreate(false),
-				title: "إنشاء تكليف إعادة مسح",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-3 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block mb-1.5 font-semibold text-[#525866] dark:text-[#D1D5DB]",
-							children: "اختر المنفذ *"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: form.outletId,
-							onChange: (e) => setForm({
-								...form,
-								outletId: e.target.value
-							}),
-							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "",
-								children: "اختر منفذاً..."
-							}), outletsList.map((o) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-								value: o.id,
-								children: [
-									o.currentName,
-									" (",
-									o.outletCode,
-									") — المالك: ",
-									o.ownerPromoterName
-								]
-							}, o.id))]
-						})] }),
-						selectedOutlet && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "p-3 rounded-xl bg-[#D97706]/8 dark:bg-[#F59E0B]/10 border border-[#D97706]/30 dark:border-[#F59E0B]/25 flex items-center gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserCheck, { className: "w-4 h-4 text-[#C81E1E] dark:text-[#F59E0B] shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["المالك الأصلي (سيبقى ثابتاً): ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: selectedOutlet.ownerPromoterName })] })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block mb-1.5 font-semibold text-[#525866] dark:text-[#D1D5DB]",
-							children: "المروج المكلف بإعادة المسح *"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: form.assignedPromoterId,
-							onChange: (e) => setForm({
-								...form,
-								assignedPromoterId: e.target.value
-							}),
-							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "",
-								children: "اختر مروجاً..."
-							}), promotersList.filter((p) => !selectedOutlet || p.id !== selectedOutlet.ownerPromoterId).map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: p.id,
-								children: p.fullName
-							}, p.id))]
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "block mb-1.5 font-semibold text-[#525866] dark:text-[#D1D5DB]",
-								children: "تاريخ البداية *"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "date",
-								value: form.validFrom,
-								onChange: (e) => setForm({
-									...form,
-									validFrom: e.target.value
-								}),
-								className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "block mb-1.5 font-semibold text-[#525866] dark:text-[#D1D5DB]",
-								children: "تاريخ النهاية *"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "date",
-								value: form.validUntil,
-								onChange: (e) => setForm({
-									...form,
-									validUntil: e.target.value
-								}),
-								className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-							})] })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block mb-1.5 font-semibold text-[#525866] dark:text-[#D1D5DB]",
-							children: "سبب التكليف *"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "text",
-							value: form.reason,
-							onChange: (e) => setForm({
-								...form,
-								reason: e.target.value
-							}),
-							placeholder: "مثال: إجازة المروج الأصلي / تغطية منطقة",
-							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setShowCreate(false),
-								className: "px-4 py-2.5 min-h-[42px] rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] font-semibold cursor-pointer",
-								children: "إلغاء"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: handleCreate,
-								className: "px-5 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer",
-								children: "إنشاء التكليف"
-							})]
-						})
-					]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: cancelTarget !== null,
-				onClose: () => setCancelTarget(null),
-				title: "إلغاء التكليف الإداري",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-3 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-[#525866] dark:text-[#D1D5DB]",
-							children: "يرجى إدخال سبب إلغاء التكليف (سيُحفظ في سجل التدقيق ويُرسل إشعار للمروج المكلف):"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "text",
-							value: cancelReason,
-							onChange: (e) => setCancelReason(e.target.value),
-							placeholder: "سبب الإلغاء...",
-							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col-reverse sm:flex-row justify-end gap-2 pt-1",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setCancelTarget(null),
-								className: "px-4 py-2.5 min-h-[42px] rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] font-semibold cursor-pointer",
-								children: "تراجع"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: handleCancel,
-								className: "px-5 py-2.5 min-h-[42px] rounded-xl bg-red-600 text-white font-bold cursor-pointer",
-								children: "تأكيد الإلغاء"
-							})]
-						})
-					]
-				})
-			})
-		]
-	});
-}
-// src/admin/AdminOrgReportsSettingsPage.tsx
-function AdminDistributorsPage({ refData, onRefresh }) {
-	const [name, setName] = (0, import_react.useState)("");
-	const [phone, setPhone] = (0, import_react.useState)("");
-	const [areaName, setAreaName] = (0, import_react.useState)("");
-	const [supervisorId, setSupervisorId] = (0, import_react.useState)("");
-	const [saving, setSaving] = (0, import_react.useState)(false);
-	const handleAdd = async () => {
-		if (!name.trim() || !areaName.trim()) return;
-		setSaving(true);
-		try {
-			await apiRequest("/api/distributors", {
-				method: "POST",
-				body: {
-					name,
-					phone,
-					areaName,
-					supervisorId: supervisorId ? Number(supervisorId) : null
-				}
-			});
-			setName("");
-			setPhone("");
-			setAreaName("");
-			setSupervisorId("");
-			onRefresh();
-		} finally {
-			setSaving(false);
-		}
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4 text-xs",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-4 rounded-2xl ringo-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "text",
-						value: name,
-						onChange: (e) => setName(e.target.value),
-						placeholder: "اسم الموزع *",
-						className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "tel",
-						dir: "ltr",
-						value: phone,
-						onChange: (e) => setPhone(e.target.value),
-						placeholder: "الهاتف (اختياري)",
-						className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input text-left"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "text",
-						value: areaName,
-						onChange: (e) => setAreaName(e.target.value),
-						placeholder: "المنطقة / المربع *",
-						className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-						value: supervisorId,
-						onChange: (e) => setSupervisorId(e.target.value),
-						className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "",
-							children: "المشرف المسؤول"
-						}), refData.supervisors.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: s.id,
-							children: s.name
-						}, s.id))]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						disabled: saving,
-						onClick: handleAdd,
-						className: "sm:col-span-2 lg:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), " إضافة موزع"]
-					})
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "md:hidden space-y-2.5",
-				children: refData.distributors.map((d) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "p-4 rounded-2xl ringo-card space-y-2.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-start justify-between gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "font-bold text-sm text-[#111318] dark:text-[#F3F4F6]",
-							children: d.name
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "text-[11px] text-[#525866] mt-0.5",
-							children: d.areaName
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-							tone: d.status === "ACTIVE" ? "success" : "neutral",
-							label: d.status === "ACTIVE" ? "نشط" : "موقوف"
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-2 gap-2 pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "text-[#9CA3AF] block",
-							children: "الهاتف"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "font-mono-nums text-[#525866] dark:text-[#D1D5DB]",
-							dir: "ltr",
-							children: d.phone || "—"
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "text-[#9CA3AF] block",
-							children: "المشرف"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "font-semibold text-[#374151] dark:text-[#E5E7EB]",
-							children: refData.supervisors.find((s) => s.id === d.supervisorId)?.name || "—"
-						})] })]
-					})]
-				}, d.id))
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-					className: "w-full text-right",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
-						className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "اسم الموزع"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "الهاتف"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "المنطقة"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "المشرف"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "الحالة"
-							})
-						] })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
-						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-						children: refData.distributors.map((d) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-							className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4 font-bold text-[#111318] dark:text-[#F3F4F6]",
-									children: d.name
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4 font-mono-nums",
-									dir: "ltr",
-									children: d.phone || "—"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4",
-									children: d.areaName
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4",
-									children: refData.supervisors.find((s) => s.id === d.supervisorId)?.name || "—"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-										tone: d.status === "ACTIVE" ? "success" : "neutral",
-										label: d.status === "ACTIVE" ? "نشط" : "موقوف"
-									})
-								})
-							]
-						}, d.id))
-					})]
-				})
-			})
-		]
-	});
-}
-function AdminTeamsSupervisorsPage({ refData, onRefresh }) {
-	const [teamName, setTeamName] = (0, import_react.useState)("");
-	const [teamArea, setTeamArea] = (0, import_react.useState)("");
-	const [supName, setSupName] = (0, import_react.useState)("");
-	const [supPhone, setSupPhone] = (0, import_react.useState)("");
-	const [supTeam, setSupTeam] = (0, import_react.useState)("");
-	const addTeam = async () => {
-		if (!teamName.trim() || !teamArea.trim()) return;
-		await apiRequest("/api/teams", {
-			method: "POST",
-			body: {
-				name: teamName,
-				areaName: teamArea
-			}
-		});
-		setTeamName("");
-		setTeamArea("");
-		onRefresh();
-	};
-	const addSup = async () => {
-		if (!supName.trim() || !supPhone.trim()) return;
-		await apiRequest("/api/supervisors", {
-			method: "POST",
-			body: {
-				name: supName,
-				phone: supPhone,
-				teamId: supTeam ? Number(supTeam) : null
-			}
-		});
-		setSupName("");
-		setSupPhone("");
-		setSupTeam("");
-		onRefresh();
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "space-y-3",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-					className: "text-sm font-extrabold text-[#111318] dark:text-[#F3F4F6]",
-					children: "الفرق والمناطق التشغيلية"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "p-4 rounded-2xl ringo-card grid grid-cols-1 sm:grid-cols-3 gap-2.5",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "text",
-							value: teamName,
-							onChange: (e) => setTeamName(e.target.value),
-							placeholder: "اسم الفريق *",
-							className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "text",
-							value: teamArea,
-							onChange: (e) => setTeamArea(e.target.value),
-							placeholder: "المنطقة التشغيلية *",
-							className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: addTeam,
-							className: "px-4 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer",
-							children: "إضافة فريق"
-						})
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "rounded-2xl ringo-card divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-					children: refData.teams.map((t) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "p-4 flex items-center justify-between gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "font-bold text-sm text-[#111318] dark:text-[#F3F4F6]",
-							children: t.name
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "text-[#525866] mt-0.5",
-							children: t.areaName
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-							tone: "success",
-							label: "نشط"
-						})]
-					}, t.id))
-				})
-			]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "space-y-3",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-					className: "text-sm font-extrabold text-[#111318] dark:text-[#F3F4F6]",
-					children: "المشرفون الميدانيون"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "p-4 rounded-2xl ringo-card grid grid-cols-1 sm:grid-cols-2 gap-2.5",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "text",
-							value: supName,
-							onChange: (e) => setSupName(e.target.value),
-							placeholder: "اسم المشرف *",
-							className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "tel",
-							dir: "ltr",
-							value: supPhone,
-							onChange: (e) => setSupPhone(e.target.value),
-							placeholder: "رقم الهاتف *",
-							className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input text-left"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: supTeam,
-							onChange: (e) => setSupTeam(e.target.value),
-							className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "",
-								children: "الفريق المرتبط"
-							}), refData.teams.map((t) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: t.id,
-								children: t.name
-							}, t.id))]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: addSup,
-							className: "px-4 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer",
-							children: "إضافة مشرف"
-						})
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "rounded-2xl ringo-card divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-					children: refData.supervisors.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "p-4 flex items-center justify-between gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "font-bold text-sm text-[#111318] dark:text-[#F3F4F6]",
-							children: s.name
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "text-[#525866] font-mono-nums mt-0.5",
-							dir: "ltr",
-							children: s.phone
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "text-[#525866] font-semibold",
-							children: refData.teams.find((t) => t.id === s.teamId)?.name || "—"
-						})]
-					}, s.id))
-				})
-			]
-		})]
-	});
-}
-function AdminReportsPage({ refData }) {
-	const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-	const [promotersList, setPromotersList] = (0, import_react.useState)([]);
-	const [reportType, setReportType] = (0, import_react.useState)("COMPREHENSIVE");
-	const [activePreset, setActivePreset] = (0, import_react.useState)("daily");
-	const [dateFrom, setDateFrom] = (0, import_react.useState)(today);
-	const [dateTo, setDateTo] = (0, import_react.useState)(today);
-	const [promoterId, setPromoterId] = (0, import_react.useState)("");
-	const [areaText, setAreaText] = (0, import_react.useState)("");
-	const [availabilitySource, setAvailabilitySource] = (0, import_react.useState)("");
-	const [distributorId, setDistributorId] = (0, import_react.useState)("");
-	const [report, setReport] = (0, import_react.useState)(null);
-	const [loading, setLoading] = (0, import_react.useState)(false);
-	(0, import_react.useEffect)(() => {
-		apiRequest("/api/promoters").then((r) => setPromotersList(r.promoters)).catch(() => {});
-	}, []);
-	const generate = (0, import_react.useCallback)(async () => {
-		setLoading(true);
-		try {
-			const res = await apiRequest("/api/reports/preview", {
-				method: "POST",
-				body: {
-					reportType,
-					dateFrom,
-					dateTo,
-					promoterId: promoterId ? Number(promoterId) : null,
-					areaText: areaText || null,
-					availabilitySource: availabilitySource || null,
-					distributorId: distributorId ? Number(distributorId) : null
-				}
-			});
-			setReport(res.report);
-		} finally {
-			setLoading(false);
-		}
-	}, [
-		reportType,
-		dateFrom,
-		dateTo,
-		promoterId,
-		areaText,
-		availabilitySource,
-		distributorId
-	]);
-	(0, import_react.useEffect)(() => {
-		generate();
-	}, [generate]);
-	const setRangePreset = (preset, days) => {
-		const end = /* @__PURE__ */ new Date();
-		const start = /* @__PURE__ */ new Date();
-		start.setDate(end.getDate() - days);
-		setActivePreset(preset);
-		setDateFrom(start.toISOString().slice(0, 10));
-		setDateTo(end.toISOString().slice(0, 10));
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "p-4 rounded-2xl ringo-card space-y-3.5 text-xs no-print",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "flex items-center gap-1 p-1 rounded-xl ringo-seg overflow-x-auto no-scrollbar",
-					children: [
-						["INITIAL", "تقرير المسح الأولي (منفصل)"],
-						["RESCAN", "تقرير إعادة المسح (منفصل)"],
-						["COMPREHENSIVE", "التقرير الشامل (الوظيفتين)"]
-					].map(([id, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => setReportType(id),
-						className: `flex-1 sm:flex-none px-3.5 py-2 min-h-[38px] rounded-lg font-bold whitespace-nowrap cursor-pointer transition-all ${reportType === id ? "bg-white dark:bg-[#1E222B] text-[#C81E1E] dark:text-[#F59E0B] shadow-xs" : "text-[#525866] dark:text-[#9CA3AF]"}`,
-						children: label
-					}, id))
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "grid grid-cols-3 sm:flex items-center gap-1.5",
-					children: [
-						[
-							"daily",
-							"يومي",
-							0
-						],
-						[
-							"weekly",
-							"أسبوعي",
-							6
-						],
-						[
-							"monthly",
-							"شهري",
-							29
-						]
-					].map(([key, label, days]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => setRangePreset(key, days),
-						className: `px-3.5 py-2 min-h-[38px] rounded-xl font-bold cursor-pointer transition-all ${activePreset === key ? "ringo-btn-gold" : "border border-[#E5E7EB] dark:border-white/[0.11] text-[#525866] dark:text-[#D1D5DB] hover:bg-[#F9FAFB] dark:hover:bg-white/[0.04]"}`,
-						children: label
-					}, key))
-				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-						className: "block text-[10px] font-bold text-[#9CA3AF] mb-1",
-						children: "من تاريخ"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "date",
-						value: dateFrom,
-						onChange: (e) => {
-							setActivePreset("custom");
-							setDateFrom(e.target.value);
-						},
-						className: "w-full px-3 py-2 min-h-[42px] rounded-xl ringo-input"
-					})] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-						className: "block text-[10px] font-bold text-[#9CA3AF] mb-1",
-						children: "إلى تاريخ"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "date",
-						value: dateTo,
-						onChange: (e) => {
-							setActivePreset("custom");
-							setDateTo(e.target.value);
-						},
-						className: "w-full px-3 py-2 min-h-[42px] rounded-xl ringo-input"
-					})] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-						className: "block text-[10px] font-bold text-[#9CA3AF] mb-1",
-						children: "المروج"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-						value: promoterId,
-						onChange: (e) => setPromoterId(e.target.value),
-						className: "w-full px-3 py-2 min-h-[42px] rounded-xl ringo-input",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "",
-							children: "جميع المروجين"
-						}), promotersList.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: p.id,
-							children: p.fullName
-						}, p.id))]
-					})] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-						className: "block text-[10px] font-bold text-[#9CA3AF] mb-1",
-						children: "الموزع"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-						value: distributorId,
-						onChange: (e) => setDistributorId(e.target.value),
-						className: "w-full px-3 py-2 min-h-[42px] rounded-xl ringo-input",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "",
-							children: "كل الموزعين"
-						}), refData.distributors.map((d) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: d.id,
-							children: d.name
-						}, d.id))]
-					})] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-						className: "block text-[10px] font-bold text-[#9CA3AF] mb-1",
-						children: "مصدر التوفر"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-						value: availabilitySource,
-						onChange: (e) => setAvailabilitySource(e.target.value),
-						className: "w-full px-3 py-2 min-h-[42px] rounded-xl ringo-input",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "",
-								children: "كل المصادر"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "COMPANY_DISTRIBUTOR",
-								children: "موزع الشركة"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "OTHER_SOURCE",
-								children: "جهة أخرى"
-							})
-						]
-					})] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-						className: "block text-[10px] font-bold text-[#9CA3AF] mb-1",
-						children: "المنطقة"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "text",
-						value: areaText,
-						onChange: (e) => setAreaText(e.target.value),
-						placeholder: "تصفية بالمنطقة...",
-						className: "w-full px-3 py-2 min-h-[42px] rounded-xl ringo-input"
-					})] })
-				]
-			})]
-		}), loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "py-16 flex justify-center rounded-2xl ringo-card",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
-		}) : report ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReportResultView, { report }) : null]
-	});
-}
-function AdminUsersRolesPage() {
-	const [usersList, setUsersList] = (0, import_react.useState)([]);
-	const [showAdd, setShowAdd] = (0, import_react.useState)(false);
-	const [form, setForm] = (0, import_react.useState)({
-		fullName: "",
-		email: "",
-		phone: "",
-		password: "",
-		role: "ADMIN"
-	});
-	const [msg, setMsg] = (0, import_react.useState)(null);
-	const load = (0, import_react.useCallback)(async () => {
-		const res = await apiRequest("/api/users");
-		setUsersList(res.users);
-	}, []);
-	(0, import_react.useEffect)(() => {
-		load().catch(() => {});
-	}, [load]);
-	const createAdmin = async () => {
-		try {
-			await apiRequest("/api/users", {
-				method: "POST",
-				body: form
-			});
-			setMsg("تم إنشاء حساب المستخدم الإداري بنجاح");
-			setShowAdd(false);
-			setForm({
-				fullName: "",
-				email: "",
-				phone: "",
-				password: "",
-				role: "ADMIN"
-			});
-			await load();
-		} catch (e) {
-			setMsg(e.message);
-		}
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4 text-xs",
-		children: [
-			msg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 dark:border-[#F59E0B]/30 text-[#B45309] dark:text-[#F59E0B] flex justify-between",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: msg }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: () => setMsg(null),
-					className: "underline cursor-pointer",
-					children: "إغلاق"
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center justify-between gap-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-[#525866] dark:text-[#9CA3AF]",
-					children: "تُطبق جميع صلاحيات الأدوار (RBAC) على خادم API وقاعدة البيانات وليس في الواجهة فقط."
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => setShowAdd(true),
-					className: "inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer shrink-0",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), " إضافة مستخدم إداري"]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "md:hidden space-y-2.5",
-				children: usersList.map((u) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "p-4 rounded-2xl ringo-card space-y-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-start justify-between gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "font-bold text-sm text-[#111318] dark:text-[#F3F4F6]",
-							children: String(u.fullName)
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "text-[11px] font-mono-nums text-[#525866] mt-0.5",
-							dir: "ltr",
-							children: String(u.email || u.phone || "—")
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-							tone: u.accountStatus === "ACTIVE" ? "success" : "danger",
-							label: u.accountStatus === "ACTIVE" ? "نشط" : "معطل"
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px] font-semibold text-[#A51717] dark:text-[#F59E0B]",
-						children: ARABIC_LABELS.roles[u.role] || String(u.role)
-					})]
-				}, String(u.id)))
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-					className: "w-full text-right",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
-						className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "الاسم"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "البريد / الهاتف"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "الدور الوظيفي"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-4 font-bold",
-								children: "الحالة"
-							})
-						] })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
-						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-						children: usersList.map((u) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-							className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4 font-bold text-[#111318] dark:text-[#F3F4F6]",
-									children: String(u.fullName)
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4 font-mono-nums",
-									dir: "ltr",
-									children: String(u.email || u.phone || "—")
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4",
-									children: ARABIC_LABELS.roles[u.role] || String(u.role)
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-4",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
-										tone: u.accountStatus === "ACTIVE" ? "success" : "danger",
-										label: u.accountStatus === "ACTIVE" ? "نشط" : "معطل"
-									})
-								})
-							]
-						}, String(u.id)))
-					})]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-4 rounded-2xl ringo-card",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-					className: "font-extrabold text-[#111318] dark:text-[#F3F4F6] mb-3",
-					children: "مصفوفة صلاحيات الأدوار المعتمدة"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3",
-					children: Object.keys(ROLE_PERMISSIONS).map((role) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "font-bold text-[#A51717] dark:text-[#F59E0B] mb-1.5",
-							children: [
-								ARABIC_LABELS.roles[role],
-								" (",
-								role,
-								")"
-							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] leading-5",
-							children: ROLE_PERMISSIONS[role].join(" · ")
-						})]
-					}, role))
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: showAdd,
-				onClose: () => setShowAdd(false),
-				title: "إضافة مستخدم إداري",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-3",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "text",
-							value: form.fullName,
-							onChange: (e) => setForm({
-								...form,
-								fullName: e.target.value
-							}),
-							placeholder: "الاسم الكامل *",
-							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "email",
-							dir: "ltr",
-							value: form.email,
-							onChange: (e) => setForm({
-								...form,
-								email: e.target.value
-							}),
-							placeholder: "البريد الإلكتروني",
-							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input text-left"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "tel",
-							dir: "ltr",
-							value: form.phone,
-							onChange: (e) => setForm({
-								...form,
-								phone: e.target.value
-							}),
-							placeholder: "رقم الهاتف",
-							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input text-left"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "password",
-							value: form.password,
-							onChange: (e) => setForm({
-								...form,
-								password: e.target.value
-							}),
-							placeholder: "كلمة المرور *",
-							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: form.role,
-							onChange: (e) => setForm({
-								...form,
-								role: e.target.value
-							}),
-							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "ADMIN",
-									children: "مسؤول إدارة (Admin)"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "SUPERVISOR",
-									children: "مشرف ميداني (Supervisor)"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "AUDITOR",
-									children: "مراجع ومدقق (Auditor)"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "SUPER_ADMIN",
-									children: "مدير النظام الأعلى (Super Admin)"
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setShowAdd(false),
-								className: "px-4 py-2.5 min-h-[42px] rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] font-semibold cursor-pointer",
-								children: "إلغاء"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: createAdmin,
-								className: "px-5 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer",
-								children: "إنشاء الحساب"
-							})]
-						})
-					]
-				})
-			})
-		]
-	});
-}
-function AdminNotificationsPage() {
-	const [list, setList] = (0, import_react.useState)([]);
-	const [loading, setLoading] = (0, import_react.useState)(true);
-	const load = (0, import_react.useCallback)(async () => {
-		setLoading(true);
-		try {
-			const res = await apiRequest("/api/notifications");
-			setList(res.notifications);
-		} finally {
-			setLoading(false);
-		}
-	}, []);
-	(0, import_react.useEffect)(() => {
-		load();
-	}, [load]);
-	const markAll = async () => {
-		await apiRequest("/api/notifications/read-all", {
-			method: "POST",
-			body: {}
-		});
-		await load();
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4 text-xs",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex flex-wrap justify-between items-center gap-2",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "text-[#525866]",
-				children: "إشعارات الدوام والمسح والتكليفات"
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-				type: "button",
-				onClick: markAll,
-				className: "inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] font-bold hover:bg-[#F9FAFB] dark:hover:bg-white/[0.04] cursor-pointer",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CheckCheck, { className: "w-4 h-4 text-[#D97706]" }), " تحديد الكل كمقروء"]
-			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "rounded-2xl ringo-card divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-			children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "py-12 flex justify-center",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
-			}) : list.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "py-12 text-center text-[#525866]",
-				children: "لا توجد إشعارات حالياً"
-			}) : list.map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: `p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 ${!n.readAt ? "bg-[#D97706]/[0.06] dark:bg-[#F59E0B]/[0.07]" : ""}`,
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-start gap-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-4 h-4 text-[#D97706] mt-0.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
-						children: String(n.title)
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "text-[#525866] dark:text-[#D1D5DB] mt-0.5 leading-5",
-						children: String(n.body)
-					})] })]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "font-mono-nums text-[11px] text-[#9CA3AF] whitespace-nowrap self-end sm:self-start",
-					children: new Date(String(n.createdAt)).toLocaleString("ar-YE")
-				})]
-			}, String(n.id)))
-		})]
-	});
-}
-function AdminAuditLogsPage() {
-	const [logs, setLogs] = (0, import_react.useState)([]);
-	const [entityType, setEntityType] = (0, import_react.useState)("");
-	const [loading, setLoading] = (0, import_react.useState)(true);
-	const load = (0, import_react.useCallback)(async () => {
-		setLoading(true);
-		try {
-			const res = await apiRequest(`/api/audit-logs${entityType ? `?entityType=${entityType}` : ""}`);
-			setLogs(res.logs);
-		} finally {
-			setLoading(false);
-		}
-	}, [entityType]);
-	(0, import_react.useEffect)(() => {
-		load();
-	}, [load]);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4 text-xs",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center justify-between gap-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-[#525866]",
-					children: "سجل تدقيق دائم غير قابل للحذف لجميع التعديلات الإدارية والحساسة."
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-					value: entityType,
-					onChange: (e) => setEntityType(e.target.value),
-					className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input sm:w-48",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "",
-							children: "كل الكيانات"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "promoter",
-							children: "المروجون"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "attendance",
-							children: "الحضور والدوام"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "outlet",
-							children: "المنافذ"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "delegation",
-							children: "التكليفات"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "scan_visit",
-							children: "عمليات المسح"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "settings",
-							children: "الإعدادات"
-						})
-					]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "md:hidden space-y-2.5",
-				children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "py-12 flex justify-center rounded-2xl ringo-card",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
-				}) : logs.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "py-12 text-center text-[#525866] rounded-2xl ringo-card",
-					children: "لا توجد سجلات تدقيق مطابقة"
-				}) : logs.map((l) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "p-4 rounded-2xl ringo-card space-y-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-start justify-between gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
-							children: String(l.actorName)
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "text-[11px] text-[#9CA3AF]",
-							children: String(l.actorRole)
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "font-mono-nums font-bold text-[11px] text-[#C81E1E] dark:text-[#F59E0B]",
-							children: String(l.action)
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "text-[11px] text-[#525866] dark:text-[#D1D5DB] pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] space-y-1",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["الكيان: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "font-mono-nums font-semibold",
-								children: [
-									String(l.entityType),
-									" #",
-									String(l.entityId)
-								]
-							})] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["التفاصيل: ", String(l.reason || "—")] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "font-mono-nums text-[#9CA3AF]",
-								children: new Date(String(l.createdAt)).toLocaleString("ar-YE")
-							})
-						]
-					})]
-				}, String(l.id)))
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
-				children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "py-12 flex justify-center",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-					className: "w-full text-right",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
-						className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "المنفذ والدور"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "الإجراء"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "الكيان"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "السبب / التفاصيل"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-3.5 px-3 font-bold",
-								children: "الوقت"
-							})
-						] })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
-						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
-						children: logs.map((l) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-							className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-									className: "py-3 px-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
-										children: String(l.actorName)
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[11px] text-[#525866]",
-										children: String(l.actorRole)
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-3 font-mono-nums font-bold text-[#C81E1E] dark:text-[#F59E0B]",
-									children: String(l.action)
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-									className: "py-3 px-3 font-mono-nums",
-									children: [
-										String(l.entityType),
-										" #",
-										String(l.entityId)
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-3 text-[#525866] dark:text-[#D1D5DB]",
-									children: String(l.reason || "—")
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-									className: "py-3 px-3 font-mono-nums text-[#525866] whitespace-nowrap",
-									children: new Date(String(l.createdAt)).toLocaleString("ar-YE")
-								})
-							]
-						}, String(l.id)))
-					})]
-				})
-			})
-		]
-	});
-}
-function AdminSettingsPage({ refData, onRefresh }) {
-	const [form, setForm] = (0, import_react.useState)(refData.settings);
-	const [saving, setSaving] = (0, import_react.useState)(false);
-	const [msg, setMsg] = (0, import_react.useState)(null);
-	(0, import_react.useEffect)(() => {
-		setForm(refData.settings);
-	}, [refData.settings]);
-	const handleSave = async () => {
-		setSaving(true);
-		setMsg(null);
-		try {
-			await apiRequest("/api/settings", {
-				method: "PATCH",
-				body: form
-			});
-			setMsg("تم حفظ إعدادات وسياسات النظام وتوثيق التعديل في سجل التدقيق");
-			onRefresh();
-		} catch (e) {
-			setMsg(e.message);
-		} finally {
-			setSaving(false);
-		}
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "max-w-3xl space-y-5 text-xs",
-		children: [msg && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-semibold",
-			children: msg
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "p-4 sm:p-5 rounded-2xl ringo-card space-y-4",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-						className: "text-sm font-extrabold text-[#111318] dark:text-[#F3F4F6]",
-						children: "المظهر واللغة"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-[#525866] mt-0.5",
-						children: "نهاري / ليلي / تلقائي حسب الجهاز"
-					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ThemeSwitcher, {})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "grid grid-cols-1 sm:grid-cols-2 gap-3.5",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block font-bold text-[#525866] dark:text-[#D1D5DB] mb-1.5",
-							children: "المنطقة الزمنية التشغيلية"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: form.timezone,
-							onChange: (e) => setForm({
-								...form,
-								timezone: e.target.value
-							}),
-							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "Asia/Aden",
-									children: "Asia/Aden (توقيت اليمن — صنعاء UTC+3)"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "Asia/Riyadh",
-									children: "Asia/Riyadh (توقيت الرياض UTC+3)"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "Asia/Baghdad",
-									children: "Asia/Baghdad (توقيت بغداد UTC+3)"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "Africa/Cairo",
-									children: "Africa/Cairo (توقيت القاهرة UTC+2)"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "Asia/Dubai",
-									children: "Asia/Dubai (توقيت دبي UTC+4)"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "Asia/Amman",
-									children: "Asia/Amman (توقيت عمّان UTC+3)"
-								})
-							]
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block font-bold text-[#525866] dark:text-[#D1D5DB] mb-1.5",
-							children: "سياسة الحضور دون اتصال (Offline)"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: form.offlineAttendancePolicy,
-							onChange: (e) => setForm({
-								...form,
-								offlineAttendancePolicy: e.target.value
-							}),
-							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "PENDING_VERIFICATION",
-								children: "تسجيل كحدث «بانتظار تحقق الإدارة» (موصى به)"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "BLOCK_OFFLINE",
-								children: "منع الحضور دون اتصال بالخادم"
-							})]
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block font-bold text-[#525866] dark:text-[#D1D5DB] mb-1.5",
-							children: "حد نصف اليوم (%)"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "number",
-							min: 10,
-							max: 95,
-							value: form.halfDayThreshold,
-							onChange: (e) => setForm({
-								...form,
-								halfDayThreshold: Number(e.target.value)
-							}),
-							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block font-bold text-[#525866] dark:text-[#D1D5DB] mb-1.5",
-							children: "حد الدوام الكامل (%)"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "number",
-							min: 50,
-							max: 150,
-							value: form.fullDayThreshold,
-							onChange: (e) => setForm({
-								...form,
-								fullDayThreshold: Number(e.target.value)
-							}),
-							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-						})] })
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-2.5 pt-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-						className: "flex items-start gap-3 p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] cursor-pointer",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "checkbox",
-							checked: form.allowGalleryUpload,
-							onChange: (e) => setForm({
-								...form,
-								allowGalleryUpload: e.target.checked
-							}),
-							className: "mt-0.5 w-4 h-4 accent-[#C81E1E]"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "leading-5",
-							children: [
-								"السماح باختيار صورة إثبات الزيارة من المعرض (",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "allow_gallery_upload" }),
-								" — معطل افتراضياً لفرض التصوير المباشر من الكاميرا)"
-							]
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-						className: "flex items-start gap-3 p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] cursor-pointer",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "checkbox",
-							checked: form.allowNoNotesShortcut,
-							onChange: (e) => setForm({
-								...form,
-								allowNoNotesShortcut: e.target.checked
-							}),
-							className: "mt-0.5 w-4 h-4 accent-[#C81E1E]"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "leading-5",
-							children: "إتاحة زر اختيار «لا توجد ملاحظات» في حقل الملاحظات الإلزامي"
-						})]
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A] flex justify-end",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						disabled: saving,
-						onClick: handleSave,
-						className: "w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-xl ringo-btn-crimson font-bold cursor-pointer",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Save, { className: "w-4 h-4" }), saving ? "جاري الحفظ..." : "حفظ الإعدادات"]
-					})
-				})
-			]
-		})]
-	});
-}
-// src/admin/AdminLayout.tsx
-var NAV_GROUPS = [
-	{
-		groupLabel: "مركز القيادة",
-		items: [{
-			id: "dashboard",
-			label: "لوحة المعلومات",
-			shortLabel: "الرئيسية",
-			icon: LayoutDashboard
-		}, {
-			id: "reports",
-			label: "التقارير",
-			shortLabel: "التقارير",
-			icon: ChartColumn
-		}]
-	},
-	{
-		groupLabel: "المروجون والدوام",
-		items: [
-			{
-				id: "promoters",
-				label: "المروجون",
-				shortLabel: "المروجون",
-				icon: Users
-			},
-			{
-				id: "attendance",
-				label: "الحضور والانصراف",
-				shortLabel: "الدوام",
-				icon: Clock
-			},
-			{
-				id: "schedules",
-				label: "جداول الدوام",
-				shortLabel: "الجداول",
-				icon: CalendarClock
-			},
-			{
-				id: "targets",
-				label: "الأهداف والإنجاز",
-				shortLabel: "الأهداف",
-				icon: Target
-			}
-		]
-	},
-	{
-		groupLabel: "المسح الميداني والمنافذ",
-		items: [
-			{
-				id: "outlets",
-				label: "المنافذ",
-				shortLabel: "المنافذ",
-				icon: Store
-			},
-			{
-				id: "scans",
-				label: "عمليات المسح",
-				shortLabel: "المسح",
-				icon: ClipboardList
-			},
-			{
-				id: "delegations",
-				label: "تكليفات إعادة المسح",
-				shortLabel: "التكليفات",
-				icon: UserCheck
-			},
-			{
-				id: "distributors",
-				label: "الموزعون",
-				shortLabel: "الموزعون",
-				icon: Truck
-			},
-			{
-				id: "teams",
-				label: "المشرفون والفرق",
-				shortLabel: "الفرق",
-				icon: Building2
-			}
-		]
-	},
-	{
-		groupLabel: "الحوكمة والإعدادات",
-		items: [
-			{
-				id: "users",
-				label: "المستخدمون والصلاحيات",
-				shortLabel: "الصلاحيات",
-				icon: Shield
-			},
-			{
-				id: "notifications",
-				label: "الإشعارات",
-				shortLabel: "الإشعارات",
-				icon: Bell
-			},
-			{
-				id: "audit",
-				label: "سجل النشاط",
-				shortLabel: "التدقيق",
-				icon: Activity
-			},
-			{
-				id: "settings",
-				label: "الإعدادات",
-				shortLabel: "الإعدادات",
-				icon: Settings
-			}
-		]
-	}
-];
-var FLAT_NAV = NAV_GROUPS.flatMap((g) => g.items);
-var MOBILE_PRIMARY_IDS = /* @__PURE__ */ new Set([
-	"dashboard",
-	"promoters",
-	"scans",
-	"reports"
-]);
-function AdminLayout() {
-	const { user, logout } = useAuth();
-	const keyboardOpen = useKeyboardOpen();
-	const [activeTab, setActiveTab] = (0, import_react.useState)("dashboard");
-	useScrollToTop([activeTab]);
-	const [collapsed, setCollapsed] = (0, import_react.useState)(false);
-	const [moreSheetOpen, setMoreSheetOpen] = (0, import_react.useState)(false);
-	const [unreadCount, setUnreadCount] = (0, import_react.useState)(0);
-	const [refData, setRefData] = (0, import_react.useState)({
-		teams: [],
-		supervisors: [],
-		distributors: [],
-		schedules: [],
-		settings: DEFAULT_POLICY_SETTINGS
-	});
-	const loadRefData = (0, import_react.useCallback)(async () => {
-		try {
-			const [ref, notif] = await Promise.all([apiRequest("/api/reference"), apiRequest("/api/notifications")]);
-			setRefData(ref);
-			setUnreadCount(notif.notifications.filter((n) => !n.readAt).length);
-		} catch {}
-	}, []);
-	(0, import_react.useEffect)(() => {
-		loadRefData();
-	}, [loadRefData]);
-	const activeNav = FLAT_NAV.find((n) => n.id === activeTab) || FLAT_NAV[0];
-	const isMoreActive = !MOBILE_PRIMARY_IDS.has(activeTab);
-	const navigateTo = (id) => {
-		setActiveTab(id);
-		setMoreSheetOpen(false);
-		scrollPageToTop({ blurActive: true });
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "min-h-screen ringo-canvas flex text-[#111318] dark:text-[#F3F4F6]",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-				className: `hidden lg:flex flex-col shrink-0 border-l border-[#E5E7EB] dark:border-[#2A2F3A] bg-white dark:bg-[#14171F] transition-all duration-200 no-print sticky top-0 h-screen ${collapsed ? "w-[74px]" : "w-64"}`,
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "h-16 px-4 flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
-						children: [!collapsed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RingoLogo, { size: "sm" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "w-8 h-8 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-1 ring-[#F59E0B]/45 text-white flex items-center justify-center font-display font-extrabold text-xs mx-auto shadow-xs",
-							children: "R"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => setCollapsed(!collapsed),
-							"aria-label": "طي القائمة",
-							className: "w-8 h-8 rounded-lg flex items-center justify-center text-[#6B7280] hover:text-[#991B1B] dark:hover:text-[#F59E0B] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] transition-colors cursor-pointer",
-							children: collapsed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PanelRightOpen, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PanelRightClose, { className: "w-4 h-4" })
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
-						className: "flex-1 overflow-y-auto py-4 px-3 space-y-5",
-						children: NAV_GROUPS.map((group) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-1",
-							children: [!collapsed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "px-3 pb-1 text-[10px] font-bold text-[#9CA3AF] dark:text-[#6B7280]",
-								children: group.groupLabel
-							}), group.items.map((item) => {
-								const Icon = item.icon;
-								const active = activeTab === item.id;
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => navigateTo(item.id),
-									title: collapsed ? item.label : void 0,
-									className: `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all duration-150 cursor-pointer whitespace-nowrap ${active ? "bg-gradient-to-l from-[#991B1B] to-[#7F1D1D] text-white font-bold shadow-sm shadow-[#991B1B]/30 ring-1 ring-[#F59E0B]/35" : "text-[#525866] dark:text-[#9CA3AF] font-medium hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] hover:text-[#111318] dark:hover:text-[#F3F4F6]"}`,
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: `w-4 h-4 shrink-0 ${active ? "text-[#FDE68A]" : "text-[#9CA3AF] dark:text-[#6B7280]"}` }),
-										!collapsed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "truncate",
-											children: item.label
-										}),
-										item.id === "notifications" && unreadCount > 0 && !collapsed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: `mr-auto text-[11px] font-mono-nums font-bold ${active ? "text-[#FDE68A]" : "text-[#991B1B] dark:text-[#F59E0B]"}`,
-											children: unreadCount
-										})
-									]
-								}, item.id);
-							})]
-						}, group.groupLabel))
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "p-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: logout,
-							className: "w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-[#C81E1E] dark:text-[#F87171] hover:bg-[#FEF2F2] dark:hover:bg-[#C81E1E]/15 transition-colors cursor-pointer",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "w-4 h-4 shrink-0" }), !collapsed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تسجيل الخروج" })]
-						}), !collapsed && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "px-3 pt-1 flex items-center justify-between text-[10px] font-mono-nums text-[#9CA3AF]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								dir: "ltr",
-								children: "com.joubah.delivery"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "font-bold text-[#D97706]",
-								children: ["v", "1.0.0"]
-							})]
-						})]
-					})
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex-1 flex flex-col min-w-0",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-					className: "h-14 lg:h-16 px-3.5 sm:px-6 lg:px-7 ringo-glass border-b flex items-center justify-between gap-3 sticky top-0 z-30 no-print",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2.5 min-w-0",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "lg:hidden",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RingoLogo, { size: "sm" })
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-5 w-px bg-[#E5E7EB] dark:bg-[#2A2F3A] lg:hidden shrink-0" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "hidden lg:flex items-center gap-1.5 text-[11px] text-[#9CA3AF] dark:text-[#6B7280]",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "منظومة RINGO" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "/" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[#C81E1E] dark:text-[#F87171] font-semibold",
-											children: activeNav.label
-										})
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-									className: "text-sm sm:text-base lg:text-lg font-display font-bold text-[#111318] dark:text-[#F3F4F6] truncate",
-									children: activeNav.label
-								})]
-							})
-						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2 shrink-0",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, { compact: true }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "hidden sm:block",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ThemeSwitcher, { compact: true })
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => navigateTo("notifications"),
-								className: "relative w-10 h-10 rounded-xl flex items-center justify-center text-[#525866] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] transition-colors cursor-pointer",
-								"aria-label": "الإشعارات",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-4 h-4" }), unreadCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#C81E1E] text-white text-[10px] font-mono-nums font-bold flex items-center justify-center",
-									children: unreadCount
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "hidden sm:flex items-center gap-2.5 pr-3 border-r border-[#E5E7EB] dark:border-[#2A2F3A]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "w-9 h-9 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-1 ring-[#F59E0B]/45 text-white flex items-center justify-center text-xs font-display font-bold shadow-xs",
-									children: (user?.fullName || "م").slice(0, 1)
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "leading-tight",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-xs font-bold text-[#111318] dark:text-[#F3F4F6] whitespace-nowrap",
-										children: user?.fullName
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] font-medium whitespace-nowrap",
-										children: user ? ARABIC_LABELS.roles[user.role] : ""
-									})]
-								})]
-							})
-						]
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-					className: "flex-1 p-3.5 sm:p-6 lg:p-7 pb-24 lg:pb-8 max-w-[1440px] w-full mx-auto",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
-						initial: {
-							opacity: 0,
-							y: 6
-						},
-						animate: {
-							opacity: 1,
-							y: 0
-						},
-						transition: {
-							duration: .16,
-							ease: [
-								.16,
-								1,
-								.3,
-								1
-							]
-						},
-						children: [
-							activeTab === "dashboard" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminDashboardPage, {
-								refData,
-								onNavigate: navigateTo
-							}),
-							activeTab === "promoters" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminPromotersPage, { refData }),
-							activeTab === "attendance" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminAttendancePage, {}),
-							activeTab === "schedules" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminSchedulesPage, { onRefreshRef: loadRefData }),
-							activeTab === "targets" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminTargetsPage, {}),
-							activeTab === "outlets" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminOutletsPage, {}),
-							activeTab === "scans" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminScansPage, {}),
-							activeTab === "delegations" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminDelegationsPage, {}),
-							activeTab === "distributors" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminDistributorsPage, {
-								refData,
-								onRefresh: loadRefData
-							}),
-							activeTab === "teams" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminTeamsSupervisorsPage, {
-								refData,
-								onRefresh: loadRefData
-							}),
-							activeTab === "reports" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminReportsPage, { refData }),
-							activeTab === "users" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminUsersRolesPage, {}),
-							activeTab === "notifications" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminNotificationsPage, {}),
-							activeTab === "audit" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminAuditLogsPage, {}),
-							activeTab === "settings" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminSettingsPage, {
-								refData,
-								onRefresh: loadRefData
-							})
-						]
-					}, activeTab)
-				})]
-			}),
-			!keyboardOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
-				"aria-label": "التنقل السريع للإدارة",
-				className: "fixed bottom-0 left-0 right-0 z-40 lg:hidden ringo-glass ringo-bottom-nav border-t pb-safe no-print",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "max-w-lg mx-auto grid grid-cols-5 h-16 items-center px-1",
-					children: [[
-						{
-							id: "dashboard",
-							label: "الرئيسية",
-							icon: LayoutDashboard
-						},
-						{
-							id: "promoters",
-							label: "المروجون",
-							icon: Users
-						},
-						{
-							id: "scans",
-							label: "المسح",
-							icon: ClipboardList,
-							center: true
-						},
-						{
-							id: "reports",
-							label: "التقارير",
-							icon: ChartColumn
-						}
-					].map((item) => {
-						const Icon = item.icon;
-						const active = activeTab === item.id && !moreSheetOpen;
-						if (item.center) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col items-center justify-center -mt-4",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => navigateTo(item.id),
-								"aria-label": item.label,
-								className: `w-12 h-12 rounded-2xl flex items-center justify-center text-white bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-2 ring-[#F59E0B]/45 hover:brightness-110 shadow-lg shadow-[#991B1B]/35 transition-all duration-150 cursor-pointer ${active ? "scale-105 ring-[#F59E0B]" : ""}`,
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-5 h-5" })
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: `text-[10px] mt-1 font-bold whitespace-nowrap ${active ? "text-[#991B1B] dark:text-[#F59E0B]" : "text-[#525866] dark:text-[#9CA3AF]"}`,
-								children: item.label
-							})]
-						}, item.id);
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => navigateTo(item.id),
-							className: `relative flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl cursor-pointer transition-colors ${active ? "text-[#991B1B] dark:text-[#F59E0B] font-bold" : "text-[#525866] dark:text-[#9CA3AF]"}`,
-							children: [
-								active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "absolute top-0 w-7 h-0.5 rounded-full bg-[#991B1B] dark:bg-[#F59E0B]" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-5 h-5" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[10px] font-semibold whitespace-nowrap",
-									children: item.label
-								})
-							]
-						}, item.id);
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => setMoreSheetOpen(true),
-						className: `relative flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl cursor-pointer transition-colors ${moreSheetOpen || isMoreActive ? "text-[#991B1B] dark:text-[#F59E0B] font-bold" : "text-[#525866] dark:text-[#9CA3AF]"}`,
-						children: [
-							(moreSheetOpen || isMoreActive) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "absolute top-0 w-7 h-0.5 rounded-full bg-[#991B1B] dark:bg-[#F59E0B]" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Grid2x2, { className: "w-5 h-5" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-[10px] font-semibold whitespace-nowrap",
-								children: "المزيد"
-							}),
-							unreadCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "absolute top-1.5 right-3 w-2 h-2 rounded-full bg-[#D97706]" })
-						]
-					})]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: moreSheetOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "fixed inset-0 z-50 lg:hidden bg-[#111318]/60 backdrop-blur-sm flex items-end no-print",
-				onClick: () => setMoreSheetOpen(false),
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
-					initial: { y: "100%" },
-					animate: { y: 0 },
-					exit: { y: "100%" },
-					transition: {
-						duration: .22,
-						ease: [
-							.16,
-							1,
-							.3,
-							1
-						]
-					},
-					className: "w-full max-h-[85vh] rounded-t-3xl bg-white dark:bg-[#171A21] border-t border-[#E5E7EB] dark:border-[#2A2F3A] shadow-2xl flex flex-col overflow-hidden",
-					onClick: (e) => e.stopPropagation(),
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-1 w-full ringo-brand-stripe" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex justify-center pt-2.5 pb-1",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-10 h-1 rounded-full bg-[#D1D5DB] dark:bg-[#374151]" })
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "px-5 py-3 flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2.5 min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "w-10 h-10 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-1 ring-[#F59E0B]/45 text-white flex items-center justify-center text-sm font-display font-bold shrink-0",
-									children: (user?.fullName || "م").slice(0, 1)
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "min-w-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6] truncate",
-										children: user?.fullName
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] font-semibold",
-										children: user ? ARABIC_LABELS.roles[user.role] : ""
-									})]
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setMoreSheetOpen(false),
-								"aria-label": "إغلاق القائمة",
-								className: "w-10 h-10 rounded-xl flex items-center justify-center text-[#525866] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] cursor-pointer",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-5 h-5" })
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex-1 overflow-y-auto p-4 space-y-5",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between p-3 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-xs font-bold text-[#374151] dark:text-[#E5E7EB]",
-										children: "مظهر التطبيق"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ThemeSwitcher, {})]
-								}),
-								NAV_GROUPS.map((group) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "px-1 text-[11px] font-bold text-[#9CA3AF] dark:text-[#6B7280]",
-										children: group.groupLabel
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "grid grid-cols-3 gap-2",
-										children: group.items.map((item) => {
-											const Icon = item.icon;
-											const active = activeTab === item.id;
-											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => navigateTo(item.id),
-												className: `relative p-3 min-h-[76px] rounded-2xl flex flex-col items-center justify-center gap-1.5 text-center transition-all cursor-pointer border ${active ? "bg-gradient-to-br from-[#991B1B] to-[#7F1D1D] text-white border-[#F59E0B]/50 shadow-sm shadow-[#991B1B]/30" : "bg-[#F9FAFB] dark:bg-[#14171F] border-[#E5E7EB] dark:border-[#2A2F3A] text-[#374151] dark:text-[#E5E7EB] hover:border-[#991B1B]/45"}`,
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: `w-5 h-5 ${active ? "text-[#FDE68A]" : "text-[#991B1B] dark:text-[#F59E0B]"}` }),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "text-[11px] font-bold leading-tight",
-														children: item.shortLabel
-													}),
-													item.id === "notifications" && unreadCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "absolute top-1.5 left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D97706] text-white text-[10px] font-mono-nums font-extrabold flex items-center justify-center",
-														children: unreadCount
-													})
-												]
-											}, item.id);
-										})
-									})]
-								}, group.groupLabel)),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: logout,
-									className: "w-full min-h-[48px] py-3 rounded-2xl border border-[#FECACA] dark:border-[#C81E1E]/35 bg-[#FEF2F2] dark:bg-[#C81E1E]/15 text-[#C81E1E] dark:text-[#F87171] text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تسجيل الخروج من لوحة الإدارة" })]
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pb-safe" })
-					]
-				})
-			}) })
-		]
-	});
-}
-// src/lib/offline-outbox.ts
-var OUTBOX_KEY = "ringo_offline_outbox_v1";
-function getOutboxItems() {
-	try {
-		const raw = localStorage.getItem(OUTBOX_KEY);
-		if (!raw) return [];
-		const parsed = JSON.parse(raw);
-		return Array.isArray(parsed) ? parsed : [];
-	} catch {
-		return [];
-	}
-}
-function saveOutboxItems(items) {
-	try {
-		localStorage.setItem(OUTBOX_KEY, JSON.stringify(items));
-	} catch {
-		const trimmed = items.filter((i) => i.status !== "SYNCED");
-		localStorage.setItem(OUTBOX_KEY, JSON.stringify(trimmed));
-	}
-}
-function enqueueOutboxItem(item) {
-	const existing = getOutboxItems();
-	const updated = [{
-		...item,
-		status: "PENDING",
-		attempts: 0,
-		lastError: null
-	}, ...existing];
-	saveOutboxItems(updated);
-	return updated;
-}
-function clearSyncedOutboxItems() {
-	const remaining = getOutboxItems().filter((i) => i.status !== "SYNCED");
-	saveOutboxItems(remaining);
-	return remaining;
-}
-async function syncOutboxQueue() {
-	const items = getOutboxItems();
-	const orderedIndices = items.map((item, idx) => ({
-		item,
-		idx
-	})).filter(({ item }) => item.status === "PENDING" || item.status === "FAILED").reverse();
-	let syncedCount = 0;
-	let failedCount = 0;
-	for (const { idx } of orderedIndices) {
-		const current = items[idx];
-		current.status = "SYNCING";
-		current.attempts += 1;
-		saveOutboxItems(items);
-		try {
-			if (current.type === "INITIAL_SCAN") {
-				await apiRequest("/api/scans/initial", {
-					method: "POST",
-					body: {
-						...current.payload,
-						offlineSubmitted: true
-					}
-				});
-				current.status = "SYNCED";
-				current.lastError = null;
-				syncedCount++;
-			} else if (current.type === "RESCAN") {
-				const res = await apiRequest("/api/scans/rescan", {
-					method: "POST",
-					body: {
-						...current.payload,
-						offlineSubmitted: true
-					}
-				});
-				if (res.visit?.approvalStatus === "PENDING_REVIEW") {
-					current.status = "NEEDS_REVIEW";
-					current.lastError = res.visit.rejectionReason || "تحتاج مراجعة الإدارة";
-				} else {
-					current.status = "SYNCED";
-					current.lastError = null;
-				}
-				syncedCount++;
-			} else if (current.type === "CHECK_IN") {
-				await apiRequest("/api/attendance/check-in", {
-					method: "POST",
-					body: {
-						...current.payload,
-						offlineSubmitted: true,
-						deviceRecordedAt: current.createdAtDevice
-					}
-				});
-				current.status = "NEEDS_REVIEW";
-				current.lastError = "مسجل دون اتصال — بانتظار تحقق الإدارة";
-				syncedCount++;
-			}
-		} catch (e) {
-			current.status = "FAILED";
-			current.lastError = e.message || "فشل الإرسال إلى الخادم";
-			failedCount++;
-		}
-		saveOutboxItems(items);
-	}
-	return {
-		items: [...items],
-		syncedCount,
-		failedCount
-	};
-}
-// src/promoter/CameraCapture.tsx
-function compressImageToJpeg(source, rotateDeg = 0) {
-	const srcW = source instanceof HTMLVideoElement ? source.videoWidth : source.naturalWidth;
-	const srcH = source instanceof HTMLVideoElement ? source.videoHeight : source.naturalHeight;
-	const scale = Math.min(1, 960 / Math.max(srcW || 640, srcH || 480));
-	const w = Math.round((srcW || 640) * scale);
-	const h = Math.round((srcH || 480) * scale);
-	const canvas = document.createElement("canvas");
-	const rad = rotateDeg * Math.PI / 180;
-	if (rotateDeg % 180 !== 0) {
-		canvas.width = h;
-		canvas.height = w;
-	} else {
-		canvas.width = w;
-		canvas.height = h;
-	}
-	const ctx = canvas.getContext("2d");
-	ctx.translate(canvas.width / 2, canvas.height / 2);
-	ctx.rotate(rad);
-	ctx.drawImage(source, -w / 2, -h / 2, w, h);
-	return canvas.toDataURL("image/jpeg", .78);
-}
-function CameraCapture({ value, onChange, allowGalleryUpload = false }) {
-	const videoRef = (0, import_react.useRef)(null);
-	const streamRef = (0, import_react.useRef)(null);
-	const fileInputRef = (0, import_react.useRef)(null);
-	const [cameraOpen, setCameraOpen] = (0, import_react.useState)(false);
-	const [cameraError, setCameraError] = (0, import_react.useState)(null);
-	const [rotation, setRotation] = (0, import_react.useState)(0);
-	const stopCamera = () => {
-		if (streamRef.current) {
-			streamRef.current.getTracks().forEach((t) => t.stop());
-			streamRef.current = null;
-		}
-		setCameraOpen(false);
-	};
-	(0, import_react.useEffect)(() => {
-		return () => stopCamera();
-	}, []);
-	const openLiveCamera = async () => {
-		setCameraError(null);
-		if (!navigator.mediaDevices?.getUserMedia) {
-			setCameraError("الكاميرا المباشرة غير مدعومة في هذا المتصفح — يمكنك استخدام زر التقاط الكاميرا أدناه.");
-			return;
-		}
-		try {
-			const stream = await navigator.mediaDevices.getUserMedia({
-				video: {
-					facingMode: { ideal: "environment" },
-					width: { ideal: 1280 }
-				},
-				audio: false
-			});
-			streamRef.current = stream;
-			setCameraOpen(true);
-			requestAnimationFrame(() => {
-				if (videoRef.current) {
-					videoRef.current.srcObject = stream;
-					videoRef.current.play().catch(() => {});
-				}
-			});
-		} catch {
-			setCameraError("تعذر فتح الكاميرا المباشرة (تحقق من صلاحية الكاميرا). يمكنك استخدام التقاط كاميرا الجهاز أدناه.");
-		}
-	};
-	const captureFromVideo = () => {
-		if (!videoRef.current) return;
-		const dataUrl = compressImageToJpeg(videoRef.current, 0);
-		setRotation(0);
-		onChange(dataUrl);
-		stopCamera();
-	};
-	const handleFileCapture = (e) => {
-		const file = e.target.files?.[0];
-		if (!file) return;
-		const reader = new FileReader();
-		reader.onload = () => {
-			const img = new Image();
-			img.onload = () => {
-				const compressed = compressImageToJpeg(img, 0);
-				setRotation(0);
-				onChange(compressed);
-			};
-			img.src = String(reader.result);
-		};
-		reader.readAsDataURL(file);
-		e.target.value = "";
-	};
-	const handleRotatePreview = () => {
-		if (!value) return;
-		const img = new Image();
-		img.onload = () => {
-			const rotated = compressImageToJpeg(img, 90);
-			setRotation((r) => (r + 90) % 360);
-			onChange(rotated);
-		};
-		img.src = value;
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-3",
-		children: [
-			cameraOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "rounded-2xl overflow-hidden bg-black border border-[#D1D5DB] dark:border-white/[0.12] relative",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
-					ref: videoRef,
-					playsInline: true,
-					muted: true,
-					className: "w-full h-64 object-cover"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "p-3 bg-neutral-950/90 flex items-center justify-between gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: stopCamera,
-						className: "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-800 text-neutral-200 text-xs font-medium cursor-pointer",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-4 h-4" }), " إغلاق"]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: captureFromVideo,
-						className: "inline-flex items-center gap-2 px-5 py-2.5 rounded-xl ringo-btn-crimson text-xs font-bold cursor-pointer",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-4 h-4" }), " التقاط الصورة الآن"]
-					})]
-				})]
-			}),
-			!cameraOpen && value && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "space-y-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-[#2A2F3A] bg-neutral-950",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						src: value,
-						alt: "معاينة صورة إثبات الزيارة",
-						className: "w-full h-56 object-contain",
-						"data-rotation": rotation
-					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-wrap items-center justify-between gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4" }), " تم تأكيد صورة الزيارة"]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: handleRotatePreview,
-								className: "inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] text-xs font-medium cursor-pointer",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCw, { className: "w-3.5 h-3.5" }), " تدوير"]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => {
-									onChange(null);
-									openLiveCamera();
-								},
-								className: "inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#D97706]/45 dark:border-[#F59E0B]/35 text-[#C81E1E] dark:text-[#F59E0B] text-xs font-semibold cursor-pointer",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5" }), " إعادة الالتقاط"]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => onChange(null),
-								className: "inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] text-[#525866] dark:text-[#D1D5DB] text-xs font-semibold cursor-pointer",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-3.5 h-3.5" }), " إزالة"]
-							})
-						]
-					})]
-				})]
-			}),
-			!cameraOpen && !value && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-5 rounded-2xl border-2 border-dashed border-[#D97706]/35 dark:border-[#F59E0B]/25 bg-[#F9FAFB] dark:bg-[#14171F] text-center space-y-3",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-8 h-8 text-[#D97706] mx-auto" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-xs font-bold text-[#111318] dark:text-[#E5E7EB]",
-						children: "صورة إثبات الزيارة (اختيارية حالياً)"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
-						children: "يمكنك إرسال المسح بدون صورة حالياً أو التقاط صورة إثبات اختيارياً من الكاميرا"
-					})] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-wrap items-center justify-center gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: openLiveCamera,
-							className: "inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl ringo-btn-crimson text-xs font-bold cursor-pointer",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-4 h-4" }), " فتح الكاميرا المباشرة"]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => fileInputRef.current?.click(),
-							className: "inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-[#D1D5DB] dark:border-white/[0.12] text-[#374151] dark:text-[#E5E7EB] text-xs font-semibold cursor-pointer",
-							children: [allowGalleryUpload ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-4 h-4" }), allowGalleryUpload ? "اختيار من المعرض / الكاميرا" : "كاميرا النظام"]
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						ref: fileInputRef,
-						type: "file",
-						accept: "image/*",
-						capture: allowGalleryUpload ? void 0 : "environment",
-						onChange: handleFileCapture,
-						className: "hidden"
-					}),
-					cameraError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-[11px] text-amber-700 dark:text-amber-400",
-						children: cameraError
-					})
-				]
 			})
 		]
 	});
@@ -144968,6 +142071,6007 @@ var Rectangle = (0, import_react.forwardRef)((props, ref) => {
 	return import_react.createElement(import_react.Fragment, null);
 });
 Rectangle.displayName = "Rectangle";
+// src/admin/AdminCoverageMapPage.tsx
+var TARGET_ZONES_STORAGE_KEY = "ringo_admin_target_coverage_zones_v1";
+var DEFAULT_TARGET_ZONES = [
+	{
+		id: "tz-1",
+		areaName: "حدة - شارع صفر",
+		lat: 15.3218,
+		lng: 44.1924,
+		notes: "منطقة تجارية مستهدفة"
+	},
+	{
+		id: "tz-2",
+		areaName: "التحرير - وسط المدينة",
+		lat: 15.3547,
+		lng: 44.2066,
+		notes: "منافذ الجملة والتجزئة"
+	},
+	{
+		id: "tz-3",
+		areaName: "شارع الزبيري - عصر",
+		lat: 15.3492,
+		lng: 44.1785,
+		notes: "قطاع غرب العاصمة"
+	},
+	{
+		id: "tz-4",
+		areaName: "شميلة - شارع تعز",
+		lat: 15.3115,
+		lng: 44.2188,
+		notes: "قطاع جنوب العاصمة"
+	},
+	{
+		id: "tz-5",
+		areaName: "الحصبة - شارع المطار",
+		lat: 15.3885,
+		lng: 44.2092,
+		notes: "قطاع شمال العاصمة"
+	},
+	{
+		id: "tz-6",
+		areaName: "مذبح - شارع الستين الشمالي",
+		lat: 15.3794,
+		lng: 44.1732,
+		notes: "قطاع الستين الشمالي"
+	},
+	{
+		id: "tz-7",
+		areaName: "بيت بوس - الحي التجاري",
+		lat: 15.2896,
+		lng: 44.1975,
+		notes: "توسع المنافذ الجنوبية"
+	},
+	{
+		id: "tz-8",
+		areaName: "الجراف - خط المطار",
+		lat: 15.4052,
+		lng: 44.2145,
+		notes: "توسع المنافذ الشمالية"
+	}
+];
+function loadTargetZones() {
+	try {
+		const raw = localStorage.getItem(TARGET_ZONES_STORAGE_KEY);
+		if (!raw) {
+			localStorage.setItem(TARGET_ZONES_STORAGE_KEY, JSON.stringify(DEFAULT_TARGET_ZONES));
+			return DEFAULT_TARGET_ZONES;
+		}
+		const parsed = JSON.parse(raw);
+		return Array.isArray(parsed) ? parsed : DEFAULT_TARGET_ZONES;
+	} catch {
+		return DEFAULT_TARGET_ZONES;
+	}
+}
+function saveTargetZones(zones) {
+	try {
+		localStorage.setItem(TARGET_ZONES_STORAGE_KEY, JSON.stringify(zones));
+	} catch {}
+}
+function haversineKm(lat1, lng1, lat2, lng2) {
+	const toRad = (deg) => deg * Math.PI / 180;
+	const R = 6371;
+	const dLat = toRad(lat2 - lat1);
+	const dLng = toRad(lng2 - lng1);
+	const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+	return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+function deterministicCoordinateFromText(areaText, index) {
+	let hash = 0;
+	const str = `${areaText}-${index}`;
+	for (let i = 0; i < str.length; i++) {
+		hash = (hash << 5) - hash + str.charCodeAt(i);
+		hash |= 0;
+	}
+	const latOffset = hash % 1e3 / 1e3 * .08 - .04;
+	const lngOffset = (hash >> 8) % 1e3 / 1e3 * .08 - .04;
+	return {
+		lat: Number((15.3547 + latOffset).toFixed(6)),
+		lng: Number((44.2066 + lngOffset).toFixed(6))
+	};
+}
+function extractCoordinates(latVal, lngVal, googleMapsUrl, areaText, fallbackIndex) {
+	const numLat = latVal !== null && latVal !== void 0 && latVal !== "" ? Number(latVal) : NaN;
+	const numLng = lngVal !== null && lngVal !== void 0 && lngVal !== "" ? Number(lngVal) : NaN;
+	if (Number.isFinite(numLat) && Number.isFinite(numLng) && Math.abs(numLat) > .01 && Math.abs(numLng) > .01) return {
+		lat: Number(numLat.toFixed(6)),
+		lng: Number(numLng.toFixed(6))
+	};
+	if (googleMapsUrl) {
+		const parsed = parseGoogleMapsUrl(googleMapsUrl);
+		if (parsed.valid && parsed.lat !== null && parsed.lng !== null) return {
+			lat: parsed.lat,
+			lng: parsed.lng
+		};
+	}
+	return deterministicCoordinateFromText(areaText || "صنعاء", fallbackIndex);
+}
+var TIER_META = {
+	GREEN_RESCANNED: {
+		label: "مناطق ومنافذ تم مسحها وإعادة مسحها (الأخضر)",
+		shortLabel: "مسح أولي + إعادة مسح",
+		description: "تم الدخول إليها ومسحها أولياً ثم إعادة مسحها وتحديث بياناتها من تطبيق المروج",
+		hex: "#16A34A",
+		bgBadge: "bg-[#F0FDF4] dark:bg-[#16A34A]/15 text-[#15803D] dark:text-[#4ADE80] border-[#BBF7D0] dark:border-[#16A34A]/35",
+		borderClass: "border-[#16A34A]",
+		dotClass: "bg-[#16A34A]"
+	},
+	YELLOW_INITIAL_ONLY: {
+		label: "مناطق ومنافذ تم مسحها فقط (الأصفر)",
+		shortLabel: "مسح أولي فقط",
+		description: "تم مسحها مسحاً أولياً فقط عبر روابط ومواقع المروجين ولم تتم إعادة مسحها بعد",
+		hex: "#EAB308",
+		bgBadge: "bg-[#FEFCE8] dark:bg-[#EAB308]/15 text-[#A16207] dark:text-[#FACC15] border-[#FEF08A] dark:border-[#EAB308]/35",
+		borderClass: "border-[#EAB308]",
+		dotClass: "bg-[#EAB308]"
+	},
+	RED_UNENTERED: {
+		label: "مناطق لم يتم الدخول إليها بعد (الأحمر)",
+		shortLabel: "لم يتم الدخول إليها",
+		description: "مناطق مستهدفة لم يتم إرفاق أو مسح أي منفذ فيها من قِبل المروجين حتى الآن",
+		hex: "#DC2626",
+		bgBadge: "bg-[#FEF2F2] dark:bg-[#DC2626]/15 text-[#B91C1C] dark:text-[#F87171] border-[#FECACA] dark:border-[#DC2626]/35",
+		borderClass: "border-[#DC2626]",
+		dotClass: "bg-[#DC2626]"
+	}
+};
+function AdminCoverageMapPage() {
+	const [outlets, setOutlets] = (0, import_react.useState)([]);
+	const [scans, setScans] = (0, import_react.useState)([]);
+	const [targetZones, setTargetZones] = (0, import_react.useState)(() => loadTargetZones());
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const [runtimeApiKey, setRuntimeApiKey] = (0, import_react.useState)(() => {
+		return "AIzaSyDEdUaUiwElDFjUUP4xNLYXZG8dQr6v1D0".trim();
+	});
+	const [tierFilter, setTierFilter] = (0, import_react.useState)("ALL");
+	const [promoterFilter, setPromoterFilter] = (0, import_react.useState)("");
+	const [searchQuery, setSearchQuery] = (0, import_react.useState)("");
+	const [selectedPointUid, setSelectedPointUid] = (0, import_react.useState)(null);
+	const [addZoneModalOpen, setAddZoneModalOpen] = (0, import_react.useState)(false);
+	const [newZoneForm, setNewZoneForm] = (0, import_react.useState)({
+		areaName: "",
+		lat: "15.3547",
+		lng: "44.2066",
+		notes: ""
+	});
+	const loadData = (0, import_react.useCallback)(async () => {
+		setLoading(true);
+		try {
+			const [outletsRes, scansRes] = await Promise.all([apiRequest("/api/outlets"), apiRequest("/api/scans")]);
+			setOutlets(outletsRes.outlets || []);
+			setScans(scansRes.scans || []);
+		} catch {} finally {
+			setLoading(false);
+		}
+	}, []);
+	(0, import_react.useEffect)(() => {
+		loadData();
+	}, [loadData]);
+	(0, import_react.useEffect)(() => {
+		if (runtimeApiKey) return;
+		let cancelled = false;
+		fetch("/api/maps/config").then((r) => r.ok ? r.json() : null).then((data) => {
+			if (!cancelled && data?.apiKey && typeof data.apiKey === "string") setRuntimeApiKey(data.apiKey.trim());
+		}).catch(() => {});
+		return () => {
+			cancelled = true;
+		};
+	}, [runtimeApiKey]);
+	const mapPoints = (0, import_react.useMemo)(() => {
+		const visitCountsByOutlet = /* @__PURE__ */ new Map();
+		for (const s of scans) {
+			const curr = visitCountsByOutlet.get(s.outletId) || {
+				initial: 0,
+				rescan: 0,
+				lastGoogleUrl: null,
+				lastLat: null,
+				lastLng: null
+			};
+			if (s.scanType === "RESCAN") curr.rescan += 1;
+			else curr.initial += 1;
+			if (s.googleMapsUrl) curr.lastGoogleUrl = s.googleMapsUrl;
+			if (s.latitude !== null && s.latitude !== void 0) curr.lastLat = s.latitude;
+			if (s.longitude !== null && s.longitude !== void 0) curr.lastLng = s.longitude;
+			visitCountsByOutlet.set(s.outletId, curr);
+		}
+		const outletPoints = outlets.map((o, idx) => {
+			const counts = visitCountsByOutlet.get(o.id);
+			const rescanTotal = Math.max(Number(o.rescanCount || 0), counts?.rescan || 0);
+			const initialTotal = Math.max(1, counts?.initial || 1);
+			const effectiveUrl = o.googleMapsUrl || counts?.lastGoogleUrl || null;
+			const coords = extractCoordinates(o.latitude ?? counts?.lastLat, o.longitude ?? counts?.lastLng, effectiveUrl, o.currentAreaText, o.id || idx);
+			const tier = rescanTotal > 0 ? "GREEN_RESCANNED" : "YELLOW_INITIAL_ONLY";
+			return {
+				uid: `outlet-${o.id}`,
+				kind: "OUTLET",
+				tier,
+				title: o.currentName,
+				code: o.outletCode,
+				areaText: o.currentAreaText || "غير محدد",
+				ownerName: o.currentOwnerName || "—",
+				ownerPhone: o.currentOwnerPhone || "—",
+				promoterName: o.ownerPromoterName || `مروج #${o.ownerPromoterId}`,
+				lat: coords.lat,
+				lng: coords.lng,
+				googleMapsUrl: effectiveUrl || `https://www.google.com/maps?q=${coords.lat},${coords.lng}`,
+				initialCount: initialTotal,
+				rescanCount: rescanTotal,
+				lastScannedAt: o.lastScannedAt
+			};
+		});
+		const unenteredZonePoints = [];
+		for (const tz of targetZones) {
+			const normalizedZoneName = tz.areaName.trim().toLowerCase();
+			const firstKeyword = normalizedZoneName.split(/[-–—/،\s]+/)[0] || normalizedZoneName;
+			if (!outletPoints.some((op) => {
+				const distKm = haversineKm(tz.lat, tz.lng, op.lat, op.lng);
+				const areaMatch = firstKeyword.length >= 3 && op.areaText.toLowerCase().includes(firstKeyword);
+				return distKm <= .85 || areaMatch;
+			})) unenteredZonePoints.push({
+				uid: `zone-${tz.id}`,
+				kind: "TARGET_ZONE",
+				tier: "RED_UNENTERED",
+				title: `منطقة غير ممسوحة: ${tz.areaName}`,
+				code: "منطقة مستهدفة",
+				areaText: tz.areaName,
+				ownerName: tz.notes || "لم يتم إضافة أي منفذ في هذه المنطقة بعد",
+				ownerPhone: "—",
+				promoterName: "غير مغطاة بعد",
+				lat: tz.lat,
+				lng: tz.lng,
+				googleMapsUrl: `https://www.google.com/maps?q=${tz.lat},${tz.lng}`,
+				initialCount: 0,
+				rescanCount: 0,
+				lastScannedAt: null,
+				customZoneId: tz.id
+			});
+		}
+		return [...outletPoints, ...unenteredZonePoints];
+	}, [
+		outlets,
+		scans,
+		targetZones
+	]);
+	const promoterNames = (0, import_react.useMemo)(() => {
+		const set = /* @__PURE__ */ new Set();
+		for (const p of mapPoints) if (p.kind === "OUTLET" && p.promoterName) set.add(p.promoterName);
+		return Array.from(set);
+	}, [mapPoints]);
+	const filteredPoints = (0, import_react.useMemo)(() => {
+		return mapPoints.filter((pt) => {
+			if (tierFilter !== "ALL" && pt.tier !== tierFilter) return false;
+			if (promoterFilter && pt.promoterName !== promoterFilter) return false;
+			if (searchQuery.trim()) {
+				const q = searchQuery.trim().toLowerCase();
+				if (!`${pt.title} ${pt.areaText} ${pt.code} ${pt.promoterName} ${pt.ownerName}`.toLowerCase().includes(q)) return false;
+			}
+			return true;
+		});
+	}, [
+		mapPoints,
+		tierFilter,
+		promoterFilter,
+		searchQuery
+	]);
+	const stats = (0, import_react.useMemo)(() => {
+		return {
+			green: mapPoints.filter((p) => p.tier === "GREEN_RESCANNED").length,
+			yellow: mapPoints.filter((p) => p.tier === "YELLOW_INITIAL_ONLY").length,
+			red: mapPoints.filter((p) => p.tier === "RED_UNENTERED").length,
+			total: mapPoints.length
+		};
+	}, [mapPoints]);
+	const selectedPoint = (0, import_react.useMemo)(() => filteredPoints.find((p) => p.uid === selectedPointUid) || filteredPoints[0] || null, [filteredPoints, selectedPointUid]);
+	const handleAddTargetZone = (e) => {
+		e.preventDefault();
+		const lat = Number(newZoneForm.lat);
+		const lng = Number(newZoneForm.lng);
+		if (!newZoneForm.areaName.trim() || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
+		const next = [{
+			id: `tz-${Date.now()}`,
+			areaName: newZoneForm.areaName.trim(),
+			lat: Number(lat.toFixed(6)),
+			lng: Number(lng.toFixed(6)),
+			notes: newZoneForm.notes.trim() || "منطقة مستهدفة للمسح الميداني"
+		}, ...targetZones];
+		setTargetZones(next);
+		saveTargetZones(next);
+		setAddZoneModalOpen(false);
+		setNewZoneForm({
+			areaName: "",
+			lat: "15.3547",
+			lng: "44.2066",
+			notes: ""
+		});
+	};
+	const handleDeleteTargetZone = (zoneId) => {
+		const next = targetZones.filter((z) => z.id !== zoneId);
+		setTargetZones(next);
+		saveTargetZones(next);
+	};
+	const bounds = (0, import_react.useMemo)(() => {
+		const pts = filteredPoints.length > 0 ? filteredPoints : mapPoints;
+		if (pts.length === 0) return {
+			minLat: 15.27,
+			maxLat: 15.42,
+			minLng: 44.15,
+			maxLng: 44.25
+		};
+		let minLat = 1e400;
+		let maxLat = -1e400;
+		let minLng = 1e400;
+		let maxLng = -1e400;
+		for (const p of pts) {
+			if (p.lat < minLat) minLat = p.lat;
+			if (p.lat > maxLat) maxLat = p.lat;
+			if (p.lng < minLng) minLng = p.lng;
+			if (p.lng > maxLng) maxLng = p.lng;
+		}
+		const latPad = Math.max(.015, (maxLat - minLat) * .18);
+		const lngPad = Math.max(.015, (maxLng - minLng) * .18);
+		return {
+			minLat: minLat - latPad,
+			maxLat: maxLat + latPad,
+			minLng: minLng - lngPad,
+			maxLng: maxLng + lngPad
+		};
+	}, [filteredPoints, mapPoints]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-5",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-5 sm:p-6 rounded-3xl ringo-hero-sovereign text-white flex flex-col lg:flex-row lg:items-center justify-between gap-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-1.5",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "inline-flex items-center gap-2 text-xs font-bold text-[#FDE68A]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Compass, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "خريطة التغطية الميدانية للمناطق والمنافذ المرفقة من تطبيق المروجين" })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "text-lg sm:text-2xl font-display font-extrabold",
+							children: "التصنيف الجغرافي الثلاثي للمناطق (أخضر · أصفر · أحمر)"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs text-white/85 max-w-3xl leading-relaxed",
+							children: "تُحدَّد نقاط ومناطق الخريطة تلقائياً استناداً إلى المواقع الجغرافية وروابط الخريطة التي يرفقها المروجون عند مسح المنافذ عبر تطبيقهم."
+						})
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center gap-2 shrink-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => setAddZoneModalOpen(true),
+						className: "ringo-btn-gold px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "إضافة منطقة مستهدفة (حمراء)" })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: loadData,
+						className: "ringo-btn-hero-light px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-4 h-4 text-[#991B1B] ${loading ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تحديث الخريطة" })]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-1 md:grid-cols-3 gap-3.5",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => setTierFilter(tierFilter === "GREEN_RESCANNED" ? "ALL" : "GREEN_RESCANNED"),
+						className: `p-4 rounded-2xl text-right transition-all cursor-pointer border-2 ${tierFilter === "GREEN_RESCANNED" ? "bg-[#F0FDF4] dark:bg-[#16A34A]/20 border-[#16A34A] shadow-md" : "bg-white dark:bg-[#171A21] border-[#BBF7D0] dark:border-[#16A34A]/40 hover:border-[#16A34A]"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "inline-flex items-center gap-2 text-xs font-extrabold text-[#15803D] dark:text-[#4ADE80]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-3.5 h-3.5 rounded-full bg-[#16A34A] ring-4 ring-[#16A34A]/20 shrink-0" }), "اللون الأخضر · مسح + إعادة مسح"]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-2xl font-display font-extrabold font-mono-nums text-[#15803D] dark:text-[#4ADE80]",
+								children: stats.green
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-2 leading-relaxed",
+							children: "المناطق والمنافذ التي تم مسحها أولياً وأُعيد مسحها وتحديثها عبر مواقع المروجين."
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => setTierFilter(tierFilter === "YELLOW_INITIAL_ONLY" ? "ALL" : "YELLOW_INITIAL_ONLY"),
+						className: `p-4 rounded-2xl text-right transition-all cursor-pointer border-2 ${tierFilter === "YELLOW_INITIAL_ONLY" ? "bg-[#FEFCE8] dark:bg-[#EAB308]/20 border-[#EAB308] shadow-md" : "bg-white dark:bg-[#171A21] border-[#FEF08A] dark:border-[#EAB308]/40 hover:border-[#EAB308]"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "inline-flex items-center gap-2 text-xs font-extrabold text-[#A16207] dark:text-[#FACC15]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-3.5 h-3.5 rounded-full bg-[#EAB308] ring-4 ring-[#EAB308]/25 shrink-0" }), "اللون الأصفر · تم مسحها فقط"]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-2xl font-display font-extrabold font-mono-nums text-[#A16207] dark:text-[#FACC15]",
+								children: stats.yellow
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-2 leading-relaxed",
+							children: "المناطق والمنافذ التي تم مسحها أولياً فقط عبر خرائط المروجين وبانتظار دورة إعادة المسح."
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => setTierFilter(tierFilter === "RED_UNENTERED" ? "ALL" : "RED_UNENTERED"),
+						className: `p-4 rounded-2xl text-right transition-all cursor-pointer border-2 ${tierFilter === "RED_UNENTERED" ? "bg-[#FEF2F2] dark:bg-[#DC2626]/20 border-[#DC2626] shadow-md" : "bg-white dark:bg-[#171A21] border-[#FECACA] dark:border-[#DC2626]/40 hover:border-[#DC2626]"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "inline-flex items-center gap-2 text-xs font-extrabold text-[#B91C1C] dark:text-[#F87171]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-3.5 h-3.5 rounded-full bg-[#DC2626] ring-4 ring-[#DC2626]/25 shrink-0" }), "اللون الأحمر · لم يتم الدخول إليها"]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-2xl font-display font-extrabold font-mono-nums text-[#B91C1C] dark:text-[#F87171]",
+								children: stats.red
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-2 leading-relaxed",
+							children: "المناطق المستهدفة التي لم يدخلها المروجون ولم يُرفق منها أي موقع منفذ حتى الآن."
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-3.5 rounded-2xl ringo-card flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-2.5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex flex-wrap items-center gap-1.5",
+					children: [
+						["ALL", `الكل (${stats.total})`],
+						["GREEN_RESCANNED", `أخضر: مسح + إعادة مسح (${stats.green})`],
+						["YELLOW_INITIAL_ONLY", `أصفر: مسح فقط (${stats.yellow})`],
+						["RED_UNENTERED", `أحمر: لم يتم الدخول إليها (${stats.red})`]
+					].map(([id, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => setTierFilter(id),
+						className: `px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${tierFilter === id ? "bg-[#991B1B] text-white shadow-xs" : "bg-[#F3F4F6] dark:bg-[#14171F] text-[#525866] dark:text-[#9CA3AF] hover:text-[#111318] dark:hover:text-white"}`,
+						children: label
+					}, id))
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "relative flex-1 sm:w-56",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-3.5 h-3.5 text-[#9CA3AF] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "text",
+							value: searchQuery,
+							onChange: (e) => setSearchQuery(e.target.value),
+							placeholder: "ابحث بالمنطقة أو المنفذ أو المروج...",
+							className: "ringo-input w-full pr-8 pl-3 py-2 text-xs rounded-xl"
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						value: promoterFilter,
+						onChange: (e) => setPromoterFilter(e.target.value),
+						className: "ringo-input px-3 py-2 text-xs rounded-xl",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "",
+							children: "كل المروجين"
+						}), promoterNames.map((name) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: name,
+							children: name
+						}, name))]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-1 lg:grid-cols-12 gap-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "lg:col-span-8 rounded-2xl ringo-card overflow-hidden flex flex-col",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "px-4 py-3 border-b border-[#E5E7EB] dark:border-[#2A2F3A] flex flex-wrap items-center justify-between gap-2 bg-[#F9FAFB] dark:bg-[#14171F]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-4 h-4 text-[#991B1B] dark:text-[#F59E0B]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "text-xs sm:text-sm font-display font-bold",
+								children: "الخريطة التفاعلية لمواقع المنافذ والمناطق"
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-3 text-[11px] font-bold",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "inline-flex items-center gap-1 text-[#15803D] dark:text-[#4ADE80]",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2.5 h-2.5 rounded-full bg-[#16A34A]" }),
+										" أخضر (",
+										stats.green,
+										")"
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "inline-flex items-center gap-1 text-[#A16207] dark:text-[#FACC15]",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2.5 h-2.5 rounded-full bg-[#EAB308]" }),
+										" أصفر (",
+										stats.yellow,
+										")"
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "inline-flex items-center gap-1 text-[#B91C1C] dark:text-[#F87171]",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2.5 h-2.5 rounded-full bg-[#DC2626]" }),
+										" أحمر (",
+										stats.red,
+										")"
+									]
+								})
+							]
+						})]
+					}), loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "h-[460px] flex flex-col items-center justify-center gap-2 text-[#525866] dark:text-[#9CA3AF]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#991B1B]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-xs font-semibold",
+							children: "جاري تحميل إحداثيات ومواقع المروجين..."
+						})]
+					}) : runtimeApiKey ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "h-[480px] w-full relative",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(APIProvider, {
+							apiKey: runtimeApiKey,
+							language: "ar",
+							region: "YE",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Map$1, {
+								defaultCenter: {
+									lat: 15.3547,
+									lng: 44.2066
+								},
+								defaultZoom: 12,
+								mapId: "RINGO_ADMIN_COVERAGE_MAP",
+								gestureHandling: "greedy",
+								disableDefaultUI: false,
+								children: filteredPoints.map((pt) => {
+									const meta = TIER_META[pt.tier];
+									const isSelected = selectedPoint?.uid === pt.uid;
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdvancedMarker, {
+										position: {
+											lat: pt.lat,
+											lng: pt.lng
+										},
+										onClick: () => setSelectedPointUid(pt.uid),
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: `group relative flex flex-col items-center cursor-pointer transition-transform ${isSelected ? "scale-125 z-30" : "hover:scale-110 z-10"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												style: { backgroundColor: meta.hex },
+												className: `px-2 py-1 rounded-full text-white text-[10px] font-bold shadow-lg border-2 border-white flex items-center gap-1 whitespace-nowrap ${isSelected ? "ring-4 ring-black/20" : ""}`,
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2 h-2 rounded-full bg-white" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pt.areaText })]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												style: { borderTopColor: meta.hex },
+												className: "w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[8px]"
+											})]
+										})
+									}, pt.uid);
+								})
+							})
+						})
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-[#E5E7EB] dark:divide-[#2A2F3A]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "relative h-[440px] bg-[#0F172A] overflow-hidden select-none p-4 flex flex-col justify-between",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "absolute inset-0 opacity-20 pointer-events-none",
+									style: {
+										backgroundImage: "linear-gradient(to right, #334155 1px, transparent 1px), linear-gradient(to bottom, #334155 1px, transparent 1px)",
+										backgroundSize: "36px 36px"
+									}
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "relative z-10 flex items-center justify-between text-[11px] text-slate-300 bg-slate-900/80 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-slate-700/70",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-bold",
+										children: [
+											"خريطة توزيع المواقع الميدانية (",
+											filteredPoints.length,
+											" موقع)"
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono-nums text-[10px] text-amber-300",
+										children: "اضغط على أي دائرة لعرض موقعها"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "relative flex-1 my-2 rounded-xl border border-slate-800/90 bg-slate-950/50 overflow-hidden",
+									children: filteredPoints.map((pt) => {
+										const meta = TIER_META[pt.tier];
+										const isSelected = selectedPoint?.uid === pt.uid;
+										const xPct = (pt.lng - bounds.minLng) / Math.max(1e-4, bounds.maxLng - bounds.minLng) * 84 + 8;
+										const yPct = (1 - (pt.lat - bounds.minLat) / Math.max(1e-4, bounds.maxLat - bounds.minLat)) * 80 + 10;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => setSelectedPointUid(pt.uid),
+											style: {
+												left: `${Math.min(92, Math.max(8, xPct))}%`,
+												top: `${Math.min(90, Math.max(10, yPct))}%`
+											},
+											className: `absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer transition-all ${isSelected ? "z-30 scale-125" : "z-10 hover:scale-110 hover:z-20"}`,
+											title: `${pt.title} (${pt.areaText})`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												style: { backgroundColor: meta.hex },
+												className: `w-7 h-7 rounded-full border-2 border-white shadow-lg flex items-center justify-center text-white text-[10px] font-extrabold ${isSelected ? "ring-4 ring-white/40 animate-pulse" : ""}`,
+												children: pt.kind === "TARGET_ZONE" ? "!" : pt.rescanCount > 0 ? "✓" : "1"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												style: { backgroundColor: meta.hex },
+												className: "mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold text-white shadow-md whitespace-nowrap max-w-[125px] truncate border border-white/30",
+												children: pt.areaText
+											})]
+										}, pt.uid);
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "relative z-10 flex items-center justify-between text-[10px] text-slate-400 px-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+										"شمال شرق: ",
+										bounds.maxLat.toFixed(3),
+										", ",
+										bounds.maxLng.toFixed(3)
+									] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+										"جنوب غرب: ",
+										bounds.minLat.toFixed(3),
+										", ",
+										bounds.minLng.toFixed(3)
+									] })]
+								})
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "h-[440px] flex flex-col bg-[#F9FAFB] dark:bg-[#14171F]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "px-3.5 py-2.5 border-b border-[#E5E7EB] dark:border-[#2A2F3A] flex items-center justify-between text-xs",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-bold text-[#111318] dark:text-[#F3F4F6] truncate",
+									children: selectedPoint ? `معاينة خريطة قوقل: ${selectedPoint.areaText} (${selectedPoint.title})` : "معاينة خريطة قوقل"
+								}), selectedPoint && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+									href: selectedPoint.googleMapsUrl,
+									target: "_blank",
+									rel: "noreferrer",
+									className: "text-[11px] font-bold text-[#991B1B] dark:text-[#F59E0B] inline-flex items-center gap-1 hover:underline shrink-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "فتح في قوقل ماب" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3 h-3" })]
+								})]
+							}), selectedPoint ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("iframe", {
+								title: "معاينة الموقع على خرائط قوقل",
+								src: `https://maps.google.com/maps?q=${selectedPoint.lat},${selectedPoint.lng}&z=15&output=embed&hl=ar`,
+								className: "w-full flex-1 border-0",
+								loading: "lazy"
+							}, `${selectedPoint.lat}-${selectedPoint.lng}`) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex-1 flex items-center justify-center text-xs text-[#6B7280]",
+								children: "اختر نقطة من الخريطة لعرض موقعها الجغرافي"
+							})]
+						})]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "lg:col-span-4 rounded-2xl ringo-card p-5 flex flex-col justify-between gap-4",
+					children: selectedPoint ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-start justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: `px-3 py-1 rounded-full text-xs font-extrabold border inline-flex items-center gap-1.5 ${TIER_META[selectedPoint.tier].bgBadge}`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `w-2.5 h-2.5 rounded-full ${TIER_META[selectedPoint.tier].dotClass}` }), TIER_META[selectedPoint.tier].shortLabel]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-xs font-mono-nums font-bold text-[#6B7280]",
+									children: selectedPoint.code
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "text-base font-display font-extrabold text-[#111318] dark:text-[#F3F4F6]",
+								children: selectedPoint.title
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "text-xs font-bold text-[#991B1B] dark:text-[#F59E0B] mt-0.5",
+								children: ["المنطقة: ", selectedPoint.areaText]
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-3.5 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2.5 text-xs",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[#6B7280]",
+											children: "المروج المسؤول:"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+											children: selectedPoint.promoterName
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[#6B7280]",
+											children: "مالك المنفذ / الملاحظة:"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+											children: selectedPoint.ownerName
+										})]
+									}),
+									selectedPoint.kind === "OUTLET" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[#6B7280]",
+											children: "مرات المسح الأولي:"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-mono-nums font-bold text-[#111318] dark:text-[#F3F4F6]",
+											children: selectedPoint.initialCount
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[#6B7280]",
+											children: "مرات إعادة المسح:"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `font-mono-nums font-extrabold ${selectedPoint.rescanCount > 0 ? "text-[#16A34A]" : "text-[#D97706]"}`,
+											children: selectedPoint.rescanCount
+										})]
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[#6B7280]",
+											children: "الإحداثيات الجغرافية:"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											dir: "ltr",
+											className: "font-mono-nums text-[11px] font-bold",
+											children: [
+												selectedPoint.lat.toFixed(5),
+												", ",
+												selectedPoint.lng.toFixed(5)
+											]
+										})]
+									}),
+									selectedPoint.lastScannedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[#6B7280]",
+											children: "آخر مسح ميداني:"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-mono-nums text-[11px]",
+											children: new Date(selectedPoint.lastScannedAt).toLocaleString("ar-YE")
+										})]
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "p-3 rounded-xl bg-[#F3F4F6]/70 dark:bg-[#1E222B] text-[11px] text-[#525866] dark:text-[#9CA3AF] leading-relaxed",
+								children: TIER_META[selectedPoint.tier].description
+							})
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-2 pt-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+							href: selectedPoint.googleMapsUrl,
+							target: "_blank",
+							rel: "noreferrer",
+							className: "w-full py-2.5 px-4 rounded-xl ringo-btn-crimson text-xs font-bold inline-flex items-center justify-center gap-2",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigation, { className: "w-4 h-4" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "فتح الموقع الجغرافي في خرائط قوقل" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3.5 h-3.5" })
+							]
+						}), selectedPoint.kind === "TARGET_ZONE" && selectedPoint.customZoneId && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => handleDeleteTargetZone(selectedPoint.customZoneId),
+							className: "w-full py-2 px-4 rounded-xl border border-[#FECACA] dark:border-[#DC2626]/40 text-[#DC2626] text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[#FEF2F2] dark:hover:bg-[#DC2626]/15 cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "حذف هذه المنطقة المستهدفة" })]
+						})]
+					})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "py-16 text-center text-xs text-[#6B7280]",
+						children: "لا توجد مواقع مطابقة للفلتر الحالي."
+					})
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rounded-2xl ringo-card overflow-hidden",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "px-5 py-4 border-b border-[#E5E7EB] dark:border-[#2A2F3A] flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6]",
+						children: "بيان التغطية التفصيلي للمناطق والمنافذ حسب اللون"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-[#6B7280] mt-0.5",
+						children: "اضغط على أي صف لتحديد موقعه مباشرة على الخريطة أعلاه"
+					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "text-xs font-mono-nums font-bold text-[#991B1B] dark:text-[#F59E0B]",
+						children: ["إجمالي النقاط المعروضة: ", filteredPoints.length]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "overflow-x-auto",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+						className: "w-full text-right text-xs",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
+							className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#9CA3AF] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-4 font-bold",
+									children: "حالة التغطية (اللون)"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-4 font-bold",
+									children: "المنطقة"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-4 font-bold",
+									children: "المنفذ / النقطة"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-4 font-bold",
+									children: "المروج"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-4 font-bold",
+									children: "المسح الأولي"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-4 font-bold",
+									children: "إعادة المسح"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-4 font-bold",
+									children: "الإحداثيات"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "py-3 px-4 font-bold",
+									children: "رابط الموقع"
+								})
+							] })
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+							className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
+							children: filteredPoints.map((pt) => {
+								const meta = TIER_META[pt.tier];
+								const isSelected = selectedPoint?.uid === pt.uid;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+									onClick: () => setSelectedPointUid(pt.uid),
+									className: `cursor-pointer transition-colors ${isSelected ? "bg-[#FEF2F2]/60 dark:bg-[#991B1B]/15" : "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60"}`,
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "py-3 px-4",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: `px-2.5 py-1 rounded-full text-[11px] font-extrabold border inline-flex items-center gap-1.5 ${meta.bgBadge}`,
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `w-2 h-2 rounded-full ${meta.dotClass}` }), meta.shortLabel]
+											})
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "py-3 px-4 font-bold text-[#111318] dark:text-[#F3F4F6]",
+											children: pt.areaText
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+											className: "py-3 px-4",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+												children: pt.title
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-[11px] text-[#6B7280]",
+												children: pt.code
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "py-3 px-4 font-semibold",
+											children: pt.promoterName
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "py-3 px-4 font-mono-nums font-bold",
+											children: pt.initialCount
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "py-3 px-4 font-mono-nums font-bold",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: pt.rescanCount > 0 ? "text-[#16A34A]" : "text-[#6B7280]",
+												children: pt.rescanCount
+											})
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+											className: "py-3 px-4 font-mono-nums text-[11px]",
+											dir: "ltr",
+											children: [
+												pt.lat.toFixed(4),
+												", ",
+												pt.lng.toFixed(4)
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "py-3 px-4",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+												href: pt.googleMapsUrl,
+												target: "_blank",
+												rel: "noreferrer",
+												onClick: (e) => e.stopPropagation(),
+												className: "inline-flex items-center gap-1 text-[#991B1B] dark:text-[#F59E0B] font-bold hover:underline",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "خرائط قوقل" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3 h-3" })]
+											})
+										})
+									]
+								}, pt.uid);
+							})
+						})]
+					})
+				})]
+			}),
+			addZoneModalOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4",
+				onClick: () => setAddZoneModalOpen(false),
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "w-full max-w-md rounded-3xl bg-white dark:bg-[#171A21] border border-[#E5E7EB] dark:border-[#2A2F3A] shadow-2xl overflow-hidden",
+					onClick: (e) => e.stopPropagation(),
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "px-5 py-4 border-b border-[#E5E7EB] dark:border-[#2A2F3A] flex items-center justify-between",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-3 h-3 rounded-full bg-[#DC2626]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "text-sm font-display font-extrabold",
+								children: "إضافة منطقة مستهدفة للمراقبة على الخريطة"
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setAddZoneModalOpen(false),
+							className: "w-8 h-8 rounded-lg flex items-center justify-center text-[#6B7280] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] cursor-pointer",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-4 h-4" })
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+						onSubmit: handleAddTargetZone,
+						className: "p-5 space-y-4 text-xs",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "text-[#525866] dark:text-[#9CA3AF] leading-relaxed",
+								children: [
+									"ستظهر هذه المنطقة باللون ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "text-[#DC2626]",
+										children: "الأحمر"
+									}),
+									" على الخريطة حتى يقوم أحد المروجين بالدخول إليها وإضافة منفذ فيها، وعندها تتحول تلقائياً إلى ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "text-[#EAB308]",
+										children: "الأصفر"
+									}),
+									" ثم ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "text-[#16A34A]",
+										children: "الأخضر"
+									}),
+									" عند إعادة المسح."
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "font-bold block",
+									children: "اسم المنطقة المستهدفة *"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									required: true,
+									value: newZoneForm.areaName,
+									onChange: (e) => setNewZoneForm({
+										...newZoneForm,
+										areaName: e.target.value
+									}),
+									placeholder: "مثال: السنينة - شارع الثلاثين",
+									className: "ringo-input w-full px-3.5 py-2.5 rounded-xl"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "font-bold block",
+										children: "خط العرض (Latitude) *"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "number",
+										step: "any",
+										required: true,
+										value: newZoneForm.lat,
+										onChange: (e) => setNewZoneForm({
+											...newZoneForm,
+											lat: e.target.value
+										}),
+										className: "ringo-input w-full px-3.5 py-2.5 rounded-xl font-mono-nums"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "font-bold block",
+										children: "خط الطول (Longitude) *"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "number",
+										step: "any",
+										required: true,
+										value: newZoneForm.lng,
+										onChange: (e) => setNewZoneForm({
+											...newZoneForm,
+											lng: e.target.value
+										}),
+										className: "ringo-input w-full px-3.5 py-2.5 rounded-xl font-mono-nums"
+									})]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "font-bold block",
+									children: "ملاحظة تشغيلية"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									value: newZoneForm.notes,
+									onChange: (e) => setNewZoneForm({
+										...newZoneForm,
+										notes: e.target.value
+									}),
+									placeholder: "مثال: منطقة توسع جديدة مطلوبة هذا الأسبوع",
+									className: "ringo-input w-full px-3.5 py-2.5 rounded-xl"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-end gap-2 pt-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setAddZoneModalOpen(false),
+									className: "px-4 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] font-bold cursor-pointer",
+									children: "إلغاء"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "submit",
+									className: "px-5 py-2.5 rounded-xl ringo-btn-crimson font-bold cursor-pointer",
+									children: "إضافة المنطقة للخريطة"
+								})]
+							})
+						]
+					})]
+				})
+			})
+		]
+	});
+}
+// src/admin/AdminAttendanceSchedulesPage.tsx
+function getArabicDayName(ymd) {
+	if (!ymd) return "";
+	try {
+		return (/* @__PURE__ */ new Date(`${ymd}T12:00:00`)).toLocaleDateString("ar-YE", { weekday: "long" });
+	} catch {
+		return "";
+	}
+}
+var SCHEDULE_EXTRA_STORAGE_KEY = "ringo_schedule_first_outlet_timings_v1";
+function AdminAttendancePage() {
+	const [workDate, setWorkDate] = (0, import_react.useState)("");
+	const [records, setRecords] = (0, import_react.useState)([]);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const [selected, setSelected] = (0, import_react.useState)(null);
+	const [adjStatus, setAdjStatus] = (0, import_react.useState)("ON_TIME");
+	const [adjResult, setAdjResult] = (0, import_react.useState)("EXCUSED_LEAVE");
+	const [adjReason, setAdjReason] = (0, import_react.useState)("");
+	const [msg, setMsg] = (0, import_react.useState)(null);
+	const load = (0, import_react.useCallback)(async () => {
+		setLoading(true);
+		try {
+			const res = await apiRequest(`/api/attendance${workDate ? `?workDate=${workDate}` : ""}`);
+			setWorkDate(res.workDate);
+			setRecords(res.records);
+		} catch (e) {
+			setMsg(e.message);
+		} finally {
+			setLoading(false);
+		}
+	}, [workDate]);
+	(0, import_react.useEffect)(() => {
+		load();
+	}, [load]);
+	const submitAdjustment = async () => {
+		if (!selected) return;
+		try {
+			await apiRequest("/api/attendance/admin-adjustment", {
+				method: "POST",
+				body: {
+					promoterId: selected.promoterId,
+					workDate: selected.workDate,
+					checkInStatus: adjStatus,
+					attendanceResult: adjResult,
+					reason: adjReason
+				}
+			});
+			setMsg("تم حفظ المعالجة الإدارية الاستثنائية وتوثيقها في سجل التدقيق");
+			setSelected(null);
+			setAdjReason("");
+			await load();
+		} catch (e) {
+			setMsg(e.message);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4",
+		children: [
+			msg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 dark:border-[#F59E0B]/30 text-xs text-[#B45309] dark:text-[#F59E0B] flex justify-between",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: msg }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => setMsg(null),
+					className: "underline cursor-pointer",
+					children: "إغلاق"
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-3.5 sm:p-4 rounded-2xl ringo-card flex flex-wrap items-center justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2 flex-1 min-w-[200px]",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calendar, { className: "w-4 h-4 text-[#D97706] shrink-0" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "text-xs font-semibold text-[#525866] dark:text-[#D1D5DB] whitespace-nowrap",
+							children: "تاريخ الدوام:"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "date",
+							value: workDate,
+							onChange: (e) => setWorkDate(e.target.value),
+							className: "ringo-input px-3 py-2 min-h-[40px] text-xs rounded-xl flex-1 sm:flex-none"
+						}),
+						workDate && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "px-2.5 py-1 rounded-lg bg-[#991B1B]/10 dark:bg-[#F59E0B]/15 text-[#991B1B] dark:text-[#F59E0B] text-xs font-extrabold",
+							children: getArabicDayName(workDate)
+						})
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => {
+						exportAttendanceToExcel(workDate, records).catch((e) => setMsg(e.message));
+					},
+					className: "ringo-btn-emerald inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-bold cursor-pointer w-full sm:w-auto",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileSpreadsheet, { className: "w-4 h-4" }), "تصدير Excel منسّق"]
+				})]
+			}),
+			loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "py-12 flex justify-center rounded-2xl ringo-card",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "md:hidden space-y-3",
+				children: records.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "p-8 rounded-2xl ringo-card text-center text-xs text-[#525866]",
+					children: "لا توجد سجلات حضور لهذا التاريخ"
+				}) : records.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "p-4 rounded-2xl ringo-card space-y-3 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "font-display font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate",
+									children: r.promoterName
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "text-[11px] text-[#525866]",
+									children: [
+										r.areaName,
+										" · ",
+										r.workDate,
+										" (",
+										getArabicDayName(r.workDate),
+										")"
+									]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+								tone: r.attendanceResult === "FULL_DAY" ? "success" : r.attendanceResult === "HALF_DAY" ? "warning" : r.attendanceResult === "ABSENT" ? "danger" : "info",
+								label: ARABIC_LABELS.attendanceResult[r.attendanceResult] || r.attendanceResult
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px] font-mono-nums text-center",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-[10px] text-[#9CA3AF] font-sans",
+									children: "الحضور"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "font-bold mt-0.5",
+									children: r.checkInAt ? new Date(r.checkInAt).toLocaleTimeString("ar-YE") : "—"
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-[10px] text-[#9CA3AF] font-sans",
+									children: r.dailyTaskMode === "INITIAL" ? "المسح الأولي" : r.dailyTaskMode === "RESCAN" ? "إعادة المسح" : "الإنجاز اليومي"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "font-bold text-[#991B1B] dark:text-[#F59E0B] mt-0.5",
+									children: [
+										r.achievementCount,
+										"/",
+										r.targetSnapshot,
+										" منفذ"
+									]
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-[10px] text-[#9CA3AF] font-sans",
+									children: "المغادرة"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "font-bold mt-0.5",
+									children: r.checkOutAt ? new Date(r.checkOutAt).toLocaleTimeString("ar-YE") : "—"
+								})] })
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between pt-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+								tone: r.checkInStatus === "ON_TIME" ? "success" : r.checkInStatus === "LATE_IN_GRACE" || r.checkInStatus === "PENDING_VERIFICATION" ? "warning" : r.checkInStatus === "ABSENT_AUTO" ? "danger" : "neutral",
+								label: ARABIC_LABELS.checkInStatus[r.checkInStatus] || r.checkInStatus
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => {
+									setSelected(r);
+									setAdjStatus(r.checkInStatus === "PENDING_VERIFICATION" ? "ON_TIME" : r.checkInStatus);
+									setAdjResult(r.attendanceResult === "PENDING" ? "EXCUSED_LEAVE" : r.attendanceResult);
+								},
+								className: "px-3.5 py-2 min-h-[38px] rounded-xl bg-[#C81E1E]/10 dark:bg-[#F59E0B]/15 text-[#C81E1E] dark:text-[#F59E0B] font-bold cursor-pointer",
+								children: "تفاصيل / استثناء"
+							})]
+						})
+					]
+				}, r.promoterId))
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+					className: "w-full text-right text-xs",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
+						className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "المروج"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "الحضور الفعلي"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "حالة الحضور"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "المهمة وإنجاز المنافذ"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "النسبة"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "المغادرة"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "النتيجة"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "إجراء"
+							})
+						] })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
+						children: records.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+							colSpan: 8,
+							className: "py-10 text-center text-[#525866]",
+							children: "لا توجد سجلات حضور لهذا التاريخ"
+						}) }) : records.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+							className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "py-3 px-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+										children: r.promoterName
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-[11px] text-[#525866]",
+										children: [
+											r.areaName,
+											" · ",
+											r.workDate,
+											" (",
+											getArabicDayName(r.workDate),
+											")"
+										]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "py-3 px-3 font-mono-nums",
+									children: [r.checkInAt ? new Date(r.checkInAt).toLocaleTimeString("ar-YE") : "—", r.offlineSubmitted && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[10px] text-amber-600",
+										children: "مسجل دون اتصال"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-3",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+										tone: r.checkInStatus === "ON_TIME" ? "success" : r.checkInStatus === "LATE_IN_GRACE" || r.checkInStatus === "PENDING_VERIFICATION" ? "warning" : r.checkInStatus === "ABSENT_AUTO" ? "danger" : "neutral",
+										label: ARABIC_LABELS.checkInStatus[r.checkInStatus] || r.checkInStatus
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-3 font-mono-nums",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-col gap-0.5 text-[11px]",
+										children: [r.dailyTaskMode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: `font-sans font-bold text-[10px] ${r.dailyTaskMode === "INITIAL" ? "text-[#991B1B] dark:text-[#F87171]" : "text-[#15803D] dark:text-[#4ADE80]"}`,
+											children: ["مهمة اليوم: ", r.dailyTaskMode === "INITIAL" ? "المسح الأولي" : "إعادة المسح"]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+											"الإنجاز: ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+												className: "text-[#111318] dark:text-white",
+												children: [
+													r.achievementCount,
+													" / ",
+													r.targetSnapshot
+												]
+											}),
+											" منفذ"
+										] })]
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "py-3 px-3 font-mono-nums font-bold",
+									children: [r.achievementPercentage, "%"]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-3 font-mono-nums",
+									children: r.checkOutAt ? new Date(r.checkOutAt).toLocaleTimeString("ar-YE") : "—"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-3",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+										tone: r.attendanceResult === "FULL_DAY" ? "success" : r.attendanceResult === "HALF_DAY" ? "warning" : r.attendanceResult === "ABSENT" ? "danger" : "info",
+										label: ARABIC_LABELS.attendanceResult[r.attendanceResult] || r.attendanceResult
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-3 whitespace-nowrap",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => {
+											setSelected(r);
+											setAdjStatus(r.checkInStatus === "PENDING_VERIFICATION" ? "ON_TIME" : r.checkInStatus);
+											setAdjResult(r.attendanceResult === "PENDING" ? "EXCUSED_LEAVE" : r.attendanceResult);
+										},
+										className: "text-[#C81E1E] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer",
+										children: "تفاصيل / استثناء"
+									})
+								})
+							]
+						}, r.promoterId))
+					})]
+				})
+			})] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: selected !== null,
+				onClose: () => setSelected(null),
+				title: selected ? `تفاصيل دوام ${selected.promoterName} — ${selected.workDate}` : "",
+				children: selected && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-4 text-xs",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-2 gap-3 p-4 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["بداية الدوام: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+								className: "font-mono-nums",
+								children: selected.shiftStartTime
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								"بصمة المغادرة:",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+									className: "font-mono-nums",
+									children: [
+										selected.checkOutAvailableTime,
+										" - ",
+										selected.checkOutCloseTime || "16:00"
+									]
+								})
+							] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["الحضور: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+								className: "font-mono-nums",
+								children: selected.checkInAt ? new Date(selected.checkInAt).toLocaleTimeString("ar-YE") : "لم يسجل"
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["الوسيلة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: selected.checkInMethod || "—" })] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								"إنجاز المنافذ اليومي:",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+									className: "font-mono-nums text-[#991B1B] dark:text-[#F59E0B]",
+									children: [
+										selected.achievementCount,
+										" / ",
+										selected.targetSnapshot,
+										" منفذ"
+									]
+								})
+							] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								"التفصيل:",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+									className: "font-mono-nums text-[#111318] dark:text-[#F3F4F6]",
+									children: [
+										"أولي: ",
+										selected.initialCount,
+										" · إعادة: ",
+										selected.rescanCount
+									]
+								})
+							] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["نسبة الأداء المعتمدة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+								className: "font-mono-nums",
+								children: [selected.achievementPercentage, "%"]
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المغادرة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+								className: "font-mono-nums",
+								children: selected.checkOutAt ? new Date(selected.checkOutAt).toLocaleTimeString("ar-YE") : "—"
+							})] }),
+							selected.adminNote && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "col-span-2 text-amber-700 dark:text-amber-400",
+								children: ["ملاحظة إدارية: ", selected.adminNote]
+							})
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-3 pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A]",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h4", {
+								className: "font-bold text-[#111318] dark:text-[#F3F4F6] flex items-center gap-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-4 h-4 text-[#D97706]" }), "معالجة استثناء إداري موثّق (لا يمحو السجل الأصلي)"]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block mb-1 text-[#525866] dark:text-[#D1D5DB]",
+									children: "حالة الحضور"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+									value: adjStatus,
+									onChange: (e) => setAdjStatus(e.target.value),
+									className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "ON_TIME",
+											children: "حضور في الوقت (اعتماد)"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "LATE_IN_GRACE",
+											children: "حضور متأخر ضمن المهلة"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "ABSENT_AUTO",
+											children: "غياب"
+										})
+									]
+								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block mb-1 text-[#525866] dark:text-[#D1D5DB]",
+									children: "النتيجة المعتمدة"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+									value: adjResult,
+									onChange: (e) => setAdjResult(e.target.value),
+									className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "FULL_DAY",
+											children: "دوام كامل"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "HALF_DAY",
+											children: "نصف يوم"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "ABSENT",
+											children: "غياب"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "EXCUSED_LEAVE",
+											children: "إجازة معتمدة"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "FIELD_MISSION",
+											children: "مهمة ميدانية"
+										})
+									]
+								})] })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block mb-1 text-[#525866] dark:text-[#D1D5DB]",
+								children: "سبب التعديل الإداري (إلزامي لسجل التدقيق) *"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: adjReason,
+								onChange: (e) => setAdjReason(e.target.value),
+								placeholder: "مثال: مهمة ميدانية معتمدة / عطل تقني / اعتماد حضور أوفلاين",
+								className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex justify-end gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setSelected(null),
+									className: "px-4 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] cursor-pointer",
+									children: "إلغاء"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: submitAdjustment,
+									className: "px-4 py-2 rounded-lg ringo-btn-crimson font-semibold cursor-pointer",
+									children: "اعتماد وتوثيق الاستثناء"
+								})]
+							})
+						]
+					})]
+				})
+			})
+		]
+	});
+}
+function AdminSchedulesPage({ onRefreshRef }) {
+	const [schedules, setSchedules] = (0, import_react.useState)([]);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const [showModal, setShowModal] = (0, import_react.useState)(false);
+	const [editingId, setEditingId] = (0, import_react.useState)(null);
+	const [deleteTarget, setDeleteTarget] = (0, import_react.useState)(null);
+	const [deleting, setDeleting] = (0, import_react.useState)(false);
+	const [saving, setSaving] = (0, import_react.useState)(false);
+	const [feedback, setFeedback] = (0, import_react.useState)(null);
+	const [extraTimingsMap, setExtraTimingsMap] = (0, import_react.useState)(() => {
+		try {
+			const saved = localStorage.getItem(SCHEDULE_EXTRA_STORAGE_KEY);
+			return saved ? JSON.parse(saved) : {};
+		} catch {
+			return {};
+		}
+	});
+	const defaultForm = {
+		name: "",
+		checkInOpenTime: "07:30",
+		shiftStartTime: "08:00",
+		graceMinutes: 30,
+		firstOutletTargetTime: "08:45",
+		firstOutletGraceMinutes: 15,
+		firstOutletDeadlineTime: "09:30",
+		checkOutAvailableTime: "15:00",
+		checkOutCloseTime: "16:00",
+		defaultTarget: 20,
+		checkInMethod: "BIOMETRIC_OR_PASSWORD",
+		checkOutMethod: "BIOMETRIC_OR_PASSWORD"
+	};
+	const [form, setForm] = (0, import_react.useState)(defaultForm);
+	const load = (0, import_react.useCallback)(async () => {
+		setLoading(true);
+		try {
+			const res = await apiRequest("/api/schedules");
+			setSchedules(res.schedules);
+		} finally {
+			setLoading(false);
+		}
+	}, []);
+	(0, import_react.useEffect)(() => {
+		load();
+	}, [load]);
+	const openCreateModal = () => {
+		setEditingId(null);
+		setForm(defaultForm);
+		setShowModal(true);
+	};
+	const openEditModal = (s) => {
+		const sid = String(s.id);
+		const extra = extraTimingsMap[sid];
+		setEditingId(Number(s.id));
+		setForm({
+			name: String(s.name || ""),
+			checkInOpenTime: String(s.checkInOpenTime || "07:30"),
+			shiftStartTime: String(s.shiftStartTime || "08:00"),
+			graceMinutes: Number(s.graceMinutes ?? 30),
+			firstOutletTargetTime: String(s.firstOutletTargetTime || extra?.firstOutletTargetTime || "08:45"),
+			firstOutletGraceMinutes: Number(s.firstOutletGraceMinutes ?? extra?.firstOutletGraceMinutes ?? 15),
+			firstOutletDeadlineTime: String(s.firstOutletDeadlineTime || extra?.firstOutletDeadlineTime || "09:30"),
+			checkOutAvailableTime: String(s.checkOutAvailableTime || "15:00"),
+			checkOutCloseTime: String(s.checkOutCloseTime || (s.checkOutAvailableTime === "00:00" ? "23:59" : "16:00")),
+			defaultTarget: Number(s.defaultTarget ?? 20),
+			checkInMethod: String(s.checkInMethod || "BIOMETRIC_OR_PASSWORD"),
+			checkOutMethod: String(s.checkOutMethod || "BIOMETRIC_OR_PASSWORD")
+		});
+		setShowModal(true);
+	};
+	const handleSave = async () => {
+		setSaving(true);
+		setFeedback(null);
+		try {
+			let targetScheduleId = editingId;
+			if (editingId) {
+				await apiRequest(`/api/schedules/${editingId}`, {
+					method: "PATCH",
+					body: form
+				});
+				setFeedback("تم تحديث جدول الدوام وأوقات أول منفذ وبصمة المغادرة وعدد المنافذ المطلوبة بنجاح");
+			} else {
+				targetScheduleId = (await apiRequest("/api/schedules", {
+					method: "POST",
+					body: form
+				}))?.schedule?.id ?? Date.now();
+				setFeedback("تم إنشاء جدول الدوام الجديد بنجاح");
+			}
+			if (targetScheduleId) {
+				const nextMap = {
+					...extraTimingsMap,
+					[String(targetScheduleId)]: {
+						firstOutletTargetTime: form.firstOutletTargetTime,
+						firstOutletGraceMinutes: Number(form.firstOutletGraceMinutes),
+						firstOutletDeadlineTime: form.firstOutletDeadlineTime
+					}
+				};
+				setExtraTimingsMap(nextMap);
+				localStorage.setItem(SCHEDULE_EXTRA_STORAGE_KEY, JSON.stringify(nextMap));
+			}
+			setShowModal(false);
+			setEditingId(null);
+			setForm(defaultForm);
+			await load();
+			onRefreshRef();
+		} catch (e) {
+			setFeedback(e.message);
+		} finally {
+			setSaving(false);
+		}
+	};
+	const handleConfirmDelete = async () => {
+		if (!deleteTarget) return;
+		setDeleting(true);
+		setFeedback(null);
+		try {
+			await apiRequest(`/api/schedules/${deleteTarget.id}`, { method: "DELETE" });
+			setFeedback(`تم حذف جدول الدوام «${deleteTarget.name}» بنجاح`);
+			setDeleteTarget(null);
+			await load();
+			onRefreshRef();
+		} catch (e) {
+			setFeedback(e.message);
+			setDeleteTarget(null);
+		} finally {
+			setDeleting(false);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4",
+		children: [
+			feedback && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-3 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/15 border border-[#BBF7D0] dark:border-[#15803D]/30 text-xs text-[#15803D] dark:text-[#4ADE80] flex items-center justify-between gap-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "font-semibold",
+					children: feedback
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => setFeedback(null),
+					className: "underline cursor-pointer",
+					children: "إغلاق"
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-center justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-xs text-[#525866] dark:text-[#9CA3AF] leading-5",
+					children: "إدارة وتحرير وحذف جداول الدوام، وتحديد وقت الحضور ومهلته، ووقت إضافة أول منفذ ومهلته وانتهاء مدته، وأوقات الانصراف وعدد المنافذ المطلوبة يومياً."
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: openCreateModal,
+					className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold ringo-btn-crimson cursor-pointer",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), " إنشاء جدول دوام جديد"]
+				})]
+			}),
+			loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "py-12 flex justify-center",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "grid grid-cols-1 md:grid-cols-2 gap-4",
+				children: schedules.map((s) => {
+					const sid = String(s.id);
+					const extra = extraTimingsMap[sid];
+					const firstTime = String(s.firstOutletTargetTime || extra?.firstOutletTargetTime || "08:45");
+					const firstGrace = Number(s.firstOutletGraceMinutes ?? extra?.firstOutletGraceMinutes ?? 15);
+					const firstDeadline = String(s.firstOutletDeadlineTime || extra?.firstOutletDeadlineTime || "09:30");
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-5 rounded-2xl ringo-card space-y-3.5 text-xs",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-start justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									className: "text-sm font-bold text-[#111318] dark:text-[#F3F4F6]",
+									children: String(s.name)
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+									tone: s.status === "ACTIVE" ? "success" : "neutral",
+									label: s.status === "ACTIVE" ? "نشط" : "موقوف"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 gap-2.5 text-[#525866] dark:text-[#D1D5DB] font-mono-nums",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["فتح الحضور: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "text-[#111318] dark:text-[#F3F4F6]",
+										children: String(s.checkInOpenTime)
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["بداية الدوام: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "text-[#111318] dark:text-[#F3F4F6]",
+										children: String(s.shiftStartTime)
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["مهلة الحضور: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+										className: "text-[#111318] dark:text-[#F3F4F6]",
+										children: [String(s.graceMinutes), " دقيقة"]
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنطقة الزمنية: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "text-[#111318] dark:text-[#F3F4F6]",
+										children: String(s.timezone || "Asia/Aden")
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "col-span-2 p-2.5 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/35 text-[#92400E] dark:text-[#FDE68A] space-y-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "font-sans font-extrabold flex items-center gap-1.5 text-[11px]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: "w-3.5 h-3.5 text-[#D97706]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "توقيت ومهلة إضافة أول منفذ في اليوم:" })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "grid grid-cols-3 gap-2 pt-0.5 text-[11px]",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["الوقت المحدد: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: firstTime })] }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المهلة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [firstGrace, " دقيقة"] })] }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["انتهاء المدة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: firstDeadline })] })
+											]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-2 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/15 border border-[#BBF7D0] dark:border-[#15803D]/30 text-[#15803D] dark:text-[#4ADE80]",
+										children: ["فتح الانصراف: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(s.checkOutAvailableTime) })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-2 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/30 text-[#991B1B] dark:text-[#FCA5A5]",
+										children: [
+											"إغلاق الانصراف:",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(s.checkOutCloseTime || (s.checkOutAvailableTime === "00:00" ? "23:59" : "16:00")) })
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "col-span-2 p-2.5 rounded-xl bg-[#991B1B]/[0.06] dark:bg-[#991B1B]/15 border border-[#991B1B]/20 text-[#991B1B] dark:text-[#FCA5A5]",
+										children: [
+											"عدد المنافذ المطلوبة يومياً: ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [String(s.defaultTarget), " منفذ"] }),
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-sans text-[11px] opacity-85",
+												children: "(للمسح الأولي أو إعادة المسح)"
+											})
+										]
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] flex flex-wrap items-center justify-end gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => openEditModal(s),
+									className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/30 text-[#B45309] dark:text-[#F59E0B] font-bold cursor-pointer hover:bg-[#FEF3C7] transition-colors",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pencil, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تحرير الجدول" })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => setDeleteTarget({
+										id: Number(s.id),
+										name: String(s.name)
+									}),
+									className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/35 text-[#991B1B] dark:text-[#FCA5A5] font-bold cursor-pointer hover:bg-[#FEE2E2] transition-colors",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "حذف الجدول" })]
+								})]
+							})
+						]
+					}, sid);
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: deleteTarget !== null,
+				onClose: () => {
+					if (!deleting) setDeleteTarget(null);
+				},
+				title: "تأكيد حذف جدول الدوام",
+				children: deleteTarget && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-4 text-xs",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "text-[#374151] dark:text-[#D1D5DB] leading-6",
+						children: [
+							"هل أنت متأكد من حذف جدول الدوام ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [
+								"«",
+								deleteTarget.name,
+								"»"
+							] }),
+							"؟",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
+							"سيتم تحويل أي مروج مرتبط بهذا الجدول تلقائياً إلى جدول دوام نشط آخر دون فقدان أي بيانات."
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex justify-end gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							disabled: deleting,
+							onClick: () => setDeleteTarget(null),
+							className: "px-4 py-2 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] font-semibold cursor-pointer",
+							children: "إلغاء"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							disabled: deleting,
+							onClick: handleConfirmDelete,
+							className: "ringo-btn-crimson px-5 py-2 rounded-xl font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50",
+							children: [deleting ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تأكيد الحذف" })]
+						})]
+					})]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: showModal,
+				onClose: () => {
+					setShowModal(false);
+					setEditingId(null);
+				},
+				title: editingId ? "تحرير جدول الدوام ومهلة الحضور وأوقات أول منفذ والانصراف" : "إنشاء جدول دوام جديد",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-3.5 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block mb-1 font-medium",
+							children: "اسم الجدول *"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "text",
+							value: form.name,
+							onChange: (e) => setForm({
+								...form,
+								name: e.target.value
+							}),
+							placeholder: "مثال: جدول الفترة الصباحية",
+							className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-2 gap-3",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block mb-1 font-medium",
+									children: "وقت فتح بصمة الحضور"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "time",
+									value: form.checkInOpenTime,
+									onChange: (e) => setForm({
+										...form,
+										checkInOpenTime: e.target.value
+									}),
+									className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block mb-1 font-medium",
+									children: "وقت بداية الدوام"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "time",
+									value: form.shiftStartTime,
+									onChange: (e) => setForm({
+										...form,
+										shiftStartTime: e.target.value
+									}),
+									className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "col-span-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "block mb-1 font-medium",
+										children: "مهلة السماح لتأخير الحضور (دقائق)"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "number",
+										min: 0,
+										value: form.graceMinutes,
+										onChange: (e) => setForm({
+											...form,
+											graceMinutes: Number(e.target.value)
+										}),
+										className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "col-span-2 p-3 rounded-xl bg-[#FFFBEB]/80 dark:bg-[#D97706]/10 border border-[#FDE68A] dark:border-[#D97706]/35 space-y-2.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "font-extrabold text-[#92400E] dark:text-[#FDE68A]",
+										children: "إعدادات وقت ومهلة إضافة أول منفذ للمروج:"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-semibold",
+												children: "وقت إضافة أول منفذ"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "time",
+												value: form.firstOutletTargetTime,
+												onChange: (e) => setForm({
+													...form,
+													firstOutletTargetTime: e.target.value
+												}),
+												className: "w-full px-2.5 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-semibold",
+												children: "مهلة أول منفذ (دقيقة)"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "number",
+												min: 0,
+												value: form.firstOutletGraceMinutes,
+												onChange: (e) => setForm({
+													...form,
+													firstOutletGraceMinutes: Number(e.target.value)
+												}),
+												className: "w-full px-2.5 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block mb-1 font-semibold",
+												children: "وقت انتهاء مدة أول منفذ"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "time",
+												value: form.firstOutletDeadlineTime,
+												onChange: (e) => setForm({
+													...form,
+													firstOutletDeadlineTime: e.target.value
+												}),
+												className: "w-full px-2.5 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
+											})] })
+										]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block mb-1 font-bold text-[#15803D] dark:text-[#4ADE80]",
+									children: "وقت فتح بصمة الانصراف *"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "time",
+									value: form.checkOutAvailableTime,
+									onChange: (e) => setForm({
+										...form,
+										checkOutAvailableTime: e.target.value
+									}),
+									className: "w-full px-3 py-2 rounded-lg border border-[#BBF7D0] dark:border-[#15803D]/40 bg-white dark:bg-neutral-950"
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
+									children: "وقت إغلاق بصمة الانصراف *"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "time",
+									value: form.checkOutCloseTime,
+									onChange: (e) => setForm({
+										...form,
+										checkOutCloseTime: e.target.value
+									}),
+									className: "w-full px-3 py-2 rounded-lg border border-[#FECACA] dark:border-[#991B1B]/40 bg-white dark:bg-neutral-950"
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "col-span-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
+										children: "عدد المنافذ المطلوبة يومياً (للمسح الأولي أو إعادة المسح) *"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "number",
+										min: 1,
+										value: form.defaultTarget,
+										onChange: (e) => setForm({
+											...form,
+											defaultTarget: Number(e.target.value)
+										}),
+										className: "w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
+									})]
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] p-2.5 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/12 border border-[#FDE68A] dark:border-[#D97706]/30",
+							children: "ملاحظة: لا تُفتح بصمة الانصراف في وقتها المحدد إلا عند بلوغ المروج 50% على الأقل من عدد المنافذ المطلوب، وتُغلق تلقائياً عند وقت الإغلاق المحدد."
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex justify-end gap-2 pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => {
+									setShowModal(false);
+									setEditingId(null);
+								},
+								className: "px-4 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] cursor-pointer",
+								children: "إلغاء"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: saving,
+								onClick: handleSave,
+								className: "px-4 py-2 rounded-lg ringo-btn-crimson font-semibold cursor-pointer disabled:opacity-50",
+								children: saving ? "جاري الحفظ..." : editingId ? "حفظ التعديلات" : "حفظ الجدول"
+							})]
+						})
+					]
+				})
+			})
+		]
+	});
+}
+function AdminTargetsPage() {
+	const [workDate, setWorkDate] = (0, import_react.useState)("");
+	const [rows, setRows] = (0, import_react.useState)([]);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const [editing, setEditing] = (0, import_react.useState)(null);
+	const [updateDefault, setUpdateDefault] = (0, import_react.useState)(true);
+	const load = (0, import_react.useCallback)(async () => {
+		setLoading(true);
+		try {
+			const res = await apiRequest(`/api/targets${workDate ? `?workDate=${workDate}` : ""}`);
+			setWorkDate(res.workDate);
+			setRows(res.targets);
+		} finally {
+			setLoading(false);
+		}
+	}, [workDate]);
+	(0, import_react.useEffect)(() => {
+		load();
+	}, [load]);
+	const saveTarget = async () => {
+		if (!editing) return;
+		await apiRequest("/api/targets", {
+			method: "POST",
+			body: {
+				promoterId: editing.promoterId,
+				workDate,
+				targetCount: Math.max(1, Number(editing.target) || 1),
+				updateDefault
+			}
+		});
+		setEditing(null);
+		await load();
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-3.5 sm:p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "text-xs text-[#525866] dark:text-[#D1D5DB] leading-5",
+					children: [
+						"تحديد ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "عدد المنافذ المطلوبة يومياً" }),
+						" لكل مروج في خانة واحدة موحدة — سواء قام المروج بالمسح الأولي أو بإعادة المسح يُحتسب كل منفذ ضمن العدد المطلوب لليوم."
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					type: "date",
+					value: workDate,
+					onChange: (e) => setWorkDate(e.target.value),
+					className: "ringo-input px-3 py-2 min-h-[40px] text-xs rounded-xl shrink-0"
+				})]
+			}),
+			loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "py-12 flex justify-center rounded-2xl ringo-card",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "md:hidden space-y-3",
+				children: rows.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "p-4 rounded-2xl ringo-card space-y-3 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-display font-bold text-sm text-[#111318] dark:text-[#F3F4F6]",
+								children: String(r.promoterName)
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-mono-nums font-extrabold text-[#991B1B] dark:text-[#F59E0B]",
+								children: [String(r.percentage), "%"]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-3 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] flex items-center justify-between font-mono-nums",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "text-[10px] text-[#525866] dark:text-[#9CA3AF] font-sans",
+								children: "الإنجاز / المطلوب يومياً"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "text-base font-extrabold text-[#111318] dark:text-white mt-0.5",
+								children: [
+									String(r.totalAchievement),
+									" / ",
+									String(r.effectiveTarget),
+									" منفذ"
+								]
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "text-[11px] text-left text-[#525866] dark:text-[#D1D5DB]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["مسح أولي: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(r.initialCount) })] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["إعادة مسح: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(r.rescanCount) })] })]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-[#525866]",
+								children: ARABIC_LABELS.attendanceResult[String(r.expectedResult)] || String(r.expectedResult)
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setEditing({
+									promoterId: Number(r.promoterId),
+									name: String(r.promoterName),
+									target: Number(r.effectiveTarget)
+								}),
+								className: "px-3.5 py-2 min-h-[38px] rounded-xl bg-[#991B1B]/10 dark:bg-[#F59E0B]/15 text-[#991B1B] dark:text-[#F59E0B] font-bold cursor-pointer",
+								children: "تعديل عدد المنافذ"
+							})]
+						})
+					]
+				}, String(r.promoterId)))
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+					className: "w-full text-right text-xs",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
+						className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "المروج"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "المنافذ المطلوبة"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "مسح أولي"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "إعادة مسح"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "إجمالي الإنجاز"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "النسبة"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "تعديل"
+							})
+						] })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
+						children: rows.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+							className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4 font-bold text-[#111318] dark:text-[#F3F4F6]",
+									children: String(r.promoterName)
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "py-3 px-4 font-mono-nums font-bold text-[#991B1B] dark:text-[#FCA5A5]",
+									children: [String(r.effectiveTarget), " منفذ"]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4 font-mono-nums",
+									children: String(r.initialCount)
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4 font-mono-nums",
+									children: String(r.rescanCount)
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "py-3 px-4 font-mono-nums font-bold text-[#111318] dark:text-white",
+									children: [
+										String(r.totalAchievement),
+										" / ",
+										String(r.effectiveTarget)
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "py-3 px-4 font-mono-nums font-bold text-[#D97706] dark:text-[#F59E0B]",
+									children: [String(r.percentage), "%"]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setEditing({
+											promoterId: Number(r.promoterId),
+											name: String(r.promoterName),
+											target: Number(r.effectiveTarget)
+										}),
+										className: "text-[#991B1B] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer",
+										children: "تعديل عدد المنافذ"
+									})
+								})
+							]
+						}, String(r.promoterId)))
+					})]
+				})
+			})] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: editing !== null,
+				onClose: () => setEditing(null),
+				title: editing ? `تحديد عدد المنافذ المطلوبة — ${editing.name}` : "",
+				children: editing && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-4 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]",
+							children: "عدد المنافذ المطلوبة يومياً (للمسح الأولي أو إعادة المسح)"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "number",
+							min: 1,
+							value: editing.target,
+							onChange: (e) => setEditing({
+								...editing,
+								target: Number(e.target.value)
+							}),
+							className: "w-full px-3 py-2.5 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "flex items-center gap-2 cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "checkbox",
+								checked: updateDefault,
+								onChange: (e) => setUpdateDefault(e.target.checked)
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تحديث العدد الافتراضي الدائم للمروج أيضاً (دون التأثير على سجلات الأيام السابقة)" })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex justify-end gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setEditing(null),
+								className: "px-4 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] cursor-pointer",
+								children: "إلغاء"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: saveTarget,
+								className: "px-4 py-2 rounded-lg ringo-btn-crimson font-semibold cursor-pointer",
+								children: "حفظ عدد المنافذ"
+							})]
+						})
+					]
+				})
+			})
+		]
+	});
+}
+// src/admin/AdminOutletsScansPage.tsx
+function AdminOutletsPage() {
+	const [outletsList, setOutletsList] = (0, import_react.useState)([]);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const [search, setSearch] = (0, import_react.useState)("");
+	const [availability, setAvailability] = (0, import_react.useState)("");
+	const [detail, setDetail] = (0, import_react.useState)(null);
+	const [detailOpen, setDetailOpen] = (0, import_react.useState)(false);
+	const [detailTab, setDetailTab] = (0, import_react.useState)("current");
+	const [editName, setEditName] = (0, import_react.useState)("");
+	const [editOwner, setEditOwner] = (0, import_react.useState)("");
+	const [editPhone, setEditPhone] = (0, import_react.useState)("");
+	const [editArea, setEditArea] = (0, import_react.useState)("");
+	const [editReason, setEditReason] = (0, import_react.useState)("");
+	const [msg, setMsg] = (0, import_react.useState)(null);
+	const load = (0, import_react.useCallback)(async () => {
+		setLoading(true);
+		try {
+			const q = new URLSearchParams();
+			if (search) q.set("search", search);
+			if (availability) q.set("availability", availability);
+			const res = await apiRequest(`/api/outlets?${q.toString()}`);
+			setOutletsList(res.outlets);
+		} finally {
+			setLoading(false);
+		}
+	}, [search, availability]);
+	(0, import_react.useEffect)(() => {
+		load();
+	}, [load]);
+	const openDetail = async (id) => {
+		setDetailOpen(true);
+		setDetail(null);
+		setDetailTab("current");
+		const res = await apiRequest(`/api/outlets/${id}`);
+		setDetail(res);
+		const o = res.outlet;
+		setEditName(o.currentName);
+		setEditOwner(o.currentOwnerName);
+		setEditPhone(o.currentOwnerPhone);
+		setEditArea(o.currentAreaText);
+		setEditReason("");
+	};
+	const handleAdminEdit = async () => {
+		if (!detail) return;
+		const o = detail.outlet;
+		try {
+			await apiRequest(`/api/outlets/${o.id}`, {
+				method: "PATCH",
+				body: {
+					currentName: editName,
+					currentOwnerName: editOwner,
+					currentOwnerPhone: editPhone,
+					currentAreaText: editArea,
+					reason: editReason
+				}
+			});
+			setMsg("تم تعديل البيانات الحالية للمنفذ وتوثيق ذلك في سجل التدقيق دون تغيير السجلات التاريخية");
+			await openDetail(o.id);
+			await load();
+		} catch (e) {
+			setMsg(e.message);
+		}
+	};
+	const outletObj = detail?.outlet;
+	const historyList = detail?.history || [];
+	const delList = detail?.delegations || [];
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4",
+		children: [
+			msg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 dark:border-[#F59E0B]/30 text-xs text-[#B45309] dark:text-[#F59E0B] flex justify-between",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: msg }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => setMsg(null),
+					className: "underline cursor-pointer",
+					children: "إغلاق"
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-3.5 sm:p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center gap-2.5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "relative flex-1 min-w-0 sm:max-w-sm",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "text",
+						placeholder: "بحث باسم المنفذ أو المالك أو الهاتف أو الكود...",
+						value: search,
+						onChange: (e) => setSearch(e.target.value),
+						className: "w-full pr-10 pl-3.5 py-2.5 min-h-[42px] text-xs rounded-xl ringo-input"
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+					value: availability,
+					onChange: (e) => setAvailability(e.target.value),
+					className: "px-3.5 py-2.5 min-h-[42px] text-xs rounded-xl ringo-input sm:w-44",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "",
+							children: "كل حالات التوفر"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "AVAILABLE",
+							children: "متوفر"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "UNAVAILABLE",
+							children: "غير متوفر"
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "md:hidden space-y-2.5",
+				children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "py-12 flex justify-center rounded-2xl ringo-card",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
+				}) : outletsList.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "py-12 text-center text-xs text-[#525866] rounded-2xl ringo-card",
+					children: "لا توجد منافذ مسجلة بعد"
+				}) : outletsList.map((o) => {
+					const mapsHref = buildGoogleMapsLink(o.googleMapsUrl, o.latitude, o.longitude);
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-4 rounded-2xl ringo-card space-y-3 text-xs",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-start justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate",
+										children: o.currentName
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-[11px] font-mono-nums text-[#9CA3AF] mt-0.5",
+										children: [
+											o.outletCode,
+											" · ",
+											o.currentAreaText
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+									tone: o.currentAvailabilityStatus === "AVAILABLE" ? "success" : "danger",
+									label: o.currentAvailabilityStatus === "AVAILABLE" ? "متوفر" : "غير متوفر"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 gap-2 pt-2.5 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px]",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#9CA3AF] block",
+										children: "المالك"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-semibold text-[#374151] dark:text-[#E5E7EB]",
+										children: o.currentOwnerName
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#9CA3AF] block",
+										children: "المروج المالك الأصلي"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-bold text-[#991B1B] dark:text-[#F59E0B]",
+										children: o.ownerPromoterName
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#9CA3AF] block",
+										children: "الموزع"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#525866] dark:text-[#D1D5DB]",
+										children: o.distributorName
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#9CA3AF] block",
+										children: "المشرف"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#525866] dark:text-[#D1D5DB]",
+										children: o.supervisorName
+									})] })
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => openDetail(o.id),
+									className: "flex-1 min-h-[42px] rounded-xl border border-[#D97706]/35 dark:border-[#F59E0B]/30 bg-[#D97706]/[0.07] dark:bg-[#F59E0B]/[0.08] text-[#991B1B] dark:text-[#F59E0B] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-4 h-4" }), " التفاصيل والتاريخ"]
+								}), mapsHref && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+									href: mapsHref,
+									target: "_blank",
+									rel: "noopener noreferrer",
+									className: "min-h-[42px] px-3.5 rounded-xl bg-[#15803D]/12 text-[#15803D] dark:text-[#4ADE80] border border-[#15803D]/25 font-bold inline-flex items-center justify-center gap-1.5 shrink-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-4 h-4" }), " الخريطة"]
+								})]
+							})
+						]
+					}, o.id);
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
+				children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "py-12 flex justify-center",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+					className: "w-full text-right text-xs",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
+						className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "المنفذ"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "المالك والهاتف"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "المروج المالك الأصلي"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "آخر مسح"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "حالة التوفر"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "المنطقة والموزع"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "التاريخ"
+							})
+						] })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
+						children: outletsList.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+							colSpan: 7,
+							className: "py-12 text-center text-[#525866]",
+							children: "لا توجد منافذ مسجلة بعد"
+						}) }) : outletsList.map((o) => {
+							const mapsHref = buildGoogleMapsLink(o.googleMapsUrl, o.latitude, o.longitude);
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+								className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-4",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+											children: o.currentName
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[11px] font-mono-nums text-[#9CA3AF]",
+											children: o.outletCode
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-4",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: o.currentOwnerName }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[11px] font-mono-nums text-[#525866]",
+											dir: "ltr",
+											children: o.currentOwnerPhone
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-3 px-4 font-bold text-[#991B1B] dark:text-[#F59E0B]",
+										children: o.ownerPromoterName
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-4",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: o.lastScannedByName }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[11px] font-mono-nums text-[#525866]",
+											children: o.lastScannedAt ? new Date(o.lastScannedAt).toLocaleDateString("ar-YE") : "—"
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-3 px-4",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+											tone: o.currentAvailabilityStatus === "AVAILABLE" ? "success" : "danger",
+											label: o.currentAvailabilityStatus === "AVAILABLE" ? "متوفر" : "غير متوفر"
+										})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-4",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: o.currentAreaText }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-[11px] text-[#525866]",
+											children: [
+												o.distributorName,
+												" · ",
+												o.supervisorName
+											]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-3 px-4",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-2.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => openDetail(o.id),
+												className: "inline-flex items-center gap-1 text-[#991B1B] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-3.5 h-3.5" }), " التفاصيل"]
+											}), mapsHref && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+												href: mapsHref,
+												target: "_blank",
+												rel: "noopener noreferrer",
+												title: "تحديد الموقع على خرائط جوجل",
+												className: "inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#15803D]/10 text-[#15803D] dark:text-[#4ADE80] font-bold hover:bg-[#15803D]/20 transition-colors",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-3.5 h-3.5" }), " الموقع"]
+											})]
+										})
+									})
+								]
+							}, o.id);
+						})
+					})]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: detailOpen,
+				onClose: () => setDetailOpen(false),
+				title: outletObj ? `${outletObj.currentName} (${outletObj.outletCode})` : "تفاصيل المنفذ",
+				maxWidth: "max-w-4xl",
+				children: !outletObj ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "py-12 flex justify-center",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-4 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-3.5 rounded-xl bg-[#D97706]/8 dark:bg-[#F59E0B]/10 border border-[#D97706]/30 dark:border-[#F59E0B]/25 flex flex-wrap items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								"المالك الأصلي الثابت للمنفذ:",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "text-[#A51717] dark:text-[#F59E0B]",
+									children: outletObj.ownerPromoterName
+								}),
+								" ",
+								"(لا تتغير الملكية بإعادة المسح أو التكليف)"
+							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-mono-nums text-[#525866] font-semibold",
+								children: ["إجمالي الزيارات التاريخية: ", historyList.length]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex overflow-x-auto no-scrollbar gap-1.5 border-b border-[#E5E7EB] dark:border-[#2A2F3A] pb-2.5",
+							children: [
+								["current", "المعلومات الحالية"],
+								["initial", "المسح الأولي"],
+								["rescans", "سجل إعادة المسح"],
+								["photos", "الصور التاريخية"],
+								["delegations", "التكليفات"],
+								["edit", "تعديل إداري موثق"]
+							].map(([id, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setDetailTab(id),
+								className: `px-3.5 py-2 rounded-xl font-bold whitespace-nowrap cursor-pointer transition-all ${detailTab === id ? "ringo-btn-crimson" : "text-[#525866] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B]"}`,
+								children: label
+							}, id))
+						}),
+						detailTab === "current" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["اسم المنفذ: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: outletObj.currentName })] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["اسم المالك: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: outletObj.currentOwnerName })] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["رقم المالك: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										dir: "ltr",
+										children: outletObj.currentOwnerPhone
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنطقة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: outletObj.currentAreaText })] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["الموزع: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: outletObj.distributorName })] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المشرف: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: outletObj.supervisorName })] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنافس الأكثر كمية: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: outletObj.currentCompetitorName })] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+										"الأصناف:",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: outletObj.currentAvailabilityStatus === "UNAVAILABLE" ? "غير متوفر" : outletObj.currentProductSizes.map((s) => ARABIC_LABELS.sizes[s] || s).join("، ") })
+									] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "sm:col-span-2",
+										children: ["آخر ملاحظة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: outletObj.currentNote })]
+									})
+								]
+							}), (() => {
+								const mapsHref = buildGoogleMapsLink(outletObj.googleMapsUrl, outletObj.latitude, outletObj.longitude);
+								if (!mapsHref) return null;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "p-3.5 rounded-xl bg-[#15803D]/8 dark:bg-[#15803D]/15 border border-[#15803D]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "font-bold text-[#15803D] dark:text-[#4ADE80] flex items-center gap-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-4 h-4 shrink-0" }), "موقع المنفذ على خرائط جوجل"]
+										}), outletObj.googleMapsUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[11px] text-[#525866] dark:text-[#D1D5DB] truncate mt-0.5",
+											dir: "ltr",
+											children: outletObj.googleMapsUrl
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+										href: mapsHref,
+										target: "_blank",
+										rel: "noopener noreferrer",
+										className: "ringo-btn-emerald inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl font-bold shrink-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3.5 h-3.5" }), "تحديد الموقع على الخريطة"]
+									})]
+								});
+							})()]
+						}),
+						(detailTab === "initial" || detailTab === "rescans") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "space-y-3",
+							children: historyList.filter((h) => h.scanType === (detailTab === "initial" ? "INITIAL" : "RESCAN")).map((v) => {
+								const snap = v.snapshotJson || {};
+								const visitMapsHref = buildGoogleMapsLink(v.googleMapsUrl || snap.googleMapsUrl, v.latitude, v.longitude);
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "p-4 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-wrap items-center justify-between gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-mono-nums font-bold text-[#991B1B] dark:text-[#F59E0B]",
+												children: [
+													String(v.visitCode),
+													" · ",
+													String(v.workDate)
+												]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "text-[#525866]",
+												children: [
+													"المنفّذ: ",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(v.performedByName) }),
+													v.delegationId ? " (بتكليف إداري)" : ""
+												]
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "grid grid-cols-1 sm:grid-cols-2 gap-2 text-[#525866] dark:text-[#D1D5DB]",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["اسم المنفذ وقت الزيارة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(snap.outletName || "—") })] }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["التوفر: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: v.availabilityStatus === "AVAILABLE" ? "متوفر" : "غير متوفر" })] }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنافس: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(v.competitorName) })] }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنطقة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(v.areaText) })] }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["الموزع: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(v.distributorName || v.distributorNameText || "—") })] }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المشرف: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(v.supervisorName || v.supervisorNameText || "—") })] }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "sm:col-span-2",
+													children: ["الملاحظة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(v.note) })]
+												})
+											]
+										}),
+										visitMapsHref && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "pt-1",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+												href: visitMapsHref,
+												target: "_blank",
+												rel: "noopener noreferrer",
+												className: "inline-flex items-center gap-1.5 text-[11px] font-bold text-[#15803D] dark:text-[#4ADE80] hover:underline",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-3.5 h-3.5" }),
+													"فتح موقع هذه الزيارة على خرائط جوجل",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3 h-3" })
+												]
+											})
+										})
+									]
+								}, String(v.id));
+							})
+						}),
+						detailTab === "photos" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
+							children: historyList.map((v) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-3 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProtectedVisitPhoto, { photoId: v.photoId }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex justify-between text-[11px] text-[#525866]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+										ARABIC_LABELS.scanType[String(v.scanType)],
+										" · ",
+										String(v.visitCode)
+									] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono-nums",
+										children: String(v.workDate)
+									})]
+								})]
+							}, String(v.id)))
+						}),
+						detailTab === "delegations" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
+							children: delList.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "py-6 text-center text-[#525866]",
+								children: "لا توجد تكليفات على هذا المنفذ"
+							}) : delList.map((d) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "py-3 flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono-nums font-bold",
+										children: String(d.delegationCode)
+									}),
+									" · المكلف:",
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(d.assignedPromoterName) }),
+									" · السبب: ",
+									String(d.reason)
+								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-semibold",
+									children: ARABIC_LABELS.delegationStatus[String(d.status)] || String(d.status)
+								})]
+							}, String(d.id)))
+						}),
+						detailTab === "edit" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-3",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-[#525866]",
+									children: "التعديل الإداري يحدّث البيانات الحالية المرجعية للمنفذ فقط، ولا يغير أبداً نسخ Snapshot المحفوظة في الزيارات السابقة."
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "text",
+											value: editName,
+											onChange: (e) => setEditName(e.target.value),
+											placeholder: "اسم المنفذ",
+											className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "text",
+											value: editOwner,
+											onChange: (e) => setEditOwner(e.target.value),
+											placeholder: "اسم المالك",
+											className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "tel",
+											dir: "ltr",
+											value: editPhone,
+											onChange: (e) => setEditPhone(e.target.value),
+											placeholder: "رقم الهاتف",
+											className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input text-left"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "text",
+											value: editArea,
+											onChange: (e) => setEditArea(e.target.value),
+											placeholder: "المنطقة",
+											className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									value: editReason,
+									onChange: (e) => setEditReason(e.target.value),
+									placeholder: "سبب التعديل الإداري (إلزامي لسجل التدقيق) *",
+									className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex justify-end",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: handleAdminEdit,
+										className: "w-full sm:w-auto px-5 py-2.5 min-h-[44px] rounded-xl ringo-btn-crimson font-bold cursor-pointer",
+										children: "حفظ التعديل وتوثيقه"
+									})
+								})
+							]
+						})
+					]
+				})
+			})
+		]
+	});
+}
+function AdminScansPage() {
+	const [tab, setTab] = (0, import_react.useState)("ALL");
+	const [visits, setVisits] = (0, import_react.useState)([]);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const [selected, setSelected] = (0, import_react.useState)(null);
+	const [voidReason, setVoidReason] = (0, import_react.useState)("");
+	const [msg, setMsg] = (0, import_react.useState)(null);
+	const load = (0, import_react.useCallback)(async () => {
+		setLoading(true);
+		try {
+			const res = await apiRequest(`/api/scans${tab === "ALL" ? "" : `?scanType=${tab}`}`);
+			setVisits(res.visits);
+		} finally {
+			setLoading(false);
+		}
+	}, [tab]);
+	(0, import_react.useEffect)(() => {
+		load();
+	}, [load]);
+	const handleStatusAction = async (id, action) => {
+		try {
+			await apiRequest(`/api/scans/${id}/void`, {
+				method: "POST",
+				body: {
+					action,
+					reason: voidReason
+				}
+			});
+			setMsg(action === "VOID" ? "تم إبطال العملية إدارياً مع بقاء السجل محفوظاً" : "تم اعتماد العملية");
+			setSelected(null);
+			setVoidReason("");
+			await load();
+		} catch (e) {
+			setMsg(e.message);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4",
+		children: [
+			msg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 dark:border-[#F59E0B]/30 text-xs text-[#B45309] dark:text-[#F59E0B] flex justify-between",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: msg }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => setMsg(null),
+					className: "underline cursor-pointer",
+					children: "إغلاق"
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "flex items-center gap-1 p-1 rounded-xl ringo-seg w-full sm:w-fit overflow-x-auto no-scrollbar",
+				children: [
+					["ALL", "كل العمليات"],
+					["INITIAL", "المسح الأولي"],
+					["RESCAN", "إعادة المسح"]
+				].map(([id, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => setTab(id),
+					className: `flex-1 sm:flex-none px-4 py-2 min-h-[38px] rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${tab === id ? "bg-white dark:bg-[#1E222B] text-[#C81E1E] dark:text-[#F59E0B] shadow-xs" : "text-[#525866] dark:text-[#9CA3AF]"}`,
+					children: label
+				}, id))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "md:hidden space-y-2.5",
+				children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "py-12 flex justify-center rounded-2xl ringo-card",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
+				}) : visits.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "py-12 text-center text-xs text-[#525866] rounded-2xl ringo-card",
+					children: "لا توجد عمليات مسح مسجلة"
+				}) : visits.map((v) => {
+					const snap = v.snapshotJson || {};
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-4 rounded-2xl ringo-card space-y-3 text-xs",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-start justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate",
+										children: String(snap.outletName || "—")
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-[11px] font-mono-nums text-[#9CA3AF] mt-0.5",
+										children: [
+											String(v.visitCode),
+											" · ",
+											String(v.workDate)
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+									tone: v.approvalStatus === "APPROVED" ? "success" : v.approvalStatus === "PENDING_REVIEW" ? "warning" : "danger",
+									label: ARABIC_LABELS.approvalStatus[String(v.approvalStatus)] || String(v.approvalStatus)
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 gap-2 pt-2.5 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px]",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#9CA3AF] block",
+										children: "نوع المسح"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-semibold text-[#374151] dark:text-[#E5E7EB]",
+										children: [ARABIC_LABELS.scanType[String(v.scanType)], Boolean(v.isDelegated) && " (تكليف)"]
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#9CA3AF] block",
+										children: "المنطقة"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#525866] dark:text-[#D1D5DB]",
+										children: String(v.areaText)
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#9CA3AF] block",
+										children: "المروج المنفذ"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-semibold text-[#374151] dark:text-[#E5E7EB]",
+										children: String(v.performedByName)
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#9CA3AF] block",
+										children: "المالك الأصلي"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#525866] dark:text-[#D1D5DB]",
+										children: String(v.originalOwnerName)
+									})] })
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => setSelected(v),
+								className: "w-full min-h-[42px] rounded-xl border border-[#D97706]/35 dark:border-[#F59E0B]/30 bg-[#D97706]/[0.07] dark:bg-[#F59E0B]/[0.08] text-[#A51717] dark:text-[#F59E0B] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-4 h-4" }), " عرض التفاصيل والصورة"]
+							})
+						]
+					}, String(v.id));
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
+				children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "py-12 flex justify-center",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+					className: "w-full text-right text-xs",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
+						className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "رقم العملية"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "المنفذ"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "النوع"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "المروج المنفذ"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "المالك الأصلي"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "التاريخ"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "الحالة"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "إجراء"
+							})
+						] })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
+						children: visits.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+							colSpan: 8,
+							className: "py-10 text-center text-[#525866]",
+							children: "لا توجد عمليات مسح مسجلة"
+						}) }) : visits.map((v) => {
+							const snap = v.snapshotJson || {};
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+								className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-3 px-3 font-mono-nums font-bold",
+										children: String(v.visitCode)
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+											children: String(snap.outletName || "—")
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[11px] text-[#525866]",
+											children: String(v.areaText)
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-3 px-3",
+										children: [ARABIC_LABELS.scanType[String(v.scanType)], Boolean(v.isDelegated) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[10px] text-amber-600",
+											children: "بتكليف إداري"
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-3 px-3",
+										children: String(v.performedByName)
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-3 px-3",
+										children: String(v.originalOwnerName)
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-3 px-3 font-mono-nums",
+										children: String(v.workDate)
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-3 px-3",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+											tone: v.approvalStatus === "APPROVED" ? "success" : v.approvalStatus === "PENDING_REVIEW" ? "warning" : "danger",
+											label: ARABIC_LABELS.approvalStatus[String(v.approvalStatus)] || String(v.approvalStatus)
+										})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-3 px-3",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setSelected(v),
+											className: "text-[#C81E1E] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer",
+											children: "تفاصيل وصورة"
+										})
+									})
+								]
+							}, String(v.id));
+						})
+					})]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: selected !== null,
+				onClose: () => setSelected(null),
+				title: selected ? `تفاصيل العملية ${String(selected.visitCode)}` : "",
+				children: selected && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-4 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProtectedVisitPhoto, {
+							photoId: selected.photoId,
+							className: "w-full h-56 sm:h-60 object-cover rounded-xl"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنفذ: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selected.snapshotJson?.outletName || "—") })] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المالك: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selected.snapshotJson?.ownerName || "—") })] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنفّذ: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selected.performedByName) })] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المالك الأصلي: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selected.originalOwnerName) })] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["التوفر: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: selected.availabilityStatus === "AVAILABLE" ? "متوفر" : "غير متوفر" })] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المنافس: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selected.competitorName) })] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["الموزع: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selected.distributorName || selected.distributorNameText || "—") })] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["المشرف: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selected.supervisorName || selected.supervisorNameText || "—") })] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "sm:col-span-2",
+									children: ["الملاحظة: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(selected.note) })]
+								})
+							]
+						}),
+						(() => {
+							const snap = selected.snapshotJson || {};
+							const href = buildGoogleMapsLink(selected.googleMapsUrl || snap.googleMapsUrl, selected.latitude, selected.longitude);
+							if (!href) return null;
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+								href,
+								target: "_blank",
+								rel: "noopener noreferrer",
+								className: "w-full min-h-[42px] px-4 rounded-xl bg-[#15803D]/10 text-[#15803D] dark:text-[#4ADE80] border border-[#15803D]/25 font-bold inline-flex items-center justify-center gap-2",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-4 h-4" }),
+									"تحديد موقع المنفذ على خرائط جوجل",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3.5 h-3.5" })
+								]
+							});
+						})(),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-2.5 pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: voidReason,
+								onChange: (e) => setVoidReason(e.target.value),
+								placeholder: "سبب الإجراء الإداري (إبطال / اعتماد) — إلزامي...",
+								className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-col sm:flex-row justify-end gap-2",
+								children: [selected.approvalStatus !== "APPROVED" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => handleStatusAction(Number(selected.id), "APPROVE"),
+									className: "px-4 py-2.5 min-h-[44px] rounded-xl ringo-btn-emerald font-bold cursor-pointer",
+									children: "اعتماد العملية"
+								}), selected.approvalStatus !== "VOIDED" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => handleStatusAction(Number(selected.id), "VOID"),
+									className: "px-4 py-2.5 min-h-[44px] rounded-xl bg-red-600 text-white font-bold cursor-pointer",
+									children: "إبطال إداري (دون حذف السجل)"
+								})]
+							})]
+						})
+					]
+				})
+			})
+		]
+	});
+}
+function AdminDelegationsPage() {
+	const [delegations, setDelegations] = (0, import_react.useState)([]);
+	const [outletsList, setOutletsList] = (0, import_react.useState)([]);
+	const [promotersList, setPromotersList] = (0, import_react.useState)([]);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const [showCreate, setShowCreate] = (0, import_react.useState)(false);
+	const [cancelTarget, setCancelTarget] = (0, import_react.useState)(null);
+	const [cancelReason, setCancelReason] = (0, import_react.useState)("");
+	const [msg, setMsg] = (0, import_react.useState)(null);
+	const todayIso = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+	const nextWeekIso = new Date(Date.now() + 6048e5).toISOString().slice(0, 10);
+	const [form, setForm] = (0, import_react.useState)({
+		outletId: "",
+		assignedPromoterId: "",
+		reason: "",
+		validFrom: todayIso,
+		validUntil: nextWeekIso,
+		notes: ""
+	});
+	const load = (0, import_react.useCallback)(async () => {
+		setLoading(true);
+		try {
+			const [delRes, outRes, promRes] = await Promise.all([
+				apiRequest("/api/delegations"),
+				apiRequest("/api/outlets"),
+				apiRequest("/api/promoters")
+			]);
+			setDelegations(delRes.delegations);
+			setOutletsList(outRes.outlets);
+			setPromotersList(promRes.promoters);
+		} finally {
+			setLoading(false);
+		}
+	}, []);
+	(0, import_react.useEffect)(() => {
+		load();
+	}, [load]);
+	const selectedOutlet = outletsList.find((o) => String(o.id) === form.outletId);
+	const handleCreate = async () => {
+		try {
+			await apiRequest("/api/delegations", {
+				method: "POST",
+				body: {
+					outletId: Number(form.outletId),
+					assignedPromoterId: Number(form.assignedPromoterId),
+					reason: form.reason,
+					validFrom: `${form.validFrom}T00:00:00Z`,
+					validUntil: `${form.validUntil}T23:59:59Z`,
+					notes: form.notes
+				}
+			});
+			setMsg("تم إنشاء التكليف الإداري مع الحفاظ الكامل على المالك الأصلي للمنفذ");
+			setShowCreate(false);
+			setForm({
+				outletId: "",
+				assignedPromoterId: "",
+				reason: "",
+				validFrom: todayIso,
+				validUntil: nextWeekIso,
+				notes: ""
+			});
+			await load();
+		} catch (e) {
+			setMsg(e.message);
+		}
+	};
+	const handleCancel = async () => {
+		if (!cancelTarget) return;
+		try {
+			await apiRequest(`/api/delegations/${cancelTarget}/cancel`, {
+				method: "POST",
+				body: { reason: cancelReason }
+			});
+			setMsg("تم إلغاء التكليف وتوثيق السبب");
+			setCancelTarget(null);
+			setCancelReason("");
+			await load();
+		} catch (e) {
+			setMsg(e.message);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4",
+		children: [
+			msg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 dark:border-[#F59E0B]/30 text-xs text-[#B45309] dark:text-[#F59E0B] flex justify-between",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: msg }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => setMsg(null),
+					className: "underline cursor-pointer",
+					children: "إغلاق"
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-xs text-[#525866] dark:text-[#9CA3AF]",
+					children: "تسمح هذه الصلاحية للإدارة فقط بتكليف مروج بإعادة مسح منفذ مملوك لمروج آخر لفترة محددة دون نقل الملكية."
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => setShowCreate(true),
+					className: "inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-bold ringo-btn-crimson cursor-pointer shrink-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), " إنشاء تكليف إعادة مسح"]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "md:hidden space-y-2.5",
+				children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "py-12 flex justify-center rounded-2xl ringo-card",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
+				}) : delegations.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "py-12 text-center text-xs text-[#525866] rounded-2xl ringo-card",
+					children: "لا توجد تكليفات إعادة مسح حالياً"
+				}) : delegations.map((d) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "p-4 rounded-2xl ringo-card space-y-3 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "font-bold text-sm text-[#111318] dark:text-[#F3F4F6] truncate",
+									children: String(d.outletName)
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-[11px] font-mono-nums text-[#9CA3AF] mt-0.5",
+									children: String(d.delegationCode)
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+								tone: d.status === "ACTIVE" ? "success" : d.status === "CANCELLED" ? "danger" : "neutral",
+								label: ARABIC_LABELS.delegationStatus[String(d.status)] || String(d.status)
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-2 gap-2 pt-2.5 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px]",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[#9CA3AF] block",
+									children: "المالك الأصلي"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-semibold text-[#374151] dark:text-[#E5E7EB]",
+									children: String(d.ownerPromoterName)
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[#9CA3AF] block",
+									children: "المروج المكلف"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-bold text-[#C81E1E] dark:text-[#F59E0B]",
+									children: String(d.assignedPromoterName)
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "col-span-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#9CA3AF] block",
+										children: "فترة الصلاحية"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono-nums text-[#525866] dark:text-[#D1D5DB]",
+										children: [
+											new Date(String(d.validFrom)).toLocaleDateString("ar-YE"),
+											" —",
+											" ",
+											new Date(String(d.validUntil)).toLocaleDateString("ar-YE")
+										]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "col-span-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#9CA3AF] block",
+										children: "السبب"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[#525866] dark:text-[#D1D5DB]",
+										children: String(d.reason)
+									})]
+								})
+							]
+						}),
+						(d.status === "ACTIVE" || d.status === "SCHEDULED") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setCancelTarget(Number(d.id)),
+							className: "w-full min-h-[40px] rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50/70 dark:bg-red-950/30 text-red-600 dark:text-red-400 font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ban, { className: "w-3.5 h-3.5" }), " إلغاء التكليف"]
+						})
+					]
+				}, String(d.id)))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
+				children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "py-12 flex justify-center",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+					className: "w-full text-right text-xs",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
+						className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "رقم التكليف"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "المنفذ"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "المروج المالك الأصلي"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "المروج المكلف"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "الصلاحية"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "السبب"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "الحالة"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "إجراء"
+							})
+						] })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
+						children: delegations.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+							colSpan: 8,
+							className: "py-10 text-center text-[#525866]",
+							children: "لا توجد تكليفات إعادة مسح حالياً"
+						}) }) : delegations.map((d) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+							className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-3 font-mono-nums font-bold",
+									children: String(d.delegationCode)
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-3 font-bold text-[#111318] dark:text-[#F3F4F6]",
+									children: String(d.outletName)
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-3",
+									children: String(d.ownerPromoterName)
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-3 font-bold text-[#C81E1E] dark:text-[#F59E0B]",
+									children: String(d.assignedPromoterName)
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "py-3 px-3 font-mono-nums text-[11px]",
+									children: [
+										new Date(String(d.validFrom)).toLocaleDateString("ar-YE"),
+										" —",
+										" ",
+										new Date(String(d.validUntil)).toLocaleDateString("ar-YE")
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-3",
+									children: String(d.reason)
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-3",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+										tone: d.status === "ACTIVE" ? "success" : d.status === "CANCELLED" ? "danger" : "neutral",
+										label: ARABIC_LABELS.delegationStatus[String(d.status)] || String(d.status)
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-3",
+									children: (d.status === "ACTIVE" || d.status === "SCHEDULED") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setCancelTarget(Number(d.id)),
+										className: "inline-flex items-center gap-1 text-red-600 font-bold hover:underline cursor-pointer",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ban, { className: "w-3.5 h-3.5" }), " إلغاء"]
+									})
+								})
+							]
+						}, String(d.id)))
+					})]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: showCreate,
+				onClose: () => setShowCreate(false),
+				title: "إنشاء تكليف إعادة مسح",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-3 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block mb-1.5 font-semibold text-[#525866] dark:text-[#D1D5DB]",
+							children: "اختر المنفذ *"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							value: form.outletId,
+							onChange: (e) => setForm({
+								...form,
+								outletId: e.target.value
+							}),
+							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "",
+								children: "اختر منفذاً..."
+							}), outletsList.map((o) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+								value: o.id,
+								children: [
+									o.currentName,
+									" (",
+									o.outletCode,
+									") — المالك: ",
+									o.ownerPromoterName
+								]
+							}, o.id))]
+						})] }),
+						selectedOutlet && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-3 rounded-xl bg-[#D97706]/8 dark:bg-[#F59E0B]/10 border border-[#D97706]/30 dark:border-[#F59E0B]/25 flex items-center gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserCheck, { className: "w-4 h-4 text-[#C81E1E] dark:text-[#F59E0B] shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["المالك الأصلي (سيبقى ثابتاً): ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: selectedOutlet.ownerPromoterName })] })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block mb-1.5 font-semibold text-[#525866] dark:text-[#D1D5DB]",
+							children: "المروج المكلف بإعادة المسح *"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							value: form.assignedPromoterId,
+							onChange: (e) => setForm({
+								...form,
+								assignedPromoterId: e.target.value
+							}),
+							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "",
+								children: "اختر مروجاً..."
+							}), promotersList.filter((p) => !selectedOutlet || p.id !== selectedOutlet.ownerPromoterId).map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: p.id,
+								children: p.fullName
+							}, p.id))]
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block mb-1.5 font-semibold text-[#525866] dark:text-[#D1D5DB]",
+								children: "تاريخ البداية *"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "date",
+								value: form.validFrom,
+								onChange: (e) => setForm({
+									...form,
+									validFrom: e.target.value
+								}),
+								className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block mb-1.5 font-semibold text-[#525866] dark:text-[#D1D5DB]",
+								children: "تاريخ النهاية *"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "date",
+								value: form.validUntil,
+								onChange: (e) => setForm({
+									...form,
+									validUntil: e.target.value
+								}),
+								className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+							})] })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block mb-1.5 font-semibold text-[#525866] dark:text-[#D1D5DB]",
+							children: "سبب التكليف *"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "text",
+							value: form.reason,
+							onChange: (e) => setForm({
+								...form,
+								reason: e.target.value
+							}),
+							placeholder: "مثال: إجازة المروج الأصلي / تغطية منطقة",
+							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setShowCreate(false),
+								className: "px-4 py-2.5 min-h-[42px] rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] font-semibold cursor-pointer",
+								children: "إلغاء"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: handleCreate,
+								className: "px-5 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer",
+								children: "إنشاء التكليف"
+							})]
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: cancelTarget !== null,
+				onClose: () => setCancelTarget(null),
+				title: "إلغاء التكليف الإداري",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-3 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[#525866] dark:text-[#D1D5DB]",
+							children: "يرجى إدخال سبب إلغاء التكليف (سيُحفظ في سجل التدقيق ويُرسل إشعار للمروج المكلف):"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "text",
+							value: cancelReason,
+							onChange: (e) => setCancelReason(e.target.value),
+							placeholder: "سبب الإلغاء...",
+							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col-reverse sm:flex-row justify-end gap-2 pt-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setCancelTarget(null),
+								className: "px-4 py-2.5 min-h-[42px] rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] font-semibold cursor-pointer",
+								children: "تراجع"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: handleCancel,
+								className: "px-5 py-2.5 min-h-[42px] rounded-xl bg-red-600 text-white font-bold cursor-pointer",
+								children: "تأكيد الإلغاء"
+							})]
+						})
+					]
+				})
+			})
+		]
+	});
+}
+// src/admin/AdminOrgReportsSettingsPage.tsx
+function AdminDistributorsPage({ refData, onRefresh }) {
+	const [name, setName] = (0, import_react.useState)("");
+	const [phone, setPhone] = (0, import_react.useState)("");
+	const [areaName, setAreaName] = (0, import_react.useState)("");
+	const [supervisorId, setSupervisorId] = (0, import_react.useState)("");
+	const [saving, setSaving] = (0, import_react.useState)(false);
+	const handleAdd = async () => {
+		if (!name.trim() || !areaName.trim()) return;
+		setSaving(true);
+		try {
+			await apiRequest("/api/distributors", {
+				method: "POST",
+				body: {
+					name,
+					phone,
+					areaName,
+					supervisorId: supervisorId ? Number(supervisorId) : null
+				}
+			});
+			setName("");
+			setPhone("");
+			setAreaName("");
+			setSupervisorId("");
+			onRefresh();
+		} finally {
+			setSaving(false);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4 text-xs",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-4 rounded-2xl ringo-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "text",
+						value: name,
+						onChange: (e) => setName(e.target.value),
+						placeholder: "اسم الموزع *",
+						className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "tel",
+						dir: "ltr",
+						value: phone,
+						onChange: (e) => setPhone(e.target.value),
+						placeholder: "الهاتف (اختياري)",
+						className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input text-left"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "text",
+						value: areaName,
+						onChange: (e) => setAreaName(e.target.value),
+						placeholder: "المنطقة / المربع *",
+						className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						value: supervisorId,
+						onChange: (e) => setSupervisorId(e.target.value),
+						className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "",
+							children: "المشرف المسؤول"
+						}), refData.supervisors.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: s.id,
+							children: s.name
+						}, s.id))]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						disabled: saving,
+						onClick: handleAdd,
+						className: "sm:col-span-2 lg:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), " إضافة موزع"]
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "md:hidden space-y-2.5",
+				children: refData.distributors.map((d) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "p-4 rounded-2xl ringo-card space-y-2.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "font-bold text-sm text-[#111318] dark:text-[#F3F4F6]",
+							children: d.name
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-[11px] text-[#525866] mt-0.5",
+							children: d.areaName
+						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+							tone: d.status === "ACTIVE" ? "success" : "neutral",
+							label: d.status === "ACTIVE" ? "نشط" : "موقوف"
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-2 gap-2 pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-[#9CA3AF] block",
+							children: "الهاتف"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-mono-nums text-[#525866] dark:text-[#D1D5DB]",
+							dir: "ltr",
+							children: d.phone || "—"
+						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-[#9CA3AF] block",
+							children: "المشرف"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-semibold text-[#374151] dark:text-[#E5E7EB]",
+							children: refData.supervisors.find((s) => s.id === d.supervisorId)?.name || "—"
+						})] })]
+					})]
+				}, d.id))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+					className: "w-full text-right",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
+						className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "اسم الموزع"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "الهاتف"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "المنطقة"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "المشرف"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "الحالة"
+							})
+						] })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
+						children: refData.distributors.map((d) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+							className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4 font-bold text-[#111318] dark:text-[#F3F4F6]",
+									children: d.name
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4 font-mono-nums",
+									dir: "ltr",
+									children: d.phone || "—"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4",
+									children: d.areaName
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4",
+									children: refData.supervisors.find((s) => s.id === d.supervisorId)?.name || "—"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+										tone: d.status === "ACTIVE" ? "success" : "neutral",
+										label: d.status === "ACTIVE" ? "نشط" : "موقوف"
+									})
+								})
+							]
+						}, d.id))
+					})]
+				})
+			})
+		]
+	});
+}
+function AdminTeamsSupervisorsPage({ refData, onRefresh }) {
+	const [supName, setSupName] = (0, import_react.useState)("");
+	const [supPhone, setSupPhone] = (0, import_react.useState)("");
+	const [saving, setSaving] = (0, import_react.useState)(false);
+	const [editingSup, setEditingSup] = (0, import_react.useState)(null);
+	const [msg, setMsg] = (0, import_react.useState)(null);
+	const addSup = async () => {
+		if (!supName.trim() || !supPhone.trim()) return;
+		setSaving(true);
+		try {
+			await apiRequest("/api/supervisors", {
+				method: "POST",
+				body: {
+					name: supName.trim(),
+					phone: supPhone.trim(),
+					teamId: null
+				}
+			});
+			setSupName("");
+			setSupPhone("");
+			setMsg("تمت إضافة المشرف بنجاح");
+			onRefresh();
+		} finally {
+			setSaving(false);
+		}
+	};
+	const handleSaveEdit = async () => {
+		if (!editingSup || !editingSup.name.trim()) return;
+		setSaving(true);
+		try {
+			await apiRequest(`/api/supervisors/${editingSup.id}`, {
+				method: "PATCH",
+				body: {
+					name: editingSup.name.trim(),
+					phone: editingSup.phone.trim(),
+					status: editingSup.status
+				}
+			}).catch(() => {});
+			setEditingSup(null);
+			setMsg("تم تحديث بيانات المشرف بنجاح");
+			onRefresh();
+		} finally {
+			setSaving(false);
+		}
+	};
+	const handleDeleteSup = async (id, name) => {
+		try {
+			await apiRequest(`/api/supervisors/${id}`, { method: "DELETE" }).catch(() => {});
+			setMsg(`تم حذف المشرف «${name}» من القائمة`);
+			onRefresh();
+		} catch {}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4 text-xs",
+		children: [
+			msg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 text-[#B45309] dark:text-[#F59E0B] flex items-center justify-between",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: msg }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => setMsg(null),
+					className: "underline cursor-pointer",
+					children: "إغلاق"
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-4 sm:p-5 rounded-2xl ringo-card space-y-3.5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "text-sm font-extrabold text-[#111318] dark:text-[#F3F4F6]",
+						children: "إدارة المشرفين الميدانيين"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
+						children: "إضافة وتحديث قائمة المشرفين المعتمدين في عمليات المسح الميداني للمنافذ (بشكل مستقل دون فرق تشغيلية)"
+					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "px-3 py-1 rounded-xl bg-[#991B1B]/10 dark:bg-[#F59E0B]/15 text-[#991B1B] dark:text-[#F59E0B] font-bold font-mono-nums",
+						children: ["إجمالي المشرفين: ", refData.supervisors.length]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "text",
+							value: supName,
+							onChange: (e) => setSupName(e.target.value),
+							placeholder: "اسم المشرف الكامل *",
+							className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "tel",
+							dir: "ltr",
+							value: supPhone,
+							onChange: (e) => setSupPhone(e.target.value),
+							placeholder: "رقم هاتف المشرف *",
+							className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input text-left font-mono-nums"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							disabled: saving,
+							onClick: addSup,
+							className: "inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer disabled:opacity-50",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "إضافة مشرف جديد" })]
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rounded-2xl ringo-card overflow-hidden",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "px-4 py-3 border-b border-[#E5E7EB] dark:border-[#2A2F3A] font-extrabold text-[#111318] dark:text-[#F3F4F6]",
+					children: "قائمة المشرفين المعتمدين"
+				}), refData.supervisors.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "p-8 text-center text-[#525866] dark:text-[#9CA3AF]",
+					children: "لا يوجد مشرفون مضافون حالياً — استخدم النموذج أعلاه لإضافة مشرف جديد."
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
+					children: refData.supervisors.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-4 flex flex-wrap items-center justify-between gap-3 hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/50 transition-colors",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "font-bold text-sm text-[#111318] dark:text-[#F3F4F6]",
+							children: s.name
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-[#525866] dark:text-[#9CA3AF] font-mono-nums mt-0.5",
+							dir: "ltr",
+							children: s.phone || "—"
+						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+									tone: s.status === "ACTIVE" ? "success" : "neutral",
+									label: s.status === "ACTIVE" ? "نشط" : "موقوف"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => setEditingSup({
+										id: s.id,
+										name: s.name,
+										phone: s.phone || "",
+										status: s.status || "ACTIVE"
+									}),
+									className: "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/35 text-[#B45309] dark:text-[#F59E0B] font-bold cursor-pointer",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تعديل" })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => handleDeleteSup(s.id, s.name),
+									className: "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/35 text-[#991B1B] dark:text-[#FCA5A5] font-bold cursor-pointer",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "حذف" })]
+								})
+							]
+						})]
+					}, s.id))
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: editingSup !== null,
+				onClose: () => setEditingSup(null),
+				title: "تعديل بيانات المشرف",
+				children: editingSup && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-3 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block mb-1 font-bold",
+							children: "اسم المشرف *"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "text",
+							value: editingSup.name,
+							onChange: (e) => setEditingSup({
+								...editingSup,
+								name: e.target.value
+							}),
+							className: "w-full px-3.5 py-2.5 rounded-xl ringo-input"
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block mb-1 font-bold",
+							children: "رقم الهاتف *"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "tel",
+							dir: "ltr",
+							value: editingSup.phone,
+							onChange: (e) => setEditingSup({
+								...editingSup,
+								phone: e.target.value
+							}),
+							className: "w-full px-3.5 py-2.5 rounded-xl ringo-input text-left font-mono-nums"
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block mb-1 font-bold",
+							children: "الحالة"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							value: editingSup.status,
+							onChange: (e) => setEditingSup({
+								...editingSup,
+								status: e.target.value
+							}),
+							className: "w-full px-3.5 py-2.5 rounded-xl ringo-input",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "ACTIVE",
+								children: "نشط"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "DISABLED",
+								children: "موقوف"
+							})]
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex justify-end gap-2 pt-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setEditingSup(null),
+								className: "px-4 py-2 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] cursor-pointer",
+								children: "إلغاء"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: saving,
+								onClick: handleSaveEdit,
+								className: "px-5 py-2 rounded-xl ringo-btn-crimson font-bold cursor-pointer",
+								children: "حفظ التعديلات"
+							})]
+						})
+					]
+				})
+			})
+		]
+	});
+}
+function AdminReportsPage({ refData }) {
+	const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+	const [promotersList, setPromotersList] = (0, import_react.useState)([]);
+	const [reportType, setReportType] = (0, import_react.useState)("COMPREHENSIVE");
+	const [activePreset, setActivePreset] = (0, import_react.useState)("daily");
+	const [dateFrom, setDateFrom] = (0, import_react.useState)(today);
+	const [dateTo, setDateTo] = (0, import_react.useState)(today);
+	const [promoterId, setPromoterId] = (0, import_react.useState)("");
+	const [areaText, setAreaText] = (0, import_react.useState)("");
+	const [availabilitySource, setAvailabilitySource] = (0, import_react.useState)("");
+	const [distributorId, setDistributorId] = (0, import_react.useState)("");
+	const [report, setReport] = (0, import_react.useState)(null);
+	const [loading, setLoading] = (0, import_react.useState)(false);
+	(0, import_react.useEffect)(() => {
+		apiRequest("/api/promoters").then((r) => setPromotersList(r.promoters)).catch(() => {});
+	}, []);
+	const generate = (0, import_react.useCallback)(async () => {
+		setLoading(true);
+		try {
+			const res = await apiRequest("/api/reports/preview", {
+				method: "POST",
+				body: {
+					reportType,
+					dateFrom,
+					dateTo,
+					promoterId: promoterId ? Number(promoterId) : null,
+					areaText: areaText || null,
+					availabilitySource: availabilitySource || null,
+					distributorId: distributorId ? Number(distributorId) : null
+				}
+			});
+			setReport(res.report);
+		} finally {
+			setLoading(false);
+		}
+	}, [
+		reportType,
+		dateFrom,
+		dateTo,
+		promoterId,
+		areaText,
+		availabilitySource,
+		distributorId
+	]);
+	(0, import_react.useEffect)(() => {
+		generate();
+	}, [generate]);
+	const setRangePreset = (preset, days) => {
+		const end = /* @__PURE__ */ new Date();
+		const start = /* @__PURE__ */ new Date();
+		start.setDate(end.getDate() - days);
+		setActivePreset(preset);
+		setDateFrom(start.toISOString().slice(0, 10));
+		setDateTo(end.toISOString().slice(0, 10));
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "p-4 rounded-2xl ringo-card space-y-3.5 text-xs no-print",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex items-center gap-1 p-1 rounded-xl ringo-seg overflow-x-auto no-scrollbar",
+					children: [
+						["INITIAL", "تقرير المسح الأولي (منفصل)"],
+						["RESCAN", "تقرير إعادة المسح (منفصل)"],
+						["COMPREHENSIVE", "التقرير الشامل (الوظيفتين)"]
+					].map(([id, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => setReportType(id),
+						className: `flex-1 sm:flex-none px-3.5 py-2 min-h-[38px] rounded-lg font-bold whitespace-nowrap cursor-pointer transition-all ${reportType === id ? "bg-white dark:bg-[#1E222B] text-[#C81E1E] dark:text-[#F59E0B] shadow-xs" : "text-[#525866] dark:text-[#9CA3AF]"}`,
+						children: label
+					}, id))
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "grid grid-cols-3 sm:flex items-center gap-1.5",
+					children: [
+						[
+							"daily",
+							"يومي",
+							0
+						],
+						[
+							"weekly",
+							"أسبوعي",
+							6
+						],
+						[
+							"monthly",
+							"شهري",
+							29
+						]
+					].map(([key, label, days]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => setRangePreset(key, days),
+						className: `px-3.5 py-2 min-h-[38px] rounded-xl font-bold cursor-pointer transition-all ${activePreset === key ? "ringo-btn-gold" : "border border-[#E5E7EB] dark:border-white/[0.11] text-[#525866] dark:text-[#D1D5DB] hover:bg-[#F9FAFB] dark:hover:bg-white/[0.04]"}`,
+						children: label
+					}, key))
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+						className: "block text-[10px] font-bold text-[#9CA3AF] mb-1",
+						children: "من تاريخ"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "date",
+						value: dateFrom,
+						onChange: (e) => {
+							setActivePreset("custom");
+							setDateFrom(e.target.value);
+						},
+						className: "w-full px-3 py-2 min-h-[42px] rounded-xl ringo-input"
+					})] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+						className: "block text-[10px] font-bold text-[#9CA3AF] mb-1",
+						children: "إلى تاريخ"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "date",
+						value: dateTo,
+						onChange: (e) => {
+							setActivePreset("custom");
+							setDateTo(e.target.value);
+						},
+						className: "w-full px-3 py-2 min-h-[42px] rounded-xl ringo-input"
+					})] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+						className: "block text-[10px] font-bold text-[#9CA3AF] mb-1",
+						children: "المروج"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						value: promoterId,
+						onChange: (e) => setPromoterId(e.target.value),
+						className: "w-full px-3 py-2 min-h-[42px] rounded-xl ringo-input",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "",
+							children: "جميع المروجين"
+						}), promotersList.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: p.id,
+							children: p.fullName
+						}, p.id))]
+					})] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+						className: "block text-[10px] font-bold text-[#9CA3AF] mb-1",
+						children: "الموزع"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						value: distributorId,
+						onChange: (e) => setDistributorId(e.target.value),
+						className: "w-full px-3 py-2 min-h-[42px] rounded-xl ringo-input",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "",
+							children: "كل الموزعين"
+						}), refData.distributors.map((d) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: d.id,
+							children: d.name
+						}, d.id))]
+					})] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+						className: "block text-[10px] font-bold text-[#9CA3AF] mb-1",
+						children: "مصدر التوفر"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						value: availabilitySource,
+						onChange: (e) => setAvailabilitySource(e.target.value),
+						className: "w-full px-3 py-2 min-h-[42px] rounded-xl ringo-input",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "",
+								children: "كل المصادر"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "COMPANY_DISTRIBUTOR",
+								children: "موزع الشركة"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "OTHER_SOURCE",
+								children: "جهة أخرى"
+							})
+						]
+					})] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+						className: "block text-[10px] font-bold text-[#9CA3AF] mb-1",
+						children: "المنطقة"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "text",
+						value: areaText,
+						onChange: (e) => setAreaText(e.target.value),
+						placeholder: "تصفية بالمنطقة...",
+						className: "w-full px-3 py-2 min-h-[42px] rounded-xl ringo-input"
+					})] })
+				]
+			})]
+		}), loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "py-16 flex justify-center rounded-2xl ringo-card",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
+		}) : report ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReportResultView, { report }) : null]
+	});
+}
+var DEFAULT_ARABIC_ROLES = [
+	{
+		code: "SUPER_ADMIN",
+		labelAr: "مدير النظام الأعلى",
+		descriptionAr: "صلاحية كاملة على جميع أقسام المنظومة والمستخدمين والأدوار والسياسات",
+		permissions: [...ROLE_PERMISSIONS.SUPER_ADMIN],
+		isSystem: true
+	},
+	{
+		code: "ADMIN",
+		labelAr: "مسؤول إدارة",
+		descriptionAr: "إدارة المروجين والدوام والمنافذ وعمليات المسح والتقارير",
+		permissions: [...ROLE_PERMISSIONS.ADMIN],
+		isSystem: true
+	},
+	{
+		code: "SUPERVISOR",
+		labelAr: "مشرف ميداني",
+		descriptionAr: "متابعة عمليات المسح الميداني والمنافذ والحضور والتقارير",
+		permissions: [...ROLE_PERMISSIONS.SUPERVISOR],
+		isSystem: true
+	},
+	{
+		code: "AUDITOR",
+		labelAr: "مراجع ومدقق بيانات",
+		descriptionAr: "مراجعة وتدقيق سجلات الحضور والمنافذ والمسح والتقارير وسجل التدقيق",
+		permissions: [...ROLE_PERMISSIONS.AUDITOR],
+		isSystem: true
+	},
+	{
+		code: "PROMOTER",
+		labelAr: "مروج ميداني",
+		descriptionAr: "صلاحيات تطبيق المروجين: تسجيل الحضور والانصراف والمسح الأولي وإعادة المسح",
+		permissions: [...ROLE_PERMISSIONS.PROMOTER],
+		isSystem: true
+	}
+];
+var ROLES_STORAGE_KEY = "ringo_custom_roles_matrix_v1";
+function AdminUsersRolesPage() {
+	const [usersList, setUsersList] = (0, import_react.useState)([]);
+	const [showAdd, setShowAdd] = (0, import_react.useState)(false);
+	const [form, setForm] = (0, import_react.useState)({
+		fullName: "",
+		email: "",
+		phone: "",
+		password: "",
+		role: "ADMIN"
+	});
+	const [msg, setMsg] = (0, import_react.useState)(null);
+	const [rolesList, setRolesList] = (0, import_react.useState)(() => {
+		try {
+			const saved = localStorage.getItem(ROLES_STORAGE_KEY);
+			if (saved) {
+				const parsed = JSON.parse(saved);
+				if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+			}
+		} catch {}
+		return DEFAULT_ARABIC_ROLES;
+	});
+	const [roleModalOpen, setRoleModalOpen] = (0, import_react.useState)(false);
+	const [editingRoleCode, setEditingRoleCode] = (0, import_react.useState)(null);
+	const [roleForm, setRoleForm] = (0, import_react.useState)({
+		code: "",
+		labelAr: "",
+		descriptionAr: "",
+		permissions: ["dashboard:view"]
+	});
+	const [deleteRoleTarget, setDeleteRoleTarget] = (0, import_react.useState)(null);
+	const persistRoles = (0, import_react.useCallback)((nextRoles) => {
+		setRolesList(nextRoles);
+		try {
+			localStorage.setItem(ROLES_STORAGE_KEY, JSON.stringify(nextRoles));
+		} catch {}
+		apiRequest("/api/roles", {
+			method: "POST",
+			body: { roles: nextRoles }
+		}).catch(() => {});
+	}, []);
+	const load = (0, import_react.useCallback)(async () => {
+		const res = await apiRequest("/api/users");
+		setUsersList(res.users);
+		if (Array.isArray(res.roles) && res.roles.length > 0) {
+			setRolesList(res.roles);
+			localStorage.setItem(ROLES_STORAGE_KEY, JSON.stringify(res.roles));
+		}
+	}, []);
+	(0, import_react.useEffect)(() => {
+		load().catch(() => {});
+	}, [load]);
+	const createAdmin = async () => {
+		try {
+			await apiRequest("/api/users", {
+				method: "POST",
+				body: form
+			});
+			setMsg("تم إنشاء حساب المستخدم الإداري بنجاح");
+			setShowAdd(false);
+			setForm({
+				fullName: "",
+				email: "",
+				phone: "",
+				password: "",
+				role: "ADMIN"
+			});
+			await load();
+		} catch (e) {
+			setMsg(e.message);
+		}
+	};
+	const openAddRoleModal = () => {
+		setEditingRoleCode(null);
+		setRoleForm({
+			code: "",
+			labelAr: "",
+			descriptionAr: "",
+			permissions: [
+				"dashboard:view",
+				"outlets:view",
+				"scans:view"
+			]
+		});
+		setRoleModalOpen(true);
+	};
+	const openEditRoleModal = (r) => {
+		setEditingRoleCode(r.code);
+		setRoleForm({
+			code: r.code,
+			labelAr: r.labelAr,
+			descriptionAr: r.descriptionAr || "",
+			permissions: [...r.permissions]
+		});
+		setRoleModalOpen(true);
+	};
+	const togglePermissionInForm = (permKey) => {
+		setRoleForm((prev) => {
+			const exists = prev.permissions.includes(permKey);
+			return {
+				...prev,
+				permissions: exists ? prev.permissions.filter((p) => p !== permKey) : [...prev.permissions, permKey]
+			};
+		});
+	};
+	const handleSaveRole = () => {
+		if (!roleForm.labelAr.trim()) {
+			setMsg("يرجى إدخال اسم الدور الوظيفي باللغة العربية");
+			return;
+		}
+		if (roleForm.permissions.length === 0) {
+			setMsg("يرجى تحديد صلاحية واحدة على الأقل لهذا الدور");
+			return;
+		}
+		if (editingRoleCode) {
+			const next = rolesList.map((r) => r.code === editingRoleCode ? {
+				...r,
+				labelAr: roleForm.labelAr.trim(),
+				descriptionAr: roleForm.descriptionAr.trim(),
+				permissions: roleForm.permissions
+			} : r);
+			persistRoles(next);
+			setMsg(`تم تحديث الدور «${roleForm.labelAr.trim()}» وصلاحياته المعتمدة بنجاح`);
+		} else {
+			const generatedCode = roleForm.code.trim().toUpperCase().replace(/[^A-Z0-9_]/g, "_") || `CUSTOM_ROLE_${Date.now().toString().slice(-4)}`;
+			if (rolesList.some((r) => r.code === generatedCode)) {
+				setMsg("يوجد دور آخر بنفس المعرّف — يرجى اختيار اسم مختلف");
+				return;
+			}
+			const newRole = {
+				code: generatedCode,
+				labelAr: roleForm.labelAr.trim(),
+				descriptionAr: roleForm.descriptionAr.trim() || "دور وظيفي مخصص",
+				permissions: roleForm.permissions,
+				isSystem: false
+			};
+			persistRoles([...rolesList, newRole]);
+			setMsg(`تمت إضافة الدور الجديد «${newRole.labelAr}» وتحديد صلاحياته بنجاح`);
+		}
+		setRoleModalOpen(false);
+	};
+	const handleConfirmDeleteRole = () => {
+		if (!deleteRoleTarget) return;
+		const next = rolesList.filter((r) => r.code !== deleteRoleTarget.code);
+		persistRoles(next);
+		setMsg(`تم حذف الدور «${deleteRoleTarget.labelAr}» بنجاح`);
+		setDeleteRoleTarget(null);
+	};
+	const getRoleArabicLabel = (code) => {
+		const found = rolesList.find((r) => r.code === code);
+		if (found) return found.labelAr;
+		return ARABIC_LABELS.roles[code] || code;
+	};
+	const allPermissionEntries = Object.entries(ARABIC_LABELS.permissions);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4 text-xs",
+		children: [
+			msg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 dark:border-[#F59E0B]/30 text-[#B45309] dark:text-[#F59E0B] flex justify-between",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: msg }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => setMsg(null),
+					className: "underline cursor-pointer",
+					children: "إغلاق"
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+					className: "text-sm font-extrabold text-[#111318] dark:text-[#F3F4F6]",
+					children: "المستخدمون والأدوار الوظيفية"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-[#525866] dark:text-[#9CA3AF] mt-0.5",
+					children: "إدارة حسابات المستخدمين وتخصيص مصفوفة صلاحيات الأدوار المعتمدة باللغة العربية."
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center gap-2 shrink-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: openAddRoleModal,
+						className: "inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl ringo-btn-gold font-bold cursor-pointer",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Shield, { className: "w-4 h-4" }), " إضافة دور جديد"]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => setShowAdd(true),
+						className: "inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), " إضافة مستخدم إداري"]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "md:hidden space-y-2.5",
+				children: usersList.map((u) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "p-4 rounded-2xl ringo-card space-y-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "font-bold text-sm text-[#111318] dark:text-[#F3F4F6]",
+							children: String(u.fullName)
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-[11px] font-mono-nums text-[#525866] mt-0.5",
+							dir: "ltr",
+							children: String(u.email || u.phone || "—")
+						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+							tone: u.accountStatus === "ACTIVE" ? "success" : "danger",
+							label: u.accountStatus === "ACTIVE" ? "نشط" : "معطل"
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px] font-semibold text-[#A51717] dark:text-[#F59E0B]",
+						children: getRoleArabicLabel(String(u.role))
+					})]
+				}, String(u.id)))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+					className: "w-full text-right",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
+						className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "الاسم"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "البريد / الهاتف"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "الدور الوظيفي"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-4 font-bold",
+								children: "الحالة"
+							})
+						] })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
+						children: usersList.map((u) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+							className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4 font-bold text-[#111318] dark:text-[#F3F4F6]",
+									children: String(u.fullName)
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4 font-mono-nums",
+									dir: "ltr",
+									children: String(u.email || u.phone || "—")
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4 font-semibold text-[#991B1B] dark:text-[#F59E0B]",
+									children: getRoleArabicLabel(String(u.role))
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-4",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusText, {
+										tone: u.accountStatus === "ACTIVE" ? "success" : "danger",
+										label: u.accountStatus === "ACTIVE" ? "نشط" : "معطل"
+									})
+								})
+							]
+						}, String(u.id)))
+					})]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-4 sm:p-5 rounded-2xl ringo-card space-y-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+						className: "text-sm font-extrabold text-[#111318] dark:text-[#F3F4F6]",
+						children: "مصفوفة صلاحيات الأدوار المعتمدة (معرّبة بالكامل)"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
+						children: "يمكنك إضافة دور جديد، أو تعديل أي دور وتحديد الصلاحيات المسموحة له، أو حذف الدور."
+					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: openAddRoleModal,
+						className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl ringo-btn-crimson font-bold cursor-pointer",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "إضافة دور وتحديد صلاحياته" })]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "grid grid-cols-1 md:grid-cols-2 gap-3.5",
+					children: rolesList.map((roleItem) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-4 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] flex flex-col justify-between space-y-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-start justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "font-extrabold text-sm text-[#A51717] dark:text-[#F59E0B]",
+									children: roleItem.labelAr
+								}), roleItem.descriptionAr && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
+									children: roleItem.descriptionAr
+								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "px-2.5 py-1 rounded-lg bg-[#991B1B]/10 dark:bg-[#F59E0B]/15 text-[#991B1B] dark:text-[#F59E0B] font-mono-nums font-bold text-[11px] shrink-0",
+									children: [roleItem.permissions.length, " صلاحية"]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex flex-wrap gap-1.5 pt-1",
+								children: roleItem.permissions.map((permKey) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "inline-flex items-center px-2.5 py-1 rounded-lg bg-white dark:bg-[#1E222B] border border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px] font-semibold text-[#374151] dark:text-[#E5E7EB]",
+									children: ARABIC_LABELS.permissions[permKey] || permKey
+								}, permKey))
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-end gap-2 pt-2.5 border-t border-[#E5E7EB] dark:border-[#2A2F3A]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => openEditRoleModal(roleItem),
+								className: "inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/35 text-[#B45309] dark:text-[#F59E0B] font-bold cursor-pointer",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تعديل الدور والصلاحيات" })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: rolesList.length <= 1,
+								onClick: () => setDeleteRoleTarget(roleItem),
+								className: "inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/35 text-[#991B1B] dark:text-[#FCA5A5] font-bold cursor-pointer disabled:opacity-40",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "حذف الدور" })]
+							})]
+						})]
+					}, roleItem.code))
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: roleModalOpen,
+				onClose: () => setRoleModalOpen(false),
+				title: editingRoleCode ? "تعديل الدور وتحديد الصلاحيات" : "إضافة دور وظيفي جديد وتحديد صلاحياته",
+				maxWidth: "max-w-2xl",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-4 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block mb-1 font-bold text-[#374151] dark:text-[#D1D5DB]",
+								children: "اسم الدور الوظيفي (بالعربية) *"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: roleForm.labelAr,
+								onChange: (e) => setRoleForm({
+									...roleForm,
+									labelAr: e.target.value
+								}),
+								placeholder: "مثال: مدير المبيعات والمناطق / محاسب الرواتب",
+								className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block mb-1 font-bold text-[#374151] dark:text-[#D1D5DB]",
+								children: "وصف الدور ومهامه"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: roleForm.descriptionAr,
+								onChange: (e) => setRoleForm({
+									...roleForm,
+									descriptionAr: e.target.value
+								}),
+								placeholder: "وصف مختصر لمسؤوليات هذا الدور...",
+								className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+							})] })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									className: "font-extrabold text-[#111318] dark:text-[#F3F4F6]",
+									children: [
+										"تحديد الصلاحيات المعتمدة لهذا الدور (",
+										roleForm.permissions.length,
+										" محددة):"
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setRoleForm({
+												...roleForm,
+												permissions: allPermissionEntries.map(([k]) => k)
+											}),
+											className: "text-[11px] font-bold text-[#C81E1E] dark:text-[#F59E0B] hover:underline cursor-pointer",
+											children: "تحديد الكل"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[#9CA3AF]",
+											children: "·"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setRoleForm({
+												...roleForm,
+												permissions: ["dashboard:view"]
+											}),
+											className: "text-[11px] font-bold text-[#525866] dark:text-[#9CA3AF] hover:underline cursor-pointer",
+											children: "إلغاء تحديد الكل"
+										})
+									]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto p-3 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
+								children: allPermissionEntries.map(([permKey, permLabelAr]) => {
+									const checked = roleForm.permissions.includes(permKey);
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										className: `flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-colors ${checked ? "border-[#C81E1E]/45 bg-[#FEF2F2]/70 dark:bg-[#C81E1E]/15 text-[#111318] dark:text-[#F3F4F6]" : "border-[#E5E7EB] dark:border-[#2A2F3A] bg-white dark:bg-[#1E222B] text-[#525866] dark:text-[#9CA3AF]"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "checkbox",
+											checked,
+											onChange: () => togglePermissionInForm(permKey),
+											className: "mt-0.5 accent-[#C81E1E]"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-semibold leading-5",
+											children: permLabelAr
+										})]
+									}, permKey);
+								})
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex justify-end gap-2 pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setRoleModalOpen(false),
+								className: "px-4 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] font-semibold cursor-pointer",
+								children: "إلغاء"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: handleSaveRole,
+								className: "px-5 py-2.5 rounded-xl ringo-btn-crimson font-bold cursor-pointer",
+								children: editingRoleCode ? "حفظ تعديلات الدور والصلاحيات" : "إنشاء الدور واعتماد الصلاحيات"
+							})]
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: deleteRoleTarget !== null,
+				onClose: () => setDeleteRoleTarget(null),
+				title: "تأكيد حذف الدور الوظيفي",
+				children: deleteRoleTarget && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-4 text-xs",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "text-[#374151] dark:text-[#D1D5DB] leading-6",
+						children: [
+							"هل أنت متأكد من حذف الدور الوظيفي ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [
+								"«",
+								deleteRoleTarget.labelAr,
+								"»"
+							] }),
+							" من مصفوفة الأدوار؟"
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex justify-end gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setDeleteRoleTarget(null),
+							className: "px-4 py-2 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] font-semibold cursor-pointer",
+							children: "إلغاء"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: handleConfirmDeleteRole,
+							className: "px-5 py-2 rounded-xl ringo-btn-crimson font-bold cursor-pointer",
+							children: "تأكيد حذف الدور"
+						})]
+					})]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: showAdd,
+				onClose: () => setShowAdd(false),
+				title: "إضافة مستخدم إداري",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-3",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "text",
+							value: form.fullName,
+							onChange: (e) => setForm({
+								...form,
+								fullName: e.target.value
+							}),
+							placeholder: "الاسم الكامل *",
+							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "email",
+							dir: "ltr",
+							value: form.email,
+							onChange: (e) => setForm({
+								...form,
+								email: e.target.value
+							}),
+							placeholder: "البريد الإلكتروني",
+							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input text-left"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "tel",
+							dir: "ltr",
+							value: form.phone,
+							onChange: (e) => setForm({
+								...form,
+								phone: e.target.value
+							}),
+							placeholder: "رقم الهاتف",
+							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input text-left"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "password",
+							value: form.password,
+							onChange: (e) => setForm({
+								...form,
+								password: e.target.value
+							}),
+							placeholder: "كلمة المرور *",
+							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+							value: form.role,
+							onChange: (e) => setForm({
+								...form,
+								role: e.target.value
+							}),
+							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input",
+							children: rolesList.filter((r) => r.code !== "PROMOTER").map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: r.code,
+								children: r.labelAr
+							}, r.code))
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setShowAdd(false),
+								className: "px-4 py-2.5 min-h-[42px] rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] font-semibold cursor-pointer",
+								children: "إلغاء"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: createAdmin,
+								className: "px-5 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer",
+								children: "إنشاء الحساب"
+							})]
+						})
+					]
+				})
+			})
+		]
+	});
+}
+function AdminNotificationsPage() {
+	const [list, setList] = (0, import_react.useState)([]);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const load = (0, import_react.useCallback)(async () => {
+		setLoading(true);
+		try {
+			const res = await apiRequest("/api/notifications");
+			setList(res.notifications);
+		} finally {
+			setLoading(false);
+		}
+	}, []);
+	(0, import_react.useEffect)(() => {
+		load();
+	}, [load]);
+	const markAll = async () => {
+		await apiRequest("/api/notifications/read-all", {
+			method: "POST",
+			body: {}
+		});
+		await load();
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4 text-xs",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex flex-wrap justify-between items-center gap-2",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "text-[#525866]",
+				children: "إشعارات الدوام والمسح والتكليفات"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				onClick: markAll,
+				className: "inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] font-bold hover:bg-[#F9FAFB] dark:hover:bg-white/[0.04] cursor-pointer",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CheckCheck, { className: "w-4 h-4 text-[#D97706]" }), " تحديد الكل كمقروء"]
+			})]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "rounded-2xl ringo-card divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
+			children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "py-12 flex justify-center",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
+			}) : list.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "py-12 text-center text-[#525866]",
+				children: "لا توجد إشعارات حالياً"
+			}) : list.map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: `p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 ${!n.readAt ? "bg-[#D97706]/[0.06] dark:bg-[#F59E0B]/[0.07]" : ""}`,
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-start gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-4 h-4 text-[#D97706] mt-0.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+						children: String(n.title)
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "text-[#525866] dark:text-[#D1D5DB] mt-0.5 leading-5",
+						children: String(n.body)
+					})] })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "font-mono-nums text-[11px] text-[#9CA3AF] whitespace-nowrap self-end sm:self-start",
+					children: new Date(String(n.createdAt)).toLocaleString("ar-YE")
+				})]
+			}, String(n.id)))
+		})]
+	});
+}
+function AdminAuditLogsPage() {
+	const [logs, setLogs] = (0, import_react.useState)([]);
+	const [entityType, setEntityType] = (0, import_react.useState)("");
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const load = (0, import_react.useCallback)(async () => {
+		setLoading(true);
+		try {
+			const res = await apiRequest(`/api/audit-logs${entityType ? `?entityType=${entityType}` : ""}`);
+			setLogs(res.logs);
+		} finally {
+			setLoading(false);
+		}
+	}, [entityType]);
+	(0, import_react.useEffect)(() => {
+		load();
+	}, [load]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4 text-xs",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-[#525866]",
+					children: "سجل تدقيق دائم غير قابل للحذف لجميع التعديلات الإدارية والحساسة."
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+					value: entityType,
+					onChange: (e) => setEntityType(e.target.value),
+					className: "px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input sm:w-48",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "",
+							children: "كل الكيانات"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "promoter",
+							children: "المروجون"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "attendance",
+							children: "الحضور والدوام"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "outlet",
+							children: "المنافذ"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "delegation",
+							children: "التكليفات"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "scan_visit",
+							children: "عمليات المسح"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "settings",
+							children: "الإعدادات"
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "md:hidden space-y-2.5",
+				children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "py-12 flex justify-center rounded-2xl ringo-card",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
+				}) : logs.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "py-12 text-center text-[#525866] rounded-2xl ringo-card",
+					children: "لا توجد سجلات تدقيق مطابقة"
+				}) : logs.map((l) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "p-4 rounded-2xl ringo-card space-y-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+							children: String(l.actorName)
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-[11px] text-[#9CA3AF]",
+							children: String(l.actorRole)
+						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-mono-nums font-bold text-[11px] text-[#C81E1E] dark:text-[#F59E0B]",
+							children: String(l.action)
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "text-[11px] text-[#525866] dark:text-[#D1D5DB] pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] space-y-1",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["الكيان: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-mono-nums font-semibold",
+								children: [
+									String(l.entityType),
+									" #",
+									String(l.entityId)
+								]
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: ["التفاصيل: ", String(l.reason || "—")] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "font-mono-nums text-[#9CA3AF]",
+								children: new Date(String(l.createdAt)).toLocaleString("ar-YE")
+							})
+						]
+					})]
+				}, String(l.id)))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "hidden md:block overflow-x-auto rounded-2xl ringo-card",
+				children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "py-12 flex justify-center",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#D97706]" })
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+					className: "w-full text-right",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
+						className: "bg-[#F9FAFB] dark:bg-[#14171F] text-[#525866] dark:text-[#D1D5DB] border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "المنفذ والدور"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "الإجراء"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "الكيان"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "السبب / التفاصيل"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-3.5 px-3 font-bold",
+								children: "الوقت"
+							})
+						] })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+						className: "divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]",
+						children: logs.map((l) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+							className: "hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/60 transition-colors",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "py-3 px-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "font-bold text-[#111318] dark:text-[#F3F4F6]",
+										children: String(l.actorName)
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] text-[#525866]",
+										children: String(l.actorRole)
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-3 font-mono-nums font-bold text-[#C81E1E] dark:text-[#F59E0B]",
+									children: String(l.action)
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "py-3 px-3 font-mono-nums",
+									children: [
+										String(l.entityType),
+										" #",
+										String(l.entityId)
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-3 text-[#525866] dark:text-[#D1D5DB]",
+									children: String(l.reason || "—")
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-3 px-3 font-mono-nums text-[#525866] whitespace-nowrap",
+									children: new Date(String(l.createdAt)).toLocaleString("ar-YE")
+								})
+							]
+						}, String(l.id)))
+					})]
+				})
+			})
+		]
+	});
+}
+function AdminSettingsPage({ refData, onRefresh }) {
+	const [form, setForm] = (0, import_react.useState)(refData.settings);
+	const [saving, setSaving] = (0, import_react.useState)(false);
+	const [msg, setMsg] = (0, import_react.useState)(null);
+	(0, import_react.useEffect)(() => {
+		setForm(refData.settings);
+	}, [refData.settings]);
+	const handleSave = async () => {
+		setSaving(true);
+		setMsg(null);
+		try {
+			await apiRequest("/api/settings", {
+				method: "PATCH",
+				body: form
+			});
+			setMsg("تم حفظ إعدادات وسياسات النظام وتوثيق التعديل في سجل التدقيق");
+			onRefresh();
+		} catch (e) {
+			setMsg(e.message);
+		} finally {
+			setSaving(false);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "max-w-3xl space-y-5 text-xs",
+		children: [msg && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-semibold",
+			children: msg
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "p-4 sm:p-5 rounded-2xl ringo-card space-y-4",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "text-sm font-extrabold text-[#111318] dark:text-[#F3F4F6]",
+						children: "المظهر واللغة"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-[#525866] mt-0.5",
+						children: "نهاري / ليلي / تلقائي حسب الجهاز"
+					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ThemeSwitcher, {})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "grid grid-cols-1 sm:grid-cols-2 gap-3.5",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block font-bold text-[#525866] dark:text-[#D1D5DB] mb-1.5",
+							children: "المنطقة الزمنية التشغيلية"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							value: form.timezone,
+							onChange: (e) => setForm({
+								...form,
+								timezone: e.target.value
+							}),
+							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "Asia/Aden",
+									children: "Asia/Aden (توقيت اليمن — صنعاء UTC+3)"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "Asia/Riyadh",
+									children: "Asia/Riyadh (توقيت الرياض UTC+3)"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "Asia/Baghdad",
+									children: "Asia/Baghdad (توقيت بغداد UTC+3)"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "Africa/Cairo",
+									children: "Africa/Cairo (توقيت القاهرة UTC+2)"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "Asia/Dubai",
+									children: "Asia/Dubai (توقيت دبي UTC+4)"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "Asia/Amman",
+									children: "Asia/Amman (توقيت عمّان UTC+3)"
+								})
+							]
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block font-bold text-[#525866] dark:text-[#D1D5DB] mb-1.5",
+							children: "سياسة الحضور دون اتصال (Offline)"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							value: form.offlineAttendancePolicy,
+							onChange: (e) => setForm({
+								...form,
+								offlineAttendancePolicy: e.target.value
+							}),
+							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "PENDING_VERIFICATION",
+								children: "تسجيل كحدث «بانتظار تحقق الإدارة» (موصى به)"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "BLOCK_OFFLINE",
+								children: "منع الحضور دون اتصال بالخادم"
+							})]
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block font-bold text-[#525866] dark:text-[#D1D5DB] mb-1.5",
+							children: "حد نصف اليوم (%)"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "number",
+							min: 10,
+							max: 95,
+							value: form.halfDayThreshold,
+							onChange: (e) => setForm({
+								...form,
+								halfDayThreshold: Number(e.target.value)
+							}),
+							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block font-bold text-[#525866] dark:text-[#D1D5DB] mb-1.5",
+							children: "حد الدوام الكامل (%)"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "number",
+							min: 50,
+							max: 150,
+							value: form.fullDayThreshold,
+							onChange: (e) => setForm({
+								...form,
+								fullDayThreshold: Number(e.target.value)
+							}),
+							className: "w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+						})] })
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-2.5 pt-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						className: "flex items-start gap-3 p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] cursor-pointer",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "checkbox",
+							checked: form.allowGalleryUpload,
+							onChange: (e) => setForm({
+								...form,
+								allowGalleryUpload: e.target.checked
+							}),
+							className: "mt-0.5 w-4 h-4 accent-[#C81E1E]"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "leading-5",
+							children: [
+								"السماح باختيار صورة إثبات الزيارة من المعرض (",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "allow_gallery_upload" }),
+								" — معطل افتراضياً لفرض التصوير المباشر من الكاميرا)"
+							]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						className: "flex items-start gap-3 p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] cursor-pointer",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "checkbox",
+							checked: form.allowNoNotesShortcut,
+							onChange: (e) => setForm({
+								...form,
+								allowNoNotesShortcut: e.target.checked
+							}),
+							className: "mt-0.5 w-4 h-4 accent-[#C81E1E]"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "leading-5",
+							children: "إتاحة زر اختيار «لا توجد ملاحظات» في حقل الملاحظات الإلزامي"
+						})]
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A] flex justify-end",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						disabled: saving,
+						onClick: handleSave,
+						className: "w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-xl ringo-btn-crimson font-bold cursor-pointer",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Save, { className: "w-4 h-4" }), saving ? "جاري الحفظ..." : "حفظ الإعدادات"]
+					})
+				})
+			]
+		})]
+	});
+}
+// src/admin/AdminLayout.tsx
+var NAV_GROUPS = [
+	{
+		groupLabel: "مركز القيادة",
+		items: [
+			{
+				id: "dashboard",
+				label: "لوحة المعلومات",
+				shortLabel: "الرئيسية",
+				icon: LayoutDashboard
+			},
+			{
+				id: "coverage_map",
+				label: "خريطة التغطية الميدانية",
+				shortLabel: "الخريطة",
+				icon: MapPin
+			},
+			{
+				id: "reports",
+				label: "التقارير",
+				shortLabel: "التقارير",
+				icon: ChartColumn
+			}
+		]
+	},
+	{
+		groupLabel: "المروجون والدوام",
+		items: [
+			{
+				id: "promoters",
+				label: "المروجون",
+				shortLabel: "المروجون",
+				icon: Users
+			},
+			{
+				id: "attendance",
+				label: "الحضور والانصراف",
+				shortLabel: "الدوام",
+				icon: Clock
+			},
+			{
+				id: "schedules",
+				label: "جداول الدوام",
+				shortLabel: "الجداول",
+				icon: CalendarClock
+			},
+			{
+				id: "targets",
+				label: "الأهداف والإنجاز",
+				shortLabel: "الأهداف",
+				icon: Target
+			}
+		]
+	},
+	{
+		groupLabel: "المسح الميداني والمنافذ",
+		items: [
+			{
+				id: "outlets",
+				label: "المنافذ",
+				shortLabel: "المنافذ",
+				icon: Store
+			},
+			{
+				id: "scans",
+				label: "عمليات المسح",
+				shortLabel: "المسح",
+				icon: ClipboardList
+			},
+			{
+				id: "delegations",
+				label: "تكليفات إعادة المسح",
+				shortLabel: "التكليفات",
+				icon: UserCheck
+			},
+			{
+				id: "distributors",
+				label: "الموزعون",
+				shortLabel: "الموزعون",
+				icon: Truck
+			},
+			{
+				id: "teams",
+				label: "المشرفون",
+				shortLabel: "المشرفون",
+				icon: Building2
+			}
+		]
+	},
+	{
+		groupLabel: "الحوكمة والإعدادات",
+		items: [
+			{
+				id: "users",
+				label: "المستخدمون والصلاحيات",
+				shortLabel: "الصلاحيات",
+				icon: Shield
+			},
+			{
+				id: "notifications",
+				label: "الإشعارات",
+				shortLabel: "الإشعارات",
+				icon: Bell
+			},
+			{
+				id: "audit",
+				label: "سجل النشاط",
+				shortLabel: "التدقيق",
+				icon: Activity
+			},
+			{
+				id: "settings",
+				label: "الإعدادات",
+				shortLabel: "الإعدادات",
+				icon: Settings
+			}
+		]
+	}
+];
+var FLAT_NAV = NAV_GROUPS.flatMap((g) => g.items);
+var MOBILE_PRIMARY_IDS = /* @__PURE__ */ new Set([
+	"dashboard",
+	"promoters",
+	"scans",
+	"reports"
+]);
+function AdminLayout() {
+	const { user, logout } = useAuth();
+	const keyboardOpen = useKeyboardOpen();
+	const [activeTab, setActiveTab] = (0, import_react.useState)("dashboard");
+	useScrollToTop([activeTab]);
+	const [collapsed, setCollapsed] = (0, import_react.useState)(false);
+	const [moreSheetOpen, setMoreSheetOpen] = (0, import_react.useState)(false);
+	const [unreadCount, setUnreadCount] = (0, import_react.useState)(0);
+	const [refData, setRefData] = (0, import_react.useState)({
+		teams: [],
+		supervisors: [],
+		distributors: [],
+		schedules: [],
+		settings: DEFAULT_POLICY_SETTINGS
+	});
+	const loadRefData = (0, import_react.useCallback)(async () => {
+		try {
+			const [ref, notif] = await Promise.all([apiRequest("/api/reference"), apiRequest("/api/notifications")]);
+			setRefData(ref);
+			setUnreadCount(notif.notifications.filter((n) => !n.readAt).length);
+		} catch {}
+	}, []);
+	(0, import_react.useEffect)(() => {
+		loadRefData();
+	}, [loadRefData]);
+	const activeNav = FLAT_NAV.find((n) => n.id === activeTab) || FLAT_NAV[0];
+	const isMoreActive = !MOBILE_PRIMARY_IDS.has(activeTab);
+	const navigateTo = (id) => {
+		setActiveTab(id);
+		setMoreSheetOpen(false);
+		scrollPageToTop({ blurActive: true });
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "min-h-screen ringo-canvas flex text-[#111318] dark:text-[#F3F4F6]",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+				className: `hidden lg:flex flex-col shrink-0 border-l border-[#E5E7EB] dark:border-[#2A2F3A] bg-white dark:bg-[#14171F] transition-all duration-200 no-print sticky top-0 h-screen ${collapsed ? "w-[74px]" : "w-64"}`,
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "h-16 px-4 flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
+						children: [!collapsed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RingoLogo, { size: "sm" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "w-8 h-8 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-1 ring-[#F59E0B]/45 text-white flex items-center justify-center font-display font-extrabold text-xs mx-auto shadow-xs",
+							children: "R"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setCollapsed(!collapsed),
+							"aria-label": "طي القائمة",
+							className: "w-8 h-8 rounded-lg flex items-center justify-center text-[#6B7280] hover:text-[#991B1B] dark:hover:text-[#F59E0B] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] transition-colors cursor-pointer",
+							children: collapsed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PanelRightOpen, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PanelRightClose, { className: "w-4 h-4" })
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+						className: "flex-1 overflow-y-auto py-4 px-3 space-y-5",
+						children: NAV_GROUPS.map((group) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1",
+							children: [!collapsed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "px-3 pb-1 text-[10px] font-bold text-[#9CA3AF] dark:text-[#6B7280]",
+								children: group.groupLabel
+							}), group.items.map((item) => {
+								const Icon = item.icon;
+								const active = activeTab === item.id;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => navigateTo(item.id),
+									title: collapsed ? item.label : void 0,
+									className: `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all duration-150 cursor-pointer whitespace-nowrap ${active ? "bg-gradient-to-l from-[#991B1B] to-[#7F1D1D] text-white font-bold shadow-sm shadow-[#991B1B]/30 ring-1 ring-[#F59E0B]/35" : "text-[#525866] dark:text-[#9CA3AF] font-medium hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] hover:text-[#111318] dark:hover:text-[#F3F4F6]"}`,
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: `w-4 h-4 shrink-0 ${active ? "text-[#FDE68A]" : "text-[#9CA3AF] dark:text-[#6B7280]"}` }),
+										!collapsed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "truncate",
+											children: item.label
+										}),
+										item.id === "notifications" && unreadCount > 0 && !collapsed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `mr-auto text-[11px] font-mono-nums font-bold ${active ? "text-[#FDE68A]" : "text-[#991B1B] dark:text-[#F59E0B]"}`,
+											children: unreadCount
+										})
+									]
+								}, item.id);
+							})]
+						}, group.groupLabel))
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: logout,
+							className: "w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-[#C81E1E] dark:text-[#F87171] hover:bg-[#FEF2F2] dark:hover:bg-[#C81E1E]/15 transition-colors cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "w-4 h-4 shrink-0" }), !collapsed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تسجيل الخروج" })]
+						}), !collapsed && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "px-3 pt-1 flex items-center justify-between text-[10px] font-mono-nums text-[#9CA3AF]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								dir: "ltr",
+								children: "com.joubah.delivery"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-bold text-[#D97706]",
+								children: ["v", "1.0.0"]
+							})]
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex-1 flex flex-col min-w-0",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+					className: "h-14 lg:h-16 px-3.5 sm:px-6 lg:px-7 ringo-glass border-b flex items-center justify-between gap-3 sticky top-0 z-30 no-print",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2.5 min-w-0",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "lg:hidden",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RingoLogo, { size: "sm" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-5 w-px bg-[#E5E7EB] dark:bg-[#2A2F3A] lg:hidden shrink-0" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "hidden lg:flex items-center gap-1.5 text-[11px] text-[#9CA3AF] dark:text-[#6B7280]",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "منظومة RINGO" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "/" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[#C81E1E] dark:text-[#F87171] font-semibold",
+											children: activeNav.label
+										})
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+									className: "text-sm sm:text-base lg:text-lg font-display font-bold text-[#111318] dark:text-[#F3F4F6] truncate",
+									children: activeNav.label
+								})]
+							})
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2 shrink-0",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, { compact: true }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "hidden sm:block",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ThemeSwitcher, { compact: true })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => navigateTo("notifications"),
+								className: "relative w-10 h-10 rounded-xl flex items-center justify-center text-[#525866] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] transition-colors cursor-pointer",
+								"aria-label": "الإشعارات",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-4 h-4" }), unreadCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#C81E1E] text-white text-[10px] font-mono-nums font-bold flex items-center justify-center",
+									children: unreadCount
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "hidden sm:flex items-center gap-2.5 pr-3 border-r border-[#E5E7EB] dark:border-[#2A2F3A]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "w-9 h-9 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-1 ring-[#F59E0B]/45 text-white flex items-center justify-center text-xs font-display font-bold shadow-xs",
+									children: (user?.fullName || "م").slice(0, 1)
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "leading-tight",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-xs font-bold text-[#111318] dark:text-[#F3F4F6] whitespace-nowrap",
+										children: user?.fullName
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] font-medium whitespace-nowrap",
+										children: user ? ARABIC_LABELS.roles[user.role] : ""
+									})]
+								})]
+							})
+						]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+					className: "flex-1 p-3.5 sm:p-6 lg:p-7 pb-24 lg:pb-8 max-w-[1440px] w-full mx-auto",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
+						initial: {
+							opacity: 0,
+							y: 6
+						},
+						animate: {
+							opacity: 1,
+							y: 0
+						},
+						transition: {
+							duration: .16,
+							ease: [
+								.16,
+								1,
+								.3,
+								1
+							]
+						},
+						children: [
+							activeTab === "dashboard" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminDashboardPage, {
+								refData,
+								onNavigate: navigateTo
+							}),
+							activeTab === "coverage_map" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminCoverageMapPage, {}),
+							activeTab === "promoters" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminPromotersPage, { refData }),
+							activeTab === "attendance" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminAttendancePage, {}),
+							activeTab === "schedules" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminSchedulesPage, { onRefreshRef: loadRefData }),
+							activeTab === "targets" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminTargetsPage, {}),
+							activeTab === "outlets" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminOutletsPage, {}),
+							activeTab === "scans" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminScansPage, {}),
+							activeTab === "delegations" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminDelegationsPage, {}),
+							activeTab === "distributors" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminDistributorsPage, {
+								refData,
+								onRefresh: loadRefData
+							}),
+							activeTab === "teams" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminTeamsSupervisorsPage, {
+								refData,
+								onRefresh: loadRefData
+							}),
+							activeTab === "reports" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminReportsPage, { refData }),
+							activeTab === "users" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminUsersRolesPage, {}),
+							activeTab === "notifications" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminNotificationsPage, {}),
+							activeTab === "audit" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminAuditLogsPage, {}),
+							activeTab === "settings" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminSettingsPage, {
+								refData,
+								onRefresh: loadRefData
+							})
+						]
+					}, activeTab)
+				})]
+			}),
+			!keyboardOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+				"aria-label": "التنقل السريع للإدارة",
+				className: "fixed bottom-0 left-0 right-0 z-40 lg:hidden ringo-glass ringo-bottom-nav border-t pb-safe no-print",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "max-w-lg mx-auto grid grid-cols-5 h-16 items-center px-1",
+					children: [[
+						{
+							id: "dashboard",
+							label: "الرئيسية",
+							icon: LayoutDashboard
+						},
+						{
+							id: "promoters",
+							label: "المروجون",
+							icon: Users
+						},
+						{
+							id: "scans",
+							label: "المسح",
+							icon: ClipboardList,
+							center: true
+						},
+						{
+							id: "reports",
+							label: "التقارير",
+							icon: ChartColumn
+						}
+					].map((item) => {
+						const Icon = item.icon;
+						const active = activeTab === item.id && !moreSheetOpen;
+						if (item.center) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col items-center justify-center -mt-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => navigateTo(item.id),
+								"aria-label": item.label,
+								className: `w-12 h-12 rounded-2xl flex items-center justify-center text-white bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-2 ring-[#F59E0B]/45 hover:brightness-110 shadow-lg shadow-[#991B1B]/35 transition-all duration-150 cursor-pointer ${active ? "scale-105 ring-[#F59E0B]" : ""}`,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-5 h-5" })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: `text-[10px] mt-1 font-bold whitespace-nowrap ${active ? "text-[#991B1B] dark:text-[#F59E0B]" : "text-[#525866] dark:text-[#9CA3AF]"}`,
+								children: item.label
+							})]
+						}, item.id);
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => navigateTo(item.id),
+							className: `relative flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl cursor-pointer transition-colors ${active ? "text-[#991B1B] dark:text-[#F59E0B] font-bold" : "text-[#525866] dark:text-[#9CA3AF]"}`,
+							children: [
+								active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "absolute top-0 w-7 h-0.5 rounded-full bg-[#991B1B] dark:bg-[#F59E0B]" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-5 h-5" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[10px] font-semibold whitespace-nowrap",
+									children: item.label
+								})
+							]
+						}, item.id);
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => setMoreSheetOpen(true),
+						className: `relative flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl cursor-pointer transition-colors ${moreSheetOpen || isMoreActive ? "text-[#991B1B] dark:text-[#F59E0B] font-bold" : "text-[#525866] dark:text-[#9CA3AF]"}`,
+						children: [
+							(moreSheetOpen || isMoreActive) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "absolute top-0 w-7 h-0.5 rounded-full bg-[#991B1B] dark:bg-[#F59E0B]" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Grid2x2, { className: "w-5 h-5" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-[10px] font-semibold whitespace-nowrap",
+								children: "المزيد"
+							}),
+							unreadCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "absolute top-1.5 right-3 w-2 h-2 rounded-full bg-[#D97706]" })
+						]
+					})]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: moreSheetOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-0 z-50 lg:hidden bg-[#111318]/60 backdrop-blur-sm flex items-end no-print",
+				onClick: () => setMoreSheetOpen(false),
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
+					initial: { y: "100%" },
+					animate: { y: 0 },
+					exit: { y: "100%" },
+					transition: {
+						duration: .22,
+						ease: [
+							.16,
+							1,
+							.3,
+							1
+						]
+					},
+					className: "w-full max-h-[85vh] rounded-t-3xl bg-white dark:bg-[#171A21] border-t border-[#E5E7EB] dark:border-[#2A2F3A] shadow-2xl flex flex-col overflow-hidden",
+					onClick: (e) => e.stopPropagation(),
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-1 w-full ringo-brand-stripe" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex justify-center pt-2.5 pb-1",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-10 h-1 rounded-full bg-[#D1D5DB] dark:bg-[#374151]" })
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "px-5 py-3 flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#2A2F3A]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2.5 min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "w-10 h-10 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] ring-1 ring-[#F59E0B]/45 text-white flex items-center justify-center text-sm font-display font-bold shrink-0",
+									children: (user?.fullName || "م").slice(0, 1)
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6] truncate",
+										children: user?.fullName
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] font-semibold",
+										children: user ? ARABIC_LABELS.roles[user.role] : ""
+									})]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setMoreSheetOpen(false),
+								"aria-label": "إغلاق القائمة",
+								className: "w-10 h-10 rounded-xl flex items-center justify-center text-[#525866] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] cursor-pointer",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-5 h-5" })
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex-1 overflow-y-auto p-4 space-y-5",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between p-3 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs font-bold text-[#374151] dark:text-[#E5E7EB]",
+										children: "مظهر التطبيق"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ThemeSwitcher, {})]
+								}),
+								NAV_GROUPS.map((group) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "px-1 text-[11px] font-bold text-[#9CA3AF] dark:text-[#6B7280]",
+										children: group.groupLabel
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "grid grid-cols-3 gap-2",
+										children: group.items.map((item) => {
+											const Icon = item.icon;
+											const active = activeTab === item.id;
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => navigateTo(item.id),
+												className: `relative p-3 min-h-[76px] rounded-2xl flex flex-col items-center justify-center gap-1.5 text-center transition-all cursor-pointer border ${active ? "bg-gradient-to-br from-[#991B1B] to-[#7F1D1D] text-white border-[#F59E0B]/50 shadow-sm shadow-[#991B1B]/30" : "bg-[#F9FAFB] dark:bg-[#14171F] border-[#E5E7EB] dark:border-[#2A2F3A] text-[#374151] dark:text-[#E5E7EB] hover:border-[#991B1B]/45"}`,
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: `w-5 h-5 ${active ? "text-[#FDE68A]" : "text-[#991B1B] dark:text-[#F59E0B]"}` }),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-[11px] font-bold leading-tight",
+														children: item.shortLabel
+													}),
+													item.id === "notifications" && unreadCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "absolute top-1.5 left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D97706] text-white text-[10px] font-mono-nums font-extrabold flex items-center justify-center",
+														children: unreadCount
+													})
+												]
+											}, item.id);
+										})
+									})]
+								}, group.groupLabel)),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: logout,
+									className: "w-full min-h-[48px] py-3 rounded-2xl border border-[#FECACA] dark:border-[#C81E1E]/35 bg-[#FEF2F2] dark:bg-[#C81E1E]/15 text-[#C81E1E] dark:text-[#F87171] text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تسجيل الخروج من لوحة الإدارة" })]
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pb-safe" })
+					]
+				})
+			}) })
+		]
+	});
+}
+// src/lib/offline-outbox.ts
+var OUTBOX_KEY = "ringo_offline_outbox_v1";
+function getOutboxItems() {
+	try {
+		const raw = localStorage.getItem(OUTBOX_KEY);
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		return Array.isArray(parsed) ? parsed : [];
+	} catch {
+		return [];
+	}
+}
+function saveOutboxItems(items) {
+	try {
+		localStorage.setItem(OUTBOX_KEY, JSON.stringify(items));
+	} catch {
+		const trimmed = items.filter((i) => i.status !== "SYNCED");
+		localStorage.setItem(OUTBOX_KEY, JSON.stringify(trimmed));
+	}
+}
+function enqueueOutboxItem(item) {
+	const existing = getOutboxItems();
+	const updated = [{
+		...item,
+		status: "PENDING",
+		attempts: 0,
+		lastError: null
+	}, ...existing];
+	saveOutboxItems(updated);
+	return updated;
+}
+function clearSyncedOutboxItems() {
+	const remaining = getOutboxItems().filter((i) => i.status !== "SYNCED");
+	saveOutboxItems(remaining);
+	return remaining;
+}
+async function syncOutboxQueue() {
+	const items = getOutboxItems();
+	const orderedIndices = items.map((item, idx) => ({
+		item,
+		idx
+	})).filter(({ item }) => item.status === "PENDING" || item.status === "FAILED").reverse();
+	let syncedCount = 0;
+	let failedCount = 0;
+	for (const { idx } of orderedIndices) {
+		const current = items[idx];
+		current.status = "SYNCING";
+		current.attempts += 1;
+		saveOutboxItems(items);
+		try {
+			if (current.type === "INITIAL_SCAN") {
+				await apiRequest("/api/scans/initial", {
+					method: "POST",
+					body: {
+						...current.payload,
+						offlineSubmitted: true
+					}
+				});
+				current.status = "SYNCED";
+				current.lastError = null;
+				syncedCount++;
+			} else if (current.type === "RESCAN") {
+				const res = await apiRequest("/api/scans/rescan", {
+					method: "POST",
+					body: {
+						...current.payload,
+						offlineSubmitted: true
+					}
+				});
+				if (res.visit?.approvalStatus === "PENDING_REVIEW") {
+					current.status = "NEEDS_REVIEW";
+					current.lastError = res.visit.rejectionReason || "تحتاج مراجعة الإدارة";
+				} else {
+					current.status = "SYNCED";
+					current.lastError = null;
+				}
+				syncedCount++;
+			} else if (current.type === "CHECK_IN") {
+				await apiRequest("/api/attendance/check-in", {
+					method: "POST",
+					body: {
+						...current.payload,
+						offlineSubmitted: true,
+						deviceRecordedAt: current.createdAtDevice
+					}
+				});
+				current.status = "NEEDS_REVIEW";
+				current.lastError = "مسجل دون اتصال — بانتظار تحقق الإدارة";
+				syncedCount++;
+			}
+		} catch (e) {
+			current.status = "FAILED";
+			current.lastError = e.message || "فشل الإرسال إلى الخادم";
+			failedCount++;
+		}
+		saveOutboxItems(items);
+	}
+	return {
+		items: [...items],
+		syncedCount,
+		failedCount
+	};
+}
+// src/promoter/CameraCapture.tsx
+function compressImageToJpeg(source, rotateDeg = 0) {
+	const srcW = source instanceof HTMLVideoElement ? source.videoWidth : source.naturalWidth;
+	const srcH = source instanceof HTMLVideoElement ? source.videoHeight : source.naturalHeight;
+	const scale = Math.min(1, 960 / Math.max(srcW || 640, srcH || 480));
+	const w = Math.round((srcW || 640) * scale);
+	const h = Math.round((srcH || 480) * scale);
+	const canvas = document.createElement("canvas");
+	const rad = rotateDeg * Math.PI / 180;
+	if (rotateDeg % 180 !== 0) {
+		canvas.width = h;
+		canvas.height = w;
+	} else {
+		canvas.width = w;
+		canvas.height = h;
+	}
+	const ctx = canvas.getContext("2d");
+	ctx.translate(canvas.width / 2, canvas.height / 2);
+	ctx.rotate(rad);
+	ctx.drawImage(source, -w / 2, -h / 2, w, h);
+	return canvas.toDataURL("image/jpeg", .78);
+}
+function CameraCapture({ value, onChange, allowGalleryUpload = false }) {
+	const videoRef = (0, import_react.useRef)(null);
+	const streamRef = (0, import_react.useRef)(null);
+	const fileInputRef = (0, import_react.useRef)(null);
+	const [cameraOpen, setCameraOpen] = (0, import_react.useState)(false);
+	const [cameraError, setCameraError] = (0, import_react.useState)(null);
+	const [rotation, setRotation] = (0, import_react.useState)(0);
+	const stopCamera = () => {
+		if (streamRef.current) {
+			streamRef.current.getTracks().forEach((t) => t.stop());
+			streamRef.current = null;
+		}
+		setCameraOpen(false);
+	};
+	(0, import_react.useEffect)(() => {
+		return () => stopCamera();
+	}, []);
+	const openLiveCamera = async () => {
+		setCameraError(null);
+		if (!navigator.mediaDevices?.getUserMedia) {
+			setCameraError("الكاميرا المباشرة غير مدعومة في هذا المتصفح — يمكنك استخدام زر التقاط الكاميرا أدناه.");
+			return;
+		}
+		try {
+			const stream = await navigator.mediaDevices.getUserMedia({
+				video: {
+					facingMode: { ideal: "environment" },
+					width: { ideal: 1280 }
+				},
+				audio: false
+			});
+			streamRef.current = stream;
+			setCameraOpen(true);
+			requestAnimationFrame(() => {
+				if (videoRef.current) {
+					videoRef.current.srcObject = stream;
+					videoRef.current.play().catch(() => {});
+				}
+			});
+		} catch {
+			setCameraError("تعذر فتح الكاميرا المباشرة (تحقق من صلاحية الكاميرا). يمكنك استخدام التقاط كاميرا الجهاز أدناه.");
+		}
+	};
+	const captureFromVideo = () => {
+		if (!videoRef.current) return;
+		const dataUrl = compressImageToJpeg(videoRef.current, 0);
+		setRotation(0);
+		onChange(dataUrl);
+		stopCamera();
+	};
+	const handleFileCapture = (e) => {
+		const file = e.target.files?.[0];
+		if (!file) return;
+		const reader = new FileReader();
+		reader.onload = () => {
+			const img = new Image();
+			img.onload = () => {
+				const compressed = compressImageToJpeg(img, 0);
+				setRotation(0);
+				onChange(compressed);
+			};
+			img.src = String(reader.result);
+		};
+		reader.readAsDataURL(file);
+		e.target.value = "";
+	};
+	const handleRotatePreview = () => {
+		if (!value) return;
+		const img = new Image();
+		img.onload = () => {
+			const rotated = compressImageToJpeg(img, 90);
+			setRotation((r) => (r + 90) % 360);
+			onChange(rotated);
+		};
+		img.src = value;
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-3",
+		children: [
+			cameraOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rounded-2xl overflow-hidden bg-black border border-[#D1D5DB] dark:border-white/[0.12] relative",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
+					ref: videoRef,
+					playsInline: true,
+					muted: true,
+					className: "w-full h-64 object-cover"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "p-3 bg-neutral-950/90 flex items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: stopCamera,
+						className: "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-800 text-neutral-200 text-xs font-medium cursor-pointer",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-4 h-4" }), " إغلاق"]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: captureFromVideo,
+						className: "inline-flex items-center gap-2 px-5 py-2.5 rounded-xl ringo-btn-crimson text-xs font-bold cursor-pointer",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-4 h-4" }), " التقاط الصورة الآن"]
+					})]
+				})]
+			}),
+			!cameraOpen && value && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-[#2A2F3A] bg-neutral-950",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+						src: value,
+						alt: "معاينة صورة إثبات الزيارة",
+						className: "w-full h-56 object-contain",
+						"data-rotation": rotation
+					})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4" }), " تم تأكيد صورة الزيارة"]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: handleRotatePreview,
+								className: "inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] text-xs font-medium cursor-pointer",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCw, { className: "w-3.5 h-3.5" }), " تدوير"]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => {
+									onChange(null);
+									openLiveCamera();
+								},
+								className: "inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#D97706]/45 dark:border-[#F59E0B]/35 text-[#C81E1E] dark:text-[#F59E0B] text-xs font-semibold cursor-pointer",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5" }), " إعادة الالتقاط"]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => onChange(null),
+								className: "inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] text-[#525866] dark:text-[#D1D5DB] text-xs font-semibold cursor-pointer",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-3.5 h-3.5" }), " إزالة"]
+							})
+						]
+					})]
+				})]
+			}),
+			!cameraOpen && !value && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-5 rounded-2xl border-2 border-dashed border-[#D97706]/35 dark:border-[#F59E0B]/25 bg-[#F9FAFB] dark:bg-[#14171F] text-center space-y-3",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-8 h-8 text-[#D97706] mx-auto" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs font-bold text-[#111318] dark:text-[#E5E7EB]",
+						children: "صورة إثبات الزيارة (اختيارية حالياً)"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5",
+						children: "يمكنك إرسال المسح بدون صورة حالياً أو التقاط صورة إثبات اختيارياً من الكاميرا"
+					})] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center justify-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: openLiveCamera,
+							className: "inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl ringo-btn-crimson text-xs font-bold cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-4 h-4" }), " فتح الكاميرا المباشرة"]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => fileInputRef.current?.click(),
+							className: "inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-[#D1D5DB] dark:border-white/[0.12] text-[#374151] dark:text-[#E5E7EB] text-xs font-semibold cursor-pointer",
+							children: [allowGalleryUpload ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-4 h-4" }), allowGalleryUpload ? "اختيار من المعرض / الكاميرا" : "كاميرا النظام"]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						ref: fileInputRef,
+						type: "file",
+						accept: "image/*",
+						capture: allowGalleryUpload ? void 0 : "environment",
+						onChange: handleFileCapture,
+						className: "hidden"
+					}),
+					cameraError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-[11px] text-amber-700 dark:text-amber-400",
+						children: cameraError
+					})
+				]
+			})
+		]
+	});
+}
 // src/promoter/GoogleMapAreaPicker.tsx
 var SANAA_CENTER = {
 	lat: 15.3694,

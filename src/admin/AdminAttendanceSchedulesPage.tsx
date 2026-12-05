@@ -1,9 +1,21 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Calendar, FileSpreadsheet, Loader2, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import { Calendar, Clock, FileSpreadsheet, Loader2, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { apiRequest } from '../lib/api.ts';
 import { exportAttendanceToExcel } from '../lib/export-utils.ts';
 import { ARABIC_LABELS } from '../shared/business-rules.ts';
 import { Modal, StatusText } from '../components/CommonUI.tsx';
+
+function getArabicDayName(ymd: string): string {
+  if (!ymd) return '';
+  try {
+    const d = new Date(`${ymd}T12:00:00`);
+    return d.toLocaleDateString('ar-YE', { weekday: 'long' });
+  } catch {
+    return '';
+  }
+}
+
+const SCHEDULE_EXTRA_STORAGE_KEY = 'ringo_schedule_first_outlet_timings_v1';
 
 interface AttendanceRow {
   recordId: number | null;
@@ -109,6 +121,11 @@ export function AdminAttendancePage() {
             onChange={(e) => setWorkDate(e.target.value)}
             className="ringo-input px-3 py-2 min-h-[40px] text-xs rounded-xl flex-1 sm:flex-none"
           />
+          {workDate && (
+            <span className="px-2.5 py-1 rounded-lg bg-[#991B1B]/10 dark:bg-[#F59E0B]/15 text-[#991B1B] dark:text-[#F59E0B] text-xs font-extrabold">
+              {getArabicDayName(workDate)}
+            </span>
+          )}
         </div>
         <button
           type="button"
@@ -143,7 +160,7 @@ export function AdminAttendancePage() {
                         {r.promoterName}
                       </div>
                       <div className="text-[11px] text-[#525866]">
-                        {r.teamName} · {r.supervisorName}
+                        {r.areaName} · {r.workDate} ({getArabicDayName(r.workDate)})
                       </div>
                     </div>
                     <StatusText
@@ -245,7 +262,7 @@ export function AdminAttendancePage() {
                           {r.promoterName}
                         </div>
                         <div className="text-[11px] text-[#525866]">
-                          {r.teamName} · {r.supervisorName}
+                          {r.areaName} · {r.workDate} ({getArabicDayName(r.workDate)})
                         </div>
                       </td>
                       <td className="py-3 px-3 font-mono-nums">
@@ -442,11 +459,33 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
   const [deleting, setDeleting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const [extraTimingsMap, setExtraTimingsMap] = useState<
+    Record<
+      string,
+      {
+        firstOutletTargetTime: string;
+        firstOutletGraceMinutes: number;
+        firstOutletDeadlineTime: string;
+      }
+    >
+  >(() => {
+    try {
+      const saved = localStorage.getItem(SCHEDULE_EXTRA_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
   const defaultForm = {
     name: '',
     checkInOpenTime: '07:30',
     shiftStartTime: '08:00',
     graceMinutes: 30,
+    firstOutletTargetTime: '08:45',
+    firstOutletGraceMinutes: 15,
+    firstOutletDeadlineTime: '09:30',
     checkOutAvailableTime: '15:00',
     checkOutCloseTime: '16:00',
     defaultTarget: 20,
@@ -476,12 +515,23 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
   };
 
   const openEditModal = (s: Record<string, unknown>) => {
+    const sid = String(s.id);
+    const extra = extraTimingsMap[sid];
     setEditingId(Number(s.id));
     setForm({
       name: String(s.name || ''),
       checkInOpenTime: String(s.checkInOpenTime || '07:30'),
       shiftStartTime: String(s.shiftStartTime || '08:00'),
       graceMinutes: Number(s.graceMinutes ?? 30),
+      firstOutletTargetTime: String(
+        s.firstOutletTargetTime || extra?.firstOutletTargetTime || '08:45',
+      ),
+      firstOutletGraceMinutes: Number(
+        s.firstOutletGraceMinutes ?? extra?.firstOutletGraceMinutes ?? 15,
+      ),
+      firstOutletDeadlineTime: String(
+        s.firstOutletDeadlineTime || extra?.firstOutletDeadlineTime || '09:30',
+      ),
       checkOutAvailableTime: String(s.checkOutAvailableTime || '15:00'),
       checkOutCloseTime: String(
         s.checkOutCloseTime || (s.checkOutAvailableTime === '00:00' ? '23:59' : '16:00'),
@@ -497,13 +547,32 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
     setSaving(true);
     setFeedback(null);
     try {
+      let targetScheduleId = editingId;
       if (editingId) {
         await apiRequest(`/api/schedules/${editingId}`, { method: 'PATCH', body: form });
-        setFeedback('تم تحديث جدول الدوام وأوقات بصمة المغادرة وعدد المنافذ المطلوبة بنجاح');
+        setFeedback('تم تحديث جدول الدوام وأوقات أول منفذ وبصمة المغادرة وعدد المنافذ المطلوبة بنجاح');
       } else {
-        await apiRequest('/api/schedules', { method: 'POST', body: form });
+        const res = await apiRequest<{ schedule?: { id?: number } }>('/api/schedules', {
+          method: 'POST',
+          body: form,
+        });
+        targetScheduleId = res?.schedule?.id ?? Date.now();
         setFeedback('تم إنشاء جدول الدوام الجديد بنجاح');
       }
+
+      if (targetScheduleId) {
+        const nextMap = {
+          ...extraTimingsMap,
+          [String(targetScheduleId)]: {
+            firstOutletTargetTime: form.firstOutletTargetTime,
+            firstOutletGraceMinutes: Number(form.firstOutletGraceMinutes),
+            firstOutletDeadlineTime: form.firstOutletDeadlineTime,
+          },
+        };
+        setExtraTimingsMap(nextMap);
+        localStorage.setItem(SCHEDULE_EXTRA_STORAGE_KEY, JSON.stringify(nextMap));
+      }
+
       setShowModal(false);
       setEditingId(null);
       setForm(defaultForm);
@@ -547,14 +616,14 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-[#525866] dark:text-[#9CA3AF] leading-5">
-          إدارة جداول الدوام، وأوقات فتح وإغلاق بصمة المغادرة (مع شرط 50%)، وعدد المنافذ المطلوبة يومياً (بخانة موحدة للمسح الأولي أو إعادة المسح)
+          إدارة وتحرير وحذف جداول الدوام، وتحديد وقت الحضور ومهلته، ووقت إضافة أول منفذ ومهلته وانتهاء مدته، وأوقات الانصراف وعدد المنافذ المطلوبة يومياً.
         </p>
         <button
           type="button"
           onClick={openCreateModal}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold ringo-btn-crimson cursor-pointer"
         >
-          <Plus className="w-4 h-4" /> إنشاء جدول دوام
+          <Plus className="w-4 h-4" /> إنشاء جدول دوام جديد
         </button>
       </div>
 
@@ -564,60 +633,87 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {schedules.map((s) => (
-            <div
-              key={String(s.id)}
-              className="p-5 rounded-2xl ringo-card space-y-3.5 text-xs"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="text-sm font-bold text-[#111318] dark:text-[#F3F4F6]">
-                  {String(s.name)}
-                </h3>
-                <StatusText
-                  tone={s.status === 'ACTIVE' ? 'success' : 'neutral'}
-                  label={s.status === 'ACTIVE' ? 'نشط' : 'موقوف'}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2.5 text-[#525866] dark:text-[#D1D5DB] font-mono-nums">
-                <div>فتح الحضور: <strong className="text-[#111318] dark:text-[#F3F4F6]">{String(s.checkInOpenTime)}</strong></div>
-                <div>بداية الدوام: <strong className="text-[#111318] dark:text-[#F3F4F6]">{String(s.shiftStartTime)}</strong></div>
-                <div>مهلة السماح: <strong className="text-[#111318] dark:text-[#F3F4F6]">{String(s.graceMinutes)} دقيقة</strong></div>
-                <div>المنطقة الزمنية: <strong className="text-[#111318] dark:text-[#F3F4F6]">{String(s.timezone)}</strong></div>
-                <div className="p-2 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/15 border border-[#BBF7D0] dark:border-[#15803D]/30 text-[#15803D] dark:text-[#4ADE80]">
-                  فتح بصمة المغادرة: <strong>{String(s.checkOutAvailableTime)}</strong>
+          {schedules.map((s) => {
+            const sid = String(s.id);
+            const extra = extraTimingsMap[sid];
+            const firstTime = String(
+              s.firstOutletTargetTime || extra?.firstOutletTargetTime || '08:45',
+            );
+            const firstGrace = Number(
+              s.firstOutletGraceMinutes ?? extra?.firstOutletGraceMinutes ?? 15,
+            );
+            const firstDeadline = String(
+              s.firstOutletDeadlineTime || extra?.firstOutletDeadlineTime || '09:30',
+            );
+
+            return (
+              <div
+                key={sid}
+                className="p-5 rounded-2xl ringo-card space-y-3.5 text-xs"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="text-sm font-bold text-[#111318] dark:text-[#F3F4F6]">
+                    {String(s.name)}
+                  </h3>
+                  <StatusText
+                    tone={s.status === 'ACTIVE' ? 'success' : 'neutral'}
+                    label={s.status === 'ACTIVE' ? 'نشط' : 'موقوف'}
+                  />
                 </div>
-                <div className="p-2 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/30 text-[#991B1B] dark:text-[#FCA5A5]">
-                  إغلاق بصمة المغادرة:{' '}
-                  <strong>
-                    {String(s.checkOutCloseTime || (s.checkOutAvailableTime === '00:00' ? '23:59' : '16:00'))}
-                  </strong>
+                <div className="grid grid-cols-2 gap-2.5 text-[#525866] dark:text-[#D1D5DB] font-mono-nums">
+                  <div>فتح الحضور: <strong className="text-[#111318] dark:text-[#F3F4F6]">{String(s.checkInOpenTime)}</strong></div>
+                  <div>بداية الدوام: <strong className="text-[#111318] dark:text-[#F3F4F6]">{String(s.shiftStartTime)}</strong></div>
+                  <div>مهلة الحضور: <strong className="text-[#111318] dark:text-[#F3F4F6]">{String(s.graceMinutes)} دقيقة</strong></div>
+                  <div>المنطقة الزمنية: <strong className="text-[#111318] dark:text-[#F3F4F6]">{String(s.timezone || 'Asia/Aden')}</strong></div>
+
+                  {/* First Outlet Timing Block */}
+                  <div className="col-span-2 p-2.5 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/35 text-[#92400E] dark:text-[#FDE68A] space-y-1">
+                    <div className="font-sans font-extrabold flex items-center gap-1.5 text-[11px]">
+                      <Clock className="w-3.5 h-3.5 text-[#D97706]" />
+                      <span>توقيت ومهلة إضافة أول منفذ في اليوم:</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 pt-0.5 text-[11px]">
+                      <div>الوقت المحدد: <strong>{firstTime}</strong></div>
+                      <div>المهلة: <strong>{firstGrace} دقيقة</strong></div>
+                      <div>انتهاء المدة: <strong>{firstDeadline}</strong></div>
+                    </div>
+                  </div>
+
+                  <div className="p-2 rounded-xl bg-[#ECFDF5] dark:bg-[#15803D]/15 border border-[#BBF7D0] dark:border-[#15803D]/30 text-[#15803D] dark:text-[#4ADE80]">
+                    فتح الانصراف: <strong>{String(s.checkOutAvailableTime)}</strong>
+                  </div>
+                  <div className="p-2 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/30 text-[#991B1B] dark:text-[#FCA5A5]">
+                    إغلاق الانصراف:{' '}
+                    <strong>
+                      {String(s.checkOutCloseTime || (s.checkOutAvailableTime === '00:00' ? '23:59' : '16:00'))}
+                    </strong>
+                  </div>
+                  <div className="col-span-2 p-2.5 rounded-xl bg-[#991B1B]/[0.06] dark:bg-[#991B1B]/15 border border-[#991B1B]/20 text-[#991B1B] dark:text-[#FCA5A5]">
+                    عدد المنافذ المطلوبة يومياً: <strong>{String(s.defaultTarget)} منفذ</strong>{' '}
+                    <span className="font-sans text-[11px] opacity-85">(للمسح الأولي أو إعادة المسح)</span>
+                  </div>
                 </div>
-                <div className="col-span-2 p-2.5 rounded-xl bg-[#991B1B]/[0.06] dark:bg-[#991B1B]/15 border border-[#991B1B]/20 text-[#991B1B] dark:text-[#FCA5A5]">
-                  عدد المنافذ المطلوبة يومياً: <strong>{String(s.defaultTarget)} منفذ</strong>{' '}
-                  <span className="font-sans text-[11px] opacity-85">(للمسح الأولي أو إعادة المسح)</span>
+                <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] flex flex-wrap items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(s)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/30 text-[#B45309] dark:text-[#F59E0B] font-bold cursor-pointer hover:bg-[#FEF3C7] transition-colors"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    <span>تحرير الجدول</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget({ id: Number(s.id), name: String(s.name) })}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/35 text-[#991B1B] dark:text-[#FCA5A5] font-bold cursor-pointer hover:bg-[#FEE2E2] transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>حذف الجدول</span>
+                  </button>
                 </div>
               </div>
-              <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] flex flex-wrap items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => openEditModal(s)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/30 text-[#B45309] dark:text-[#F59E0B] font-bold cursor-pointer hover:bg-[#FEF3C7] transition-colors"
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                  <span>تعديل الجدول</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={schedules.length <= 1}
-                  onClick={() => setDeleteTarget({ id: Number(s.id), name: String(s.name) })}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/35 text-[#991B1B] dark:text-[#FCA5A5] font-bold cursor-pointer hover:bg-[#FEE2E2] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>حذف</span>
-                </button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -664,7 +760,7 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
           setShowModal(false);
           setEditingId(null);
         }}
-        title={editingId ? 'تعديل جدول الدوام وبصمة المغادرة والأهداف' : 'إنشاء جدول دوام جديد'}
+        title={editingId ? 'تحرير جدول الدوام ومهلة الحضور وأوقات أول منفذ والانصراف' : 'إنشاء جدول دوام جديد'}
       >
         <div className="space-y-3.5 text-xs">
           <div>
@@ -697,7 +793,7 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
               />
             </div>
             <div className="col-span-2">
-              <label className="block mb-1 font-medium">مهلة السماح للتأخير (دقائق)</label>
+              <label className="block mb-1 font-medium">مهلة السماح لتأخير الحضور (دقائق)</label>
               <input
                 type="number"
                 min={0}
@@ -706,9 +802,49 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
                 className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950"
               />
             </div>
+
+            {/* First Outlet Timing Controls */}
+            <div className="col-span-2 p-3 rounded-xl bg-[#FFFBEB]/80 dark:bg-[#D97706]/10 border border-[#FDE68A] dark:border-[#D97706]/35 space-y-2.5">
+              <div className="font-extrabold text-[#92400E] dark:text-[#FDE68A]">
+                إعدادات وقت ومهلة إضافة أول منفذ للمروج:
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label className="block mb-1 font-semibold">وقت إضافة أول منفذ</label>
+                  <input
+                    type="time"
+                    value={form.firstOutletTargetTime}
+                    onChange={(e) => setForm({ ...form, firstOutletTargetTime: e.target.value })}
+                    className="w-full px-2.5 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
+                  />
+                </div>
+                <div>
+                  <label className="block mb-1 font-semibold">مهلة أول منفذ (دقيقة)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.firstOutletGraceMinutes}
+                    onChange={(e) =>
+                      setForm({ ...form, firstOutletGraceMinutes: Number(e.target.value) })
+                    }
+                    className="w-full px-2.5 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
+                  />
+                </div>
+                <div>
+                  <label className="block mb-1 font-semibold">وقت انتهاء مدة أول منفذ</label>
+                  <input
+                    type="time"
+                    value={form.firstOutletDeadlineTime}
+                    onChange={(e) => setForm({ ...form, firstOutletDeadlineTime: e.target.value })}
+                    className="w-full px-2.5 py-2 rounded-lg border border-[#E5E7EB] dark:border-white/[0.11] bg-white dark:bg-neutral-950 font-mono-nums"
+                  />
+                </div>
+              </div>
+            </div>
+
             <div>
               <label className="block mb-1 font-bold text-[#15803D] dark:text-[#4ADE80]">
-                وقت فتح بصمة المغادرة *
+                وقت فتح بصمة الانصراف *
               </label>
               <input
                 type="time"
@@ -719,7 +855,7 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
             </div>
             <div>
               <label className="block mb-1 font-bold text-[#991B1B] dark:text-[#FCA5A5]">
-                وقت إغلاق بصمة المغادرة *
+                وقت إغلاق بصمة الانصراف *
               </label>
               <input
                 type="time"
@@ -742,7 +878,7 @@ export function AdminSchedulesPage({ onRefreshRef }: { onRefreshRef: () => void 
             </div>
           </div>
           <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] p-2.5 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/12 border border-[#FDE68A] dark:border-[#D97706]/30">
-            ملاحظة: لا تُفتح بصمة المغادرة في وقتها المحدد إلا عند بلوغ المروج 50% على الأقل من عدد المنافذ المطلوب، وتُغلق تلقائياً عند وقت الإغلاق المحدد.
+            ملاحظة: لا تُفتح بصمة الانصراف في وقتها المحدد إلا عند بلوغ المروج 50% على الأقل من عدد المنافذ المطلوب، وتُغلق تلقائياً عند وقت الإغلاق المحدد.
           </p>
           <div className="flex justify-end gap-2 pt-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A]">
             <button

@@ -11,6 +11,7 @@ import {
   Grid2x2,
   LayoutDashboard,
   LogOut,
+  MapPin,
   PanelRightClose,
   PanelRightOpen,
   Settings,
@@ -34,6 +35,7 @@ import { PWAInstallButton } from '../components/PWAInstallButton.tsx';
 import { APP_PACKAGE_ID, APP_VERSION } from '../shared/app-meta.ts';
 import { AdminDashboardPage } from './AdminDashboardPage.tsx';
 import { AdminPromotersPage } from './AdminPromotersPage.tsx';
+import { AdminCoverageMapPage } from './AdminCoverageMapPage.tsx';
 import {
   AdminAttendancePage,
   AdminSchedulesPage,
@@ -59,6 +61,7 @@ const NAV_GROUPS = [
     groupLabel: 'مركز القيادة',
     items: [
       { id: 'dashboard', label: 'لوحة المعلومات', shortLabel: 'الرئيسية', icon: LayoutDashboard },
+      { id: 'coverage_map', label: 'خريطة التغطية الميدانية', shortLabel: 'الخريطة', icon: MapPin },
       { id: 'reports', label: 'التقارير', shortLabel: 'التقارير', icon: BarChart3 },
     ],
   },
@@ -78,7 +81,7 @@ const NAV_GROUPS = [
       { id: 'scans', label: 'عمليات المسح', shortLabel: 'المسح', icon: ClipboardList },
       { id: 'delegations', label: 'تكليفات إعادة المسح', shortLabel: 'التكليفات', icon: UserCheck },
       { id: 'distributors', label: 'الموزعون', shortLabel: 'الموزعون', icon: Truck },
-      { id: 'teams', label: 'المشرفون والفرق', shortLabel: 'الفرق', icon: Building2 },
+      { id: 'teams', label: 'المشرفون', shortLabel: 'المشرفون', icon: Building2 },
     ],
   },
   {
@@ -299,6 +302,7 @@ export function AdminLayout() {
             {activeTab === 'dashboard' && (
               <AdminDashboardPage refData={refData} onNavigate={navigateTo} />
             )}
+            {activeTab === 'coverage_map' && <AdminCoverageMapPage />}
             {activeTab === 'promoters' && <AdminPromotersPage refData={refData} />}
             {activeTab === 'attendance' && <AdminAttendancePage />}
             {activeTab === 'schedules' && <AdminSchedulesPage onRefreshRef={loadRefData} />}

@@ -277,13 +277,20 @@ export function AdminDashboardPage({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0">
+          <div className="grid grid-cols-3 sm:flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigate('coverage_map')}
+              className="ringo-btn-gold inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap"
+            >
+              <span>خريطة التغطية</span>
+            </button>
             <button
               type="button"
               onClick={() => onNavigate('reports')}
-              className="ringo-btn-gold inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap"
+              className="ringo-btn-hero-light inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap"
             >
-              <BarChart3 className="w-4 h-4" />
+              <BarChart3 className="w-4 h-4 text-[#991B1B]" />
               <span>التقارير</span>
             </button>
             <button
@@ -342,32 +349,6 @@ export function AdminDashboardPage({
               />
             </>
           )}
-
-          <select
-            value={teamId}
-            onChange={(e) => setTeamId(e.target.value)}
-            className="ringo-input px-3 py-2 min-h-[42px] text-xs rounded-xl"
-          >
-            <option value="">كل الفرق</option>
-            {refData.teams.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={supervisorId}
-            onChange={(e) => setSupervisorId(e.target.value)}
-            className="ringo-input px-3 py-2 min-h-[42px] text-xs rounded-xl"
-          >
-            <option value="">كل المشرفين</option>
-            {refData.supervisors.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
 
           <button
             type="button"
@@ -488,13 +469,13 @@ export function AdminDashboardPage({
 
         <div className="p-5 rounded-2xl ringo-card">
           <h3 className="text-sm font-display font-bold text-[#111318] dark:text-[#F3F4F6] mb-4">
-            المسح الأولي مقابل إعادة المسح حسب الفريق
+            المسح الأولي مقابل إعادة المسح يومياً
           </h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.charts.teamPerformance}>
+              <BarChart data={data.charts.dailyTrend}>
                 <CartesianGrid strokeDasharray="3 3" opacity={0.12} />
-                <XAxis dataKey="teamName" tick={{ fontSize: 11 }} />
+                <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                 <Tooltip
                   contentStyle={{
@@ -541,7 +522,7 @@ export function AdminDashboardPage({
                 <div key={p.promoterId} className="py-3 flex items-center justify-between gap-3">
                   <div>
                     <div className="font-bold text-[#111318] dark:text-[#F3F4F6]">{p.fullName}</div>
-                    <div className="text-[#525866] dark:text-[#9CA3AF]">{p.teamName}</div>
+                    <div className="text-[#525866] dark:text-[#9CA3AF]">مروج ميداني</div>
                   </div>
                   <div className="text-left tabular-nums">
                     <div
@@ -629,8 +610,6 @@ export function AdminDashboardPage({
                 <div key={p.promoterId} className="py-3 flex items-center justify-between">
                   <div>
                     <span className="font-bold text-[#111318] dark:text-[#F3F4F6]">{p.fullName}</span>
-                    <span className="text-[#9CA3AF] mx-1.5">·</span>
-                    <span className="text-[#525866] dark:text-[#9CA3AF]">{p.teamName}</span>
                   </div>
                   <span className="font-mono-nums font-bold text-[#C81E1E] dark:text-[#F87171]">
                     {p.percentage}% ({p.totalAchievement}/{p.target})

@@ -779,8 +779,6 @@ export async function exportAttendanceToExcel(
   records: Array<{
     promoterName: string;
     phone: string;
-    teamName: string;
-    supervisorName: string;
     shiftStartTime: string;
     checkInAt: string | null;
     checkInStatus: string;
@@ -802,8 +800,6 @@ export async function exportAttendanceToExcel(
     '#',
     'المروج',
     'الهاتف',
-    'الفريق',
-    'المشرف',
     'بداية الدوام',
     'وقت الحضور',
     'حالة الحضور',
@@ -816,7 +812,7 @@ export async function exportAttendanceToExcel(
     'النتيجة النهائية',
   ];
 
-  ws.mergeCells('A1:O1');
+  ws.mergeCells('A1:M1');
   const titleCell = ws.getCell('A1');
   titleCell.value = `منظومة RINGO — سجل الحضور والانصراف بتاريخ ${workDate}`;
   titleCell.font = { name: 'Arial', size: 14, bold: true, color: { argb: COLORS.white } };
@@ -836,7 +832,7 @@ export async function exportAttendanceToExcel(
     cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
     cell.border = { bottom: { style: 'medium', color: { argb: COLORS.gold } } };
   });
-  ws.autoFilter = 'A3:O3';
+  ws.autoFilter = 'A3:M3';
 
   records.forEach((r, idx) => {
     const row = ws.getRow(4 + idx);
@@ -846,8 +842,6 @@ export async function exportAttendanceToExcel(
       idx + 1,
       r.promoterName,
       r.phone,
-      r.teamName,
-      r.supervisorName,
       r.shiftStartTime,
       r.checkInAt ? new Date(r.checkInAt).toLocaleTimeString('ar-YE') : '—',
       ARABIC_LABELS.checkInStatus[r.checkInStatus] || r.checkInStatus,
@@ -862,14 +856,14 @@ export async function exportAttendanceToExcel(
     vals.forEach((v, cIdx) => {
       const cell = row.getCell(cIdx + 1);
       cell.value = v;
-      cell.font = { name: 'Arial', size: 10, bold: cIdx === 1 || cIdx === 12, color: { argb: COLORS.charcoal } };
+      cell.font = { name: 'Arial', size: 10, bold: cIdx === 1 || cIdx === 10, color: { argb: COLORS.charcoal } };
       cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
       cell.alignment = { vertical: 'middle', horizontal: cIdx === 1 ? 'right' : 'center' };
       applyThinBorder(cell, COLORS.border);
     });
   });
 
-  ws.columns = [6, 22, 15, 18, 18, 13, 14, 18, 10, 12, 12, 13, 11, 14, 16].map((width) => ({ width }));
+  ws.columns = [6, 22, 15, 13, 14, 18, 10, 12, 12, 13, 11, 14, 16].map((width) => ({ width }));
 
   const buffer = await wb.xlsx.writeBuffer();
   const blob = new Blob([buffer], {
@@ -885,9 +879,8 @@ export async function exportPromotersToExcel(
   promoters: Array<{
     fullName: string;
     phone: string;
-    teamName: string;
-    supervisorName: string;
     areaName: string;
+    scheduleName?: string;
     defaultTarget: number;
     accountStatus: string;
     todayStatus: string;
@@ -903,16 +896,15 @@ export async function exportPromotersToExcel(
     '#',
     'الاسم الكامل',
     'رقم الهاتف',
-    'الفريق',
-    'المشرف',
-    'المنطقة',
+    'نطاق العمل',
+    'جدول الدوام',
     'الهدف اليومي',
     'حالة الحساب',
     'حالة الدوام اليوم',
     'نسبة الإنجاز',
   ];
 
-  ws.mergeCells('A1:J1');
+  ws.mergeCells('A1:I1');
   const titleCell = ws.getCell('A1');
   titleCell.value = 'منظومة RINGO — قائمة المروجين الميدانيين';
   titleCell.font = { name: 'Arial', size: 14, bold: true, color: { argb: COLORS.white } };
@@ -931,7 +923,7 @@ export async function exportPromotersToExcel(
     cell.alignment = { vertical: 'middle', horizontal: 'center' };
     cell.border = { bottom: { style: 'medium', color: { argb: COLORS.gold } } };
   });
-  ws.autoFilter = 'A3:J3';
+  ws.autoFilter = 'A3:I3';
 
   promoters.forEach((p, idx) => {
     const row = ws.getRow(4 + idx);
@@ -941,9 +933,8 @@ export async function exportPromotersToExcel(
       idx + 1,
       p.fullName,
       p.phone,
-      p.teamName,
-      p.supervisorName,
       p.areaName,
+      p.scheduleName || 'جدول الدوام الرسمي',
       p.defaultTarget,
       p.accountStatus === 'ACTIVE' ? 'نشط' : 'معطل',
       ARABIC_LABELS.checkInStatus[p.todayStatus] || p.todayStatus,
@@ -952,14 +943,14 @@ export async function exportPromotersToExcel(
     vals.forEach((v, cIdx) => {
       const cell = row.getCell(cIdx + 1);
       cell.value = v;
-      cell.font = { name: 'Arial', size: 10, bold: cIdx === 1 || cIdx === 9, color: { argb: COLORS.charcoal } };
+      cell.font = { name: 'Arial', size: 10, bold: cIdx === 1 || cIdx === 8, color: { argb: COLORS.charcoal } };
       cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
-      cell.alignment = { vertical: 'middle', horizontal: cIdx === 1 || cIdx === 5 ? 'right' : 'center' };
+      cell.alignment = { vertical: 'middle', horizontal: cIdx === 1 || cIdx === 3 ? 'right' : 'center' };
       applyThinBorder(cell, COLORS.border);
     });
   });
 
-  ws.columns = [6, 24, 15, 20, 20, 24, 14, 13, 20, 14].map((width) => ({ width }));
+  ws.columns = [6, 24, 15, 24, 22, 14, 13, 20, 14].map((width) => ({ width }));
 
   const buffer = await wb.xlsx.writeBuffer();
   const blob = new Blob([buffer], {

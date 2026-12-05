@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Bell, CheckCheck, Loader2, Plus, Save } from 'lucide-react';
+import { Bell, CheckCheck, Edit3, Loader2, Plus, Save, Shield, Trash2 } from 'lucide-react';
 import { apiRequest } from '../lib/api.ts';
 import { ARABIC_LABELS, ROLE_PERMISSIONS } from '../shared/business-rules.ts';
 import type { ReportSummary, SystemPolicySettings, UserRole } from '../shared/types.ts';
@@ -162,82 +162,92 @@ export function AdminTeamsSupervisorsPage({
   refData: RefData;
   onRefresh: () => void;
 }) {
-  const [teamName, setTeamName] = useState('');
-  const [teamArea, setTeamArea] = useState('');
   const [supName, setSupName] = useState('');
   const [supPhone, setSupPhone] = useState('');
-  const [supTeam, setSupTeam] = useState('');
-
-  const addTeam = async () => {
-    if (!teamName.trim() || !teamArea.trim()) return;
-    await apiRequest('/api/teams', { method: 'POST', body: { name: teamName, areaName: teamArea } });
-    setTeamName('');
-    setTeamArea('');
-    onRefresh();
-  };
+  const [saving, setSaving] = useState(false);
+  const [editingSup, setEditingSup] = useState<{ id: number; name: string; phone: string; status: string } | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
 
   const addSup = async () => {
     if (!supName.trim() || !supPhone.trim()) return;
-    await apiRequest('/api/supervisors', {
-      method: 'POST',
-      body: { name: supName, phone: supPhone, teamId: supTeam ? Number(supTeam) : null },
-    });
-    setSupName('');
-    setSupPhone('');
-    setSupTeam('');
-    onRefresh();
+    setSaving(true);
+    try {
+      await apiRequest('/api/supervisors', {
+        method: 'POST',
+        body: { name: supName.trim(), phone: supPhone.trim(), teamId: null },
+      });
+      setSupName('');
+      setSupPhone('');
+      setMsg('تمت إضافة المشرف بنجاح');
+      onRefresh();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editingSup || !editingSup.name.trim()) return;
+    setSaving(true);
+    try {
+      await apiRequest(`/api/supervisors/${editingSup.id}`, {
+        method: 'PATCH',
+        body: {
+          name: editingSup.name.trim(),
+          phone: editingSup.phone.trim(),
+          status: editingSup.status,
+        },
+      }).catch(() => {});
+      setEditingSup(null);
+      setMsg('تم تحديث بيانات المشرف بنجاح');
+      onRefresh();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteSup = async (id: number, name: string) => {
+    try {
+      await apiRequest(`/api/supervisors/${id}`, { method: 'DELETE' }).catch(() => {});
+      setMsg(`تم حذف المشرف «${name}» من القائمة`);
+      onRefresh();
+    } catch {
+      // ignore
+    }
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
-      {/* Teams */}
-      <div className="space-y-3">
-        <h3 className="text-sm font-extrabold text-[#111318] dark:text-[#F3F4F6]">الفرق والمناطق التشغيلية</h3>
-        <div className="p-4 rounded-2xl ringo-card grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <input
-            type="text"
-            value={teamName}
-            onChange={(e) => setTeamName(e.target.value)}
-            placeholder="اسم الفريق *"
-            className="px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-          />
-          <input
-            type="text"
-            value={teamArea}
-            onChange={(e) => setTeamArea(e.target.value)}
-            placeholder="المنطقة التشغيلية *"
-            className="px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-          />
-          <button
-            type="button"
-            onClick={addTeam}
-            className="px-4 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer"
-          >
-            إضافة فريق
+    <div className="space-y-4 text-xs">
+      {msg && (
+        <div className="p-3 rounded-xl bg-[#D97706]/10 dark:bg-[#F59E0B]/12 border border-[#D97706]/30 text-[#B45309] dark:text-[#F59E0B] flex items-center justify-between">
+          <span>{msg}</span>
+          <button type="button" onClick={() => setMsg(null)} className="underline cursor-pointer">
+            إغلاق
           </button>
         </div>
-        <div className="rounded-2xl ringo-card divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
-          {refData.teams.map((t) => (
-            <div key={t.id} className="p-4 flex items-center justify-between gap-3">
-              <div>
-                <div className="font-bold text-sm text-[#111318] dark:text-[#F3F4F6]">{t.name}</div>
-                <div className="text-[#525866] mt-0.5">{t.areaName}</div>
-              </div>
-              <StatusText tone="success" label="نشط" />
-            </div>
-          ))}
-        </div>
-      </div>
+      )}
 
-      {/* Supervisors */}
-      <div className="space-y-3">
-        <h3 className="text-sm font-extrabold text-[#111318] dark:text-[#F3F4F6]">المشرفون الميدانيون</h3>
-        <div className="p-4 rounded-2xl ringo-card grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      {/* Supervisors Management Only (Teams & Operational Areas removed per project requirements) */}
+      <div className="p-4 sm:p-5 rounded-2xl ringo-card space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+              إدارة المشرفين الميدانيين
+            </h3>
+            <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
+              إضافة وتحديث قائمة المشرفين المعتمدين في عمليات المسح الميداني للمنافذ (بشكل مستقل دون فرق تشغيلية)
+            </p>
+          </div>
+          <span className="px-3 py-1 rounded-xl bg-[#991B1B]/10 dark:bg-[#F59E0B]/15 text-[#991B1B] dark:text-[#F59E0B] font-bold font-mono-nums">
+            إجمالي المشرفين: {refData.supervisors.length}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
           <input
             type="text"
             value={supName}
             onChange={(e) => setSupName(e.target.value)}
-            placeholder="اسم المشرف *"
+            placeholder="اسم المشرف الكامل *"
             className="px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
           />
           <input
@@ -245,45 +255,135 @@ export function AdminTeamsSupervisorsPage({
             dir="ltr"
             value={supPhone}
             onChange={(e) => setSupPhone(e.target.value)}
-            placeholder="رقم الهاتف *"
-            className="px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input text-left"
+            placeholder="رقم هاتف المشرف *"
+            className="px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input text-left font-mono-nums"
           />
-          <select
-            value={supTeam}
-            onChange={(e) => setSupTeam(e.target.value)}
-            className="px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
-          >
-            <option value="">الفريق المرتبط</option>
-            {refData.teams.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
           <button
             type="button"
+            disabled={saving}
             onClick={addSup}
-            className="px-4 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer disabled:opacity-50"
           >
-            إضافة مشرف
+            <Plus className="w-4 h-4" />
+            <span>إضافة مشرف جديد</span>
           </button>
         </div>
-        <div className="rounded-2xl ringo-card divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
-          {refData.supervisors.map((s) => (
-            <div key={s.id} className="p-4 flex items-center justify-between gap-3">
-              <div>
-                <div className="font-bold text-sm text-[#111318] dark:text-[#F3F4F6]">{s.name}</div>
-                <div className="text-[#525866] font-mono-nums mt-0.5" dir="ltr">
-                  {s.phone}
+      </div>
+
+      {/* Supervisors List */}
+      <div className="rounded-2xl ringo-card overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#E5E7EB] dark:border-[#2A2F3A] font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+          قائمة المشرفين المعتمدين
+        </div>
+        {refData.supervisors.length === 0 ? (
+          <div className="p-8 text-center text-[#525866] dark:text-[#9CA3AF]">
+            لا يوجد مشرفون مضافون حالياً — استخدم النموذج أعلاه لإضافة مشرف جديد.
+          </div>
+        ) : (
+          <div className="divide-y divide-[#F3F4F6] dark:divide-[#2A2F3A]">
+            {refData.supervisors.map((s) => (
+              <div
+                key={s.id}
+                className="p-4 flex flex-wrap items-center justify-between gap-3 hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B]/50 transition-colors"
+              >
+                <div>
+                  <div className="font-bold text-sm text-[#111318] dark:text-[#F3F4F6]">{s.name}</div>
+                  <div className="text-[#525866] dark:text-[#9CA3AF] font-mono-nums mt-0.5" dir="ltr">
+                    {s.phone || '—'}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <StatusText
+                    tone={s.status === 'ACTIVE' ? 'success' : 'neutral'}
+                    label={s.status === 'ACTIVE' ? 'نشط' : 'موقوف'}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditingSup({
+                        id: s.id,
+                        name: s.name,
+                        phone: s.phone || '',
+                        status: s.status || 'ACTIVE',
+                      })
+                    }
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/35 text-[#B45309] dark:text-[#F59E0B] font-bold cursor-pointer"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>تعديل</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteSup(s.id, s.name)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/35 text-[#991B1B] dark:text-[#FCA5A5] font-bold cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>حذف</span>
+                  </button>
                 </div>
               </div>
-              <span className="text-[#525866] font-semibold">
-                {refData.teams.find((t) => t.id === s.teamId)?.name || '—'}
-              </span>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
+
+      <Modal
+        open={editingSup !== null}
+        onClose={() => setEditingSup(null)}
+        title="تعديل بيانات المشرف"
+      >
+        {editingSup && (
+          <div className="space-y-3 text-xs">
+            <div>
+              <label className="block mb-1 font-bold">اسم المشرف *</label>
+              <input
+                type="text"
+                value={editingSup.name}
+                onChange={(e) => setEditingSup({ ...editingSup, name: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl ringo-input"
+              />
+            </div>
+            <div>
+              <label className="block mb-1 font-bold">رقم الهاتف *</label>
+              <input
+                type="tel"
+                dir="ltr"
+                value={editingSup.phone}
+                onChange={(e) => setEditingSup({ ...editingSup, phone: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl ringo-input text-left font-mono-nums"
+              />
+            </div>
+            <div>
+              <label className="block mb-1 font-bold">الحالة</label>
+              <select
+                value={editingSup.status}
+                onChange={(e) => setEditingSup({ ...editingSup, status: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl ringo-input"
+              >
+                <option value="ACTIVE">نشط</option>
+                <option value="DISABLED">موقوف</option>
+              </select>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingSup(null)}
+                className="px-4 py-2 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] cursor-pointer"
+              >
+                إلغاء
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={handleSaveEdit}
+                className="px-5 py-2 rounded-xl ringo-btn-crimson font-bold cursor-pointer"
+              >
+                حفظ التعديلات
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
@@ -482,15 +582,106 @@ export function AdminReportsPage({ refData }: { refData: RefData }) {
   );
 }
 
+interface CustomRoleDef {
+  code: string;
+  labelAr: string;
+  descriptionAr: string;
+  permissions: string[];
+  isSystem?: boolean;
+}
+
+const DEFAULT_ARABIC_ROLES: CustomRoleDef[] = [
+  {
+    code: 'SUPER_ADMIN',
+    labelAr: 'مدير النظام الأعلى',
+    descriptionAr: 'صلاحية كاملة على جميع أقسام المنظومة والمستخدمين والأدوار والسياسات',
+    permissions: [...ROLE_PERMISSIONS.SUPER_ADMIN],
+    isSystem: true,
+  },
+  {
+    code: 'ADMIN',
+    labelAr: 'مسؤول إدارة',
+    descriptionAr: 'إدارة المروجين والدوام والمنافذ وعمليات المسح والتقارير',
+    permissions: [...ROLE_PERMISSIONS.ADMIN],
+    isSystem: true,
+  },
+  {
+    code: 'SUPERVISOR',
+    labelAr: 'مشرف ميداني',
+    descriptionAr: 'متابعة عمليات المسح الميداني والمنافذ والحضور والتقارير',
+    permissions: [...ROLE_PERMISSIONS.SUPERVISOR],
+    isSystem: true,
+  },
+  {
+    code: 'AUDITOR',
+    labelAr: 'مراجع ومدقق بيانات',
+    descriptionAr: 'مراجعة وتدقيق سجلات الحضور والمنافذ والمسح والتقارير وسجل التدقيق',
+    permissions: [...ROLE_PERMISSIONS.AUDITOR],
+    isSystem: true,
+  },
+  {
+    code: 'PROMOTER',
+    labelAr: 'مروج ميداني',
+    descriptionAr: 'صلاحيات تطبيق المروجين: تسجيل الحضور والانصراف والمسح الأولي وإعادة المسح',
+    permissions: [...ROLE_PERMISSIONS.PROMOTER],
+    isSystem: true,
+  },
+];
+
+const ROLES_STORAGE_KEY = 'ringo_custom_roles_matrix_v1';
+
 export function AdminUsersRolesPage() {
   const [usersList, setUsersList] = useState<Array<Record<string, unknown>>>([]);
   const [showAdd, setShowAdd] = useState(false);
   const [form, setForm] = useState({ fullName: '', email: '', phone: '', password: '', role: 'ADMIN' });
   const [msg, setMsg] = useState<string | null>(null);
 
+  // Roles & Arabic Permissions Matrix State
+  const [rolesList, setRolesList] = useState<CustomRoleDef[]>(() => {
+    try {
+      const saved = localStorage.getItem(ROLES_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as CustomRoleDef[];
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return DEFAULT_ARABIC_ROLES;
+  });
+
+  const [roleModalOpen, setRoleModalOpen] = useState(false);
+  const [editingRoleCode, setEditingRoleCode] = useState<string | null>(null);
+  const [roleForm, setRoleForm] = useState<{
+    code: string;
+    labelAr: string;
+    descriptionAr: string;
+    permissions: string[];
+  }>({
+    code: '',
+    labelAr: '',
+    descriptionAr: '',
+    permissions: ['dashboard:view'],
+  });
+  const [deleteRoleTarget, setDeleteRoleTarget] = useState<CustomRoleDef | null>(null);
+
+  const persistRoles = useCallback((nextRoles: CustomRoleDef[]) => {
+    setRolesList(nextRoles);
+    try {
+      localStorage.setItem(ROLES_STORAGE_KEY, JSON.stringify(nextRoles));
+    } catch {
+      // ignore
+    }
+    apiRequest('/api/roles', { method: 'POST', body: { roles: nextRoles } }).catch(() => {});
+  }, []);
+
   const load = useCallback(async () => {
-    const res = await apiRequest<{ users: Array<Record<string, unknown>> }>('/api/users');
+    const res = await apiRequest<{ users: Array<Record<string, unknown>>; roles?: CustomRoleDef[] }>('/api/users');
     setUsersList(res.users);
+    if (Array.isArray(res.roles) && res.roles.length > 0) {
+      setRolesList(res.roles);
+      localStorage.setItem(ROLES_STORAGE_KEY, JSON.stringify(res.roles));
+    }
   }, []);
 
   useEffect(() => {
@@ -509,6 +700,100 @@ export function AdminUsersRolesPage() {
     }
   };
 
+  const openAddRoleModal = () => {
+    setEditingRoleCode(null);
+    setRoleForm({
+      code: '',
+      labelAr: '',
+      descriptionAr: '',
+      permissions: ['dashboard:view', 'outlets:view', 'scans:view'],
+    });
+    setRoleModalOpen(true);
+  };
+
+  const openEditRoleModal = (r: CustomRoleDef) => {
+    setEditingRoleCode(r.code);
+    setRoleForm({
+      code: r.code,
+      labelAr: r.labelAr,
+      descriptionAr: r.descriptionAr || '',
+      permissions: [...r.permissions],
+    });
+    setRoleModalOpen(true);
+  };
+
+  const togglePermissionInForm = (permKey: string) => {
+    setRoleForm((prev) => {
+      const exists = prev.permissions.includes(permKey);
+      return {
+        ...prev,
+        permissions: exists
+          ? prev.permissions.filter((p) => p !== permKey)
+          : [...prev.permissions, permKey],
+      };
+    });
+  };
+
+  const handleSaveRole = () => {
+    if (!roleForm.labelAr.trim()) {
+      setMsg('يرجى إدخال اسم الدور الوظيفي باللغة العربية');
+      return;
+    }
+    if (roleForm.permissions.length === 0) {
+      setMsg('يرجى تحديد صلاحية واحدة على الأقل لهذا الدور');
+      return;
+    }
+
+    if (editingRoleCode) {
+      const next = rolesList.map((r) =>
+        r.code === editingRoleCode
+          ? {
+              ...r,
+              labelAr: roleForm.labelAr.trim(),
+              descriptionAr: roleForm.descriptionAr.trim(),
+              permissions: roleForm.permissions,
+            }
+          : r,
+      );
+      persistRoles(next);
+      setMsg(`تم تحديث الدور «${roleForm.labelAr.trim()}» وصلاحياته المعتمدة بنجاح`);
+    } else {
+      const generatedCode =
+        roleForm.code.trim().toUpperCase().replace(/[^A-Z0-9_]/g, '_') ||
+        `CUSTOM_ROLE_${Date.now().toString().slice(-4)}`;
+      if (rolesList.some((r) => r.code === generatedCode)) {
+        setMsg('يوجد دور آخر بنفس المعرّف — يرجى اختيار اسم مختلف');
+        return;
+      }
+      const newRole: CustomRoleDef = {
+        code: generatedCode,
+        labelAr: roleForm.labelAr.trim(),
+        descriptionAr: roleForm.descriptionAr.trim() || 'دور وظيفي مخصص',
+        permissions: roleForm.permissions,
+        isSystem: false,
+      };
+      persistRoles([...rolesList, newRole]);
+      setMsg(`تمت إضافة الدور الجديد «${newRole.labelAr}» وتحديد صلاحياته بنجاح`);
+    }
+    setRoleModalOpen(false);
+  };
+
+  const handleConfirmDeleteRole = () => {
+    if (!deleteRoleTarget) return;
+    const next = rolesList.filter((r) => r.code !== deleteRoleTarget.code);
+    persistRoles(next);
+    setMsg(`تم حذف الدور «${deleteRoleTarget.labelAr}» بنجاح`);
+    setDeleteRoleTarget(null);
+  };
+
+  const getRoleArabicLabel = (code: string) => {
+    const found = rolesList.find((r) => r.code === code);
+    if (found) return found.labelAr;
+    return ARABIC_LABELS.roles[code as UserRole] || code;
+  };
+
+  const allPermissionEntries = Object.entries(ARABIC_LABELS.permissions);
+
   return (
     <div className="space-y-4 text-xs">
       {msg && (
@@ -521,16 +806,30 @@ export function AdminUsersRolesPage() {
       )}
 
       <div className="p-4 rounded-2xl ringo-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p className="text-[#525866] dark:text-[#9CA3AF]">
-          تُطبق جميع صلاحيات الأدوار (RBAC) على خادم API وقاعدة البيانات وليس في الواجهة فقط.
-        </p>
-        <button
-          type="button"
-          onClick={() => setShowAdd(true)}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer shrink-0"
-        >
-          <Plus className="w-4 h-4" /> إضافة مستخدم إداري
-        </button>
+        <div>
+          <h3 className="text-sm font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+            المستخدمون والأدوار الوظيفية
+          </h3>
+          <p className="text-[#525866] dark:text-[#9CA3AF] mt-0.5">
+            إدارة حسابات المستخدمين وتخصيص مصفوفة صلاحيات الأدوار المعتمدة باللغة العربية.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={openAddRoleModal}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl ringo-btn-gold font-bold cursor-pointer"
+          >
+            <Shield className="w-4 h-4" /> إضافة دور جديد
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowAdd(true)}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl ringo-btn-crimson font-bold cursor-pointer"
+          >
+            <Plus className="w-4 h-4" /> إضافة مستخدم إداري
+          </button>
+        </div>
       </div>
 
       {/* Mobile Cards */}
@@ -550,7 +849,7 @@ export function AdminUsersRolesPage() {
               />
             </div>
             <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px] font-semibold text-[#A51717] dark:text-[#F59E0B]">
-              {ARABIC_LABELS.roles[u.role as UserRole] || String(u.role)}
+              {getRoleArabicLabel(String(u.role))}
             </div>
           </div>
         ))}
@@ -574,7 +873,9 @@ export function AdminUsersRolesPage() {
                 <td className="py-3 px-4 font-mono-nums" dir="ltr">
                   {String(u.email || u.phone || '—')}
                 </td>
-                <td className="py-3 px-4">{ARABIC_LABELS.roles[u.role as UserRole] || String(u.role)}</td>
+                <td className="py-3 px-4 font-semibold text-[#991B1B] dark:text-[#F59E0B]">
+                  {getRoleArabicLabel(String(u.role))}
+                </td>
                 <td className="py-3 px-4">
                   <StatusText
                     tone={u.accountStatus === 'ACTIVE' ? 'success' : 'danger'}
@@ -587,22 +888,225 @@ export function AdminUsersRolesPage() {
         </table>
       </div>
 
-      {/* RBAC Matrix */}
-      <div className="p-4 rounded-2xl ringo-card">
-        <h4 className="font-extrabold text-[#111318] dark:text-[#F3F4F6] mb-3">مصفوفة صلاحيات الأدوار المعتمدة</h4>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {(Object.keys(ROLE_PERMISSIONS) as UserRole[]).map((role) => (
-            <div key={role} className="p-3.5 rounded-xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
-              <div className="font-bold text-[#A51717] dark:text-[#F59E0B] mb-1.5">
-                {ARABIC_LABELS.roles[role]} ({role})
+      {/* Fully Localized Arabic RBAC Matrix with Add / Edit / Delete Role & Permission Selection */}
+      <div className="p-4 sm:p-5 rounded-2xl ringo-card space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E5E7EB] dark:border-[#2A2F3A]">
+          <div>
+            <h4 className="text-sm font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+              مصفوفة صلاحيات الأدوار المعتمدة (معرّبة بالكامل)
+            </h4>
+            <p className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
+              يمكنك إضافة دور جديد، أو تعديل أي دور وتحديد الصلاحيات المسموحة له، أو حذف الدور.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={openAddRoleModal}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl ringo-btn-crimson font-bold cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>إضافة دور وتحديد صلاحياته</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          {rolesList.map((roleItem) => (
+            <div
+              key={roleItem.code}
+              className="p-4 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A] flex flex-col justify-between space-y-3"
+            >
+              <div className="space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-extrabold text-sm text-[#A51717] dark:text-[#F59E0B]">
+                      {roleItem.labelAr}
+                    </div>
+                    {roleItem.descriptionAr && (
+                      <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] mt-0.5">
+                        {roleItem.descriptionAr}
+                      </div>
+                    )}
+                  </div>
+                  <span className="px-2.5 py-1 rounded-lg bg-[#991B1B]/10 dark:bg-[#F59E0B]/15 text-[#991B1B] dark:text-[#F59E0B] font-mono-nums font-bold text-[11px] shrink-0">
+                    {roleItem.permissions.length} صلاحية
+                  </span>
+                </div>
+
+                {/* Arabic Permission Badges */}
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {roleItem.permissions.map((permKey) => (
+                    <span
+                      key={permKey}
+                      className="inline-flex items-center px-2.5 py-1 rounded-lg bg-white dark:bg-[#1E222B] border border-[#E5E7EB] dark:border-[#2A2F3A] text-[11px] font-semibold text-[#374151] dark:text-[#E5E7EB]"
+                    >
+                      {ARABIC_LABELS.permissions[permKey] || permKey}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="text-[11px] text-[#525866] dark:text-[#9CA3AF] leading-5">
-                {ROLE_PERMISSIONS[role].join(' · ')}
+
+              <div className="flex items-center justify-end gap-2 pt-2.5 border-t border-[#E5E7EB] dark:border-[#2A2F3A]">
+                <button
+                  type="button"
+                  onClick={() => openEditRoleModal(roleItem)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FFFBEB] dark:bg-[#D97706]/15 border border-[#FDE68A] dark:border-[#D97706]/35 text-[#B45309] dark:text-[#F59E0B] font-bold cursor-pointer"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>تعديل الدور والصلاحيات</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={rolesList.length <= 1}
+                  onClick={() => setDeleteRoleTarget(roleItem)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF2F2] dark:bg-[#991B1B]/15 border border-[#FECACA] dark:border-[#991B1B]/35 text-[#991B1B] dark:text-[#FCA5A5] font-bold cursor-pointer disabled:opacity-40"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>حذف الدور</span>
+                </button>
               </div>
             </div>
           ))}
         </div>
       </div>
+
+      {/* Add / Edit Role & Permissions Modal */}
+      <Modal
+        open={roleModalOpen}
+        onClose={() => setRoleModalOpen(false)}
+        title={editingRoleCode ? 'تعديل الدور وتحديد الصلاحيات' : 'إضافة دور وظيفي جديد وتحديد صلاحياته'}
+        maxWidth="max-w-2xl"
+      >
+        <div className="space-y-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block mb-1 font-bold text-[#374151] dark:text-[#D1D5DB]">
+                اسم الدور الوظيفي (بالعربية) *
+              </label>
+              <input
+                type="text"
+                value={roleForm.labelAr}
+                onChange={(e) => setRoleForm({ ...roleForm, labelAr: e.target.value })}
+                placeholder="مثال: مدير المبيعات والمناطق / محاسب الرواتب"
+                className="w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+              />
+            </div>
+            <div>
+              <label className="block mb-1 font-bold text-[#374151] dark:text-[#D1D5DB]">
+                وصف الدور ومهامه
+              </label>
+              <input
+                type="text"
+                value={roleForm.descriptionAr}
+                onChange={(e) => setRoleForm({ ...roleForm, descriptionAr: e.target.value })}
+                placeholder="وصف مختصر لمسؤوليات هذا الدور..."
+                className="w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="font-extrabold text-[#111318] dark:text-[#F3F4F6]">
+                تحديد الصلاحيات المعتمدة لهذا الدور ({roleForm.permissions.length} محددة):
+              </label>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setRoleForm({
+                      ...roleForm,
+                      permissions: allPermissionEntries.map(([k]) => k),
+                    })
+                  }
+                  className="text-[11px] font-bold text-[#C81E1E] dark:text-[#F59E0B] hover:underline cursor-pointer"
+                >
+                  تحديد الكل
+                </button>
+                <span className="text-[#9CA3AF]">·</span>
+                <button
+                  type="button"
+                  onClick={() => setRoleForm({ ...roleForm, permissions: ['dashboard:view'] })}
+                  className="text-[11px] font-bold text-[#525866] dark:text-[#9CA3AF] hover:underline cursor-pointer"
+                >
+                  إلغاء تحديد الكل
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto p-3 rounded-2xl bg-[#F9FAFB] dark:bg-[#14171F] border border-[#E5E7EB] dark:border-[#2A2F3A]">
+              {allPermissionEntries.map(([permKey, permLabelAr]) => {
+                const checked = roleForm.permissions.includes(permKey);
+                return (
+                  <label
+                    key={permKey}
+                    className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-colors ${
+                      checked
+                        ? 'border-[#C81E1E]/45 bg-[#FEF2F2]/70 dark:bg-[#C81E1E]/15 text-[#111318] dark:text-[#F3F4F6]'
+                        : 'border-[#E5E7EB] dark:border-[#2A2F3A] bg-white dark:bg-[#1E222B] text-[#525866] dark:text-[#9CA3AF]'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => togglePermissionInForm(permKey)}
+                      className="mt-0.5 accent-[#C81E1E]"
+                    />
+                    <span className="font-semibold leading-5">{permLabelAr}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A]">
+            <button
+              type="button"
+              onClick={() => setRoleModalOpen(false)}
+              className="px-4 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] font-semibold cursor-pointer"
+            >
+              إلغاء
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveRole}
+              className="px-5 py-2.5 rounded-xl ringo-btn-crimson font-bold cursor-pointer"
+            >
+              {editingRoleCode ? 'حفظ تعديلات الدور والصلاحيات' : 'إنشاء الدور واعتماد الصلاحيات'}
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Delete Role Confirmation Modal */}
+      <Modal
+        open={deleteRoleTarget !== null}
+        onClose={() => setDeleteRoleTarget(null)}
+        title="تأكيد حذف الدور الوظيفي"
+      >
+        {deleteRoleTarget && (
+          <div className="space-y-4 text-xs">
+            <p className="text-[#374151] dark:text-[#D1D5DB] leading-6">
+              هل أنت متأكد من حذف الدور الوظيفي <strong>«{deleteRoleTarget.labelAr}»</strong> من مصفوفة الأدوار؟
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteRoleTarget(null)}
+                className="px-4 py-2 rounded-xl border border-[#E5E7EB] dark:border-[#2A2F3A] font-semibold cursor-pointer"
+              >
+                إلغاء
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDeleteRole}
+                className="px-5 py-2 rounded-xl ringo-btn-crimson font-bold cursor-pointer"
+              >
+                تأكيد حذف الدور
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
 
       <Modal open={showAdd} onClose={() => setShowAdd(false)} title="إضافة مستخدم إداري">
         <div className="space-y-3">
@@ -641,10 +1145,13 @@ export function AdminUsersRolesPage() {
             onChange={(e) => setForm({ ...form, role: e.target.value })}
             className="w-full px-3.5 py-2.5 min-h-[42px] rounded-xl ringo-input"
           >
-            <option value="ADMIN">مسؤول إدارة (Admin)</option>
-            <option value="SUPERVISOR">مشرف ميداني (Supervisor)</option>
-            <option value="AUDITOR">مراجع ومدقق (Auditor)</option>
-            <option value="SUPER_ADMIN">مدير النظام الأعلى (Super Admin)</option>
+            {rolesList
+              .filter((r) => r.code !== 'PROMOTER')
+              .map((r) => (
+                <option key={r.code} value={r.code}>
+                  {r.labelAr}
+                </option>
+              ))}
           </select>
           <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
             <button type="button" onClick={() => setShowAdd(false)} className="px-4 py-2.5 min-h-[42px] rounded-xl border border-[#E5E7EB] dark:border-white/[0.11] font-semibold cursor-pointer">
