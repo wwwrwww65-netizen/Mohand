@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext.tsx';
-import { apiRequest } from '../lib/api.ts';
+import { apiRequest, ensureBackendMode, isLocalBackendMode } from '../lib/api.ts';
 import {
   clearSyncedOutboxItems,
   enqueueOutboxItem,
@@ -38,6 +38,8 @@ import type {
   SystemPolicySettings,
 } from '../shared/types.ts';
 import { Modal, RingoLogo, StatusText, ThemeSwitcher } from '../components/CommonUI.tsx';
+import { PWAInstallButton } from '../components/PWAInstallButton.tsx';
+import { APP_PACKAGE_ID, APP_VERSION } from '../shared/app-meta.ts';
 import { PromoterScanFlow } from './PromoterScanFlow.tsx';
 import { PromoterReportsView, PromoterScanHistoryView } from './PromoterHistoryReports.tsx';
 
@@ -188,7 +190,8 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
   );
 
   const loadData = useCallback(async () => {
-    if (isOffline) return;
+    const mode = await ensureBackendMode();
+    if (isOffline && mode === 'remote') return;
     try {
       const [todayRes, histRes, refRes, notifRes, bioRes] = await Promise.all([
         apiRequest<{
@@ -359,7 +362,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
       }
     }
 
-    if (attModal === 'CHECK_IN' && isOffline) {
+    if (attModal === 'CHECK_IN' && isOffline && (simulatedOffline || !isLocalBackendMode())) {
       const uuid = crypto.randomUUID ? crypto.randomUUID() : `ci-${Date.now()}`;
       const next = enqueueOutboxItem({
         id: uuid,
@@ -478,6 +481,7 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton compact />
             <button
               type="button"
               onClick={handleSync}
@@ -1543,6 +1547,8 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
             إعادة عرض الدليل التعريفي
           </button>
 
+          <PWAInstallButton />
+
           <button
             type="button"
             onClick={logout}
@@ -1550,6 +1556,11 @@ export function PromoterApp({ onReplayOnboarding }: { onReplayOnboarding: () => 
           >
             <LogOut className="w-4 h-4" /> تسجيل الخروج
           </button>
+
+          <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#2A2F3A] flex items-center justify-between text-[11px] text-[#525866] dark:text-[#9CA3AF]">
+            <span>حزمة التطبيق: <strong className="font-mono-nums" dir="ltr">{APP_PACKAGE_ID}</strong></span>
+            <span className="font-mono-nums font-bold text-[#991B1B] dark:text-[#F59E0B]">v{APP_VERSION}</span>
+          </div>
         </div>
       </Modal>
     </div>

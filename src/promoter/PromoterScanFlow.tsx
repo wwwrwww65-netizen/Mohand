@@ -20,7 +20,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
-import { apiRequest } from '../lib/api.ts';
+import { apiRequest, isLocalBackendMode } from '../lib/api.ts';
 import { enqueueOutboxItem } from '../lib/offline-outbox.ts';
 import { ARABIC_LABELS, parseGoogleMapsUrl } from '../shared/business-rules.ts';
 import type {
@@ -432,7 +432,7 @@ export function PromoterScanFlow({
       visitedAtDevice: new Date().toISOString(),
     };
 
-    if (isOffline || !navigator.onLine) {
+    if ((isOffline || !navigator.onLine) && !isLocalBackendMode()) {
       enqueueOutboxItem({
         id: uuid,
         idempotencyKey: uuid,

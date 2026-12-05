@@ -1,0 +1,9 @@
+{
+	"appId": "com.joubah.delivery",
+	"appName": "RINGO",
+	"webDir": "dist",
+	"bundledWebRuntime": false,
+	"server": {
+		"androidScheme": "https"
+	}
+}

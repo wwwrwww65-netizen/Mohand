@@ -46,8 +46,20 @@ function resolveApiUrl(path: string): string {
   return `${API_BASE}${path}`;
 }
 
+export function isLocalBackendMode(): boolean {
+  return backendMode === 'local';
+}
+
+export async function ensureBackendMode(): Promise<'remote' | 'local'> {
+  return detectBackendMode();
+}
+
 async function detectBackendMode(): Promise<'remote' | 'local'> {
   if (backendMode !== 'unknown') return backendMode;
+  if (typeof navigator !== 'undefined' && !navigator.onLine && !API_BASE) {
+    backendMode = 'local';
+    return 'local';
+  }
   if (!backendProbePromise) {
     backendProbePromise = (async () => {
       try {
@@ -67,7 +79,7 @@ async function detectBackendMode(): Promise<'remote' | 'local'> {
           }
         }
       } catch {
-        // Network / static hosting without backend -> use local mode
+        // Network / static hosting / Capacitor APK without backend -> use local mode
       }
       backendMode = 'local';
       return 'local';

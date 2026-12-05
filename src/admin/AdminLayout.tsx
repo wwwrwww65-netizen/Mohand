@@ -28,6 +28,8 @@ import { apiRequest } from '../lib/api.ts';
 import { ARABIC_LABELS, DEFAULT_POLICY_SETTINGS } from '../shared/business-rules.ts';
 import type { SystemPolicySettings } from '../shared/types.ts';
 import { RingoLogo, ThemeSwitcher } from '../components/CommonUI.tsx';
+import { PWAInstallButton } from '../components/PWAInstallButton.tsx';
+import { APP_PACKAGE_ID, APP_VERSION } from '../shared/app-meta.ts';
 import { AdminDashboardPage } from './AdminDashboardPage.tsx';
 import { AdminPromotersPage } from './AdminPromotersPage.tsx';
 import {
@@ -209,7 +211,7 @@ export function AdminLayout() {
           ))}
         </nav>
 
-        <div className="p-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A]">
+        <div className="p-3 border-t border-[#E5E7EB] dark:border-[#2A2F3A] space-y-2">
           <button
             type="button"
             onClick={logout}
@@ -218,6 +220,12 @@ export function AdminLayout() {
             <LogOut className="w-4 h-4 shrink-0" />
             {!collapsed && <span>تسجيل الخروج</span>}
           </button>
+          {!collapsed && (
+            <div className="px-3 pt-1 flex items-center justify-between text-[10px] font-mono-nums text-[#9CA3AF]">
+              <span dir="ltr">{APP_PACKAGE_ID}</span>
+              <span className="font-bold text-[#D97706]">v{APP_VERSION}</span>
+            </div>
+          )}
         </div>
       </aside>
 
@@ -243,6 +251,7 @@ export function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton compact />
             <div className="hidden sm:block">
               <ThemeSwitcher compact />
             </div>
